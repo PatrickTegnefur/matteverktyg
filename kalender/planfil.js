@@ -3,7 +3,7 @@
    Planfil.tillBlad(data)                ger bladen
    Planfil.franBlad(bok, data, nyttId)   ger { ny, fel, varningar, andringar }. data ändras inte. Finns det fel ska inget läsas in
 
-   Arbetsområden, Klasser och Lov ersätter hela listan i verktyget. Övriga blad ändrar bara de rader som står i filen.
+   Arbetsområden, Klasser, Lov och Reflektioner ersätter hela listan i verktyget. Övriga blad ändrar bara de rader som står i filen.
    Ett blad som saknas ändrar ingenting. En del av ett område, till exempel ett mål, känns igen på årskurs och kod, som ALG-4. */
 const Planfil = (() => {
   const DAGAR = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag'], AK = ['7', '8', '9'];
@@ -13,9 +13,9 @@ const Planfil = (() => {
   const ak = { namn: 'Årskurs', bredd: 10, typ: 'tal', lista: AK }, klassKol = { namn: 'Klass', bredd: 10 };
   const LASMIG = ['Skriv på de andra bladen, spara filen och välj Läs in från Excel under Schema och lov. Du får se vad som ändras innan något sparas.', '',
     'Vill du bara skriva mål räcker bladet Arbetsområden. Tomma celler under Årskurs, Område och Kod betyder samma som raden ovanför. Lämnas Nummer tomt numreras målen, och tomt under Lektioner räknas som 1.', '',
-    'Arbetsområden, Klasser och Lov ersätter det som finns i verktyget. En rad som du tar bort här försvinner alltså även där.', 'På de andra bladen ändras bara raderna som står i filen.', 'Ett blad som du inte vill läsa in kan du ta bort.', '',
+    'Arbetsområden, Klasser, Lov och Reflektioner ersätter det som finns i verktyget. En rad som du tar bort här försvinner alltså även där.', 'På de andra bladen ändras bara raderna som står i filen.', 'Ett blad som du inte vill läsa in kan du ta bort.', '',
     'Grå kolumner räknas ut av verktyget, så ändra inte i dem. Byt inte namn på blad eller rubriker.', 'Delar skrivs med områdets kod och målets nummer, till exempel ALG-4. Buffert heter ALG-BUF.', '',
-    'Skriv inga elevnamn i filen. Filen innehåller även dina egna anteckningar.'];
+    'Skriv inga elevnamn i filen. Filen innehåller även dina egna anteckningar och privata reflektioner.'];
 
   /* Varje del av områdena får ett namn som är unikt i årskursen: ALG-4, ALG-BUF, ALG-BUF (2) */
   function delnamn(data) {
@@ -49,6 +49,8 @@ const Planfil = (() => {
       { namn: 'Klasser', kolumner: [klassKol, ak, { namn: 'Dag', bredd: 12, lista: DAGAR }, { namn: 'Tid', bredd: 8 }, { namn: 'Grupp', bredd: 14, lista: Object.values(GRUPP) }, { namn: 'Veckor', bredd: 16, lista: Object.values(VECKOR) }, { namn: 'Räkna halvklasser', bredd: 18, lista: ['Ja', 'Nej'] }, { namn: 'Lärare', bredd: 14 }, { namn: 'Färg', bredd: 14, lista: Object.values(FARG) }],
         rader: d.klasser.flatMap(k => (k.schema.length ? k.schema : [null]).map(s => [k.namn, k.ak, ...(s ? [DAGAR[s.dag - 1], s.tid, GRUPP[s.typ], VECKOR[s.vecka]] : ['', '', '', '']), k.halvRaknas ? 'Ja' : 'Nej', k.larare, FARG[k.farg || '']])) },
       { namn: 'Lov', kolumner: [{ namn: 'Namn', bredd: 26 }, { namn: 'Från', bredd: 12, typ: 'datum' }, { namn: 'Till', bredd: 12, typ: 'datum' }, { namn: 'Gäller', bredd: 16 }], rader: d.brott.map(b => [b.namn, b.fran, b.till, galler(b.galler)]) },
+      { namn: 'Reflektioner', kolumner: [ak, { namn: 'Område', bredd: 10 }, { namn: 'Del', bredd: 13 }, { namn: 'Innehåll', bredd: 34, las: true }, { namn: 'Läsår', bredd: 10 }, klassKol, { namn: 'Reflektion', bredd: 70 }, { namn: 'Dela', bredd: 8, lista: ['Ja', 'Nej'] }, { namn: 'Från kollega', bredd: 14, las: true }],
+        rader: d.reflektioner.flatMap(x => { const o = d.omraden.find(y => y.id === x.omr), p = o?.poster.find(y => y.id === x.post); return o ? [[o.ak, o.kod, p ? namn.get(p.id) : '', p?.text, x.ar, x.klass, x.text, x.dela ? 'Ja' : 'Nej', x.andras ? x.av || 'Ja' : '']] : []; }) },
       { namn: 'Läsår', kolumner: [{ namn: 'Första dagen', bredd: 14, typ: 'datum' }, { namn: 'Sista dagen', bredd: 14, typ: 'datum' }], rader: [[d.fran, d.till]] }
     ];
   }
@@ -180,6 +182,18 @@ const Planfil = (() => {
       const p = del(r, a); if (!p) return; const n = `${p.id}|${x}`, v = Object.fromEntries(INNEHALL.map(([f, k]) => [f, r.finns(k) ? r.kort(k, 2000) : ny.lektplan[n]?.[f]]).filter(([, t]) => t)); satt('lektplan', n, Object.keys(v).length ? v : null);
     });
 
+    const refl = [], kvar = ny.reflektioner.filter(x => data.omraden.some(o => o.id === x.omr)), dolda = ny.reflektioner.filter(x => !kvar.includes(x));      // dolda står inte i filen
+    if (varje('Reflektioner', ['Årskurs', 'Område', 'Reflektion'], r => {
+      const a = akAv(r.t('Årskurs')); if (!a) return r.fel('årskursen ska vara 7, 8 eller 9.'); const text = r.kort('Reflektion', 1000); if (!text) return r.t('Reflektion') ? undefined : r.fel('texten under Reflektion saknas.');
+      const p = r.t('Del') ? del(r, a) : null; if (r.t('Del') && !p) return; const harKod = o => o.ak === a && (lika(o.kod, r.t('Område')) || lika(o.namn, r.t('Område'))), o = ny.omraden.find(o => p ? o.poster.includes(p) : harKod(o));
+      if (!o) return data.omraden.some(harKod) ? tappade++ : r.fel(`området ”${r.t('Område')}” finns inte i åk ${a}.`);
+      const x = { omr: o.id, post: p?.id || '', ar: r.kort('Läsår', 7), klass: r.kort('Klass', 12), text, dela: lika(r.t('Dela'), 'Ja') };
+      const i = [y => y.text === text, () => true].map(ok => kvar.findIndex(y => y.omr === x.omr && y.post === x.post && y.ar === x.ar && y.klass === x.klass && ok(y))).find(n => n >= 0), g = i === undefined ? null : kvar.splice(i, 1)[0];
+      refl.push(g?.andras ? g : { id: g?.id || nyttId(), ...x, av: g?.av || '', andras: false });
+    })) ny.reflektioner = [...refl, ...dolda];
+    const finnsDel = x => ny.omraden.some(o => o.id === x.omr && o.poster.some(p => p.id === x.post)); ny.reflektioner.forEach(x => { if (x.post && !dolda.includes(x) && !finnsDel(x)) x.post = ''; });
+    ny.utfall = ny.utfall.filter(x => post.has(x.post));
+
     if (!lasta && !fel.length) fel.push('Hittar inget av bladen, till exempel Arbetsområden eller Klasser. Exportera en fil härifrån och skriv i den.');
     if (tappade) varningar.push(`${tappade === 1 ? 'En rad' : `${tappade} rader`} hör till en klass, en lektion eller ett mål som inte längre finns och läses inte in.`);
     return { ny, fel, varningar, andringar: fel.length ? [] : andringar(data, ny) };
@@ -198,6 +212,7 @@ const Planfil = (() => {
     if (!ut.length && ['omraden', 'klasser', 'brott'].some(f => !samma(a[f], b[f]))) ut.push('Ordningen är ändrad');
     karta('avvik', 'ändrat provdatum eller lektionsantal för en klass', 'ändrade provdatum eller lektionsantal för en klass'); karta('installda', 'ändrad inställd lektion', 'ändrade inställda lektioner');
     karta('kort', 'ändrad kort text', 'ändrade korta texter'); karta('lektplan', 'ändrat lektionsinnehåll', 'ändrade lektionsinnehåll'); karta('noter', 'ändrad egen anteckning', 'ändrade egna anteckningar');
+    const medId = o => Object.fromEntries(o.reflektioner.map(x => [x.id, x])), ra = medId(a), rb = medId(b), c = [...new Set([...Object.keys(ra), ...Object.keys(rb)])].filter(k => !samma(ra[k] || 0, rb[k] || 0)).length; if (c) ut.push(n(c, 'ändrad reflektion', 'ändrade reflektioner'));
     return ut;
   }
   return { tillBlad, franBlad };
