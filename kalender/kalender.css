@@ -79,6 +79,31 @@ textarea.falt { line-height: 1.45; resize: vertical; }
   .brottrad { grid-template-columns: 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--border); }
 }
 .pdfrubrik { display: none; }
+/* Tidslinjen */
+.tid { --namn: 56px; --linje: var(--border); min-width: calc(var(--namn) + var(--veckor) * 40px); }
+.trad { display: grid; grid-template-columns: var(--namn) minmax(0, 1fr); border-top: 1px solid var(--border); }
+.trad > :first-child { position: sticky; left: 0; z-index: 3; display: flex; align-items: center; background: var(--surface); }
+.trad > div { position: relative; height: 60px; background: repeating-linear-gradient(to right, var(--linje) 0 1px, transparent 1px calc(100% / var(--veckor))); }
+.trad.ak7 { --ak: var(--ak7); --ak-soft: var(--ak7-soft); } .trad.ak8 { --ak: var(--ak8); --ak-soft: var(--ak8-soft); } .trad.ak9 { --ak: var(--ak9); --ak-soft: var(--ak9-soft); }
+.thuvud, .tveckor { border: 0; font-size: .8rem; } .thuvud > div, .tveckor > div { display: flex; height: 26px; align-items: center; background: none; }
+.thuvud > div > span { min-width: 0; padding-left: 4px; font-weight: 500; white-space: nowrap; overflow: hidden; }
+.tveckor > div > span { flex: 1; min-width: 0; text-align: center; color: var(--muted); } .tveckor > div > .nu { color: var(--text); font-weight: 500; background: var(--surface2); border-radius: 6px; }
+.tlov { font-size: .8rem; } .trad.tlov > div { height: 26px; }
+.tlov button { position: absolute; top: 3px; bottom: 3px; min-width: 6px; padding: 0 4px; border: 0; border-radius: 4px; background: var(--border); color: var(--text); font: inherit; font-size: .7rem; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; cursor: pointer; } .tlov .fritt { overflow: visible; }
+.tid i { position: absolute; top: 0; bottom: 0; } .tnu { background: var(--surface2); }
+.tbrott { background: repeating-linear-gradient(135deg, var(--border) 0 3px, var(--surface2) 3px 7px); }
+.tblock { position: absolute; top: 6px; bottom: 6px; padding: 0 1px; border-radius: 6px; background: var(--ak-soft); overflow: hidden; }
+.tblock > b { display: block; padding: 0 6px; font-size: .8rem; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tprov { position: absolute; top: 0; padding: 0 6px; font-size: .7rem; line-height: 22px; font-weight: 500; color: var(--surface); background: var(--text); }
+.tdel { position: absolute; bottom: 0; height: 26px; padding: 0 0 0 5px; border: 0; border-left: 1.5px solid var(--ak); border-top: 1.5px solid var(--ak); background: var(--surface); color: var(--text); font: inherit; font-size: .75rem; line-height: 24px; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; }
+.tblock::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--ak); border-radius: inherit; pointer-events: none; }
+.tdel.smal { padding: 0; text-align: center; }
+.tdel.buffert { background: var(--ak-soft); } .tdel.prov { background: var(--text); border-color: var(--text); }
+.tdel:focus-visible, .tlov button:focus-visible { outline: 3px solid var(--text); outline-offset: -3px; }
+.pt .tforklaring { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 16px; font-size: .85rem; --ak: var(--ak8); --ak-soft: var(--ak8-soft); }
+.tforklaring .tdel { position: static; width: 22px; height: 22px; padding-left: 6px; line-height: 19px; border: 1.5px solid var(--ak); cursor: default; } .tforklaring .tdel:not(:first-child) { margin-left: 12px; }
+.tforklaring .prov { border-color: var(--text); } .tforklaring .tbrott { background: repeating-linear-gradient(135deg, var(--border) 0 3px, var(--surface2) 3px 7px); border-color: var(--border); }
+
 #kopia { padding: 8px 16px; margin-bottom: 16px; background: var(--ak8-soft); border: 1.5px solid var(--ak8); border-radius: var(--radius-sm); }
 
 @media print {
@@ -92,6 +117,8 @@ textarea.falt { line-height: 1.45; resize: vertical; }
   .datum { min-height: 0; margin: 0 0 2px; padding: 0 2px; font-size: 7.5pt; } .brott { font-size: 7.5pt; }
   .lek { min-height: 0; margin-bottom: 2px; padding: 2px 5px; font-size: 8pt; }
   .rulla { overflow: visible; } .tabell { font-size: 8.5pt; } .tabell th, .tabell td { padding: 3px 6px; } .tabell tr { break-inside: avoid; }
+  .tid { min-width: 0; --namn: 34pt; } .tid, .tforklaring { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .trad { break-inside: avoid; } .trad > :first-child { position: static; }
+  .trad:not(.thuvud, .tveckor, .tlov) > div { height: 44px; } .tblock { top: 3px; bottom: 3px; } .tblock > b, .tprov { font-size: 7.5pt; line-height: 18px; } .tdel { height: 20px; font-size: 7pt; line-height: 18px; padding-left: 3px; }
   .grov td { min-width: 0; } .grov th:first-child { position: static; } .grov .nu > *, .grov .nu th:first-child { background: none; }
   .detalj { break-inside: avoid; font-size: 10pt; padding: 6pt 0; } .detalj dl { grid-template-columns: 120pt 1fr; } .dagkort h3 { break-after: avoid; }
 }

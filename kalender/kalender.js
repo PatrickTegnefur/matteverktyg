@@ -9,6 +9,8 @@
   /* Det detaljerade innehållet hör till målet, inte till datumet. Därför följer det med när lektionen flyttas. */
   const DELAR = [['start', 'Plocka fram i början'], ['genomgang', 'Genomgång'], ['arbete', 'Eleverna arbetar med'], ['material', 'Material och länkar']];
   let flik = 'kalender', visaGrund = false, vecka = null, visa = '', tidigare = false, ak = null, fore = null;
+  const TIDSVY = 'pm-kalender-tidslinje';
+  let tidslinje = MINNE.getItem(TIDSVY) === 'ja';
   let skrivUt = null;                          // { fran, till } medan en PDF eller utskrift görs
 
   /* ---------- Läsa och spara ---------- */
@@ -123,8 +125,43 @@
         return `<td class="kodrad">${[...teman].map(([k, t]) => t === 'prov' ? `<b class="p">${esc(k)}</b>` : esc(k)).join('<br>')}${bort ? `<br><small class="pt-muted">${bort} utgår</small>` : ''}${teman.size && !efter.ensam && efter.efter >= 2 ? `<br><small class="varning">${lekt(efter.efter)} efter</small>` : ''}</td>`;
       }).join('')}<td class="pt-muted">${esc([...new Set(b.map(x => x.namn))].join(', '))}</td></tr>`;
     }
-    return `<div class="rad">${data.grund ? `<div class="pt-pillar" role="group" aria-label="Välj planering"><button class="pt-pill" type="button" data-grund="" aria-pressed="${!visaGrund}">Min planering</button><button class="pt-pill" type="button" data-grund="1" aria-pressed="${visaGrund}">Gemensam grund</button></div>` : ''}<button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" data-pdf>Spara som PDF</button></div>${pdfRubrik(visaGrund ? 'Gemensam grovplanering' : 'Grovplanering')}
-      <section class="pt-kort"><h2>${visaGrund ? 'Gemensam grund' : 'Alla klasser vecka för vecka'}</h2><p class="pt-muted">${visaGrund ? `Från ${kort(data.grund.skapad).replace('.', '')}. Det du ändrar i din planering syns inte här.` : 'En klass som ligger två lektioner eller mer efter den som har kommit längst i årskursen markeras.'}</p>${d.klasser.length ? `<div class="rulla"><table class="tabell grov"><thead><tr><th scope="col">Vecka</th>${d.klasser.map(k => `<th scope="col"><span class="pt-badge ak${k.ak}">${esc(k.namn)}</span></th>`).join('')}<th scope="col">Lov och annat</th></tr></thead><tbody>${rader}</tbody></table></div>` : '<p>Lägg till klasser under Schema och lov.</p>'}</section>`;
+    return `<div class="rad">${data.grund ? `<div class="pt-pillar" role="group" aria-label="Välj planering"><button class="pt-pill" type="button" data-grund="" aria-pressed="${!visaGrund}">Min planering</button><button class="pt-pill" type="button" data-grund="1" aria-pressed="${visaGrund}">Gemensam grund</button></div>` : ''}<div class="pt-pillar" role="group" aria-label="Välj vy"><button class="pt-pill" type="button" data-tidsvy="" aria-pressed="${!tidslinje}">Lista</button><button class="pt-pill" type="button" data-tidsvy="ja" aria-pressed="${tidslinje}">Tidslinje</button></div><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" data-pdf>Spara som PDF</button></div>${pdfRubrik(visaGrund ? 'Gemensam grovplanering' : 'Grovplanering')}
+      <section class="pt-kort"><h2>${visaGrund ? 'Gemensam grund' : tidslinje ? 'Alla klasser på en tidslinje' : 'Alla klasser vecka för vecka'}</h2><p class="pt-muted">${visaGrund ? `Från ${kort(data.grund.skapad).replace('.', '')}. Det du ändrar i din planering syns inte här.` : tidslinje ? 'Ett block per arbetsområde, med målens nummer under.' : 'En klass som ligger två lektioner eller mer efter den som har kommit längst i årskursen markeras.'}</p>${d.klasser.length ? tidslinje ? ritaTidslinje(d, alla) : `<div class="rulla"><table class="tabell grov"><thead><tr><th scope="col">Vecka</th>${d.klasser.map(k => `<th scope="col"><span class="pt-badge ak${k.ak}">${esc(k.namn)}</span></th>`).join('')}<th scope="col">Lov och annat</th></tr></thead><tbody>${rader}</tbody></table></div>` : '<p>Lägg till klasser under Schema och lov.</p>'}</section>`;
+  }
+
+  /* Samma planering som en tidslinje: en rad per klass, ett block per arbetsområde och en ruta per mål.
+     Allt placeras i procent av tidslinjens skoldagar, fem per vecka. */
+  function ritaTidslinje(d, alla) {
+    const veckor = veckorMellan(skrivUt?.fran || d.fran, skrivUt?.till || d.till), dagar = veckor.length * 5, slut = Flode.plus(veckor.at(-1), 4), dennaV = Flode.mandag(idag());
+    const dag = datum => veckor.indexOf(Flode.mandag(datum)) * 5 + Math.min(Flode.veckodag(datum), 6) - 1;      // lördag och söndag hamnar i slutet av veckan
+    const plats = (a, b) => `left:${a / dagar * 100}%;width:${(b - a) / dagar * 100}%`;
+    const period = (a, b) => a === b ? kort(a) : `${kort(a)} till ${kort(b)}`;
+    const lov = lista => lista.filter(b => b.fran <= slut && b.till >= veckor[0]).map(b => ({ b, a: b.fran < veckor[0] ? 0 : dag(b.fran), z: b.till > slut ? dagar : Math.min(dag(b.till) + 1, dagar) })).filter(x => x.z > x.a);
+    const manader = []; veckor.forEach(v => { const m = Flode.plus(v, 3).slice(0, 7), sist = manader.at(-1); if (sist?.m === m) sist.antal++; else manader.push({ m, antal: 1 }); });
+
+    const rad = r => {
+      const lekt = r.lekt.filter(l => l.datum >= veckor[0] && l.datum <= slut && l.inne && l.inne.typ !== 'tom' && !l.inne.foljer), block = [];
+      lekt.forEach(l => {
+        let b = block.at(-1); if (b?.omr !== l.inne.omr) block.push(b = { omr: l.inne.omr, delar: [] });
+        const sist = b.delar.at(-1); if (sist?.inne.post === l.inne.post) sist.till = l.datum; else b.delar.push({ inne: l.inne, fran: l.datum, till: l.datum });
+      });
+      return block.map(b => {
+        const a = dag(b.delar[0].fran), z = dag(b.delar.at(-1).till) + 1, inom = (x, y) => `left:${(x - a) / (z - a) * 100}%;width:${(y - x) / (z - a) * 100}%`;
+        return `<div class="tblock" style="${plats(a, z)}"><b>${esc(b.omr.namn)}</b>${b.delar.map((x, i) => {
+          const e = x.inne, x1 = dag(x.fran), x2 = b.delar[i + 1] ? Math.max(dag(b.delar[i + 1].fran), x1 + 1) : z;
+          const text = `${r.klass.namn}, ${period(x.fran, x.till)}: ${tema(e)}${e.typ === 'mal' && e.post.text ? `, ${e.post.text}` : ''}`;
+          return `<button class="tdel ${e.typ === 'ledig' ? 'buffert' : e.typ}${x2 - x1 < 2 ? ' smal' : ''}" type="button" style="${inom(x1, x2)}" data-tid="${esc(text)}" title="${esc(text)}" aria-label="${esc(text)}">${e.typ === 'mal' ? esc(e.post.nr) : ''}</button>${e.typ === 'prov' ? `<span class="tprov" style="right:${(z - x2) / (z - a) * 100}%">Prov</span>` : ''}`;
+        }).join('')}</div>`;
+      }).join('');
+    };
+    const gemensamma = lov(d.brott.filter(b => !b.galler)).sort((x, y) => x.a - y.a), nu = veckor.indexOf(dennaV);
+    return `<div class="rulla"><div class="tid" style="--veckor:${veckor.length}">
+      <div class="trad thuvud"><span></span><div>${manader.map(x => `<span style="flex:${x.antal}">${new Date(x.m + '-15T12:00:00').toLocaleDateString('sv-SE', { month: x.antal > 1 ? 'long' : 'short' })}</span>`).join('')}</div></div>
+      <div class="trad tveckor"><span>v.</span><div>${veckor.map(v => `<span class="${v === dennaV && !skrivUt ? 'nu' : ''}">${Flode.vecka(v)}</span>`).join('')}</div></div>
+      ${gemensamma.length ? `<div class="trad tlov"><span>Lov</span><div>${gemensamma.map((x, i) => { const t = `${x.b.namn}, ${period(x.b.fran, x.b.till)}`; const rum = (gemensamma[i + 1]?.a ?? dagar) - x.a;
+        return `<button class="${rum >= 10 ? 'fritt' : ''}" type="button" style="${plats(x.a, x.z)}" data-tid="${esc(t)}" title="${esc(t)}" aria-label="${esc(t)}">${x.z - x.a >= 5 ? esc(x.b.namn) : ''}</button>`; }).join('')}</div></div>` : ''}
+      ${alla.map(r => `<div class="trad ak${r.klass.ak}"><b>${esc(r.klass.namn)}</b><div>${lov(d.brott.filter(b => !b.galler || b.galler === r.klass.id || b.galler === 'ak' + r.klass.ak)).map(x => `<i class="tbrott" style="${plats(x.a, x.z)}"></i>`).join('')}${nu >= 0 && !skrivUt ? `<i class="tnu" style="${plats(nu * 5, nu * 5 + 5)}"></i>` : ''}${rad(r)}</div></div>`).join('')}
+    </div></div><p class="tforklaring"><span class="tdel mal">1</span> mål <span class="tdel buffert"></span> buffert <span class="tdel prov"></span> prov <span class="tdel tbrott"></span> lov och annat</p><p class="pt-ej-utskrift" id="tidinfo" role="status">Klicka på en ruta för att se målet och datumen.</p>`;
   }
 
   const veckorMellan = (a, b) => { const ut = []; for (let v = Flode.mandag(a); v <= b; v = Flode.plus(v, 7)) ut.push(v); return ut; };
@@ -196,6 +233,7 @@
     $('vy').innerHTML = { kalender: ritaKalender, vecka: ritaVecka, klasser: ritaKlasser, omraden: ritaOmraden, schema: ritaSchema }[flik]();
     document.querySelectorAll('.rulla').forEach((x, i) => x.scrollLeft = rull[i] || 0);
     ritaKopia();
+    const nuV = document.querySelector('.tveckor .nu'); if (nuV) nuV.closest('.rulla').scrollLeft = nuV.offsetLeft - nuV.offsetWidth;
     if (fokus >= 0) document.querySelectorAll(F)[fokus]?.focus({ preventScroll: true });
   }
 
@@ -273,6 +311,8 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, oId = b.closest('[data-omr]')?.dataset.omr, kId = b.closest('[data-klass]')?.dataset.klass, pId = b.closest('li')?.dataset.id;
     if (d.lekt) return visaLektion(d.lekt);
     if (d.dag) return visaDag(d.dag);
+    if (d.tidsvy !== undefined) { tidslinje = !!d.tidsvy; MINNE.setItem(TIDSVY, d.tidsvy); return rita(); }
+    if (d.tid) { $('tidinfo').textContent = d.tid; return; }
     if (d.grund !== undefined) { visaGrund = !!d.grund; return rita(); }
     if (d.vsteg) { vecka = Flode.plus(vecka, +d.vsteg); return rita(); }
     if (d.pdf !== undefined) return visaPdf();
