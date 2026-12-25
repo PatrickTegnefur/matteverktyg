@@ -26,6 +26,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Lektionernas innehåll hör till målet (`lektplan`), inte till datumet. Därför följer det med när en lektion flyttas.
 - Allt räknas ut på nytt vid varje ändring. Ett inställt tillfälle går därför alltid att ta tillbaka.
 - Klasserna kan visas som lista eller tidslinje, både för den egna planeringen och den gemensamma grunden. Tidslinjen zoomas mellan läsår, månad och vecka. Korta texter, till exempel läxans nummer, skrivs per årskurs och vecka eller per lektion och följer med i grunden.
+- Planeringen kan exporteras till Excel och läsas in igen (`kalender/planfil.js` och `gemensamt/xlsx.js`). Är något fel i filen läses inget in, annars visas skillnaden först.
 - Allt sparas i webbläsaren (`pm-kalender`). Där finns klassnamn och schema men inga elevnamn.
 - `kalender/filkopia.js` håller en fil uppdaterad som läraren själv väljer, till exempel i skolans OneDrive (Edge och Chrome på dator). Har filen ändrats på ett annat ställe skrivs den inte över utan att läraren väljer det.
 

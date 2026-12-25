@@ -277,6 +277,8 @@
       <button class="pt-knapp" type="button" id="nyklass">Lägg till klass</button>
       <section class="pt-kort"><h2>Gemensam grund</h2><p>Grunden är det ni har gemensamt: läsår, lov, klasser, arbetsområden, provdatum och de korta texterna i tidslinjen. Var och en läser in den och anpassar sedan sin egen planering. Det påverkar inte grunden.</p>
         <p class="pt-muted">${data.grund ? `Du har en grund från ${kort(data.grund.skapad).replace('.', '')}.` : 'Du har ingen gemensam grund än.'}</p><div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="delagrund">Dela min planering som grund</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in en grund</button>${data.grund ? '<button class="pt-knapp pt-knapp--diskret" type="button" id="utga">Börja om från grunden</button>' : ''}</div></section>
+      <section class="pt-kort"><h2>Excel</h2><p>Hela planeringen som en Excel-fil. Skriv till exempel nya mål i den och läs in filen igen. Du får se vad som ändras innan något sparas.</p>
+        <div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="tillexcel">Exportera till Excel</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna="excel">Läs in från Excel</button></div></section>
       <section class="pt-kort"><h2>Säkerhetskopia</h2><p>Kopian innehåller allt, även dina lektionsplaneringar. Planeringen behöver inga elevnamn, så skriv inte in några.</p>
         ${Filkopia.stod ? `<h3>Spara automatiskt</h3>${Filkopia.lage() === 'ingen' ? `<p>Välj en plats i skolans OneDrive, så uppdateras filen varje gång du ändrar något. Då kan du också fortsätta på en annan dator.</p><div class="pt-rad"><button class="pt-knapp" type="button" data-fil="skapa">Skapa en fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-fil="oppna">Använd en fil som redan finns</button></div>` : `<p>${Filkopia.lage() === 'igang' ? 'Sparas automatiskt till' : 'Kopplad till'} <b>${esc(Filkopia.namn())}</b>.</p><button class="pt-knapp pt-knapp--diskret" type="button" data-fil="sluta">Sluta spara automatiskt</button>`}<h3 style="margin-top:24px">Spara själv</h3>` : ''}
         <div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="sparafil">Spara till fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in från fil</button></div>${Filkopia.stod ? '' : '<p class="pt-muted" style="margin-top:12px">I Edge och Chrome på dator kan filen även sparas automatiskt.</p>'}</section></div>`;
@@ -397,10 +399,23 @@
     if (b.id === 'sparafil') return sparaKopia();
     if (b.id === 'delagrund') { gor(() => data.grund = grundAv(JSON.parse(JSON.stringify(data)), idag()), 'Filen med den gemensamma grunden hamnar bland dina hämtade filer. Skicka den till kollegorna.'); return sparaFil(data.grund, 'gemensam-grund'); }
     if (b.id === 'utga') return gor(utgaFranGrund, 'Din planering utgår nu från grunden. Lektionernas innehåll är kvar.');
-    if (d.oppna !== undefined) $('fil').click();
+    if (b.id === 'tillexcel') { laddaNer(Xlsx.skapa(Planfil.tillBlad(data)), 'grovplanering', 'xlsx'); return sag('Excel-filen hamnar bland dina hämtade filer.'); }
+    if (d.oppna !== undefined) { $('fil').accept = d.oppna === 'excel' ? '.xlsx' : '.json,application/json'; $('fil').click(); }
   };
-  function sparaFil(innehall, namn) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(innehall, null, 2)], { type: 'application/json' })); a.download = `${namn}-${idag()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const sparaFil = (innehall, namn) => laddaNer(new Blob([JSON.stringify(innehall, null, 2)], { type: 'application/json' }), namn, 'json');
+  function laddaNer(blob, namn, slut) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${namn}-${idag()}.${slut}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  /* Excel-filen kontrolleras först. Är något fel läses inget in, annars visas skillnaden innan den sparas. */
+  async function lasExcel(fil) {
+    let svar; try { svar = Planfil.franBlad(await Xlsx.las(fil), data, nyttId); } catch (e) { return sag(e.visa ? e.message : 'Excel-filen går inte att läsa. Inget har ändrats.'); }
+    const punkter = l => `<ul class="punkter">${l.slice(0, 12).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${l.length > 12 ? `<p>och ${l.length - 12} till.</p>` : ''}`, stang = '<div class="pt-knapprad"><button class="pt-knapp" value="">Stäng</button></div>';
+    const ny = svar.fel.length ? null : granska(svar.ny);
+    if (!ny) return ruta(`<h2 id="rutrubrik">Filen behöver rättas</h2><p>Inget är ändrat. Rätta det här i Excel, spara och läs in filen igen.</p>${punkter(svar.fel.length ? svar.fel : ['Planeringen i filen går inte att läsa.'])}${stang}`, () => {});
+    if (!svar.andringar.length) return ruta(`<h2 id="rutrubrik">Inget att ändra</h2><p>Filen har samma planering som redan finns här.</p>${svar.varningar.map(t => `<p class="varning">${esc(t)}</p>`).join('')}${stang}`, () => {});
+    ruta(`<h2 id="rutrubrik">Läs in från Excel</h2><p>Det här ändras i din planering:</p>${punkter(svar.andringar)}${svar.varningar.map(t => `<p class="varning">${esc(t)}</p>`).join('')}<div class="pt-knapprad"><button class="pt-knapp" value="ja">Läs in</button><button class="pt-knapp pt-knapp--diskret" value="">Avbryt</button></div>`, () => {
+      ak = null; gor(() => data = ny, ''); const p = problem(raknaAlla()); $('besked').textContent = `Planeringen är inläst från Excel. ${p.length ? p.slice(0, 3).join(' ') : ''}`;
+    });
   }
   /* Ersätter planeringen med grunden. Lektionernas innehåll och anteckningar är lärarens egna och blir kvar. */
   function utgaFranGrund() {
@@ -410,6 +425,7 @@
   }
   $('fil').onchange = async e => {
     const fil = e.target.files[0]; e.target.value = ''; if (!fil) return;
+    if (/\.xls[xmb]?$/i.test(fil.name)) return lasExcel(fil);
     let ny; try { ny = granska(JSON.parse(await fil.text())); } catch { ny = null; }
     if (!ny) return sag('Den filen är inte en grovplanering härifrån. Inget har ändrats.');
     ak = null;
