@@ -135,6 +135,8 @@ textarea.falt { line-height: 1.45; resize: vertical; }
 
 #kopia { padding: 8px 16px; margin-bottom: 16px; background: var(--ak8-soft); border: 1.5px solid var(--ak8); border-radius: var(--radius-sm); }
 
+.ruta label.kryss { display: flex; }
+.refl { margin-bottom: 12px; padding: 4px 0 4px 12px; border-left: 3px solid var(--mark); } .refl p { margin: 0 0 4px; } .refltext { white-space: pre-line; overflow-wrap: anywhere; } .refl .pt-rad { gap: 12px; align-items: center; }
 .punkter { margin: 0 0 16px; padding-left: 20px; } .punkter li { margin-bottom: 4px; }
 
 @media print {
