@@ -22,6 +22,8 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 
 - `kalender/flode.js` lägger ut målen på lektionerna och vet inget om sidan. `kalender.js` ritar och sparar.
 - Arbetsområdena är gemensamma för årskursen. Provdatum, extra lektioner och extra buffert är egna för varje klass.
+- Den gemensamma grunden är en fil med läsår, lov, klasser, arbetsområden och provdatum. En ny grund ändrar aldrig lärarens egen planering, om hen inte väljer det.
+- Lektionernas innehåll hör till målet (`lektplan`), inte till datumet. Därför följer det med när en lektion flyttas.
 - Allt räknas ut på nytt vid varje ändring. Ett inställt tillfälle går därför alltid att ta tillbaka.
 - Allt sparas i webbläsaren (`pm-kalender`). Där finns klassnamn och schema men inga elevnamn.
 

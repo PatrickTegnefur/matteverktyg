@@ -6,7 +6,9 @@
   const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const idag = () => new Date().toLocaleDateString('sv-SE');
   const DAGAR = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag'];
-  let flik = 'kalender', visa = '', tidigare = false, ak = null, fore = null;
+  /* Det detaljerade innehållet hör till målet, inte till datumet. Därför följer det med när lektionen flyttas. */
+  const DELAR = [['start', 'Plocka fram i början'], ['genomgang', 'Genomgång'], ['arbete', 'Eleverna arbetar med'], ['material', 'Material och länkar']];
+  let flik = 'kalender', visaGrund = false, vecka = null, visa = '', tidigare = false, ak = null, fore = null;
 
   /* ---------- Läsa och spara ---------- */
   function las() { try { return granska(JSON.parse(MINNE.getItem(NYCKEL))); } catch { return null; } }
@@ -14,21 +16,28 @@
 
   /* En fil kan vara gammal eller ändrad för hand. Bara det som har rätt form släpps in. */
   function granska(d) {
-    if (d?.typ !== 'matteverktyg-kalender' || ![d.klasser, d.brott, d.omraden].every(Array.isArray)) return null;
+    if (!['matteverktyg-kalender', 'matteverktyg-grund'].includes(d?.typ) || ![d.klasser, d.brott, d.omraden].every(Array.isArray)) return null;
     const t = (v, max = 200) => String(v ?? '').slice(0, max), hel = (v, a, b, annars) => Number.isFinite(+v) && v !== null && v !== '' ? Math.min(b, Math.max(a, Math.round(+v))) : annars;
     const arDatum = v => /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(new Date(v)), arId = v => typeof v === 'string' && /^[\w-]{1,60}$/.test(v), arAk = v => ['7', '8', '9'].includes(v) ? v : '7';
     const par = (o, ok, gor) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([n]) => ok(n.split('|'))).map(([n, v]) => [n, gor(v)]));
     if (!arDatum(d.fran) || !arDatum(d.till) || d.till < d.fran || Flode.plus(d.fran, 400) < d.till) return null;
     const lektion = ([k, datum, s, ...mer]) => arId(k) && arDatum(datum) && arId(s) && !mer.length;
-    return { typ: d.typ, version: 1, exempel: !!d.exempel, fran: d.fran, till: d.till,
+    const ren = { typ: d.typ, version: 1, exempel: !!d.exempel, fran: d.fran, till: d.till,
       klasser: d.klasser.filter(k => arId(k?.id)).map(k => ({ id: k.id, namn: t(k.namn, 12) || 'Klass', ak: arAk(k.ak), halvRaknas: !!k.halvRaknas,
         schema: (Array.isArray(k.schema) ? k.schema : []).filter(s => arId(s?.id)).map(s => ({ id: s.id, dag: hel(s.dag, 1, 5, 1), tid: /^\d\d:\d\d$/.test(s.tid) ? s.tid : '08:00', typ: ['hel', 'h1', 'h2'].includes(s.typ) ? s.typ : 'hel', vecka: ['udda', 'jamn'].includes(s.vecka) ? s.vecka : '' })) })),
       brott: d.brott.filter(b => arId(b?.id) && arDatum(b.fran) && arDatum(b.till)).map(b => ({ id: b.id, fran: b.fran, till: b.till < b.fran ? b.fran : b.till, namn: t(b.namn, 40) || 'Skolfritt', galler: arId(b.galler) ? b.galler : '' })),
       installda: par(d.installda, lektion, v => t(v, 60)), noter: par(d.noter, lektion, v => t(v, 400)),
       omraden: d.omraden.filter(o => arId(o?.id)).map(o => ({ id: o.id, ak: arAk(o.ak), kod: t(o.kod, 5) || 'NY', namn: t(o.namn, 60) || 'Område',
         poster: (Array.isArray(o.poster) ? o.poster : []).filter(p => arId(p?.id) && ['mal', 'buffert', 'prov'].includes(p.typ)).map(p => ({ id: p.id, typ: p.typ, nr: t(p.nr, 6), text: t(p.text), antal: hel(p.antal, 0, 20, 1) })) })),
+      lektplan: Object.fromEntries(Object.entries(d.lektplan && typeof d.lektplan === 'object' ? d.lektplan : {}).filter(([n]) => /^[\w-]{1,60}\|(\d{1,2}|h)$/.test(n)).map(([n, v]) => [n, Object.fromEntries(DELAR.filter(([f]) => v?.[f]).map(([f]) => [f, t(v[f], 2000)]))])),
+      mina: (Array.isArray(d.mina) ? d.mina : []).filter(arId), skapad: arDatum(d.skapad) ? d.skapad : '', grund: d.grund?.typ === 'matteverktyg-grund' ? granska(d.grund) : null,
       avvik: par(d.avvik, ([k, p, ...mer]) => arId(k) && arId(p) && !mer.length, v => ({ ...(Number.isFinite(v?.antal) ? { antal: hel(v.antal, 0, 20, 1) } : {}), ...(v?.fore ? { fore: hel(v.fore, 0, 20, 0) } : {}), ...(arDatum(v?.datum) ? { datum: v.datum } : {}) })) };
+    return d.typ === 'matteverktyg-grund' ? grundAv(ren, ren.skapad) : ren;
   }
+
+  /* Den gemensamma grunden: läsår, lov, klasser, arbetsområden och provdatum. Inget av det som är lärarens eget. */
+  const grundAv = (d, skapad) => ({ typ: 'matteverktyg-grund', version: 1, skapad, fran: d.fran, till: d.till, klasser: d.klasser, brott: d.brott, omraden: d.omraden, installda: {},
+    avvik: Object.fromEntries(Object.entries(d.avvik).filter(([, a]) => a.datum).map(([n, a]) => [n, { datum: a.datum }])) });
 
   const sparat = MINNE.getItem(NYCKEL);
   let data = las();
@@ -51,7 +60,11 @@
   const lekt = n => n === 1 ? '1 lektion' : `${n} lektioner`;
   const etik = (t, inne) => `<label><span class="pt-etikett">${t}</span>${inne}</label>`;
   const AK = [['7', 'Åk 7'], ['8', 'Åk 8'], ['9', 'Åk 9']];
-  const raknaAlla = () => data.klasser.map(k => Flode.lagg(data, k));
+  const raknaAlla = (d = data) => d.klasser.map(k => Flode.lagg(d, k));
+  const mina = () => { const m = data.klasser.filter(k => data.mina.includes(k.id)); return m.length ? m : data.klasser; };      // ingen markerad = alla
+  const planNyckel = l => !l.inne?.post || l.inne.post.id.startsWith('fore-') ? '' : `${l.inne.post.id}|${l.inne.foljer ? 'h' : l.inne.del || 1}`;
+  const lektplan = l => data.lektplan[planNyckel(l)];
+  const lankar = s => esc(s).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`).replace(/\n/g, '<br>');
   function avvik(klassId, postId, nytt) {      // spara det som är eget för en klass, och ta bort det som är som vanligt
     const n = `${klassId}|${postId}`, a = { ...data.avvik[n], ...nytt }; Object.keys(a).forEach(f => { if (a[f] === undefined || a[f] === '' || (f === 'fore' && !a[f])) delete a[f]; });
     if (Object.keys(a).length) data.avvik[n] = a; else delete data.avvik[n];
@@ -66,8 +79,8 @@
 
   /* ---------- Kalendern ---------- */
   function ritaKalender() {
-    const alla = raknaAlla(), nu = idag(), dennaV = Flode.mandag(nu), per = new Map();
-    if (visa && !klass(visa)) visa = '';
+    const mitt = mina(), alla = raknaAlla().filter(r => mitt.includes(r.klass)), nu = idag(), dennaV = Flode.mandag(nu), per = new Map();
+    if (visa && !mitt.some(k => k.id === visa)) visa = '';
     alla.filter(r => !visa || r.klass.id === visa).forEach(r => r.lekt.forEach(l => { per.has(l.datum) ? per.get(l.datum).push([r, l]) : per.set(l.datum, [[r, l]]); }));
     const start = Flode.mandag(data.fran), harTidigare = start < dennaV && dennaV <= data.till, fas = Flode.fas(data, alla, nu < data.fran ? data.fran : nu), fel = problem(alla);
     let rutor = '<div class="huv v">v.</div>' + DAGAR.map(d => `<div class="huv">${d.slice(0, 3)}</div>`).join('');
@@ -81,30 +94,49 @@
       }
     }
     return `${data.exempel ? '<div class="pt-ruta pt-ruta--tips" style="margin-bottom:16px"><div class="pt-ruta__rubrik">Exempel</div>Klassernas tider är påhittade. Börja med att skriva in dina egna under Schema och lov.</div>' : ''}
-      <div class="rad"><div class="pt-pillar" role="group" aria-label="Visa klass"><button class="pt-pill" type="button" data-visa="" aria-pressed="${!visa}">Alla</button>${data.klasser.map(k => `<button class="pt-pill" type="button" data-visa="${esc(k.id)}" aria-pressed="${visa === k.id}" style="--farg:var(--ak${k.ak})"><span class="pt-prick"></span>${esc(k.namn)}</button>`).join('')}</div>
+      <div class="rad"><div class="pt-pillar" role="group" aria-label="Visa klass"><button class="pt-pill" type="button" data-visa="" aria-pressed="${!visa}">${mitt.length < data.klasser.length ? 'Mina' : 'Alla'}</button>${mitt.map(k => `<button class="pt-pill" type="button" data-visa="${esc(k.id)}" aria-pressed="${visa === k.id}" style="--farg:var(--ak${k.ak})"><span class="pt-prick"></span>${esc(k.namn)}</button>`).join('')}</div>
       ${harTidigare ? `<button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" id="tidigare">${tidigare ? 'Dölj' : 'Visa'} tidigare veckor</button>` : ''}</div>
-      ${nu >= data.fran ? `<p class="fas">${data.klasser.map(k => { const f = fas.get(k.id); return `<span><b>${esc(k.namn)}</b>${esc(f.nu || 'inte börjat')}${f.ensam ? '' : f.efter ? `, ${lekt(f.efter)} efter` : ', längst fram'}</span>`; }).join('')}</p>` : ''}
+      ${nu >= data.fran ? `<p class="fas">${mitt.map(k => { const f = fas.get(k.id); return `<span><b>${esc(k.namn)}</b>${esc(f.nu || 'inte börjat')}${f.ensam ? '' : f.efter ? `, ${lekt(f.efter)} efter` : ', längst fram'}</span>`; }).join('')}</p>` : ''}
       ${fel.map(f => `<p class="varning">${esc(f)}</p>`).join('')}<div class="kal">${rutor}</div>`;
   }
   const gallerNamn = g => g.startsWith('ak') && AK.some(([a]) => g === 'ak' + a) ? 'Åk ' + g.slice(2) : klass(g)?.namn || 'borttagen klass';
   function lektion(r, l) {
     const e = l.inne, namn = r.klass.namn, halv = l.typ === 'hel' ? '' : l.typ === 'h1' ? 'gr 1' : 'gr 2', k = Flode.kod(e);
     const typ = l.bort ? 'bort' : e.foljer ? 'halv' : e.typ, text = l.bort ? `${namn} utgår` : k ? `${namn}-${k}` : namn;
-    return `<button class="lek ${typ} ak${r.klass.ak}" type="button" data-lekt="${esc(l.nyckel)}" title="${esc(l.bort || e.post?.text || '')}"><span class="${data.noter[l.nyckel] ? 'not' : ''}">${esc(text)}</span><small>${halv || l.tid}</small></button>`;
+    return `<button class="lek ${typ} ak${r.klass.ak}" type="button" data-lekt="${esc(l.nyckel)}" title="${esc(l.bort || e.post?.text || '')}"><span class="${data.noter[l.nyckel] || lektplan(l) ? 'not' : ''}">${esc(text)}</span><small>${halv || l.tid}</small></button>`;
   }
 
   /* ---------- Klasserna sida vid sida, som en grovplanering ---------- */
+  const tema = e => e.typ === 'mal' ? `${e.omr.namn} ${e.post.nr}` : e.typ === 'prov' ? e.post.text || `Prov ${e.omr.namn}` : `${e.omr.namn} buffert`;
   function ritaKlasser() {
-    const alla = raknaAlla(), dennaV = Flode.mandag(idag()); let rader = '';
-    for (let v = Flode.mandag(data.fran); v <= data.till; v = Flode.plus(v, 7)) {
-      const fre = Flode.plus(v, 4), b = data.brott.filter(x => x.fran <= fre && x.till >= v && !x.galler), fas = Flode.fas(data, alla, fre);
+    if (!data.grund) visaGrund = false;
+    const d = visaGrund ? data.grund : data, alla = raknaAlla(d), dennaV = Flode.mandag(idag()); let rader = '';
+    for (let v = Flode.mandag(d.fran); v <= d.till; v = Flode.plus(v, 7)) {
+      const fre = Flode.plus(v, 4), b = d.brott.filter(x => x.fran <= fre && x.till >= v && !x.galler), fas = Flode.fas(d, alla, fre);
       rader += `<tr class="${v === dennaV ? 'nu' : ''}"><th scope="row">v. ${Flode.vecka(v)}<br><small class="pt-muted">${kort(v)}</small></th>${alla.map(r => {
-        const koder = new Map(); r.lekt.filter(l => l.datum >= v && l.datum <= fre && l.inne && !l.inne.foljer).forEach(l => { const e = l.inne, k = Flode.kod(e); if (k) koder.set(k, e.typ); });
-        const bort = r.lekt.filter(l => l.datum >= v && l.datum <= fre && l.bort && l.typ === 'hel').length, efter = fas.get(r.klass.id);
-        return `<td class="kodrad">${[...koder].map(([k, t]) => t === 'prov' ? `<b class="p">${esc(k)}</b>` : esc(k)).join('<br>')}${bort ? `<br><small class="pt-muted">${bort} utgår</small>` : ''}${koder.size && !efter.ensam && efter.efter >= 2 ? `<br><small class="varning">${lekt(efter.efter)} efter</small>` : ''}</td>`;
+        const teman = new Map(), iV = r.lekt.filter(l => l.datum >= v && l.datum <= fre); iV.filter(l => l.inne && !l.inne.foljer && l.inne.typ !== 'tom').forEach(l => teman.set(tema(l.inne), l.inne.typ));
+        const bort = iV.filter(l => l.bort && l.typ === 'hel').length, efter = fas.get(r.klass.id);
+        return `<td class="kodrad">${[...teman].map(([k, t]) => t === 'prov' ? `<b class="p">${esc(k)}</b>` : esc(k)).join('<br>')}${bort ? `<br><small class="pt-muted">${bort} utgår</small>` : ''}${teman.size && !efter.ensam && efter.efter >= 2 ? `<br><small class="varning">${lekt(efter.efter)} efter</small>` : ''}</td>`;
       }).join('')}<td class="pt-muted">${esc([...new Set(b.map(x => x.namn))].join(', '))}</td></tr>`;
     }
-    return `<section class="pt-kort"><h2>Alla klasser vecka för vecka</h2><p class="pt-muted">En klass som ligger två lektioner eller mer efter den som har kommit längst i årskursen markeras.</p>${data.klasser.length ? `<div class="rulla"><table class="tabell grov"><thead><tr><th scope="col">Vecka</th>${data.klasser.map(k => `<th scope="col"><span class="pt-badge ak${k.ak}">${esc(k.namn)}</span></th>`).join('')}<th scope="col">Lov och annat</th></tr></thead><tbody>${rader}</tbody></table></div>` : '<p>Lägg till klasser under Schema och lov.</p>'}</section>`;
+    return `${data.grund ? `<div class="rad"><div class="pt-pillar" role="group" aria-label="Välj planering"><button class="pt-pill" type="button" data-grund="" aria-pressed="${!visaGrund}">Min planering</button><button class="pt-pill" type="button" data-grund="1" aria-pressed="${visaGrund}">Gemensam grund</button></div></div>` : ''}
+      <section class="pt-kort"><h2>${visaGrund ? 'Gemensam grund' : 'Alla klasser vecka för vecka'}</h2><p class="pt-muted">${visaGrund ? `Från ${kort(data.grund.skapad).replace('.', '')}. Det du ändrar i din planering syns inte här.` : 'En klass som ligger två lektioner eller mer efter den som har kommit längst i årskursen markeras.'}</p>${d.klasser.length ? `<div class="rulla"><table class="tabell grov"><thead><tr><th scope="col">Vecka</th>${d.klasser.map(k => `<th scope="col"><span class="pt-badge ak${k.ak}">${esc(k.namn)}</span></th>`).join('')}<th scope="col">Lov och annat</th></tr></thead><tbody>${rader}</tbody></table></div>` : '<p>Lägg till klasser under Schema och lov.</p>'}</section>`;
+  }
+
+  /* ---------- Min vecka: lektionerna i detalj ---------- */
+  function ritaVecka() {
+    const forsta = Flode.mandag(data.fran), sista = Flode.mandag(data.till), denna = Flode.mandag(idag());
+    vecka ??= denna; vecka = vecka < forsta ? forsta : vecka > sista ? sista : vecka;
+    const alla = mina().map(k => Flode.lagg(data, k)), dagar = [0, 1, 2, 3, 4].map(i => Flode.plus(vecka, i));
+    return `<div class="rad"><button class="pt-ikonknapp" type="button" data-vsteg="-7" aria-label="Föregående vecka" ${vecka > forsta ? '' : 'disabled'}>◀</button><h2 class="vrub">Vecka ${Flode.vecka(vecka)}</h2><button class="pt-ikonknapp" type="button" data-vsteg="7" aria-label="Nästa vecka" ${vecka < sista ? '' : 'disabled'}>▶</button><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" id="skriv">Skriv ut</button></div>
+      <div class="pt-stapel">${dagar.map(dag => {
+        const l = alla.flatMap(r => r.lekt.filter(x => x.datum === dag).map(x => [r, x])).sort((a, b) => a[1].tid.localeCompare(b[1].tid)); if (!l.length) return '';
+        return `<section class="pt-kort dagkort"><h3>${lang(dag)}</h3>${l.map(([r, x]) => {
+          const p = lektplan(x), e = x.inne, k = Flode.kod(e);
+          return `<div class="detalj"><div class="detaljhuvud"><span>${x.tid}</span><b>${esc(r.klass.namn)}${x.typ === 'hel' ? '' : ` grupp ${x.typ[1]}`}</b><span>${x.bort ? `Utgår: ${esc(x.bort)}` : k ? esc(`${tema(e)}${e.post?.text && e.typ === 'mal' ? ': ' + e.post.text : ''}`) : 'Inget utlagt'}</span><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-lekt="${esc(x.nyckel)}" aria-label="Planera ${esc(r.klass.namn)} ${x.tid}">${p ? 'Ändra' : 'Planera'}</button></div>
+            ${!x.bort && p ? `<dl>${DELAR.filter(([f]) => p[f]).map(([f, n]) => `<dt>${n}</dt><dd>${lankar(p[f])}</dd>`).join('')}</dl>` : ''}${data.noter[x.nyckel] ? `<p class="tillf">${lankar(data.noter[x.nyckel])}</p>` : ''}</div>`;
+        }).join('')}</section>`;
+      }).join('') || '<section class="pt-kort"><p>Inga lektioner den här veckan.</p></section>'}</div>`;
   }
 
   /* ---------- Arbetsområden ---------- */
@@ -139,19 +171,21 @@
     return `<div class="pt-stapel"><section class="pt-kort"><h2>Läsåret</h2><div class="falten">${etik('Första dagen', `<input class="falt" type="date" data-ar="fran" value="${data.fran}">`)}${etik('Sista dagen', `<input class="falt" type="date" data-ar="till" value="${data.till}">`)}</div>
       <h3>Lov, studiedagar och annat som bryter schemat</h3>${data.brott.length ? '' : '<p class="pt-muted">Inget inlagt än. Du kan också klicka på ett datum i kalendern.</p>'}${[...data.brott].sort((a, b) => a.fran.localeCompare(b.fran)).map(b => `<div class="brottrad" data-brott="${esc(b.id)}"><input class="falt" data-b="namn" value="${esc(b.namn)}" maxlength="40" aria-label="Namn"><input class="falt" type="date" data-b="fran" value="${b.fran}" aria-label="Från"><input class="falt" type="date" data-b="till" value="${b.till}" aria-label="Till och med"><select class="falt" data-b="galler" aria-label="Gäller">${val(galler, b.galler)}</select><button class="ikon" type="button" data-bortbrott aria-label="Ta bort ${esc(b.namn)}">✕</button></div>`).join('')}
       <button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" id="nyttbrott" style="margin-top:8px">Lägg till</button></section>
-      ${data.klasser.map(k => `<section class="pt-kort" data-klass="${esc(k.id)}"><div class="falten">${etik('Klass', `<input class="falt" data-kf="namn" value="${esc(k.namn)}" maxlength="12">`)}${etik('Årskurs', `<select class="falt" data-kf="ak">${val(AK, k.ak)}</select>`)}</div>
+      ${data.klasser.map(k => `<section class="pt-kort" data-klass="${esc(k.id)}"><div class="falten">${etik('Klass', `<input class="falt" data-kf="namn" value="${esc(k.namn)}" maxlength="12">`)}${etik('Årskurs', `<select class="falt" data-kf="ak">${val(AK, k.ak)}</select>`)}<label class="kryss" style="align-self:end"><input type="checkbox" data-min ${data.mina.includes(k.id) ? 'checked' : ''}> Min klass</label></div>
         <h3>Lektioner i veckan</h3><ul class="tider">${[...k.schema].sort((a, b) => a.dag - b.dag || a.tid.localeCompare(b.tid)).map(s => `<li data-tid="${esc(s.id)}"><select class="falt" data-s="dag" aria-label="Dag">${val(DAGAR.map((d, i) => [i + 1, d]), s.dag)}</select><input class="falt" type="time" data-s="tid" value="${s.tid}" aria-label="Tid"><select class="falt" data-s="typ" aria-label="Typ">${val([['hel', 'Helklass'], ['h1', 'Halvklass, grupp 1'], ['h2', 'Halvklass, grupp 2']], s.typ)}</select><select class="falt" data-s="vecka" aria-label="Veckor">${val([['', 'Varje vecka'], ['udda', 'Udda veckor'], ['jamn', 'Jämna veckor']], s.vecka)}</select><button class="ikon" type="button" data-borttid aria-label="Ta bort lektionen">✕</button></li>`).join('')}</ul>
         <button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" data-nytid>Lägg till lektion</button>
         ${k.schema.some(s => s.typ !== 'hel') ? `<label class="kryss"><input type="checkbox" data-kf="halvRaknas" ${k.halvRaknas ? 'checked' : ''}> Räkna halvklasserna som en egen lektion i planeringen</label><p class="pt-muted">Annars följer de målet från senaste helklasslektionen.</p>` : ''}
         <button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-bortklass style="margin-top:16px">Ta bort klassen</button></section>`).join('')}
       <button class="pt-knapp" type="button" id="nyklass">Lägg till klass</button>
-      <section class="pt-kort"><h2>Spara som fil</h2><p>Planeringen finns bara i den här webbläsaren. Filen innehåller klassernas namn och tider men inga elevnamn.</p><div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="sparafil">Spara till fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="oppnafil">Läs in från fil</button></div></section></div>`;
+      <section class="pt-kort"><h2>Gemensam grund</h2><p>Grunden är det ni har gemensamt: läsår, lov, klasser, arbetsområden och provdatum. Var och en läser in den och anpassar sedan sin egen planering. Det påverkar inte grunden.</p>
+        <p class="pt-muted">${data.grund ? `Du har en grund från ${kort(data.grund.skapad).replace('.', '')}.` : 'Du har ingen gemensam grund än.'}</p><div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="delagrund">Dela min planering som grund</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in en grund</button>${data.grund ? '<button class="pt-knapp pt-knapp--diskret" type="button" id="utga">Börja om från grunden</button>' : ''}</div></section>
+      <section class="pt-kort"><h2>Säkerhetskopia</h2><p>Planeringen finns bara i den här webbläsaren. Kopian innehåller allt, även dina lektionsplaneringar. Skriv aldrig elevnamn i dem.</p><div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="sparafil">Spara till fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in från fil</button></div></section></div>`;
   }
 
   function rita() {
     const F = '#vy input,#vy select,#vy button', fokus = [...document.querySelectorAll(F)].indexOf(document.activeElement), rull = [...document.querySelectorAll('.rulla')].map(x => x.scrollLeft);
     document.querySelectorAll('[data-flik]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flik === flik));
-    $('vy').innerHTML = { kalender: ritaKalender, klasser: ritaKlasser, omraden: ritaOmraden, schema: ritaSchema }[flik]();
+    $('vy').innerHTML = { kalender: ritaKalender, vecka: ritaVecka, klasser: ritaKlasser, omraden: ritaOmraden, schema: ritaSchema }[flik]();
     document.querySelectorAll('.rulla').forEach((x, i) => x.scrollLeft = rull[i] || 0);
     if (fokus >= 0) document.querySelectorAll(F)[fokus]?.focus({ preventScroll: true });
   }
@@ -162,14 +196,15 @@
   }
   function visaLektion(nyckel) {
     const [klassId, datum] = nyckel.split('|'), k = klass(klassId), l = Flode.lagg(data, k).lekt.find(x => x.nyckel === nyckel); if (!l) return;
-    const e = l.inne, kod = Flode.kod(e), post = e?.post, a = data.avvik[`${klassId}|${post?.id}`] || {}, egen = !l.bort && !e.foljer, mal = egen && e.typ === 'mal', prov = egen && e.typ === 'prov';
+    const e = l.inne, kod = Flode.kod(e), post = e?.post, pn = l.bort ? '' : planNyckel(l), plan = data.lektplan[pn] || {}, fler = pn && mina().length > 1, a = data.avvik[`${klassId}|${post?.id}`] || {}, egen = !l.bort && !e.foljer, mal = egen && e.typ === 'mal', prov = egen && e.typ === 'prov';
     const om = l.bort ? `Utgår: ${esc(l.bort)}` : e.foljer ? `Halvklass. Samma mål som i helklass: ${esc(kod)} ${esc(post.text)}` : e.typ === 'ledig' ? 'Ledig lektion före provet. Vill du ha den tidigare klickar du på ett mål och lägger buffert före det.' : e.typ === 'tom' ? 'Inget är utlagt här.' : e.typ === 'buffert' ? 'Buffert eller repetition.' : `${esc(post.text)}${e.av > 1 ? `, lektion ${e.del} av ${e.av}` : ''}`;
     ruta(`<h2 id="rutrubrik">${esc(k.namn)}${kod ? '-' + esc(kod) : ''}</h2><p class="pt-muted">${lang(datum)} ${l.tid}</p><p>${om}</p>
-      ${mal ? etik(`Lektioner på ${esc(kod)} i ${esc(k.namn)}`, `<input class="falt" id="r-antal" type="number" min="0" max="20" inputmode="numeric" value="${a.antal ?? post.antal}">`) + etik(`Extra buffert före ${esc(kod)} i ${esc(k.namn)}`, `<input class="falt" id="r-fore" type="number" min="0" max="20" inputmode="numeric" value="${a.fore || 0}">`) : ''}
       ${prov ? etik('Provets datum', `<input class="falt" id="r-datum" type="date" min="${data.fran}" max="${data.till}" value="${esc(a.datum || '')}">`) : ''}
-      ${etik('Anteckning', `<input class="falt" id="r-not" maxlength="400" value="${esc(data.noter[nyckel])}">`)}
+      ${pn ? `<h3>${e.foljer ? 'Halvklassens innehåll' : 'Lektionens innehåll'}</h3><p class="pt-muted">Följer med ${esc(kod)} om lektionen flyttas${fler ? ' och är samma för alla dina klasser i årskursen' : ''}.</p>${DELAR.map(([f, n]) => etik(n, `<textarea class="falt" id="p-${f}" rows="2" maxlength="2000">${esc(plan[f])}</textarea>`)).join('')}` : ''}
+      ${etik(`Bara för ${esc(k.namn)} den här dagen`, `<input class="falt" id="r-not" maxlength="400" value="${esc(data.noter[nyckel])}">`)}
+      ${mal ? `<h3>Plats i planeringen</h3><div class="falten">` + etik(`Lektioner på ${esc(kod)} i ${esc(k.namn)}`, `<input class="falt" id="r-antal" type="number" min="0" max="20" inputmode="numeric" value="${a.antal ?? post.antal}">`) + etik(`Extra buffert före ${esc(kod)} i ${esc(k.namn)}`, `<input class="falt" id="r-fore" type="number" min="0" max="20" inputmode="numeric" value="${a.fore || 0}">`) + '</div>' : ''}
       <div class="pt-knapprad"><button class="pt-knapp" value="spara">Spara</button><button class="pt-knapp pt-knapp--sekundar" value="byt">${l.bort ? 'Lektionen blir av' : 'Ställ in lektionen'}</button><button class="pt-knapp pt-knapp--diskret" value="">Avbryt</button></div>`, svar => {
-      const not = $('r-not').value.trim(), sparaNot = () => { if (not) data.noter[nyckel] = not; else delete data.noter[nyckel]; };
+      const not = $('r-not').value.trim(), sparaNot = () => { if (not) data.noter[nyckel] = not; else delete data.noter[nyckel]; if (pn) { const ny = Object.fromEntries(DELAR.map(([f]) => [f, $('p-' + f).value.trim()]).filter(([, v]) => v)); if (Object.keys(ny).length) data.lektplan[pn] = ny; else delete data.lektplan[pn]; } };
       if (svar === 'byt') {
         const pa = l.bort; gor(() => { sparaNot(); if (pa) delete data.installda[nyckel]; else data.installda[nyckel] = ''; }, '');
         const s = Flode.lagg(data, k), fel = problem([s]);
@@ -198,6 +233,9 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset, oId = b.closest('[data-omr]')?.dataset.omr, kId = b.closest('[data-klass]')?.dataset.klass, pId = b.closest('li')?.dataset.id;
     if (d.lekt) return visaLektion(d.lekt);
     if (d.dag) return visaDag(d.dag);
+    if (d.grund !== undefined) { visaGrund = !!d.grund; return rita(); }
+    if (d.vsteg) { vecka = Flode.plus(vecka, +d.vsteg); return rita(); }
+    if (b.id === 'skriv') return window.print();
     if (d.visa !== undefined) { visa = d.visa; return rita(); }
     if (b.id === 'tidigare') { tidigare = !tidigare; return rita(); }
     if (d.ak) { ak = d.ak; return rita(); }
@@ -208,23 +246,38 @@
       p.splice(prov, 0, { id: nyttId(), typ: d.nypost, nr, text: d.nypost === 'prov' ? 'Prov' : '', antal: 1 });
     }, 'Raden är tillagd.');
     if (d.flytta) return gor(() => { const p = omrade(oId).poster; flyttaI(p, p.findIndex(x => x.id === pId), +d.flytta); }, 'Ordningen är ändrad.');
-    if (d.bortpost !== undefined) return gor(() => { const o = omrade(oId); o.poster = o.poster.filter(x => x.id !== pId); stada((f, n) => f !== 'avvik' || n[1] !== pId); }, 'Raden är borttagen.');
+    if (d.bortpost !== undefined) return gor(() => { const o = omrade(oId); o.poster = o.poster.filter(x => x.id !== pId); stada((f, n) => f !== 'avvik' || n[1] !== pId); Object.keys(data.lektplan).forEach(n => { if (n.split('|')[0] === pId) delete data.lektplan[n]; }); }, 'Raden är borttagen.');
     if (d.omrflytt) return gor(() => { const o = omrade(oId), lista = data.omraden.filter(x => x.ak === o.ak), annan = lista[lista.indexOf(o) + +d.omrflytt], i = data.omraden.indexOf(o), j = data.omraden.indexOf(annan); [data.omraden[i], data.omraden[j]] = [annan, o]; }, 'Områdena har bytt plats.');
-    if (d.bortomr !== undefined) { const o = omrade(oId), id = new Set(o.poster.map(p => p.id)); return gor(() => { data.omraden = data.omraden.filter(x => x.id !== oId); stada((f, n) => f !== 'avvik' || !id.has(n[1])); }, `${o.namn} är borttaget.`); }
+    if (d.bortomr !== undefined) { const o = omrade(oId), id = new Set(o.poster.map(p => p.id)); return gor(() => { data.omraden = data.omraden.filter(x => x.id !== oId); stada((f, n) => f !== 'avvik' || !id.has(n[1])); Object.keys(data.lektplan).forEach(n => { if (id.has(n.split('|')[0])) delete data.lektplan[n]; }); }, `${o.namn} är borttaget.`); }
     if (b.id === 'nyttbrott') return visaDag(idag() > data.fran && idag() <= data.till ? idag() : data.fran);
     if (d.bortbrott !== undefined) { const id = b.closest('[data-brott]').dataset.brott; return gor(() => data.brott = data.brott.filter(x => x.id !== id), 'Borttaget och omräknat.'); }
     if (b.id === 'nyklass') return gor(() => data.klasser.push({ id: nyttId(), namn: 'Ny', ak: data.klasser.at(-1)?.ak || '8', halvRaknas: false, schema: [{ id: nyttId(), dag: 1, tid: '08:00', typ: 'hel', vecka: '' }] }), 'Ny klass tillagd. Skriv namn och lektionstider.');
     if (d.nytid !== undefined) return gor(() => klass(kId).schema.push({ id: nyttId(), dag: 1, tid: '08:00', typ: 'hel', vecka: '' }), 'Lektion tillagd.');
     if (d.borttid !== undefined) { const id = b.closest('li').dataset.tid; return gor(() => { const k = klass(kId); k.schema = k.schema.filter(s => s.id !== id); stada((f, n) => f === 'avvik' || n[0] !== kId || n[2] !== id); }, 'Lektionen är borttagen ur schemat.'); }
     if (d.bortklass !== undefined) { const namn = klass(kId).namn; return gor(() => { data.klasser = data.klasser.filter(k => k.id !== kId); data.brott = data.brott.filter(x => x.galler !== kId); stada((f, n) => n[0] !== kId); }, `${namn} är borttagen.`); }
-    if (b.id === 'sparafil') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = `grovplanering-${idag()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); return sag('Filen hamnar bland dina hämtade filer.'); }
-    if (b.id === 'oppnafil') $('fil').click();
+    if (b.id === 'sparafil') { sparaFil(data, 'grovplanering'); return sag('Filen hamnar bland dina hämtade filer.'); }
+    if (b.id === 'delagrund') { gor(() => data.grund = grundAv(JSON.parse(JSON.stringify(data)), idag()), 'Filen med den gemensamma grunden hamnar bland dina hämtade filer. Skicka den till kollegorna.'); return sparaFil(data.grund, 'gemensam-grund'); }
+    if (b.id === 'utga') return gor(utgaFranGrund, 'Din planering utgår nu från grunden. Lektionernas innehåll är kvar.');
+    if (d.oppna !== undefined) $('fil').click();
   };
+  function sparaFil(innehall, namn) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(innehall, null, 2)], { type: 'application/json' })); a.download = `${namn}-${idag()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  /* Ersätter planeringen med grunden. Lektionernas innehåll och anteckningar är lärarens egna och blir kvar. */
+  function utgaFranGrund() {
+    const g = JSON.parse(JSON.stringify(data.grund)); ['fran', 'till', 'klasser', 'brott', 'omraden', 'avvik', 'installda'].forEach(f => data[f] = g[f]);
+    data.mina = data.mina.filter(id => klass(id));
+  }
   $('fil').onchange = async e => {
     const fil = e.target.files[0]; e.target.value = ''; if (!fil) return;
     let ny; try { ny = granska(JSON.parse(await fil.text())); } catch { ny = null; }
     if (!ny) return sag('Den filen är inte en grovplanering härifrån. Inget har ändrats.');
-    ak = null; gor(() => data = ny, `Inläst: ${ny.klasser.map(k => k.namn).join(', ')}. Det som fanns här innan är ersatt.`);
+    ak = null;
+    if (ny.typ === 'matteverktyg-grund') {     // egen planering skrivs aldrig över av en ny grund
+      const forsta = data.exempel; ny.skapad ||= idag();
+      return gor(() => { data.grund = ny; if (forsta) { data.lektplan = {}; data.noter = {}; utgaFranGrund(); } }, forsta ? 'Grunden är inläst. Kryssa i vilka klasser som är dina.' : 'Den nya grunden är inläst och syns under Klasserna. Din egen planering är oförändrad.');
+    }
+    gor(() => data = ny, `Inläst: ${ny.klasser.map(k => k.namn).join(', ')}. Det som fanns här innan är ersatt.`);
   };
 
   $('vy').onchange = e => {
@@ -242,6 +295,7 @@
       return v && fran <= till && Flode.plus(fran, 400) >= till ? gor(() => data[d.ar] = v, 'Läsåret är ändrat.') : nej('Sista dagen måste komma efter den första, och perioden kan vara högst 400 dagar.');
     }
     if (d.b) { const id = f.closest('[data-brott]').dataset.brott; if (!v && d.b !== 'galler') return nej('Fältet kan inte vara tomt.'); return gor(() => { const b = data.brott.find(x => x.id === id); b[d.b] = v; if (b.till < b.fran) b[d.b === 'fran' ? 'till' : 'fran'] = v; }, 'Sparat och omräknat.'); }
+    if (d.min !== undefined) return gor(() => { data.mina = data.mina.filter(x => x !== kId); if (f.checked) data.mina.push(kId); }, 'Sparat. Kalendern visar dina klasser.');
     if (d.kf === 'halvRaknas') return gor(() => klass(kId).halvRaknas = f.checked, 'Sparat och omräknat.');
     if (d.kf) return v ? gor(() => klass(kId)[d.kf] = v, 'Klassen är sparad.') : nej('Klassen måste ha ett namn.');
     if (d.s) { const id = f.closest('li').dataset.tid; if (!v && d.s !== 'vecka') return nej('Välj en tid.'); return gor(() => klass(kId).schema.find(s => s.id === id)[d.s] = d.s === 'dag' ? +v : v, 'Schemat är sparat och planeringen är omräknad.'); }
