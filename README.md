@@ -1,2 +1,31 @@
-# matteverktyg
-Verktyg för matematiklärare
+# Matteverktyg
+
+Fristående verktyg för matematiklärare i årskurs 7 till 9.
+
+| Mapp | Innehåll |
+|---|---|
+| `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
+| `gemensamt/` | Kod och stil som alla verktyg använder |
+
+- Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
+- Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
+
+## Planering
+
+- `planering/schema.js` räknar ut återkomsterna och vet inget om sidan. `start.js` är målen och planen som finns första gången. `planering.js` ritar och sparar.
+- Avståndet mellan återkomsterna räknas i skolveckor, så lov räknas inte. Det en ny lektion bygger på plockas fram veckan innan.
+- Veckor som har varit ändras aldrig av beräkningen, och det läraren själv har lagt ut ligger alltid kvar.
+- Allt sparas i webbläsaren (`pm-planering`) och kan sparas som fil.
+
+## När du ändrar en fil
+
+Webbläsare sparar gamla versioner av filerna en stund. Därför slutar länkarna i HTML-filerna på `?v=1`.
+Ändrar du en `.js`- eller `.css`-fil: höj siffran på alla ställen i alla HTML-filer, så hämtas den nya direkt.
+
+## Demoläge
+
+En länk som slutar på `?demo` låter kollegor prova. Demoläget har ett eget minne som töms när fliken stängs och ändrar aldrig det som är sparat.
+
+## Grundprincip: elevuppgifter stannar på datorn
+
+Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara i webbläsaren, och varje sida har en spärr (Content-Security-Policy) som stoppar försök att skicka uppgifter. Nya sidor ska ha samma rad.

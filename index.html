@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matteverktyg</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <style>
+    .verktyg { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+    .verktyg a { color: inherit; text-decoration: none; }
+    .verktyg a:hover h2 { text-decoration: underline; }
+  </style>
+</head>
+<body class="pt">
+  <div class="pt-bubblor" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="./">
+      <img class="bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Till alla matteverktyg">
+      <img class="bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Till alla matteverktyg">
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Matteverktyg</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="verktyg">
+      <a class="pt-kort" href="planering/"><h2>Planering</h2><p>Lägg ut lärandemålen över läsåret och få förslag på när de ska plockas fram igen.</p></a>
+    </div>
+    <p id="demo" style="margin-top:24px"><a class="pt-knapp pt-knapp--sekundar" href="?demo">Prova utan att spara</a></p>
+    <p class="pt-muted" style="margin-top:24px">Det du gör sparas bara i den här webbläsaren.</p>
+  </main>
+
+  <footer class="pt-sidfot">
+    <img src="https://patricktegnefur.github.io/brand/logos/pt-logo-bla.png" alt=""> Skapad av Patrick Tegnefur
+  </footer>
+<script src="gemensamt/demo.js?v=1"></script>
+<script>document.getElementById('demo').hidden = Demo.pa;</script>
+</body>
+</html>
