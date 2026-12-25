@@ -91,10 +91,10 @@ const Flode = (() => {
       i = j + 1;
     }
 
-    /* Vad varje lektion innehåller. En halvklass som inte räknas följer det senaste målet. */
+    /* Vad varje lektion innehåller. En halvklass som inte räknas följer det senaste målet, men inte efter ett prov eller när inget är planerat. */
     const innehall = new Map(); let senast = null;
     plats.forEach(p => p.lekt.forEach(l => innehall.set(l.nyckel, pa.get(p) || { typ: 'tom' })));
-    lekt.forEach(l => { const e = innehall.get(l.nyckel); if (e?.typ === 'mal') senast = e; else if (!e && !l.bort) innehall.set(l.nyckel, senast ? { ...senast, foljer: true } : { typ: 'tom' }); });
+    lekt.forEach(l => { const e = innehall.get(l.nyckel); if (e?.typ === 'mal') senast = e; else if (e && ['tom', 'prov'].includes(e.typ)) senast = null; else if (!e && !l.bort) innehall.set(l.nyckel, senast ? { ...senast, foljer: true } : { typ: 'tom' }); });
     return { klass, lekt: lekt.map(l => ({ ...l, inne: l.bort ? null : innehall.get(l.nyckel) })), summa };
   }
 

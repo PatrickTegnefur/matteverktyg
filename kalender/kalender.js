@@ -9,6 +9,7 @@
   /* Det detaljerade innehållet hör till målet, inte till datumet. Därför följer det med när lektionen flyttas. */
   const DELAR = [['start', 'Plocka fram i början'], ['genomgang', 'Genomgång'], ['arbete', 'Eleverna arbetar med'], ['material', 'Material och länkar']];
   let flik = 'kalender', visaGrund = false, vecka = null, visa = '', tidigare = false, ak = null, fore = null;
+  let skrivUt = null;                          // { fran, till } medan en PDF eller utskrift görs
 
   /* ---------- Läsa och spara ---------- */
   function las() { try { return granska(JSON.parse(MINNE.getItem(NYCKEL))); } catch { return null; } }
@@ -30,7 +31,7 @@
       omraden: d.omraden.filter(o => arId(o?.id)).map(o => ({ id: o.id, ak: arAk(o.ak), kod: t(o.kod, 5) || 'NY', namn: t(o.namn, 60) || 'Område',
         poster: (Array.isArray(o.poster) ? o.poster : []).filter(p => arId(p?.id) && ['mal', 'buffert', 'prov'].includes(p.typ)).map(p => ({ id: p.id, typ: p.typ, nr: t(p.nr, 6), text: t(p.text), antal: hel(p.antal, 0, 20, 1) })) })),
       lektplan: Object.fromEntries(Object.entries(d.lektplan && typeof d.lektplan === 'object' ? d.lektplan : {}).filter(([n]) => /^[\w-]{1,60}\|(\d{1,2}|h)$/.test(n)).map(([n, v]) => [n, Object.fromEntries(DELAR.filter(([f]) => v?.[f]).map(([f]) => [f, t(v[f], 2000)]))])),
-      mina: (Array.isArray(d.mina) ? d.mina : []).filter(arId), skapad: arDatum(d.skapad) ? d.skapad : '', grund: d.grund?.typ === 'matteverktyg-grund' ? granska(d.grund) : null,
+      mina: (Array.isArray(d.mina) ? d.mina : []).filter(arId), skapad: arDatum(d.skapad) ? d.skapad : '', andrad: t(d.andrad, 60), grund: d.grund?.typ === 'matteverktyg-grund' ? granska(d.grund) : null,
       avvik: par(d.avvik, ([k, p, ...mer]) => arId(k) && arId(p) && !mer.length, v => ({ ...(Number.isFinite(v?.antal) ? { antal: hel(v.antal, 0, 20, 1) } : {}), ...(v?.fore ? { fore: hel(v.fore, 0, 20, 0) } : {}), ...(arDatum(v?.datum) ? { datum: v.datum } : {}) })) };
     return d.typ === 'matteverktyg-grund' ? grundAv(ren, ren.skapad) : ren;
   }
@@ -43,13 +44,15 @@
   let data = las();
   if (!data) { if (sparat) MINNE.setItem(NYCKEL + '-trasig', sparat); data = Start.data(); spara(); }
 
+  const stampla = () => data.andrad = new Date().toISOString() + ' ' + nyttId();
+
   /* Alla ändringar går genom den här: läs det senaste, ändra, spara. Går att ångra. */
   function gor(andring, text) {
     data = las() || data; fore = JSON.stringify(data); andring(); data.exempel = false;
-    spara(); $('besked').textContent = text; $('angra').hidden = false; rita();
+    stampla(); spara(); Filkopia.synka(); $('besked').textContent = text; $('angra').hidden = false; rita();
   }
   const sag = text => { $('besked').textContent = text; $('angra').hidden = true; };
-  $('angra').onclick = () => { data = JSON.parse(fore); spara(); sag('Ångrat.'); rita(); };
+  $('angra').onclick = () => { data = JSON.parse(fore); stampla(); spara(); Filkopia.synka(); sag('Ångrat.'); rita(); };
   window.addEventListener('storage', e => { if (e.storageArea === MINNE && e.key === NYCKEL) { data = las() || data; sag('Planeringen ändrades i en annan flik.'); rita(); } });
 
   /* ---------- Hjälp ---------- */
@@ -84,7 +87,7 @@
     alla.filter(r => !visa || r.klass.id === visa).forEach(r => r.lekt.forEach(l => { per.has(l.datum) ? per.get(l.datum).push([r, l]) : per.set(l.datum, [[r, l]]); }));
     const start = Flode.mandag(data.fran), harTidigare = start < dennaV && dennaV <= data.till, fas = Flode.fas(data, alla, nu < data.fran ? data.fran : nu), fel = problem(alla);
     let rutor = '<div class="huv v">v.</div>' + DAGAR.map(d => `<div class="huv">${d.slice(0, 3)}</div>`).join('');
-    for (let v = harTidigare && !tidigare ? dennaV : start; v <= data.till; v = Flode.plus(v, 7)) {
+    for (let v = skrivUt ? skrivUt.fran : harTidigare && !tidigare ? dennaV : start; v <= (skrivUt?.till || data.till); v = Flode.plus(v, 7)) {
       rutor += `<div class="v">${Flode.vecka(v)}</div>`;
       for (let i = 0; i < 5; i++) {
         const dag = Flode.plus(v, i), b = Flode.brottDag(data, dag, visa ? klass(visa) : null), helt = b && (!b.galler || visa);
@@ -93,12 +96,13 @@
         rutor += `<div class="dag ${helt ? 'fri' : ''} ${dag === nu ? 'idag' : ''}"><button class="datum" type="button" data-dag="${dag}" aria-label="${lang(dag)}, lägg in lov eller studiedag">${kort(dag)}</button>${data.brott.filter(x => x.fran <= dag && dag <= x.till && (!visa || Flode.brottDag({ brott: [x] }, dag, klass(visa)))).map(x => `<span class="brott">${esc(x.namn)}${x.galler && !visa ? ` (${esc(gallerNamn(x.galler))})` : ''}</span>`).join('')}${lista.map(([r, l]) => lektion(r, l)).join('')}</div>`;
       }
     }
-    return `${data.exempel ? '<div class="pt-ruta pt-ruta--tips" style="margin-bottom:16px"><div class="pt-ruta__rubrik">Exempel</div>Klassernas tider är påhittade. Börja med att skriva in dina egna under Schema och lov.</div>' : ''}
+    return `${data.exempel ? '<div class="pt-ruta pt-ruta--tips pt-ej-utskrift" style="margin-bottom:16px"><div class="pt-ruta__rubrik">Exempel</div>Klassernas tider är påhittade. Börja med att skriva in dina egna under Schema och lov.</div>' : ''}
       <div class="rad"><div class="pt-pillar" role="group" aria-label="Visa klass"><button class="pt-pill" type="button" data-visa="" aria-pressed="${!visa}">${mitt.length < data.klasser.length ? 'Mina' : 'Alla'}</button>${mitt.map(k => `<button class="pt-pill" type="button" data-visa="${esc(k.id)}" aria-pressed="${visa === k.id}" style="--farg:var(--ak${k.ak})"><span class="pt-prick"></span>${esc(k.namn)}</button>`).join('')}</div>
-      ${harTidigare ? `<button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" id="tidigare">${tidigare ? 'Dölj' : 'Visa'} tidigare veckor</button>` : ''}</div>
-      ${nu >= data.fran ? `<p class="fas">${mitt.map(k => { const f = fas.get(k.id); return `<span><b>${esc(k.namn)}</b>${esc(f.nu || 'inte börjat')}${f.ensam ? '' : f.efter ? `, ${lekt(f.efter)} efter` : ', längst fram'}</span>`; }).join('')}</p>` : ''}
+      ${harTidigare ? `<button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" id="tidigare">${tidigare ? 'Dölj' : 'Visa'} tidigare veckor</button>` : ''}<button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" data-pdf>Spara som PDF</button></div>${pdfRubrik(visa ? klass(visa).namn : mitt.map(k => k.namn).join(', '))}
+      ${nu >= data.fran ? `<p class="fas pt-ej-utskrift">${mitt.map(k => { const f = fas.get(k.id); return `<span><b>${esc(k.namn)}</b>${esc(f.nu || 'inte börjat')}${f.ensam ? '' : f.efter ? `, ${lekt(f.efter)} efter` : ', längst fram'}</span>`; }).join('')}</p>` : ''}
       ${fel.map(f => `<p class="varning">${esc(f)}</p>`).join('')}<div class="kal">${rutor}</div>`;
   }
+  const pdfRubrik = vad => skrivUt ? `<h1 class="pdfrubrik">${esc(vad)}, v. ${Flode.vecka(skrivUt.fran)}${skrivUt.till > skrivUt.fran ? ` till ${Flode.vecka(skrivUt.till)}` : ''}</h1>` : '';
   const gallerNamn = g => g.startsWith('ak') && AK.some(([a]) => g === 'ak' + a) ? 'Åk ' + g.slice(2) : klass(g)?.namn || 'borttagen klass';
   function lektion(r, l) {
     const e = l.inne, namn = r.klass.namn, halv = l.typ === 'hel' ? '' : l.typ === 'h1' ? 'gr 1' : 'gr 2', k = Flode.kod(e);
@@ -111,7 +115,7 @@
   function ritaKlasser() {
     if (!data.grund) visaGrund = false;
     const d = visaGrund ? data.grund : data, alla = raknaAlla(d), dennaV = Flode.mandag(idag()); let rader = '';
-    for (let v = Flode.mandag(d.fran); v <= d.till; v = Flode.plus(v, 7)) {
+    for (let v = skrivUt?.fran || Flode.mandag(d.fran); v <= (skrivUt?.till || d.till); v = Flode.plus(v, 7)) {
       const fre = Flode.plus(v, 4), b = d.brott.filter(x => x.fran <= fre && x.till >= v && !x.galler), fas = Flode.fas(d, alla, fre);
       rader += `<tr class="${v === dennaV ? 'nu' : ''}"><th scope="row">v. ${Flode.vecka(v)}<br><small class="pt-muted">${kort(v)}</small></th>${alla.map(r => {
         const teman = new Map(), iV = r.lekt.filter(l => l.datum >= v && l.datum <= fre); iV.filter(l => l.inne && !l.inne.foljer && l.inne.typ !== 'tom').forEach(l => teman.set(tema(l.inne), l.inne.typ));
@@ -119,19 +123,21 @@
         return `<td class="kodrad">${[...teman].map(([k, t]) => t === 'prov' ? `<b class="p">${esc(k)}</b>` : esc(k)).join('<br>')}${bort ? `<br><small class="pt-muted">${bort} utgår</small>` : ''}${teman.size && !efter.ensam && efter.efter >= 2 ? `<br><small class="varning">${lekt(efter.efter)} efter</small>` : ''}</td>`;
       }).join('')}<td class="pt-muted">${esc([...new Set(b.map(x => x.namn))].join(', '))}</td></tr>`;
     }
-    return `${data.grund ? `<div class="rad"><div class="pt-pillar" role="group" aria-label="Välj planering"><button class="pt-pill" type="button" data-grund="" aria-pressed="${!visaGrund}">Min planering</button><button class="pt-pill" type="button" data-grund="1" aria-pressed="${visaGrund}">Gemensam grund</button></div></div>` : ''}
+    return `<div class="rad">${data.grund ? `<div class="pt-pillar" role="group" aria-label="Välj planering"><button class="pt-pill" type="button" data-grund="" aria-pressed="${!visaGrund}">Min planering</button><button class="pt-pill" type="button" data-grund="1" aria-pressed="${visaGrund}">Gemensam grund</button></div>` : ''}<button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" data-pdf>Spara som PDF</button></div>${pdfRubrik(visaGrund ? 'Gemensam grovplanering' : 'Grovplanering')}
       <section class="pt-kort"><h2>${visaGrund ? 'Gemensam grund' : 'Alla klasser vecka för vecka'}</h2><p class="pt-muted">${visaGrund ? `Från ${kort(data.grund.skapad).replace('.', '')}. Det du ändrar i din planering syns inte här.` : 'En klass som ligger två lektioner eller mer efter den som har kommit längst i årskursen markeras.'}</p>${d.klasser.length ? `<div class="rulla"><table class="tabell grov"><thead><tr><th scope="col">Vecka</th>${d.klasser.map(k => `<th scope="col"><span class="pt-badge ak${k.ak}">${esc(k.namn)}</span></th>`).join('')}<th scope="col">Lov och annat</th></tr></thead><tbody>${rader}</tbody></table></div>` : '<p>Lägg till klasser under Schema och lov.</p>'}</section>`;
   }
+
+  const veckorMellan = (a, b) => { const ut = []; for (let v = Flode.mandag(a); v <= b; v = Flode.plus(v, 7)) ut.push(v); return ut; };
 
   /* ---------- Min vecka: lektionerna i detalj ---------- */
   function ritaVecka() {
     const forsta = Flode.mandag(data.fran), sista = Flode.mandag(data.till), denna = Flode.mandag(idag());
     vecka ??= denna; vecka = vecka < forsta ? forsta : vecka > sista ? sista : vecka;
-    const alla = mina().map(k => Flode.lagg(data, k)), dagar = [0, 1, 2, 3, 4].map(i => Flode.plus(vecka, i));
-    return `<div class="rad"><button class="pt-ikonknapp" type="button" data-vsteg="-7" aria-label="Föregående vecka" ${vecka > forsta ? '' : 'disabled'}>◀</button><h2 class="vrub">Vecka ${Flode.vecka(vecka)}</h2><button class="pt-ikonknapp" type="button" data-vsteg="7" aria-label="Nästa vecka" ${vecka < sista ? '' : 'disabled'}>▶</button><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" id="skriv">Skriv ut</button></div>
-      <div class="pt-stapel">${dagar.map(dag => {
+    const alla = mina().map(k => Flode.lagg(data, k)), dagar = v => [0, 1, 2, 3, 4].map(i => Flode.plus(v, i));
+    return `<div class="rad"><button class="pt-ikonknapp" type="button" data-vsteg="-7" aria-label="Föregående vecka" ${vecka > forsta ? '' : 'disabled'}>◀</button><h2 class="vrub">Vecka ${Flode.vecka(vecka)}</h2><button class="pt-ikonknapp" type="button" data-vsteg="7" aria-label="Nästa vecka" ${vecka < sista ? '' : 'disabled'}>▶</button><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten sist" type="button" data-pdf>Spara som PDF</button></div>${pdfRubrik('Lektionsplanering')}
+      <div class="pt-stapel">${(skrivUt ? veckorMellan(skrivUt.fran, skrivUt.till) : [vecka]).flatMap(dagar).map(dag => {
         const l = alla.flatMap(r => r.lekt.filter(x => x.datum === dag).map(x => [r, x])).sort((a, b) => a[1].tid.localeCompare(b[1].tid)); if (!l.length) return '';
-        return `<section class="pt-kort dagkort"><h3>${lang(dag)}</h3>${l.map(([r, x]) => {
+        return `<section class="pt-kort dagkort"><h3>${lang(dag)}${skrivUt ? `, v. ${Flode.vecka(dag)}` : ''}</h3>${l.map(([r, x]) => {
           const p = lektplan(x), e = x.inne, k = Flode.kod(e);
           return `<div class="detalj"><div class="detaljhuvud"><span>${x.tid}</span><b>${esc(r.klass.namn)}${x.typ === 'hel' ? '' : ` grupp ${x.typ[1]}`}</b><span>${x.bort ? `Utgår: ${esc(x.bort)}` : k ? esc(`${tema(e)}${e.post?.text && e.typ === 'mal' ? ': ' + e.post.text : ''}`) : 'Inget utlagt'}</span><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-lekt="${esc(x.nyckel)}" aria-label="Planera ${esc(r.klass.namn)} ${x.tid}">${p ? 'Ändra' : 'Planera'}</button></div>
             ${!x.bort && p ? `<dl>${DELAR.filter(([f]) => p[f]).map(([f, n]) => `<dt>${n}</dt><dd>${lankar(p[f])}</dd>`).join('')}</dl>` : ''}${data.noter[x.nyckel] ? `<p class="tillf">${lankar(data.noter[x.nyckel])}</p>` : ''}</div>`;
@@ -179,7 +185,9 @@
       <button class="pt-knapp" type="button" id="nyklass">Lägg till klass</button>
       <section class="pt-kort"><h2>Gemensam grund</h2><p>Grunden är det ni har gemensamt: läsår, lov, klasser, arbetsområden och provdatum. Var och en läser in den och anpassar sedan sin egen planering. Det påverkar inte grunden.</p>
         <p class="pt-muted">${data.grund ? `Du har en grund från ${kort(data.grund.skapad).replace('.', '')}.` : 'Du har ingen gemensam grund än.'}</p><div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="delagrund">Dela min planering som grund</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in en grund</button>${data.grund ? '<button class="pt-knapp pt-knapp--diskret" type="button" id="utga">Börja om från grunden</button>' : ''}</div></section>
-      <section class="pt-kort"><h2>Säkerhetskopia</h2><p>Planeringen finns bara i den här webbläsaren. Kopian innehåller allt, även dina lektionsplaneringar. Skriv aldrig elevnamn i dem.</p><div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="sparafil">Spara till fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in från fil</button></div></section></div>`;
+      <section class="pt-kort"><h2>Säkerhetskopia</h2><p>Kopian innehåller allt, även dina lektionsplaneringar. Planeringen behöver inga elevnamn, så skriv inte in några.</p>
+        ${Filkopia.stod ? `<h3>Spara automatiskt</h3>${Filkopia.lage() === 'ingen' ? `<p>Välj en plats i skolans OneDrive, så uppdateras filen varje gång du ändrar något. Då kan du också fortsätta på en annan dator.</p><div class="pt-rad"><button class="pt-knapp" type="button" data-fil="skapa">Skapa en fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-fil="oppna">Använd en fil som redan finns</button></div>` : `<p>${Filkopia.lage() === 'igang' ? 'Sparas automatiskt till' : 'Kopplad till'} <b>${esc(Filkopia.namn())}</b>.</p><button class="pt-knapp pt-knapp--diskret" type="button" data-fil="sluta">Sluta spara automatiskt</button>`}<h3 style="margin-top:24px">Spara själv</h3>` : ''}
+        <div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="sparafil">Spara till fil</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-oppna>Läs in från fil</button></div>${Filkopia.stod ? '' : '<p class="pt-muted" style="margin-top:12px">I Edge och Chrome på dator kan filen även sparas automatiskt.</p>'}</section></div>`;
   }
 
   function rita() {
@@ -187,6 +195,7 @@
     document.querySelectorAll('[data-flik]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flik === flik));
     $('vy').innerHTML = { kalender: ritaKalender, vecka: ritaVecka, klasser: ritaKlasser, omraden: ritaOmraden, schema: ritaSchema }[flik]();
     document.querySelectorAll('.rulla').forEach((x, i) => x.scrollLeft = rull[i] || 0);
+    ritaKopia();
     if (fokus >= 0) document.querySelectorAll(F)[fokus]?.focus({ preventScroll: true });
   }
 
@@ -224,6 +233,37 @@
     });
   }
 
+  /* PDF görs med webbläsarens egen utskrift, där "Spara som PDF" är ett av valen */
+  function visaPdf() {
+    const d = flik === 'klasser' && visaGrund ? data.grund : data, veckor = veckorMellan(d.fran, d.till), nu = Flode.mandag(idag()), forsta = flik === 'vecka' ? vecka : veckor.includes(nu) && !visaGrund ? nu : veckor[0];
+    const lista = veckor.map(v => [v, `Vecka ${Flode.vecka(v)}, ${kort(v)}`]);
+    ruta(`<h2 id="rutrubrik">Spara som PDF</h2>${etik('Från', `<select class="falt" id="r-fran">${val(lista, forsta)}</select>`)}${etik('Till och med', `<select class="falt" id="r-till">${val(lista, flik === 'vecka' ? vecka : veckor.at(-1))}</select>`)}
+      <p>I nästa ruta väljer du <b>Spara som PDF</b> som skrivare. Där går det också att skriva ut på papper.</p><div class="pt-knapprad"><button class="pt-knapp" value="ja">Fortsätt</button><button class="pt-knapp pt-knapp--diskret" value="">Avbryt</button></div>`, () => {
+      const [fran, till] = [$('r-fran').value, $('r-till').value].sort(), titel = document.title;
+      skrivUt = { fran, till }; $('sidformat').textContent = `@page { size: A4 ${flik === 'vecka' ? 'portrait' : 'landscape'}; margin: 10mm; }`;
+      document.title = `${flik === 'vecka' ? 'Lektionsplanering' : flik === 'klasser' && visaGrund ? 'Gemensam grovplanering' : 'Grovplanering'} v ${Flode.vecka(fran)}-${Flode.vecka(till)}`;      // blir filens namn
+      window.addEventListener('afterprint', () => { skrivUt = null; document.title = titel; rita(); }, { once: true });
+      rita(); window.print();
+    });
+  }
+
+  /* ---------- Säkerhetskopia ---------- */
+  const KOPIA = 'pm-kalender-kopia';
+  function kopiaGammal() {                     // påminn när det finns något eget och ingen kopia på två veckor
+    if (Demo.pa || data.exempel || Filkopia.lage() !== 'ingen') return '';
+    const s = MINNE.getItem(KOPIA); return s && Flode.plus(s, 14) > idag() ? '' : s ? `Senaste säkerhetskopian är från ${s}.` : 'Du har ingen säkerhetskopia än. Allt finns bara i den här webbläsaren.';
+  }
+  function ritaKopia() {
+    const l = Filkopia.lage(), n = `<b>${esc(Filkopia.namn())}</b>`, knapp = (f, t, k = 'sekundar') => `<button class="pt-knapp pt-knapp--${k} pt-knapp--liten" type="button" data-fil="${f}">${t}</button>`, g = kopiaGammal();
+    $('kopia').innerHTML = l === 'vantar' ? `<p>Webbläsaren behöver ditt ja för att fortsätta spara till ${n}.</p>${knapp('fortsatt', 'Fortsätt spara')}`
+      : l === 'konflikt' ? `<p class="varning">${n} har ändrats på ett annat ställe, och du har egna ändringar här. Vilken gäller?</p>${knapp('hamtaFilen', 'Använd filen')}${knapp('behallMin', 'Använd det som visas här')}`
+      : l === 'fel' ? `<p class="varning">Det gick inte att spara till filen. Den kan vara flyttad eller vara något annat än en grovplanering.</p>${knapp('synka', 'Försök igen')}${knapp('sluta', 'Sluta använda filen', 'diskret')}`
+      : g ? `<p>${g}</p><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" id="kopieranu">Säkerhetskopiera</button>` : '';
+    $('kopia').hidden = !$('kopia').innerHTML;
+  }
+  $('kopia').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'kopieranu') sparaKopia(); else Filkopia.gor(b.dataset.fil); };
+  function sparaKopia() { sparaFil(data, 'grovplanering'); MINNE.setItem(KOPIA, idag()); sag('Säkerhetskopian hamnar bland dina hämtade filer. Flytta den gärna till skolans OneDrive.'); rita(); }
+
   /* ---------- Klick och ändringar ---------- */
   $('flikar').onclick = e => { const f = e.target.dataset.flik; if (f) { flik = f; sag(''); rita(); } };
   const flyttaI = (lista, i, steg) => lista.splice(i + steg, 0, lista.splice(i, 1)[0]);
@@ -235,7 +275,8 @@
     if (d.dag) return visaDag(d.dag);
     if (d.grund !== undefined) { visaGrund = !!d.grund; return rita(); }
     if (d.vsteg) { vecka = Flode.plus(vecka, +d.vsteg); return rita(); }
-    if (b.id === 'skriv') return window.print();
+    if (d.pdf !== undefined) return visaPdf();
+    if (d.fil) return Filkopia.gor(d.fil);
     if (d.visa !== undefined) { visa = d.visa; return rita(); }
     if (b.id === 'tidigare') { tidigare = !tidigare; return rita(); }
     if (d.ak) { ak = d.ak; return rita(); }
@@ -255,7 +296,7 @@
     if (d.nytid !== undefined) return gor(() => klass(kId).schema.push({ id: nyttId(), dag: 1, tid: '08:00', typ: 'hel', vecka: '' }), 'Lektion tillagd.');
     if (d.borttid !== undefined) { const id = b.closest('li').dataset.tid; return gor(() => { const k = klass(kId); k.schema = k.schema.filter(s => s.id !== id); stada((f, n) => f === 'avvik' || n[0] !== kId || n[2] !== id); }, 'Lektionen är borttagen ur schemat.'); }
     if (d.bortklass !== undefined) { const namn = klass(kId).namn; return gor(() => { data.klasser = data.klasser.filter(k => k.id !== kId); data.brott = data.brott.filter(x => x.galler !== kId); stada((f, n) => n[0] !== kId); }, `${namn} är borttagen.`); }
-    if (b.id === 'sparafil') { sparaFil(data, 'grovplanering'); return sag('Filen hamnar bland dina hämtade filer.'); }
+    if (b.id === 'sparafil') return sparaKopia();
     if (b.id === 'delagrund') { gor(() => data.grund = grundAv(JSON.parse(JSON.stringify(data)), idag()), 'Filen med den gemensamma grunden hamnar bland dina hämtade filer. Skicka den till kollegorna.'); return sparaFil(data.grund, 'gemensam-grund'); }
     if (b.id === 'utga') return gor(utgaFranGrund, 'Din planering utgår nu från grunden. Lektionernas innehåll är kvar.');
     if (d.oppna !== undefined) $('fil').click();
@@ -302,4 +343,6 @@
   };
 
   rita();
+  Filkopia.start({ data: () => data, visa: rita, granska: text => { try { const d = granska(JSON.parse(text)); return d?.typ === 'matteverktyg-kalender' ? d : null; } catch { return null; } },
+    hamta: ny => { data = ny; ak = null; spara(); sag('Planeringen är hämtad från filen.'); rita(); } });
 })();

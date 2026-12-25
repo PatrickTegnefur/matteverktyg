@@ -78,4 +78,20 @@ textarea.falt { line-height: 1.45; resize: vertical; }
   .tider li { grid-template-columns: 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .brottrad { grid-template-columns: 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--border); }
 }
-@media print { .flikar, .besked, .rad, .pt-knapp { display: none !important; } .kal { box-shadow: none; overflow: visible; } .kal > * { break-inside: avoid; } }
+.pdfrubrik { display: none; }
+#kopia { padding: 8px 16px; margin-bottom: 16px; background: var(--ak8-soft); border: 1.5px solid var(--ak8); border-radius: var(--radius-sm); }
+
+@media print {
+  .flikar, .besked, .rad, .pt-knapp, .demorad { display: none !important; }
+  .pt-main { max-width: none; padding: 0; }
+  .pt .pdfrubrik { display: block; font-size: 15pt; margin-bottom: 8pt; }
+  .pt-kort { padding: 0 !important; border: 0 !important; break-inside: auto !important; } .pt-kort > h2, .pt-kort > h2 + p { display: none; }
+  .kal, .tabell, .lek, .detalj { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .kal { border: 0; box-shadow: none; overflow: visible; border-radius: 0; grid-template-columns: 28px repeat(5, minmax(0, 1fr)); }
+  .kal > * { break-inside: avoid; padding: 3px; } .kal > .dag { min-height: 0; } .kal > .idag { box-shadow: none; }
+  .datum { min-height: 0; margin: 0 0 2px; padding: 0 2px; font-size: 7.5pt; } .brott { font-size: 7.5pt; }
+  .lek { min-height: 0; margin-bottom: 2px; padding: 2px 5px; font-size: 8pt; }
+  .rulla { overflow: visible; } .tabell { font-size: 8.5pt; } .tabell th, .tabell td { padding: 3px 6px; } .tabell tr { break-inside: avoid; }
+  .grov td { min-width: 0; } .grov th:first-child { position: static; } .grov .nu > *, .grov .nu th:first-child { background: none; }
+  .detalj { break-inside: avoid; font-size: 10pt; padding: 6pt 0; } .detalj dl { grid-template-columns: 120pt 1fr; } .dagkort h3 { break-after: avoid; }
+}

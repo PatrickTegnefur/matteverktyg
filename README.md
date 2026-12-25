@@ -26,6 +26,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Lektionernas innehåll hör till målet (`lektplan`), inte till datumet. Därför följer det med när en lektion flyttas.
 - Allt räknas ut på nytt vid varje ändring. Ett inställt tillfälle går därför alltid att ta tillbaka.
 - Allt sparas i webbläsaren (`pm-kalender`). Där finns klassnamn och schema men inga elevnamn.
+- `kalender/filkopia.js` håller en fil uppdaterad som läraren själv väljer, till exempel i skolans OneDrive (Edge och Chrome på dator). Har filen ändrats på ett annat ställe skrivs den inte över utan att läraren väljer det.
 
 ## När du ändrar en fil
 
