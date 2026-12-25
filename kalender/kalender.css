@@ -1,0 +1,70 @@
+.flikar { margin-bottom: 8px; }
+.besked { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; min-height: 48px; margin-bottom: 8px; }
+.besked p { margin: 0; }
+.rad { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+.rad .sist { margin-left: auto; }
+.fas { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 16px; }
+.fas b { margin-right: 6px; }
+.varning { color: var(--wrong); font-weight: var(--fw-bold); }
+
+/* Kalendern: en rad per vecka, en kolumn per dag */
+.kal { display: grid; grid-template-columns: 44px repeat(5, minmax(0, 1fr)); border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-kort); overflow: hidden; }
+.kal > * { border-bottom: 1px solid var(--border); border-left: 1px solid var(--border); padding: 6px; min-width: 0; }
+.kal > .v { border-left: 0; padding: 8px 0; text-align: center; color: var(--muted); font-size: .85rem; }
+.kal > .huv { padding: 8px 6px; font-weight: var(--fw-bold); font-size: .9rem; }
+.kal > .dag { min-height: 84px; }
+.kal > .fri { background: var(--surface2); }
+.kal > .idag { box-shadow: inset 0 0 0 2px var(--accent); }
+.datum { display: block; width: 100%; min-height: 26px; margin-bottom: 4px; padding: 2px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: var(--fw-body) .8rem var(--font-body); text-align: left; cursor: pointer; }
+.datum:hover { background: var(--surface2); color: var(--text); }
+.brott { display: block; margin: 0 4px 4px; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.lek { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-height: 30px; margin-bottom: 4px; padding: 3px 7px; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font: var(--fw-bold) .85rem/1.2 var(--font-body); text-align: left; cursor: pointer; }
+.lek:hover { border-color: var(--accent); }
+.lek small { color: var(--muted); font-weight: var(--fw-body); font-size: .75rem; }
+.lek.mal { background: var(--ak-soft); border-color: var(--ak); }
+.lek.ak7 { --ak: var(--ak7); --ak-soft: var(--ak7-soft); } .lek.ak8 { --ak: var(--ak8); --ak-soft: var(--ak8-soft); } .lek.ak9 { --ak: var(--ak9); --ak-soft: var(--ak9-soft); }
+.lek.prov { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .lek.prov small { color: inherit; }
+.lek.buffert, .lek.ledig { border-style: dashed; border-color: var(--kant); }
+.lek.halv { background: transparent; font-weight: var(--fw-body); }
+.lek.bort { background: transparent; color: var(--muted); text-decoration: line-through; border-style: dotted; font-weight: var(--fw-body); }
+.lek .not::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: var(--mark); vertical-align: middle; }
+
+/* Klasserna sida vid sida */
+.rulla { overflow-x: auto; }
+.tabell { width: 100%; border-collapse: collapse; }
+.tabell th, .tabell td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; font-weight: var(--fw-body); }
+.tabell thead th { font-weight: var(--fw-bold); white-space: nowrap; }
+.tabell td.tal, .tabell th.tal { text-align: right; font-variant-numeric: tabular-nums; }
+.grov td { min-width: 118px; } .grov .nu > * { background: var(--ak7-soft); }
+.grov th:first-child { position: sticky; left: 0; background: var(--surface); white-space: nowrap; } .grov .nu th:first-child { background: var(--ak7-soft); }
+.kodrad b.p { display: inline-block; padding: 1px 7px; border-radius: 6px; background: var(--accent); color: var(--on-accent); }
+
+/* Arbetsområden och schema */
+.falten { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); margin-bottom: 16px; }
+.poster { list-style: none; margin: 0 0 12px; padding: 0; }
+.poster li { display: grid; grid-template-columns: 92px minmax(0, 1fr) 84px 120px; gap: 8px; align-items: center; padding: 4px 0; }
+.poster li.b { border-left: 3px dashed var(--kant); padding-left: 10px; } .poster li.p { border-left: 3px solid var(--accent); padding-left: 10px; }
+.poster .rubr { color: var(--muted); font-size: .85rem; }
+.ikon { width: 40px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 1rem; cursor: pointer; }
+.ikon:hover { background: var(--surface2); color: var(--text); } .ikon:disabled { opacity: .3; }
+.tider { list-style: none; margin: 0 0 8px; padding: 0; }
+.tider li { display: grid; grid-template-columns: 1fr 110px 1.2fr 1fr 40px; gap: 8px; padding: 4px 0; }
+.brottrad { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 40px; gap: 8px; padding: 4px 0; }
+.kryss { display: flex; gap: 10px; align-items: center; min-height: 44px; } .kryss input { width: 22px; height: 22px; accent-color: var(--accent); }
+.ruta { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; color: var(--text); }
+.ruta::backdrop { background: rgba(16, 14, 40, .45); }
+.ruta label { display: block; margin-bottom: 12px; }
+
+@media (max-width: 700px) {
+  .pt-main { padding-left: 8px; padding-right: 8px; }
+  .kal { grid-template-columns: 26px repeat(5, minmax(0, 1fr)); }
+  .kal > * { padding: 3px 2px; } .kal > .v { font-size: .7rem; } .kal > .huv { padding: 6px 2px; font-size: .8rem; text-align: center; }
+  .datum { font-size: .7rem; padding: 2px; } .brott { font-size: .65rem; margin: 0 2px 4px; }
+  .lek { padding: 3px; font-size: .66rem; min-height: 32px; justify-content: center; text-align: center; overflow-wrap: anywhere; } .lek small { display: none; }
+  .flikar .pt-pill { padding: 6px 12px; }
+  .rad .sist { margin-left: 0; }
+  .poster li { grid-template-columns: 76px minmax(0, 1fr) 64px; } .poster li > :last-child { grid-column: 2 / -1; }
+  .tider li { grid-template-columns: 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .brottrad { grid-template-columns: 1fr 1fr; padding: 10px 0; border-bottom: 1px solid var(--border); }
+}
+@media print { .flikar, .besked, .rad, .pt-knapp { display: none !important; } .kal { box-shadow: none; overflow: visible; } .kal > * { break-inside: avoid; } }

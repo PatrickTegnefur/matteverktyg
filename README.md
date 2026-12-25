@@ -4,6 +4,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 
 | Mapp | Innehåll |
 |---|---|
+| `kalender/` | Grovplanering: kalender för flera klasser, med lov, provdatum och buffert |
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
@@ -16,6 +17,13 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Avståndet mellan återkomsterna räknas i skolveckor, så lov räknas inte. Det en ny lektion bygger på plockas fram veckan innan.
 - Veckor som har varit ändras aldrig av beräkningen, och det läraren själv har lagt ut ligger alltid kvar.
 - Allt sparas i webbläsaren (`pm-planering`) och kan sparas som fil.
+
+## Grovplanering
+
+- `kalender/flode.js` lägger ut målen på lektionerna och vet inget om sidan. `kalender.js` ritar och sparar.
+- Arbetsområdena är gemensamma för årskursen. Provdatum, extra lektioner och extra buffert är egna för varje klass.
+- Allt räknas ut på nytt vid varje ändring. Ett inställt tillfälle går därför alltid att ta tillbaka.
+- Allt sparas i webbläsaren (`pm-kalender`). Där finns klassnamn och schema men inga elevnamn.
 
 ## När du ändrar en fil
 
