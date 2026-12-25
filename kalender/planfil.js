@@ -8,6 +8,7 @@
 const Planfil = (() => {
   const DAGAR = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag'], AK = ['7', '8', '9'];
   const TYP = { mal: 'Mål', buffert: 'Buffert', prov: 'Prov' }, GRUPP = { hel: 'Helklass', h1: 'Halvklass 1', h2: 'Halvklass 2' }, VECKOR = { '': 'Varje vecka', udda: 'Udda veckor', jamn: 'Jämna veckor' };
+  const FARG = { '': 'Som årskursen', teal: 'Turkos', gul: 'Gul', rosa: 'Rosa', bla: 'Blå', orange: 'Orange', lila: 'Lila', gra: 'Grå' };
   const INNEHALL = [['start', 'Plocka fram i början'], ['genomgang', 'Genomgång'], ['arbete', 'Eleverna arbetar med'], ['material', 'Material och länkar']];
   const ak = { namn: 'Årskurs', bredd: 10, typ: 'tal', lista: AK }, klassKol = { namn: 'Klass', bredd: 10 };
   const LASMIG = ['Skriv på de andra bladen, spara filen och välj Läs in från Excel under Schema och lov. Du får se vad som ändras innan något sparas.', '',
@@ -45,8 +46,8 @@ const Planfil = (() => {
         }) },
       { namn: 'Per klass', kolumner: [klassKol, { namn: 'Del', bredd: 13 }, { namn: 'Innehåll', bredd: 34, las: true }, { namn: 'Provdatum', bredd: 12, typ: 'datum' }, { namn: 'Antal lektioner', bredd: 16, typ: 'tal' }, { namn: 'Extra buffert före', bredd: 18, typ: 'tal' }],
         rader: d.klasser.flatMap(k => post.filter(([o]) => o.ak === k.ak).map(([, p]) => { const a = d.avvik[`${k.id}|${p.id}`] || {}; return [k.namn, namn.get(p.id), p.text, a.datum, a.antal, a.fore]; })) },
-      { namn: 'Klasser', kolumner: [klassKol, ak, { namn: 'Dag', bredd: 12, lista: DAGAR }, { namn: 'Tid', bredd: 8 }, { namn: 'Grupp', bredd: 14, lista: Object.values(GRUPP) }, { namn: 'Veckor', bredd: 16, lista: Object.values(VECKOR) }, { namn: 'Räkna halvklasser', bredd: 18, lista: ['Ja', 'Nej'] }],
-        rader: d.klasser.flatMap(k => (k.schema.length ? k.schema : [null]).map(s => [k.namn, k.ak, ...(s ? [DAGAR[s.dag - 1], s.tid, GRUPP[s.typ], VECKOR[s.vecka]] : ['', '', '', '']), k.halvRaknas ? 'Ja' : 'Nej'])) },
+      { namn: 'Klasser', kolumner: [klassKol, ak, { namn: 'Dag', bredd: 12, lista: DAGAR }, { namn: 'Tid', bredd: 8 }, { namn: 'Grupp', bredd: 14, lista: Object.values(GRUPP) }, { namn: 'Veckor', bredd: 16, lista: Object.values(VECKOR) }, { namn: 'Räkna halvklasser', bredd: 18, lista: ['Ja', 'Nej'] }, { namn: 'Lärare', bredd: 14 }, { namn: 'Färg', bredd: 14, lista: Object.values(FARG) }],
+        rader: d.klasser.flatMap(k => (k.schema.length ? k.schema : [null]).map(s => [k.namn, k.ak, ...(s ? [DAGAR[s.dag - 1], s.tid, GRUPP[s.typ], VECKOR[s.vecka]] : ['', '', '', '']), k.halvRaknas ? 'Ja' : 'Nej', k.larare, FARG[k.farg || '']])) },
       { namn: 'Lov', kolumner: [{ namn: 'Namn', bredd: 26 }, { namn: 'Från', bredd: 12, typ: 'datum' }, { namn: 'Till', bredd: 12, typ: 'datum' }, { namn: 'Gäller', bredd: 16 }], rader: d.brott.map(b => [b.namn, b.fran, b.till, galler(b.galler)]) },
       { namn: 'Läsår', kolumner: [{ namn: 'Första dagen', bredd: 14, typ: 'datum' }, { namn: 'Sista dagen', bredd: 14, typ: 'datum' }], rader: [[d.fran, d.till]] }
     ];
@@ -85,9 +86,10 @@ const Planfil = (() => {
     if (varje('Klasser', ['Klass', 'Årskurs', 'Dag', 'Tid'], r => {
       const namn = r.kort('Klass', 12) || klasser.at(-1)?.namn; if (!namn) return r.fel('klassens namn saknas.');
       let k = klasser.find(x => lika(x.namn, namn)); const a = akAv(r.t('Årskurs')) || (!r.t('Årskurs') && k?.ak); if (!a) return r.fel('årskursen ska vara 7, 8 eller 9.');
-      if (!k) { const g = data.klasser.find(x => lika(x.namn, namn)); klasser.push(k = { id: g?.id || nyttId(), namn, ak: a, halvRaknas: false, schema: [] }); tider.set(k, []); if (!r.finns('Räkna halvklasser')) k.halvRaknas = !!g?.halvRaknas; }
+      if (!k) { const g = data.klasser.find(x => lika(x.namn, namn)); klasser.push(k = { id: g?.id || nyttId(), namn, ak: a, larare: r.finns('Lärare') ? '' : g?.larare || '', farg: r.finns('Färg') ? '' : g?.farg || '', halvRaknas: false, schema: [] }); tider.set(k, []); if (!r.finns('Räkna halvklasser')) k.halvRaknas = !!g?.halvRaknas; }
       if (k.ak !== a) return r.fel(`${namn} har olika årskurs på olika rader.`);
       if (lika(r.t('Räkna halvklasser'), 'Ja')) k.halvRaknas = true;
+      k.larare ||= r.kort('Lärare', 20); const farg = r.t('Färg') ? valj(FARG, r.t('Färg')) : ''; if (farg === undefined) return r.fel(`färgen ”${r.t('Färg')}” finns inte. Välj ${Object.values(FARG).slice(1).join(', ')}.`); k.farg ||= farg;
       if (!r.t('Dag') && !r.t('Tid')) return;                       // en klass utan schema
       const dag = DAGAR.findIndex(d => r.t('Dag').length > 2 && d.toLowerCase().startsWith(r.t('Dag').toLowerCase())) + 1, tid = klocka(r.t('Tid')), typ = r.t('Grupp') ? valj(GRUPP, r.t('Grupp')) : 'hel', vecka = r.t('Veckor') ? valj(VECKOR, r.t('Veckor')) : '';
       if (!dag) return r.fel('dagen ska vara måndag till fredag.'); if (!tid) return r.fel('tiden går inte att läsa. Skriv till exempel 08:20.');

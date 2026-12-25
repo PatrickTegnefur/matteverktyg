@@ -22,7 +22,15 @@
 .lek:hover { border-color: var(--accent); }
 .lek small { color: var(--muted); font-weight: var(--fw-body); font-size: .75rem; }
 .lek.mal { background: var(--ak-soft); border-color: var(--ak); }
-.lek.ak7 { --ak: var(--ak7); --ak-soft: var(--ak7-soft); } .lek.ak8 { --ak: var(--ak8); --ak-soft: var(--ak8-soft); } .lek.ak9 { --ak: var(--ak9); --ak-soft: var(--ak9-soft); }
+/* Klassens färg: --ak är kanten och --ak-soft bakgrunden. Den mjuka blandas mot ytan, så att den passar även i mörkt tema. */
+.f-teal { --ak: var(--ak7); --ak-soft: var(--ak7-soft); } .f-gul { --ak: var(--ak8); --ak-soft: var(--ak8-soft); } .f-rosa { --ak: var(--ak9); --ak-soft: var(--ak9-soft); }
+.f-bla { --ak: var(--bla); } .f-orange { --ak: var(--orange); } .f-lila { --ak: var(--lila); } .f-gra { --ak: var(--gra); }
+.f-bla, .f-orange, .f-lila, .f-gra { --ak-soft: color-mix(in srgb, var(--ak) 22%, var(--surface)); }
+.pt-badge[class*="f-"] { color: var(--text); border-color: var(--ak); background: var(--ak-soft); }
+.lek.halv, .tlekt.halv { border-color: var(--ak); }
+.fargval { position: relative; display: block; } .fargval .pt-prick { position: absolute; left: 14px; top: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--ak); pointer-events: none; } .fargval .falt { padding-left: 36px; }
+.detaljhuvud .pt-prick { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+.falt.valjlarare { width: auto; } .tklass > b { flex-direction: column; justify-content: center; align-items: flex-start !important; min-width: 0; } .tklass > b small { max-width: 100%; font-size: .7rem; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 .lek.prov { background: var(--accent); border-color: var(--accent); color: var(--on-accent); } .lek.prov small { color: inherit; }
 .lek.buffert, .lek.ledig { border-style: dashed; border-color: var(--kant); }
 .lek.halv { background: transparent; font-weight: var(--fw-body); }
@@ -84,7 +92,7 @@ textarea.falt { line-height: 1.45; resize: vertical; }
 .trad { display: grid; grid-template-columns: var(--namn) minmax(0, 1fr); border-top: 1px solid var(--border); }
 .trad > :first-child { position: sticky; left: 0; z-index: 3; display: flex; align-items: center; background: var(--surface); }
 .trad > div { position: relative; height: 60px; background: repeating-linear-gradient(to right, var(--linje) 0 1px, transparent 1px calc(100% / var(--veckor))); }
-.trad.ak7 { --ak: var(--ak7); --ak-soft: var(--ak7-soft); } .trad.ak8 { --ak: var(--ak8); --ak-soft: var(--ak8-soft); } .trad.ak9 { --ak: var(--ak9); --ak-soft: var(--ak9-soft); }
+:where(.trad.ak7) { --ak: var(--ak7); --ak-soft: var(--ak7-soft); } :where(.trad.ak8) { --ak: var(--ak8); --ak-soft: var(--ak8-soft); } :where(.trad.ak9) { --ak: var(--ak9); --ak-soft: var(--ak9-soft); }
 .thuvud, .tveckor { border: 0; font-size: .8rem; } .thuvud > div, .tveckor > div { display: flex; height: 26px; align-items: center; background: none; }
 .thuvud > div > span { min-width: 0; padding-left: 4px; white-space: nowrap; overflow: clip; } .tid :is(.thuvud, .tveckor) > div b { position: sticky; left: calc(var(--namn) + 4px); font-weight: 500; }
 .tveckor button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: center; cursor: pointer; } .tid.vecka .tveckor button { padding-left: 4px; text-align: left; } .tid :is(.tveckor, .tdagar) .nu { color: var(--text); font-weight: 500; background: var(--surface2); border-radius: 6px; }
