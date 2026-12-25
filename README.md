@@ -4,6 +4,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 
 | Mapp | Innehåll |
 |---|---|
+| `kalender/` | Grovplanering: kalender för flera klasser, med lov, provdatum och buffert |
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
@@ -16,6 +17,17 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Avståndet mellan återkomsterna räknas i skolveckor, så lov räknas inte. Det en ny lektion bygger på plockas fram veckan innan.
 - Veckor som har varit ändras aldrig av beräkningen, och det läraren själv har lagt ut ligger alltid kvar.
 - Allt sparas i webbläsaren (`pm-planering`) och kan sparas som fil.
+
+## Grovplanering
+
+- `kalender/flode.js` lägger ut målen på lektionerna och vet inget om sidan. `kalender.js` ritar och sparar.
+- Arbetsområdena är gemensamma för årskursen. Provdatum, extra lektioner och extra buffert är egna för varje klass.
+- Den gemensamma grunden är en fil med läsår, lov, klasser, arbetsområden och provdatum. En ny grund ändrar aldrig lärarens egen planering, om hen inte väljer det.
+- Lektionernas innehåll hör till målet (`lektplan`), inte till datumet. Därför följer det med när en lektion flyttas.
+- Allt räknas ut på nytt vid varje ändring. Ett inställt tillfälle går därför alltid att ta tillbaka.
+- Klasserna kan visas som lista eller tidslinje, både för den egna planeringen och den gemensamma grunden. Tidslinjen zoomas mellan läsår, månad och vecka. Korta texter, till exempel läxans nummer, skrivs per årskurs och vecka eller per lektion och följer med i grunden.
+- Allt sparas i webbläsaren (`pm-kalender`). Där finns klassnamn och schema men inga elevnamn.
+- `kalender/filkopia.js` håller en fil uppdaterad som läraren själv väljer, till exempel i skolans OneDrive (Edge och Chrome på dator). Har filen ändrats på ett annat ställe skrivs den inte över utan att läraren väljer det.
 
 ## När du ändrar en fil
 
