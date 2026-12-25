@@ -127,6 +127,8 @@ textarea.falt { line-height: 1.45; resize: vertical; }
 
 #kopia { padding: 8px 16px; margin-bottom: 16px; background: var(--ak8-soft); border: 1.5px solid var(--ak8); border-radius: var(--radius-sm); }
 
+.punkter { margin: 0 0 16px; padding-left: 20px; } .punkter li { margin-bottom: 4px; }
+
 @media print {
   .flikar, .besked, .rad, .pt-knapp, .demorad { display: none !important; }
   .pt-main { max-width: none; padding: 0; }
