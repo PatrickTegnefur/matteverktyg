@@ -6,6 +6,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 |---|---|
 | `kalender/` | Grovplanering: kalender för flera klasser, med lov, provdatum och buffert |
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
+| `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -30,6 +31,15 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Reflektioner hör till ett mål eller ett område. De är privata, och bara de som läraren själv väljer följer med i den gemensamma grunden. Starta nytt läsår behåller mål, innehåll och reflektioner.
 - Allt sparas i webbläsaren (`pm-kalender`). Där finns klassnamn och schema men inga elevnamn.
 - `kalender/filkopia.js` håller en fil uppdaterad som läraren själv väljer, till exempel i skolans OneDrive (Edge och Chrome på dator). Har filen ändrats på ett annat ställe skrivs den inte över utan att läraren väljer det.
+
+## Uppgifter
+
+- `uppgifter/mallar.js` är alla mål, delmål och mallar. `motor.js` slumpar tal ur mallarna och `bild.js` ritar bilden. De vet inget om sidan. `uppgifter.js` visar och sparar.
+- En mall är några korta rader text, till exempel `{ p: { a: '2..9', b: '2..9' }, t: '{a}(x + {b})', s: '{pol(a,a*b)}' }`. Hur man skriver en egen står överst i `motor.js`.
+- Mallens vanliga fel (`f`) blir svarsalternativ i flervalsfrågor, med en förklaring av hur eleven kan ha tänkt.
+- Målen har samma id som i `planering/start.js`, så att verktygen kan kopplas ihop.
+- Bilden är 1920 × 1080 och kopieras eller sparas som PNG.
+- Allt sparas i webbläsaren (`pm-uppgifter`). Egna uppgifter kan sparas som fil. Inga elevsvar sparas.
 
 ## När du ändrar en fil
 

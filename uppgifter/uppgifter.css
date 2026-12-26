@@ -1,0 +1,76 @@
+/* Uppgifter: startuppgift, exit-ticket och mängdträning */
+.flikar { margin-bottom: 8px; }
+.flikar .pt-pill { min-height: 48px; padding: 8px 22px; font-size: 1rem; }
+.besked { min-height: 1.6em; margin: 0 0 8px !important; color: var(--muted); }
+
+/* Bilden och raderna under den */
+.bildkort { padding: 12px; margin-bottom: 16px; }
+.duk { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); cursor: pointer; background: #fff; }
+.under { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; margin: 0 0 16px; }
+.kryss { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.kryss input { width: 20px; height: 20px; accent-color: var(--accent); }
+.poster { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); margin: 16px 0; }
+.post { padding: 16px; display: grid; gap: 10px; align-content: start; }
+.post__topp { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; }
+.nr { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--text); color: var(--bg); font-weight: var(--fw-bold); }
+.post .svar, .post .malnamn { margin: 0; }
+.malnamn { color: var(--muted); font-size: .9rem; }
+.tankar { margin: 0; padding-left: 20px; color: var(--muted); font-size: .95rem; }
+.valrad { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
+.valrad label { flex: 1 1 260px; max-width: 560px; }
+.tomruta { display: inline-block; width: .95em; height: .95em; border: 2px solid currentColor; vertical-align: -.1em; }
+
+/* Mängdträning */
+.trappa { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.trappa li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.trappa small { color: var(--muted); font-size: .9rem; }
+.trappa input { width: 72px; min-height: 44px; text-align: center; }
+.bladyta { overflow-x: auto; padding: 0; }
+.blad { background: #fff; color: #100E28; }
+.bladyta .blad { padding: 32px; min-width: 620px; }
+.blad h2 { color: #100E28; font: 700 1.3rem var(--font-head); margin: 0; }
+.blad__topp { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 2px solid #100E28; }
+.blad h3 { color: #100E28; font: 500 1rem var(--font-body); margin: 16px 0 8px; }
+.tal { display: grid; gap: 0 24px; grid-template-columns: repeat(var(--kol, 2), minmax(0, 1fr)); }
+.tal > div { display: grid; grid-template-columns: 32px minmax(0, 1fr); min-height: var(--rad, 22mm); padding-top: 6px; break-inside: avoid; }
+.tal > div > span:first-child { color: #5D5966; }
+.blad .pt-brak { font-size: .95em; }
+
+/* Egna uppgifter */
+.egna { display: grid; gap: 12px; margin: 16px 0; }
+.egen { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 16px; }
+.egen p { margin: 0; }
+
+/* Rutan där man skriver */
+.ruta { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; color: var(--text); }
+.ruta::backdrop { background: rgba(16, 14, 40, .45); }
+.ruta form { display: grid; gap: 12px; }
+.ruta textarea { min-height: 88px; resize: vertical; }
+
+/* På tavlan */
+.tavla { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #fff; }
+.tavla canvas { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78dvh); height: auto; cursor: pointer; }
+.tavla__knappar { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 8px; opacity: .25; transition: opacity .2s; }
+.tavla__knappar:hover, .tavla__knappar:focus-within { opacity: 1; }
+@media (hover: none) { .tavla__knappar { opacity: .7; } }
+
+/* Utskrift: bara det som ligger i #papper skrivs ut */
+#papper { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.pt > *:not(#papper) { display: none !important; }
+  body.pt { display: block; min-height: 0; }
+  #papper { display: block; font-size: 12pt; }
+  .sida + .sida { break-before: page; }
+  .lappar { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; height: 270mm; }
+  .lapp { padding: 6mm; border: .3mm dashed #9B99A9; font-size: 10.5pt; line-height: 1.4; display: grid; grid-template-rows: auto; grid-auto-rows: 1fr; overflow: hidden; }
+  .lapp p { margin: 0; }
+  .lapp__namn { padding-bottom: 2mm; }
+  .lapp ol { list-style: upper-alpha; margin: 1mm 0 0; padding-left: 6mm; display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; }
+  .facitlista { margin: 0; padding-left: 8mm; }
+  .facitlista li { margin-bottom: 4mm; break-inside: avoid; }
+  .facitlista ul { padding-left: 5mm; }
+  .facitlista ul li { margin: 0; }
+  .blad h3 { break-after: avoid; }
+}
+@media (max-width: 600px) { .egen { grid-template-columns: minmax(0, 1fr); } }

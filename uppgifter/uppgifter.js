@@ -1,0 +1,230 @@
+/* Sidan: väljer mål, visar uppgifterna och sparar. Talen slumpas i motor.js och bilden ritas i bild.js. */
+(() => {
+  const NYCKEL = 'pm-uppgifter', $ = id => document.getElementById(id), vy = $('vy');
+  const STEG = new Map(Mallar.flatMap(m => m.steg.map(s => [s.id, { ...s, mal: m }])));
+  const rent = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const html = t => rent(t).replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="pt-brak"><span>$1</span><span>$2</span></span>').replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
+  const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const idag = () => new Date().toLocaleDateString('sv-SE');
+
+  /* ---------- Det som sparas ---------- */
+  const grund = () => ({
+    version: 1, flik: 'start', egna: [],
+    start: { rubriker: true, poster: [['Förra lektionen', 'a8-ekv-1'], ['Förra veckan', 'a8-mult-1'], ['Förra området', 't8-neg-1'], ['Förra året', 'a7-ekv-2']].map(([etikett, steg]) => ({ etikett, steg, flerval: false })) },
+    exit: { rubriker: false, poster: [false, false, true].map(flerval => ({ etikett: '', steg: 'a8-ekv-1', flerval })) },
+    blad: { mal: 'a8-ekv', antal: {}, kol: 2, rad: 22, tal: [] }
+  });
+  let data = grund();
+  try { const s = JSON.parse(Demo.minne.getItem(NYCKEL)); if (s?.version === 1) data = { ...data, ...s }; } catch { /* trasigt minne: börja om */ }
+  const spara = () => { try { Demo.minne.setItem(NYCKEL, JSON.stringify(data)); } catch { saga('Det gick inte att spara i webbläsaren.'); } };
+  let tid; const saga = t => { $('besked').textContent = t; clearTimeout(tid); tid = setTimeout(() => $('besked').textContent = '', 6000); };
+
+  /* ---------- Uppgifter ---------- */
+  const egnaTill = malId => data.egna.filter(e => e.mal === malId);
+  function slumpa(post, ovriga = []) {
+    const undvik = ovriga.map(p => p.upp?.t).concat(post.upp?.t).filter(Boolean); post.visaSvar = false;
+    if (post.steg.startsWith('egna:')) {
+      const alla = egnaTill(post.steg.slice(5)), nya = alla.filter(e => !undvik.includes(e.t)), val = nya.length ? nya : alla;
+      if (val.length) { const e = val[Math.floor(Math.random() * val.length)]; post.upp = { gor: e.gor, t: e.t, s: e.s, l: '' }; return; }
+      post.steg = STEG.has(post.steg.slice(5) + '-1') ? post.steg.slice(5) + '-1' : 'a8-ekv-1';
+    }
+    post.upp = Motor.ny(STEG.get(post.steg) || STEG.get('a8-ekv-1'), { undvik, flerval: post.flerval });
+  }
+  const lista = () => data[data.flik].poster, alla = poster => poster.forEach(p => slumpa(p, poster.filter(q => q !== p)));
+  function stegval(valt) {
+    const val = (v, t) => `<option value="${v}"${v === valt ? ' selected' : ''}>${rent(t)}</option>`;
+    return Mallar.map(m => `<optgroup label="Åk ${m.ak} · ${rent(m.namn)}">${m.steg.map(s => val(s.id, s.namn)).join('')}${egnaTill(m.id).length ? val('egna:' + m.id, 'Mina egna uppgifter') : ''}</optgroup>`).join('');
+  }
+
+  const malnamn = steg => { const m = Mallar.find(m => m.id === malAv(steg)); return `Åk ${m.ak} · ${m.namn}`; };
+
+  /* ---------- Startuppgift och exit-ticket ---------- */
+  function ritaPass() {
+    const p = data[data.flik], exit = data.flik === 'exit';
+    if (p.poster.some(x => !x.upp)) { alla(p.poster); spara(); }
+    vy.innerHTML = `
+      ${exit ? `<div class="valrad"><label><span class="pt-etikett">Dagens mål</span><select class="falt" id="dagens">${stegval(p.poster[0].steg)}</select></label></div>` : ''}
+      <div class="pt-kort bildkort"><canvas class="duk" id="duk" role="img"></canvas></div>
+      <div class="under">
+        <div class="pt-rad"><button class="pt-knapp" type="button" data-gor="kopiera">Kopiera bild</button>
+          <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="tavla">Visa på tavlan</button>
+          <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="nya">Nya uppgifter</button>
+          <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="svar">${p.poster.every(x => x.visaSvar) ? 'Dölj svar' : 'Visa svar'}</button></div>
+        <div class="pt-rad">${exit ? '<button class="pt-knapp pt-knapp--diskret" type="button" data-gor="lappar">Skriv ut lappar</button>' : ''}
+          <button class="pt-knapp pt-knapp--diskret" type="button" data-gor="sparabild">Spara bild</button>
+          <button class="pt-knapp pt-knapp--diskret" type="button" data-gor="text">Kopiera som text</button>
+          ${exit ? '' : `<label class="kryss"><input type="checkbox" id="rubriker"${p.rubriker ? ' checked' : ''}> Rubriker på bilden</label>`}</div>
+      </div>
+      <div class="poster">${p.poster.map((x, i) => `
+        <section class="pt-kort post" data-nr="${i}" aria-label="Uppgift ${i + 1}">
+          <div class="post__topp"><span class="nr">${i + 1}</span>
+            ${exit ? `<b>${x.flerval ? 'Flerval som visar hur eleven tänker' : 'Räkneuppgift'}</b>` : `<input class="falt" data-falt="etikett" value="${rent(x.etikett)}" aria-label="Rubrik för uppgift ${i + 1}" maxlength="30">`}</div>
+          <select class="falt" data-falt="steg" aria-label="Mål för uppgift ${i + 1}">${stegval(x.steg)}</select>
+          <p class="malnamn">${rent(malnamn(x.steg))}</p>
+          <p class="svar"><b>Svar:</b> ${html(x.upp.s)}</p>
+          ${x.upp.alt ? `<ul class="tankar">${x.upp.alt.map((a, k) => a.ratt ? '' : `<li>${'ABCD'[k]}: ${rent(a.tanke)}</li>`).join('')}</ul>` : x.flerval ? '<p class="pt-muted svar">Här finns inga färdiga svarsalternativ, så eleven skriver sitt svar.</p>' : ''}
+          <div class="pt-rad"><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" data-gor="byt">Byt</button>
+            <button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-gor="andra">Ändra</button>
+            <button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-gor="en">Kopiera bara den här</button>
+            <label class="kryss"><input type="checkbox" data-falt="flerval"${x.flerval ? ' checked' : ''}> Flerval</label></div>
+        </section>`).join('')}</div>`;
+    ritaBild();
+  }
+  const somText = (p, i) => `${i + 1}. ${p.upp.gor} ${Motor.tillText(p.upp.t)}` + (p.upp.alt ? '\n' + p.upp.alt.map((a, k) => `   ${'ABCD'[k]}) ${Motor.tillText(a.t)}`).join('\n') : '');
+  function ritaBild() {
+    const p = data[data.flik];
+    [$('duk'), $('tavla').open && $('tavelduk')].filter(Boolean).forEach(d => {
+      Bild.rita(d, p.poster, p);
+      d.setAttribute('aria-label', p.poster.map((x, i) => somText(x, i) + (x.visaSvar ? ` Svar: ${Motor.tillText(x.upp.s)}` : '')).join('. '));
+    });
+    const alltVisat = p.poster.every(x => x.visaSvar);
+    document.querySelectorAll('[data-gor="svar"], [data-tavla="svar"]').forEach(b => b.textContent = alltVisat ? 'Dölj svar' : 'Visa svar');
+  }
+  const vaxlaSvar = () => { const pa = !lista().every(p => p.visaSvar); lista().forEach(p => p.visaSvar = pa); spara(); ritaBild(); };
+  /* Tryck på en ruta i bilden visar bara det svaret */
+  function tryck(e) {
+    const r = e.currentTarget.getBoundingClientRect(), i = Bild.traff(lista().length, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+    if (i >= 0) { lista()[i].visaSvar = !lista()[i].visaSvar; spara(); ritaBild(); }
+  }
+
+  /* ---------- Bilden till bildspelet ---------- */
+  const blob = nr => new Promise((ja, nej) => {
+    const d = document.createElement('canvas'), p = data[data.flik];
+    Bild.rita(d, nr === undefined ? p.poster : [p.poster[nr]], p, nr === undefined ? 0 : nr + 1); d.toBlob(b => b ? ja(b) : nej(), 'image/png');
+  });
+  function hamta(b, namn) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = namn; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+  const bildnamn = nr => `${data.flik === 'exit' ? 'exit-ticket' : 'startuppgift'}-${idag()}${nr === undefined ? '' : '-' + (nr + 1)}.png`;
+  async function kopiera(nr) {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob(nr) })]); saga('Bilden är kopierad. Klistra in den i bildspelet med Ctrl + V.'); }
+    catch { hamta(await blob(nr), bildnamn(nr)); saga('Webbläsaren lät inte sidan kopiera, så bilden sparades bland dina hämtade filer.'); }
+  }
+
+  /* ---------- Tavlan ---------- */
+  function tavla() { $('tavla').showModal(); $('tavla').requestFullscreen?.().catch(() => {}); ritaBild(); }
+  $('tavla').addEventListener('close', () => { if (document.fullscreenElement) document.exitFullscreen(); });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('tavla').open) $('tavla').close(); });
+  $('tavelduk').onclick = tryck;
+  $('tavla').onclick = e => { const v = e.target.dataset.tavla; if (v === 'svar') vaxlaSvar(); if (v === 'stang') $('tavla').close(); };
+
+  /* ---------- Ändra eller skriva en egen uppgift ---------- */
+  function redigera({ rubrik, upp, mal, sparaval, klar }) {
+    $('rutform').innerHTML = `<h2 id="rutrubrik">${rubrik}</h2>
+      ${sparaval ? '' : `<label><span class="pt-etikett">Mål</span><select class="falt" id="r-mal">${Mallar.map(m => `<option value="${m.id}"${m.id === mal ? ' selected' : ''}>Åk ${m.ak} · ${rent(m.namn)}</option>`).join('')}</select></label>`}
+      <label><span class="pt-etikett">Instruktion</span><input class="falt" id="r-gor" value="${rent(upp.gor)}"></label>
+      <label><span class="pt-etikett">Uppgift</span><textarea class="falt" id="r-t" required>${rent(Motor.tillText(upp.t))}</textarea></label>
+      <label><span class="pt-etikett">Svar</span><input class="falt" id="r-s" value="${rent(Motor.tillText(upp.s))}"></label>
+      <p class="pt-muted" style="margin:0">Skriv 3/4 eller (x + 3)/4 så blir det ett uppställt bråk.</p>
+      ${sparaval ? '<label class="kryss"><input type="checkbox" id="r-egen"> Spara bland mina egna</label>' : ''}
+      <div class="pt-rad"><button class="pt-knapp" value="ok">Klar</button><button class="pt-knapp pt-knapp--diskret" value="" formnovalidate>Avbryt</button></div>`;
+    const d = $('ruta'); d.returnValue = ''; d.showModal();
+    d.onclose = () => {
+      if (d.returnValue !== 'ok') return;
+      const tal = t => Motor.franText(t.trim().replace(/(^|[\s(=])-(?=[\dA-Za-z(])/g, '$1−').replace(/ - /g, ' − ').replace(/ \* /g, ' · '));
+      klar({ gor: $('r-gor').value.trim(), t: tal($('r-t').value), s: tal($('r-s').value), l: '' }, $('r-mal')?.value || mal, $('r-egen')?.checked);
+    };
+  }
+  const malAv = steg => steg.startsWith('egna:') ? steg.slice(5) : STEG.get(steg).mal.id;
+
+  /* ---------- Mängdträning ---------- */
+  const FORVALT = 5, bladmal = () => Mallar.find(m => m.id === data.blad.mal) || Mallar[0];
+  function nyttBlad() {
+    const b = data.blad, tagna = [];
+    b.tal = bladmal().steg.map(s => ({
+      steg: s.id, upp: Array.from({ length: b.antal[s.id] ?? FORVALT }, () => { const u = Motor.ny(s, { undvik: tagna }); return u && !tagna.includes(u.t) ? (tagna.push(u.t), u) : null; }).filter(Boolean)
+    })).filter(x => x.upp.length);
+    spara();
+  }
+  function bladHtml(facit) {
+    const b = data.blad, m = bladmal(), grupper = []; let nr = 0;
+    /* Ny rubrik bara när instruktionen byts. I facit har varje steg sin rubrik. */
+    b.tal.forEach(d => d.upp.forEach(u => {
+      const rubrik = facit ? STEG.get(d.steg)?.namn : u.gor;
+      if (grupper.at(-1)?.rubrik !== rubrik) grupper.push({ rubrik, upp: [] });
+      grupper.at(-1).upp.push(u);
+    }));
+    return `<div class="blad"><div class="blad__topp"><h2>${rent(m.namn)}${facit ? ': facit' : ''}</h2>${facit ? '' : '<span>Namn: ______________________</span>'}</div>
+      ${grupper.map(g => `<h3>${rent(g.rubrik)}</h3><div class="tal" style="--kol:${facit ? 3 : b.kol};--rad:${facit ? '9mm' : b.rad + 'mm'}">${g.upp.map(u => `<div><span>${++nr}.</span><span>${html(facit ? u.s : u.t)}</span></div>`).join('')}</div>`).join('')}</div>`;
+  }
+  function ritaBlad() {
+    const b = data.blad, m = bladmal(); if (!b.tal.length || malAv(b.tal[0].steg) !== m.id) nyttBlad();
+    const val = (n, v, alt) => `<select class="falt" id="${n}">${alt.map(([x, t]) => `<option value="${x}"${+x === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const saknas = m.steg.some(s => (b.antal[s.id] ?? FORVALT) > (b.tal.find(x => x.steg === s.id)?.upp.length || 0));
+    vy.innerHTML = `<div class="valrad"><label><span class="pt-etikett">Mål</span><select class="falt" id="b-mal">${Mallar.map(x => `<option value="${x.id}"${x.id === m.id ? ' selected' : ''}>Åk ${x.ak} · ${rent(x.namn)}</option>`).join('')}</select></label>
+        <label style="flex:0 1 150px"><span class="pt-etikett">Kolumner</span>${val('b-kol', b.kol, [[1, '1'], [2, '2'], [3, '3']])}</label>
+        <label style="flex:0 1 190px"><span class="pt-etikett">Plats att räkna</span>${val('b-rad', b.rad, [[10, 'Ingen'], [22, 'Lite'], [38, 'Mycket']])}</label></div>
+      <p class="pt-etikett">Antal uppgifter per steg, från lättast till svårast</p>
+      <ol class="trappa">${m.steg.map(s => `<li><span>${rent(s.namn)}</span><input class="falt" type="number" min="0" max="30" value="${b.antal[s.id] ?? FORVALT}" data-antal="${s.id}" aria-label="Antal: ${rent(s.namn)}"></li>`).join('')}</ol>
+      ${saknas ? '<p class="pt-muted">Något steg har färre olika uppgifter än du bad om, så bladet blev lite kortare.</p>' : ''}
+      <div class="under"><div class="pt-rad"><button class="pt-knapp" type="button" data-gor="skrivblad">Skriv ut med facit</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="nyttblad">Nya tal</button></div></div>
+      <div class="pt-kort bladyta">${bladHtml(false)}</div>`;
+  }
+
+  /* ---------- Utskrift ---------- */
+  async function skrivUt(innehall) { $('papper').innerHTML = innehall; await document.fonts.ready; window.print(); }
+  function lappar() {
+    const p = lista(), lapp = `<div class="lapp"><p class="lapp__namn">Namn: _______________________</p>${p.map((x, i) => `<div><p><b>${i + 1}.</b> ${html(x.upp.gor)} ${html(x.upp.t)}</p>${x.upp.alt ? `<ol>${x.upp.alt.map(a => `<li>${html(a.t)}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`;
+    const facit = `<div class="blad"><div class="blad__topp"><h2>Exit-ticket: facit</h2></div><ol class="facitlista">${p.map(x => `<li>${html(x.upp.t)}<br><b>Svar: ${x.upp.alt ? 'ABCD'[x.upp.alt.findIndex(a => a.ratt)] + ', ' : ''}${html(x.upp.s)}</b>${x.upp.alt ? `<ul>${x.upp.alt.map((a, k) => a.ratt ? '' : `<li>${'ABCD'[k]}: ${rent(a.tanke)}</li>`).join('')}</ul>` : x.upp.l ? `<br>${html(x.upp.l)}` : ''}</li>`).join('')}</ol></div>`;
+    skrivUt(`<div class="sida lappar">${lapp.repeat(4)}</div><div class="sida">${facit}</div>`);
+  }
+
+  /* ---------- Mina egna ---------- */
+  function ritaEgna() {
+    vy.innerHTML = `<p>Uppgifter som du har skrivit själv eller sparat. De dyker upp som ”Mina egna uppgifter” under sitt mål när du väljer uppgift.</p>
+      <div class="pt-rad"><button class="pt-knapp" type="button" data-gor="nyegen">Skriv en uppgift</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="sparafil"${data.egna.length ? '' : ' disabled'}>Spara som fil</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="oppnafil">Läs in från fil</button></div>
+      <div class="egna">${data.egna.map(e => `<section class="pt-kort egen" data-id="${rent(e.id)}"><div><span class="pt-badge ak${rent(Mallar.find(m => m.id === e.mal)?.ak)}">${rent(Mallar.find(m => m.id === e.mal)?.namn)}</span><p>${html(e.gor)} ${html(e.t)}</p><p class="pt-muted">Svar: ${html(e.s)}</p></div>
+        <div class="pt-rad"><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-gor="andraegen">Ändra</button><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-gor="tabort">Ta bort</button></div></section>`).join('') || '<p class="pt-muted">Du har inga egna uppgifter än.</p>'}</div>`;
+  }
+  $('fil').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const o = JSON.parse(await f.text()); if (o.typ !== 'matteverktyg-uppgifter' || !Array.isArray(o.egna)) throw 0;
+      const nya = o.egna.filter(x => typeof x.t === 'string' && Mallar.some(m => m.id === x.mal) && !data.egna.some(y => y.mal === x.mal && y.t === x.t));
+      data.egna.push(...nya.map(x => ({ id: nyttId(), mal: x.mal, gor: String(x.gor ?? ''), t: x.t, s: String(x.s ?? '') }))); spara(); rita(); saga(`${nya.length} nya uppgifter lästes in.`);
+    } catch { saga('Filen gick inte att läsa. Välj en fil som är sparad här.'); }
+  };
+
+  /* ---------- Knappar och fält ---------- */
+  const GOR = {
+    kopiera: () => kopiera(), sparabild: async () => hamta(await blob(), bildnamn()), tavla, svar: vaxlaSvar, lappar,
+    nya: () => { alla(lista()); spara(); ritaPass(); },
+    text: async () => { try { await navigator.clipboard.writeText(lista().map(somText).join('\n\n')); saga('Uppgifterna är kopierade som text.'); } catch { saga('Webbläsaren lät inte sidan kopiera texten.'); } },
+    byt: i => { slumpa(lista()[i], lista().filter((_, k) => k !== i)); spara(); ritaPass(); }, en: i => kopiera(i),
+    andra: i => { const p = lista()[i]; redigera({ rubrik: 'Ändra uppgiften', upp: p.upp, mal: malAv(p.steg), sparaval: true, klar: (u, mal, egen) => { p.upp = u; p.visaSvar = false; if (egen) data.egna.push({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaPass(); } }); },
+    nyttblad: () => { nyttBlad(); ritaBlad(); }, skrivblad: () => skrivUt(`<div class="sida">${bladHtml(false)}</div><div class="sida">${bladHtml(true)}</div>`),
+    nyegen: () => redigera({ rubrik: 'Skriv en uppgift', upp: { gor: 'Beräkna.', t: '', s: '' }, mal: 'a8-ekv', klar: (u, mal) => { data.egna.unshift({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaEgna(); } }),
+    andraegen: (_, id) => { const e = data.egna.find(x => x.id === id); redigera({ rubrik: 'Ändra uppgiften', upp: e, mal: e.mal, klar: (u, mal) => { Object.assign(e, { mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaEgna(); } }); },
+    tabort: (_, id) => { data.egna = data.egna.filter(x => x.id !== id); spara(); ritaEgna(); },
+    sparafil: () => hamta(new Blob([JSON.stringify({ typ: 'matteverktyg-uppgifter', version: 1, egna: data.egna }, null, 2)], { type: 'application/json' }), `mina-uppgifter-${idag()}.json`),
+    oppnafil: () => $('fil').click()
+  };
+  vy.onclick = e => {
+    if (e.target.id === 'duk') return tryck({ currentTarget: e.target, clientX: e.clientX, clientY: e.clientY });
+    const k = e.target.closest('[data-gor]'); if (k) GOR[k.dataset.gor](+k.closest('[data-nr]')?.dataset.nr, k.closest('[data-id]')?.dataset.id);
+  };
+  vy.onchange = e => {
+    const t = e.target, p = data[data.flik]; const nr = t.closest('[data-nr]')?.dataset.nr;
+    if (t.id === 'dagens') { p.poster.forEach(x => x.steg = t.value); alla(p.poster); }
+    else if (t.id === 'rubriker') p.rubriker = t.checked;
+    else if (t.id === 'b-mal') { data.blad.mal = t.value; nyttBlad(); }
+    else if (t.id === 'b-kol') data.blad.kol = +t.value;
+    else if (t.id === 'b-rad') data.blad.rad = +t.value;
+    else if (t.dataset.antal) { data.blad.antal[t.dataset.antal] = Math.min(30, Math.max(0, Math.round(+t.value) || 0)); nyttBlad(); }
+    else if (nr !== undefined) {
+      const x = p.poster[nr], f = t.dataset.falt; x[f] = f === 'flerval' ? t.checked : t.value;
+      if (f === 'etikett') { spara(); return ritaBild(); }
+      slumpa(x, p.poster.filter(q => q !== x));
+    } else return;
+    spara(); rita();
+  };
+  $('flikar').onclick = e => { const f = e.target.dataset.flik; if (f) { data.flik = f; spara(); rita(); } };
+  function rita() {
+    /* Fokus stannar på samma fält när vyn ritas om */
+    const a = document.activeElement, vag = a && vy.contains(a) ? [a.closest('[data-nr]')?.dataset.nr, a.id, a.dataset.falt, a.dataset.antal] : null;
+    document.querySelectorAll('#flikar [data-flik]').forEach(b => b.setAttribute('aria-pressed', b.dataset.flik === data.flik));
+    ({ start: ritaPass, exit: ritaPass, blad: ritaBlad, egna: ritaEgna })[data.flik]();
+    if (vag) (vag[1] ? $(vag[1]) : vag[3] ? vy.querySelector(`[data-antal="${vag[3]}"]`) : vag[2] && vy.querySelector(`[data-nr="${vag[0]}"] [data-falt="${vag[2]}"]`))?.focus();
+  }
+  rita(); Bild.redo().then(() => { if ($('duk')) ritaBild(); });   // typsnittet kan komma efter första ritningen
+})();
