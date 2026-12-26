@@ -4,17 +4,27 @@ const Bild = (() => {
   const B = 1920, H = 1080, BLACK = '#100E28', GRA = '#5D5966', LINJE = '#9B99A9', RATT = '#377A3A', RATTLJUS = '#E6F4E7';
   const font = (px, vikt = 300) => `${vikt} ${px}px Lexend, system-ui, sans-serif`;
 
+  /* En rad vanlig text med exponenter, 10⟪6⟫. Ger bredden och skriver ut om x är angivet. */
+  function text(c, t, px, x, y) {
+    let w = 0;
+    t.split(/(⟪[^⟫]*⟫)/).filter(Boolean).forEach(b => {
+      const upp = b[0] === '⟪', s = upp ? b.slice(1, -1) : b; c.font = font(upp ? px * .62 : px);
+      if (x !== undefined) c.fillText(s, x + w, upp ? y - px * .38 : y);
+      w += c.measureText(s).width;
+    });
+    return w;
+  }
   /* Delar upp en text i ord. Ett ord är en lista av bitar: vanlig text, bråk eller en tom ruta. */
-  const ord = text => text.split(/ (?![^⟦]*⟧)/).map(o => o.split(/(⟦[^⟧]*⟧|▢)/).filter(Boolean).map(b => b[0] === '⟦' ? { brak: b.slice(1, -1).split('|') } : b === '▢' ? { ruta: true } : { text: b }));
+  const ord = rad => rad.split(/ (?![^⟦]*⟧)/).map(o => o.split(/(⟦[^⟧]*⟧|▢)/).filter(Boolean).map(b => b[0] === '⟦' ? { brak: b.slice(1, -1).split('|') } : b === '▢' ? { ruta: true } : { text: b }));
   function matt(c, bit, px) {
     if (bit.ruta) return px * 1.05;
-    if (!bit.brak) { c.font = font(px); return c.measureText(bit.text).width; }
-    c.font = font(px * .86); return Math.max(...bit.brak.map(t => c.measureText(t).width)) + px * .5;
+    if (!bit.brak) { return text(c, bit.text, px); }
+    return Math.max(...bit.brak.map(t => text(c, t, px * .86))) + px * .5;
   }
   /* Radbryter en text som ska bli högst "bredd" bred */
-  function rader(c, text, px, bredd) {
+  function rader(c, hel, px, bredd) {
     const ut = []; c.font = font(px); const mellan = c.measureText(' ').width;
-    text.split('\n').forEach(stycke => {
+    hel.split('\n').forEach(stycke => {
       let rad = { ord: [], w: 0 };
       ord(stycke).forEach(o => {
         const w = o.reduce((s, b) => s + matt(c, b, px), 0);
@@ -27,7 +37,7 @@ const Bild = (() => {
     return { rader: ut, px, mellan, h: ut.reduce((s, r) => s + r.h, 0), w: Math.max(...ut.map(r => r.w)) };
   }
   /* Största storleken som får plats */
-  function passa(c, text, storlekar, bredd, hojd) { let m; for (const px of storlekar) { m = rader(c, text, px, bredd); if (m.h <= hojd && m.w <= bredd) break; } return m; }
+  function passa(c, hel, storlekar, bredd, hojd) { let m; for (const px of storlekar) { m = rader(c, hel, px, bredd); if (m.h <= hojd && m.w <= bredd) break; } return m; }
   function skriv(c, m, x, y, farg = BLACK) {
     c.fillStyle = c.strokeStyle = farg; c.textBaseline = 'middle';
     m.rader.forEach(r => {
@@ -38,10 +48,9 @@ const Bild = (() => {
           const w = matt(c, b, m.px);
           if (b.ruta) { c.lineWidth = 3; c.strokeRect(cx + m.px * .08, mitt - m.px * .48, m.px * .88, m.px * .88); }
           else if (b.brak) {
-            c.font = font(m.px * .86); c.textAlign = 'center';
-            c.fillText(b.brak[0], cx + w / 2, mitt - m.px * .55); c.fillText(b.brak[1], cx + w / 2, mitt + m.px * .6);
-            c.fillRect(cx + m.px * .08, mitt - m.px * .03, w - m.px * .16, Math.max(3, m.px * .06)); c.textAlign = 'left';
-          } else { c.font = font(m.px); c.fillText(b.text, cx, mitt); }
+            b.brak.forEach((t, k) => text(c, t, m.px * .86, cx + (w - text(c, t, m.px * .86)) / 2, mitt + m.px * (k ? .6 : -.55)));
+            c.fillRect(cx + m.px * .08, mitt - m.px * .03, w - m.px * .16, Math.max(3, m.px * .06));
+          } else text(c, b.text, m.px, cx, mitt);
           cx += w;
         });
       });

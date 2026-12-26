@@ -3,13 +3,13 @@
   const NYCKEL = 'pm-uppgifter', $ = id => document.getElementById(id), vy = $('vy');
   const STEG = new Map(Mallar.flatMap(m => m.steg.map(s => [s.id, { ...s, mal: m }])));
   const rent = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const html = t => rent(t).replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="pt-brak"><span>$1</span><span>$2</span></span>').replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
+  const html = t => rent(t).replace(/⟪([^⟫]*)⟫/g, '<sup>$1</sup>').replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="pt-brak"><span>$1</span><span>$2</span></span>').replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
   const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const idag = () => new Date().toLocaleDateString('sv-SE');
 
   /* ---------- Det som sparas ---------- */
   const grund = () => ({
-    version: 1, flik: 'start', egna: [],
+    version: 1, flik: 'start', ak: '', egna: [],
     start: { rubriker: true, poster: [['Förra lektionen', 'a8-ekv-1'], ['Förra veckan', 'a8-mult-1'], ['Förra området', 't8-neg-1'], ['Förra året', 'a7-ekv-2']].map(([etikett, steg]) => ({ etikett, steg, flerval: false })) },
     exit: { rubriker: false, poster: [false, false, true].map(flerval => ({ etikett: '', steg: 'a8-ekv-1', flerval })) },
     blad: { mal: 'a8-ekv', antal: {}, kol: 2, rad: 22, tal: [] }
@@ -30,10 +30,13 @@
     }
     post.upp = Motor.ny(STEG.get(post.steg) || STEG.get('a8-ekv-1'), { undvik, flerval: post.flerval });
   }
+  /* Målen i listorna: den valda årskursen, och alltid det mål som redan är valt */
+  const visade = valt => Mallar.filter(m => !data.ak || m.ak === data.ak || m.id === valt);
+  const akval = () => `<div class="pt-pillar akval" role="group" aria-label="Visa mål för">${[['', 'Alla årskurser'], ['7', 'Åk 7'], ['8', 'Åk 8'], ['9', 'Åk 9']].map(([v, t]) => `<button class="pt-pill" type="button" data-ak="${v}" aria-pressed="${v === data.ak}">${v ? `<span class="pt-prick" style="--farg:var(--ak${v})"></span>` : ''}${t}</button>`).join('')}</div>`;
   const lista = () => data[data.flik].poster, alla = poster => poster.forEach(p => slumpa(p, poster.filter(q => q !== p)));
   function stegval(valt) {
     const val = (v, t) => `<option value="${v}"${v === valt ? ' selected' : ''}>${rent(t)}</option>`;
-    return Mallar.map(m => `<optgroup label="Åk ${m.ak} · ${rent(m.namn)}">${m.steg.map(s => val(s.id, s.namn)).join('')}${egnaTill(m.id).length ? val('egna:' + m.id, 'Mina egna uppgifter') : ''}</optgroup>`).join('');
+    return visade(malAv(valt)).map(m => `<optgroup label="Åk ${m.ak} · ${m.omrade}: ${rent(m.namn)}">${m.steg.map(s => val(s.id, s.namn)).join('')}${egnaTill(m.id).length ? val('egna:' + m.id, 'Mina egna uppgifter') : ''}</optgroup>`).join('');
   }
 
   const malnamn = steg => { const m = Mallar.find(m => m.id === malAv(steg)); return `Åk ${m.ak} · ${m.namn}`; };
@@ -55,6 +58,7 @@
           <button class="pt-knapp pt-knapp--diskret" type="button" data-gor="text">Kopiera som text</button>
           ${exit ? '' : `<label class="kryss"><input type="checkbox" id="rubriker"${p.rubriker ? ' checked' : ''}> Rubriker på bilden</label>`}</div>
       </div>
+      ${akval()}
       <div class="poster">${p.poster.map((x, i) => `
         <section class="pt-kort post" data-nr="${i}" aria-label="Uppgift ${i + 1}">
           <div class="post__topp"><span class="nr">${i + 1}</span>
@@ -149,7 +153,7 @@
     const b = data.blad, m = bladmal(); if (!b.tal.length || malAv(b.tal[0].steg) !== m.id) nyttBlad();
     const val = (n, v, alt) => `<select class="falt" id="${n}">${alt.map(([x, t]) => `<option value="${x}"${+x === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     const saknas = m.steg.some(s => (b.antal[s.id] ?? FORVALT) > (b.tal.find(x => x.steg === s.id)?.upp.length || 0));
-    vy.innerHTML = `<div class="valrad"><label><span class="pt-etikett">Mål</span><select class="falt" id="b-mal">${Mallar.map(x => `<option value="${x.id}"${x.id === m.id ? ' selected' : ''}>Åk ${x.ak} · ${rent(x.namn)}</option>`).join('')}</select></label>
+    vy.innerHTML = `${akval()}<div class="valrad"><label><span class="pt-etikett">Mål</span><select class="falt" id="b-mal">${visade(m.id).map(x => `<option value="${x.id}"${x.id === m.id ? ' selected' : ''}>Åk ${x.ak} · ${x.omrade}: ${rent(x.namn)}</option>`).join('')}</select></label>
         <label style="flex:0 1 150px"><span class="pt-etikett">Kolumner</span>${val('b-kol', b.kol, [[1, '1'], [2, '2'], [3, '3']])}</label>
         <label style="flex:0 1 190px"><span class="pt-etikett">Plats att räkna</span>${val('b-rad', b.rad, [[10, 'Ingen'], [22, 'Lite'], [38, 'Mycket']])}</label></div>
       <p class="pt-etikett">Antal uppgifter per steg, från lättast till svårast</p>
@@ -201,6 +205,7 @@
   };
   vy.onclick = e => {
     if (e.target.id === 'duk') return tryck({ currentTarget: e.target, clientX: e.clientX, clientY: e.clientY });
+    const ak = e.target.closest('[data-ak]'); if (ak) { data.ak = ak.dataset.ak; spara(); rita(); vy.querySelector(`[data-ak="${data.ak}"]`).focus(); return; }
     const k = e.target.closest('[data-gor]'); if (k) GOR[k.dataset.gor](+k.closest('[data-nr]')?.dataset.nr, k.closest('[data-id]')?.dataset.id);
   };
   vy.onchange = e => {

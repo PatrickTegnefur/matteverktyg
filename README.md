@@ -34,7 +34,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 
 ## Uppgifter
 
-- `uppgifter/mallar.js` är alla mål, delmål och mallar. `motor.js` slumpar tal ur mallarna och `bild.js` ritar bilden. De vet inget om sidan. `uppgifter.js` visar och sparar.
+- `uppgifter/mallar.js` (algebra, bråk, negativa tal) och `mallar-fler.js` (övriga områden, åk 7 till 9) är alla mål, delmål och mallar. `motor.js` slumpar tal ur mallarna och `bild.js` ritar bilden. De vet inget om sidan. `uppgifter.js` visar och sparar.
 - En mall är några korta rader text, till exempel `{ p: { a: '2..9', b: '2..9' }, t: '{a}(x + {b})', s: '{pol(a,a*b)}' }`. Hur man skriver en egen står överst i `motor.js`.
 - Mallens vanliga fel (`f`) blir svarsalternativ i flervalsfrågor, med en förklaring av hur eleven kan ha tänkt.
 - Målen har samma id som i `planering/start.js`, så att verktygen kan kopplas ihop.

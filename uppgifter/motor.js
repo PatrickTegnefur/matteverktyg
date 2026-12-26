@@ -10,10 +10,11 @@
 
    Funktioner i {…}:
      n(k) tal   p(k) tal med parentes om det är negativt   f(a,b) bråk   r(k) förkortat bråk   bl(k) blandad form
-     dec(k,2) två decimaler   sym(k) + eller −   pn(k) " + 5" eller " − 5"
+     sym(k) + eller −   pn(k) " + 5" eller " − 5"
+     st(k) stora tal med mellanrum: 12 500   dec(k,2) två decimaler
      x(k) 3x, x eller −x   px(k) " + 3x"   pol(a,b) ax + b   pol2(a,b,c) ax² + bx + c   (sista argumentet kan vara en annan bokstav)
 
-   Bråk skrivs ⟦täljare|nämnare⟧ i texterna och ▢ är en tom ruta. */
+   Bråk skrivs ⟦täljare|nämnare⟧ i texterna, exponenter 10⟪6⟫ och ▢ är en tom ruta. */
 const Motor = (() => {
   const M = '\u2212';                                                      // riktigt minustecken
   const sgd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
@@ -50,8 +51,9 @@ const Motor = (() => {
   }
   const FN = {
     gcd: a => Q(sgd(a[0].n, a[1].n)), lcm: a => Q(Math.abs(a[0].n * a[1].n) / sgd(a[0].n, a[1].n)), abs: a => Q(Math.abs(a[0].n), a[0].d),
-    min: a => jamfor(a[0], a[1]) <= 0 ? a[0] : a[1], max: a => jamfor(a[0], a[1]) >= 0 ? a[0] : a[1], if: a => a[0].n ? a[1] : a[2],
+    floor: a => Q(Math.floor(a[0].n / a[0].d)), min: a => jamfor(a[0], a[1]) <= 0 ? a[0] : a[1], max: a => jamfor(a[0], a[1]) >= 0 ? a[0] : a[1], if: a => a[0].n ? a[1] : a[2],
     n: a => tal(a[0]), p: a => a[0].n < 0 ? `(${tal(a[0])})` : tal(a[0]), f: a => brak(heltal(a[0].n), heltal(a[1].n)), r: a => forkortat(a[0]), bl: a => blandad(a[0]),
+    st: a => tal(a[0]).replace(/\d+/, h => h.length > 4 ? h.replace(/\B(?=(\d{3})+$)/g, '\u00a0') : h),
     dec: a => decimaler(a[0], a[1].n), sym: a => a[0].n < 0 ? M : '+', pn: a => a[0].n ? (a[0].n < 0 ? ` ${M} ` : ' + ') + tal(FN.abs(a)) : '',
     x: a => polynom([a[0], Q(0), ...a.slice(1)]), px: a => a[0].n ? (a[0].n < 0 ? ` ${M} ` : ' + ') + polynom([FN.abs(a), Q(0), ...a.slice(1)]) : '',
     pol: polynom, pol2: polynom
@@ -124,8 +126,9 @@ const Motor = (() => {
 
   /* ---------- Bråk som vanlig text: ⟦x + 3|4⟧ skrivs (x + 3)/4 ---------- */
   const del = t => /^[\d,]*[a-zA-Z]?²?$/.test(t) ? t : `(${t})`;
-  const tillText = t => t.replace(/(\d)?⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, h, a, b) => (h ? h + ' ' : '') + del(a) + '/' + del(b));
-  const franText = t => t.replace(/(^|[^\wåäöÅÄÖ²)])(\([^()]+\)|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)\/(\([^()]+\)|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)(?![\wåäöÅÄÖ])/g,
+  const UPP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻', NED = '0123456789−';
+  const tillText = t => t.replace(/⟪([^⟫]*)⟫/g, (_, e) => [...e].map(c => UPP[NED.indexOf(c)] ?? c).join('')).replace(/(\d)?⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, h, a, b) => (h ? h + ' ' : '') + del(a) + '/' + del(b));
+  const franText = t => t.replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, e) => `10⟪${[...e].map(c => NED[UPP.indexOf(c)]).join('')}⟫`).replace(/(^|[^\wåäöÅÄÖ²)])(\([^()]+\)|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)\/(\([^()]+\)|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)(?![\wåäöÅÄÖ])/g,
     (_, fore, a, b) => fore + brak(a.replace(/^\((.*)\)$/, '$1'), b.replace(/^\((.*)\)$/, '$1')));
 
   return { ny, ur, rakna, tillText, franText };
