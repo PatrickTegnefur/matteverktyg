@@ -1,7 +1,7 @@
 if (typeof require !== 'undefined' && typeof Algebra === 'undefined') globalThis.Algebra = require('./mallar.js');
 /* Fler mål: tal, procent, geometri, samband, statistik och sannolikhet för åk 7 till 9.
    Målen följer kunskapsmålen på matematiksidan. Hur en mall skrivs står överst i motor.js.
-   Delmål som behöver en figur är inte med än. */
+   Delmål med figur ligger i mallar-figur.js. */
 const Mallar = (() => {
   const { lista, mal } = Algebra;
   const BERAKNA = 'Beräkna.', SAKNAS = 'Vilket tal saknas?', LOS = 'Lös problemet.', KVAR = 'Svarar med det som är kvar', DEC = 'Svara med en decimal.';

@@ -68,8 +68,8 @@ const Bild = (() => {
   }
 
   function ruta(c, [x, y, b, h], post, nr, { rubriker }, ensam) {
-    const u = post.upp, kant = 48, skala = ensam ? 1.3 : 1; if (!u) return;
-    let ty = y + 40; const tx = x + kant, bredd = b - 2 * kant;
+    const u = post.upp, kant = 48, skala = ensam ? 1.3 : 1, figb = u?.fig ? Math.min(b * .5, 760) : 0; if (!u) return;   // figuren står till höger om texten
+    let ty = y + 40; const tx = x + kant; let bredd = b - 2 * kant;
     /* Nummer och rubrik */
     let hx = tx;
     if (nr) {
@@ -82,15 +82,18 @@ const Bild = (() => {
     if (rubriker && post.etikett) { c.fillStyle = GRA; c.font = font(26); c.textAlign = 'right'; c.fillText(post.etikett, x + b - kant, ty + 27); c.textAlign = 'left'; }
     ty += Math.max(52, gor.h) + 22;
 
+    if (u.fig) { Figur.rita(c, u.fig, x + b - figb - 24, ty - 12, figb, y + h - ty - 8); bredd -= figb; }
+
     /* Uppgiften: stor om den är kort, mindre om det är en lång text */
     const kort = u.t.length < 45, alt = u.alt, plats = (h - 130) * (alt ? .42 : .55);
-    const m = passa(c, u.t, (kort ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats);
+    const m = passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats);
     skriv(c, m, tx, ty); ty += m.h + 24;
 
     if (alt) {
-      const kol = b > 1000 ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
-      const px = storst.find(p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.w <= kb - 90; })) || 20;
-      const rh = Math.max(76, px * 2.5);
+      const brak = alt.some(a => a.t.includes('⟦')), kol = u.fig ? (brak ? 2 : 1) : b > 1000 ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
+      const hogst = u.fig ? (y + h - 24 - ty) / Math.ceil(alt.length / kol) : 999;   // plats per rad
+      const px = storst.find(p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.h <= hogst && r.w <= kb - 90; })) || 20;
+      const rh = Math.min(hogst, Math.max(u.fig && !brak ? 76 * skala : 76, px * 2.5));
       alt.forEach((a, i) => {
         const ax = tx + (i % kol) * kb, ay = ty + Math.floor(i / kol) * rh, r = rader(c, a.t, px, kb - 90), vald = post.visaSvar && a.ratt;
         if (vald) { c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(ax - 10, ay + 2, Math.min(kb - 10, r.w + 100), rh - 4, 14); c.fill(); }
@@ -100,8 +103,9 @@ const Bild = (() => {
       });
     } else if (post.visaSvar) {
       const s = passa(c, 'Svar: ' + u.s, [48, 42, 36, 30, 26].map(p => p * skala), bredd - 40, 130 * skala);
-      c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(x + b - kant - s.w - 40, y + h - 34 - s.h - 12, s.w + 40, s.h + 12, 14); c.fill();
-      skriv(c, s, x + b - kant - s.w - 20, y + h - 40 - s.h, RATT);
+      const sx = u.fig ? tx : x + b - kant - s.w - 40;
+      c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(sx, y + h - 34 - s.h - 12, s.w + 40, s.h + 12, 14); c.fill();
+      skriv(c, s, sx + 20, y + h - 40 - s.h, RATT);
     }
   }
 
