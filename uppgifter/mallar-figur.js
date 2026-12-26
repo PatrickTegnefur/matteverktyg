@@ -24,7 +24,7 @@ if (typeof require !== 'undefined' && typeof Mallar === 'undefined') { globalThi
         { p: { w: '7..12', h: '5..9', x: '3..w-3', y: '2..h-2' }, t: 'Hur stor är omkretsen? Alla hörn är räta.', s: '{2*(w+h)} cm', l: 'Sidorna utan mått är {w-x} cm och {h-y} cm.\n{w} + {y} + {w-x} + {h-y} + {x} + {h} = {2*(w+h)}', fig: { typ: 'lform', w: '{w}', h: '{h}', iw: '{x}', ih: '{y}' }, f: [['{w+h+x+y} cm', KVAR2], ['{w*h-(w-x)*(h-y)} cm', 'Räknar ut arean']] }]]],
     'g7-area': [
       ['Triangel med figur', [
-        { p: { b: '5..12', h: '4..9', x: '1..b-1' }, v: 'x!=b/2 && b*h%2==0 && b!=h', t: 'Hur stor är arean?', s: '{b*h/2} cm²', l: '⟦{b} · {h}|2⟧ = {b*h/2}', fig: { typ: 'trih', b: '{b}', h: '{h}', fot: '{x}' }, f: [['{b*h} cm²', 'Glömmer att dela på två'], ['{b+h} cm²', 'Adderar basen och höjden']] },
+        { p: { b: '6..12', h: '3..8', x: '1..b-1' }, v: 'x!=b/2 && b*h%2==0 && b>h+1', t: 'Hur stor är arean?', s: '{b*h/2} cm²', l: '⟦{b} · {h}|2⟧ = {b*h/2}', fig: { typ: 'trih', b: '{b}', h: '{h}', fot: '{x}' }, f: [['{b*h} cm²', 'Glömmer att dela på två'], ['{b+h} cm²', 'Adderar basen och höjden']] },
         { p: TRIPPEL, t: 'Hur stor är arean?', s: '{a*b/2} cm²', l: '⟦{a} · {b}|2⟧ = {a*b/2}', fig: { typ: 'tri', a: '{a}', b: '{b}', c: '{c}', bs: '2' }, f: [['{a*b} cm²', 'Glömmer att dela på två'], ['{n(b*c/2)} cm²', 'Använder den längsta sidan som höjd'], ['{a+b+c} cm²', 'Räknar ut omkretsen']] }]],
       ['Parallellogram med figur', [
         { p: { h: '3..7', s: 'h+1..h+2', b: 's+1..12' }, t: 'Hur stor är arean?', s: '{b*h} cm²', l: '{b} · {h} = {b*h}', fig: { typ: 'para', b: '{b}', s: '{s}', hojd: '{h}' }, f: [['{b*s} cm²', 'Använder sidan i stället för höjden'], ['{n(b*h/2)} cm²', 'Delar på två som för en triangel'], ['{2*(b+s)} cm²', 'Räknar ut omkretsen']] }]],
@@ -93,7 +93,7 @@ if (typeof require !== 'undefined' && typeof Mallar === 'undefined') { globalThi
       ['Läs av en punkt', [
         { p: { x: '-5..5', y: '-5..5' }, v: 'x!=0 && y!=0 && y!=-1 && y!=-2 && x!=y && x!=-y', t: 'Vilka koordinater har punkten?', s: '({n(x)}; {n(y)})', fig: { typ: 'grid', gpts: 'P({n(x)},{n(y)})' }, f: [['({n(y)}; {n(x)})', 'Byter plats på x och y'], ['({n(-x)}; {n(y)})', 'Får fel tecken på x'], ['({n(x)}; {n(-y)})', 'Får fel tecken på y']] }]],
       ['Hitta det fjärde hörnet', [
-        { p: { a: '-5..-1', b: '-5..-2', c: '1..5', d: '1..5' }, v: 'c!=d && a!=b && c!=-a && d!=-b', t: 'A, B och C är hörn i en rektangel. Vilka koordinater har det fjärde hörnet?', s: '({n(a)}; {d})', fig: { typ: 'grid', gpts: 'A({n(a)},{n(b)}) B({c},{n(b)}) C({c},{d})' }, f: [['({d}; {n(a)})', 'Byter plats på x och y'], ['({c}; {d})', 'Svarar med ett hörn som redan finns']] }]]])
+        { p: { a: '-5..-2', b: '-5..-2', c: '1..5', d: '1..5' }, v: 'c!=d && a!=b && c!=-a && d!=-b', t: 'A, B och C är hörn i en rektangel. Vilka koordinater har det fjärde hörnet?', s: '({n(a)}; {d})', fig: { typ: 'grid', gpts: 'A({n(a)},{n(b)}) B({c},{n(b)}) C({c},{d})' }, f: [['({d}; {n(a)})', 'Byter plats på x och y'], ['({c}; {d})', 'Svarar med ett hörn som redan finns']] }]]])
   ];
 
   Object.entries(till).forEach(([id, steg]) => {
