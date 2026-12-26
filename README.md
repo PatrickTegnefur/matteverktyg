@@ -53,3 +53,7 @@ En länk som slutar på `?demo` låter kollegor prova. Demoläget har ett eget m
 ## Grundprincip: elevuppgifter stannar på datorn
 
 Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara i webbläsaren, och varje sida har en spärr (Content-Security-Policy) som stoppar försök att skicka uppgifter. Nya sidor ska ha samma rad.
+
+## Villkor
+
+© Patrick Tegnefur. Använd gärna verktygen i din undervisning och låt dig inspireras, men kopiera eller publicera inte koden och innehållet vidare utan samtycke. Hela texten finns i [LICENSE.md](LICENSE.md).
