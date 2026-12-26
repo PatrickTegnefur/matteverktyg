@@ -135,10 +135,15 @@
     spara();
   }
   function bladHtml(facit) {
-    const b = data.blad, m = bladmal(); let nr = 0, rubrik = '';
+    const b = data.blad, m = bladmal(), grupper = []; let nr = 0;
+    /* Ny rubrik bara när instruktionen byts. I facit har varje steg sin rubrik. */
+    b.tal.forEach(d => d.upp.forEach(u => {
+      const rubrik = facit ? STEG.get(d.steg)?.namn : u.gor;
+      if (grupper.at(-1)?.rubrik !== rubrik) grupper.push({ rubrik, upp: [] });
+      grupper.at(-1).upp.push(u);
+    }));
     return `<div class="blad"><div class="blad__topp"><h2>${rent(m.namn)}${facit ? ': facit' : ''}</h2>${facit ? '' : '<span>Namn: ______________________</span>'}</div>
-      ${b.tal.map(d => { let sist = ''; const grupper = []; d.upp.forEach(u => { if (u.gor !== sist) { grupper.push({ gor: u.gor, upp: [] }); sist = u.gor; } grupper.at(-1).upp.push(u); });
-        return grupper.map(g => { const ny = facit ? STEG.get(d.steg)?.namn : g.gor, visa = ny !== rubrik; rubrik = ny; return `${visa ? `<h3>${rent(ny)}</h3>` : ''}<div class="tal" style="--kol:${facit ? 3 : b.kol};--rad:${facit ? '9mm' : b.rad + 'mm'}">${g.upp.map(u => `<div><span>${++nr}.</span><span>${html(facit ? u.s : u.t)}</span></div>`).join('')}</div>`; }).join(''); }).join('')}</div>`;
+      ${grupper.map(g => `<h3>${rent(g.rubrik)}</h3><div class="tal" style="--kol:${facit ? 3 : b.kol};--rad:${facit ? '9mm' : b.rad + 'mm'}">${g.upp.map(u => `<div><span>${++nr}.</span><span>${html(facit ? u.s : u.t)}</span></div>`).join('')}</div>`).join('')}</div>`;
   }
   function ritaBlad() {
     const b = data.blad, m = bladmal(); if (!b.tal.length || malAv(b.tal[0].steg) !== m.id) nyttBlad();
