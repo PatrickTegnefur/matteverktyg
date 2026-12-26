@@ -13,15 +13,38 @@
 .post { padding: 16px; display: grid; gap: 10px; align-content: start; }
 .post__topp { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; }
 .nr { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--text); color: var(--bg); font-weight: var(--fw-bold); }
-.post .svar, .post .malnamn { margin: 0; }
-.malnamn { color: var(--muted); font-size: .9rem; }
+.post .svar { margin: 0; }
 .tankar { margin: 0; padding-left: 20px; color: var(--muted); font-size: .95rem; }
 .valrad { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
 .valrad label { flex: 1 1 260px; max-width: 560px; }
 .tomruta { display: inline-block; width: .95em; height: .95em; border: 2px solid currentColor; vertical-align: -.1em; }
 
-/* Årskurs */
-.akval { margin-bottom: 16px; }
+/* Slumpa om och textstorlek, precis under bilden */
+.snabb { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 16px; }
+.snabb__grupp { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.snabb__grupp > span { margin-right: 4px; }
+.rund { min-width: 44px; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--border); border-radius: 22px; background: var(--surface); color: var(--text); font: var(--fw-bold) 1rem var(--font-body); cursor: pointer; transition: transform .12s; }
+.rund:hover { border-color: var(--text); }
+.rund:active { transform: scale(.92); }
+
+/* Välja mål: knappen och rutan den öppnar */
+.dagens { display: grid; gap: 4px; max-width: 560px; margin-bottom: 16px; }
+.valknapp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 56px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.valknapp:hover { border-color: var(--text); }
+.valknapp::after { content: ''; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.valknapp small, .valknapp b { display: block; }
+.valknapp small { color: var(--muted); font-size: .9rem; }
+.valknapp b { font-weight: var(--fw-bold); }
+.valknapp .pt-prick { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--farg); }
+.valtopp { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.valtopp h2 { margin: 0; }
+.ruta details { border: 1.5px solid var(--border); border-radius: var(--radius-sm); }
+.ruta summary { display: flex; align-items: center; min-height: 48px; padding: 8px 14px; font-weight: var(--fw-bold); cursor: pointer; }
+.delmal { display: grid; margin: 0; padding: 0; list-style: none; }
+.delval { width: 100%; min-height: 46px; padding: 8px 14px; border: 0; border-top: 1px solid var(--border); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.delval:hover { background: var(--bg); }
+.delval[aria-current] { background: var(--accent); color: var(--on-accent); }
+
 sup { font-size: .65em; line-height: 0; }
 
 /* Mängdträning */
@@ -31,12 +54,13 @@ sup { font-size: .65em; line-height: 0; }
 .trappa input { width: 72px; min-height: 44px; text-align: center; }
 .bladyta { overflow-x: auto; padding: 0; }
 .blad { background: #fff; color: #100E28; }
+.tal { font-size: calc(1em * var(--text, 1)); }
 .bladyta .blad { padding: 32px; min-width: 620px; }
 .blad h2 { color: #100E28; font: 700 1.3rem var(--font-head); margin: 0; }
 .blad__topp { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 2px solid #100E28; }
 .blad h3 { color: #100E28; font: 500 1rem var(--font-body); margin: 16px 0 8px; }
 .tal { display: grid; gap: 0 24px; grid-template-columns: repeat(var(--kol, 2), minmax(0, 1fr)); }
-.tal > div { display: grid; grid-template-columns: 32px minmax(0, 1fr); min-height: var(--rad, 22mm); padding-top: 6px; break-inside: avoid; }
+.tal > div { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); min-height: var(--rad, 22mm); padding-top: 6px; break-inside: avoid; }
 .tal > div > span:first-child { color: #5D5966; }
 .blad .pt-brak { font-size: .95em; }
 

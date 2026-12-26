@@ -38,6 +38,13 @@ const Bild = (() => {
   }
   /* Största storleken som får plats */
   function passa(c, hel, storlekar, bredd, hojd) { let m; for (const px of storlekar) { m = rader(c, hel, px, bredd); if (m.h <= hojd && m.w <= bredd) break; } return m; }
+  /* Lärarens egen textstorlek: utgår från storleken som passade och växer bara så långt att texten får plats */
+  function andraStorlek(c, m, hel, faktor, bredd, hojd) {
+    if (faktor === 1) return m;
+    let px = m.px * faktor, ny = rader(c, hel, px, bredd);
+    while (px > m.px && (ny.h > hojd || ny.w > bredd)) ny = rader(c, hel, px = Math.max(m.px, px * .95), bredd);
+    return ny;
+  }
   function skriv(c, m, x, y, farg = BLACK) {
     c.fillStyle = c.strokeStyle = farg; c.textBaseline = 'middle';
     m.rader.forEach(r => {
@@ -86,13 +93,15 @@ const Bild = (() => {
 
     /* Uppgiften: stor om den är kort, mindre om det är en lång text */
     const kort = u.t.length < 45, alt = u.alt, plats = (h - 130) * (alt ? .42 : .55);
-    const m = passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats);
+    const egen = post.storlek || 1, m = andraStorlek(c, passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats), u.t, egen, bredd, (h - 130) * (alt ? .46 : .68));
     skriv(c, m, tx, ty); ty += m.h + 24;
 
     if (alt) {
       const brak = alt.some(a => a.t.includes('⟦')), kol = u.fig ? (brak ? 2 : 1) : b > 1000 ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
-      const hogst = u.fig ? (y + h - 24 - ty) / Math.ceil(alt.length / kol) : 999;   // plats per rad
-      const px = storst.find(p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.h <= hogst && r.w <= kb - 90; })) || 20;
+      const hogst = (y + h - 24 - ty) / Math.ceil(alt.length / kol);   // plats per rad
+      const ryms = p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.h <= hogst && r.w <= kb - 90; });
+      let px = storst.find(ryms) || 20;
+      if (egen < 1) px *= egen; else for (let p = px * egen; p > px; p *= .95) if (ryms(p)) { px = p; break; }
       const rh = Math.min(hogst, Math.max(u.fig && !brak ? 76 * skala : 76, px * 2.5));
       alt.forEach((a, i) => {
         const ax = tx + (i % kol) * kb, ay = ty + Math.floor(i / kol) * rh, r = rader(c, a.t, px, kb - 90), vald = post.visaSvar && a.ratt;
