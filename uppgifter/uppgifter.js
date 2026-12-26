@@ -3,13 +3,13 @@
   const NYCKEL = 'pm-uppgifter', $ = id => document.getElementById(id), vy = $('vy');
   const STEG = new Map(Mallar.flatMap(m => m.steg.map(s => [s.id, { ...s, mal: m }])));
   const rent = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const html = t => rent(t).replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="pt-brak"><span>$1</span><span>$2</span></span>').replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
+  const html = t => rent(t).replace(/⟪([^⟫]*)⟫/g, '<sup>$1</sup>').replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="pt-brak"><span>$1</span><span>$2</span></span>').replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
   const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const idag = () => new Date().toLocaleDateString('sv-SE');
 
   /* ---------- Det som sparas ---------- */
   const grund = () => ({
-    version: 1, flik: 'start', egna: [],
+    version: 1, flik: 'start', ak: '', egna: [],
     start: { rubriker: true, poster: [['Förra lektionen', 'a8-ekv-1'], ['Förra veckan', 'a8-mult-1'], ['Förra området', 't8-neg-1'], ['Förra året', 'a7-ekv-2']].map(([etikett, steg]) => ({ etikett, steg, flerval: false })) },
     exit: { rubriker: false, poster: [false, false, true].map(flerval => ({ etikett: '', steg: 'a8-ekv-1', flerval })) },
     blad: { mal: 'a8-ekv', antal: {}, kol: 2, rad: 22, tal: [] }
@@ -22,18 +22,21 @@
   /* ---------- Uppgifter ---------- */
   const egnaTill = malId => data.egna.filter(e => e.mal === malId);
   function slumpa(post, ovriga = []) {
-    const undvik = ovriga.map(p => p.upp?.t).concat(post.upp?.t).filter(Boolean); post.visaSvar = false;
+    const undvik = [...ovriga, post].filter(p => p.upp).map(p => Motor.nyckel(p.upp)); post.visaSvar = false;
     if (post.steg.startsWith('egna:')) {
-      const alla = egnaTill(post.steg.slice(5)), nya = alla.filter(e => !undvik.includes(e.t)), val = nya.length ? nya : alla;
-      if (val.length) { const e = val[Math.floor(Math.random() * val.length)]; post.upp = { gor: e.gor, t: e.t, s: e.s, l: '' }; return; }
+      const alla = egnaTill(post.steg.slice(5)), nya = alla.filter(e => !undvik.includes(Motor.nyckel(e))), val = nya.length ? nya : alla;
+      if (val.length) { const e = val[Math.floor(Math.random() * val.length)]; post.upp = { gor: e.gor, t: e.t, s: e.s, l: '', fig: e.fig }; return; }
       post.steg = STEG.has(post.steg.slice(5) + '-1') ? post.steg.slice(5) + '-1' : 'a8-ekv-1';
     }
     post.upp = Motor.ny(STEG.get(post.steg) || STEG.get('a8-ekv-1'), { undvik, flerval: post.flerval });
   }
+  /* Målen i listorna: den valda årskursen, och alltid det mål som redan är valt */
+  const visade = valt => Mallar.filter(m => !data.ak || m.ak === data.ak || m.id === valt);
+  const akval = () => `<div class="pt-pillar akval" role="group" aria-label="Visa mål för">${[['', 'Alla årskurser'], ['7', 'Åk 7'], ['8', 'Åk 8'], ['9', 'Åk 9']].map(([v, t]) => `<button class="pt-pill" type="button" data-ak="${v}" aria-pressed="${v === data.ak}">${v ? `<span class="pt-prick" style="--farg:var(--ak${v})"></span>` : ''}${t}</button>`).join('')}</div>`;
   const lista = () => data[data.flik].poster, alla = poster => poster.forEach(p => slumpa(p, poster.filter(q => q !== p)));
   function stegval(valt) {
     const val = (v, t) => `<option value="${v}"${v === valt ? ' selected' : ''}>${rent(t)}</option>`;
-    return Mallar.map(m => `<optgroup label="Åk ${m.ak} · ${rent(m.namn)}">${m.steg.map(s => val(s.id, s.namn)).join('')}${egnaTill(m.id).length ? val('egna:' + m.id, 'Mina egna uppgifter') : ''}</optgroup>`).join('');
+    return visade(malAv(valt)).map(m => `<optgroup label="Åk ${m.ak} · ${m.omrade}: ${rent(m.namn)}">${m.steg.map(s => val(s.id, s.namn)).join('')}${egnaTill(m.id).length ? val('egna:' + m.id, 'Mina egna uppgifter') : ''}</optgroup>`).join('');
   }
 
   const malnamn = steg => { const m = Mallar.find(m => m.id === malAv(steg)); return `Åk ${m.ak} · ${m.namn}`; };
@@ -55,6 +58,7 @@
           <button class="pt-knapp pt-knapp--diskret" type="button" data-gor="text">Kopiera som text</button>
           ${exit ? '' : `<label class="kryss"><input type="checkbox" id="rubriker"${p.rubriker ? ' checked' : ''}> Rubriker på bilden</label>`}</div>
       </div>
+      ${akval()}
       <div class="poster">${p.poster.map((x, i) => `
         <section class="pt-kort post" data-nr="${i}" aria-label="Uppgift ${i + 1}">
           <div class="post__topp"><span class="nr">${i + 1}</span>
@@ -70,7 +74,7 @@
         </section>`).join('')}</div>`;
     ritaBild();
   }
-  const somText = (p, i) => `${i + 1}. ${p.upp.gor} ${Motor.tillText(p.upp.t)}` + (p.upp.alt ? '\n' + p.upp.alt.map((a, k) => `   ${'ABCD'[k]}) ${Motor.tillText(a.t)}`).join('\n') : '');
+  const somText = (p, i) => `${i + 1}. ${p.upp.gor} ${Motor.tillText(p.upp.t)}${p.upp.fig ? ' (Figuren finns på bilden.)' : ''}` + (p.upp.alt ? '\n' + p.upp.alt.map((a, k) => `   ${'ABCD'[k]}) ${Motor.tillText(a.t)}`).join('\n') : '');
   function ritaBild() {
     const p = data[data.flik];
     [$('duk'), $('tavla').open && $('tavelduk')].filter(Boolean).forEach(d => {
@@ -114,6 +118,7 @@
       <label><span class="pt-etikett">Uppgift</span><textarea class="falt" id="r-t" required>${rent(Motor.tillText(upp.t))}</textarea></label>
       <label><span class="pt-etikett">Svar</span><input class="falt" id="r-s" value="${rent(Motor.tillText(upp.s))}"></label>
       <p class="pt-muted" style="margin:0">Skriv 3/4 eller (x + 3)/4 så blir det ett uppställt bråk.</p>
+      ${upp.fig ? '<p class="pt-muted" style="margin:0">Figuren följer med, men dess mått går inte att ändra här.</p>' : ''}
       ${sparaval ? '<label class="kryss"><input type="checkbox" id="r-egen"> Spara bland mina egna</label>' : ''}
       <div class="pt-rad"><button class="pt-knapp" value="ok">Klar</button><button class="pt-knapp pt-knapp--diskret" value="" formnovalidate>Avbryt</button></div>`;
     const d = $('ruta'); d.returnValue = ''; d.showModal();
@@ -126,11 +131,11 @@
   const malAv = steg => steg.startsWith('egna:') ? steg.slice(5) : STEG.get(steg).mal.id;
 
   /* ---------- Mängdträning ---------- */
-  const FORVALT = 5, bladmal = () => Mallar.find(m => m.id === data.blad.mal) || Mallar[0];
+  const antal = s => data.blad.antal[s.id] ?? (s.figur ? 4 : 5), bladmal = () => Mallar.find(m => m.id === data.blad.mal) || Mallar[0];
   function nyttBlad() {
     const b = data.blad, tagna = [];
     b.tal = bladmal().steg.map(s => ({
-      steg: s.id, upp: Array.from({ length: b.antal[s.id] ?? FORVALT }, () => { const u = Motor.ny(s, { undvik: tagna }); return u && !tagna.includes(u.t) ? (tagna.push(u.t), u) : null; }).filter(Boolean)
+      steg: s.id, upp: Array.from({ length: antal(s) }, () => { const u = Motor.ny(s, { undvik: tagna }); return u && !tagna.includes(Motor.nyckel(u)) ? (tagna.push(Motor.nyckel(u)), u) : null; }).filter(Boolean)
     })).filter(x => x.upp.length);
     spara();
   }
@@ -143,17 +148,17 @@
       grupper.at(-1).upp.push(u);
     }));
     return `<div class="blad"><div class="blad__topp"><h2>${rent(m.namn)}${facit ? ': facit' : ''}</h2>${facit ? '' : '<span>Namn: ______________________</span>'}</div>
-      ${grupper.map(g => `<h3>${rent(g.rubrik)}</h3><div class="tal" style="--kol:${facit ? 3 : b.kol};--rad:${facit ? '9mm' : b.rad + 'mm'}">${g.upp.map(u => `<div><span>${++nr}.</span><span>${html(facit ? u.s : u.t)}</span></div>`).join('')}</div>`).join('')}</div>`;
+      ${grupper.map(g => `<h3>${rent(g.rubrik)}</h3><div class="tal" style="--kol:${facit ? 3 : b.kol};--rad:${facit ? '9mm' : b.rad + 'mm'}">${g.upp.map(u => `<div><span>${++nr}.</span><span>${facit ? html(u.s) : html(u.t) + Figur.html(u.fig)}</span></div>`).join('')}</div>`).join('')}</div>`;
   }
   function ritaBlad() {
     const b = data.blad, m = bladmal(); if (!b.tal.length || malAv(b.tal[0].steg) !== m.id) nyttBlad();
     const val = (n, v, alt) => `<select class="falt" id="${n}">${alt.map(([x, t]) => `<option value="${x}"${+x === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
-    const saknas = m.steg.some(s => (b.antal[s.id] ?? FORVALT) > (b.tal.find(x => x.steg === s.id)?.upp.length || 0));
-    vy.innerHTML = `<div class="valrad"><label><span class="pt-etikett">Mål</span><select class="falt" id="b-mal">${Mallar.map(x => `<option value="${x.id}"${x.id === m.id ? ' selected' : ''}>Åk ${x.ak} · ${rent(x.namn)}</option>`).join('')}</select></label>
+    const saknas = m.steg.some(s => (antal(s)) > (b.tal.find(x => x.steg === s.id)?.upp.length || 0));
+    vy.innerHTML = `${akval()}<div class="valrad"><label><span class="pt-etikett">Mål</span><select class="falt" id="b-mal">${visade(m.id).map(x => `<option value="${x.id}"${x.id === m.id ? ' selected' : ''}>Åk ${x.ak} · ${x.omrade}: ${rent(x.namn)}</option>`).join('')}</select></label>
         <label style="flex:0 1 150px"><span class="pt-etikett">Kolumner</span>${val('b-kol', b.kol, [[1, '1'], [2, '2'], [3, '3']])}</label>
         <label style="flex:0 1 190px"><span class="pt-etikett">Plats att räkna</span>${val('b-rad', b.rad, [[10, 'Ingen'], [22, 'Lite'], [38, 'Mycket']])}</label></div>
       <p class="pt-etikett">Antal uppgifter per steg, från lättast till svårast</p>
-      <ol class="trappa">${m.steg.map(s => `<li><span>${rent(s.namn)}</span><input class="falt" type="number" min="0" max="30" value="${b.antal[s.id] ?? FORVALT}" data-antal="${s.id}" aria-label="Antal: ${rent(s.namn)}"></li>`).join('')}</ol>
+      <ol class="trappa">${m.steg.map(s => `<li><span>${rent(s.namn)}</span><input class="falt" type="number" min="0" max="30" value="${antal(s)}" data-antal="${s.id}" aria-label="Antal: ${rent(s.namn)}"></li>`).join('')}</ol>
       ${saknas ? '<p class="pt-muted">Något steg har färre olika uppgifter än du bad om, så bladet blev lite kortare.</p>' : ''}
       <div class="under"><div class="pt-rad"><button class="pt-knapp" type="button" data-gor="skrivblad">Skriv ut med facit</button><button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="nyttblad">Nya tal</button></div></div>
       <div class="pt-kort bladyta">${bladHtml(false)}</div>`;
@@ -162,9 +167,10 @@
   /* ---------- Utskrift ---------- */
   async function skrivUt(innehall) { $('papper').innerHTML = innehall; await document.fonts.ready; window.print(); }
   function lappar() {
-    const p = lista(), lapp = `<div class="lapp"><p class="lapp__namn">Namn: _______________________</p>${p.map((x, i) => `<div><p><b>${i + 1}.</b> ${html(x.upp.gor)} ${html(x.upp.t)}</p>${x.upp.alt ? `<ol>${x.upp.alt.map(a => `<li>${html(a.t)}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`;
+    const p = lista(), lapp = `<div class="lapp"><p class="lapp__namn">Namn: _______________________</p>${p.map((x, i) => `<div><p><b>${i + 1}.</b> ${html(x.upp.gor)} ${html(x.upp.t)}</p>${Figur.html(x.upp.fig)}${x.upp.alt ? `<ol>${x.upp.alt.map(a => `<li>${html(a.t)}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`;
     const facit = `<div class="blad"><div class="blad__topp"><h2>Exit-ticket: facit</h2></div><ol class="facitlista">${p.map(x => `<li>${html(x.upp.t)}<br><b>Svar: ${x.upp.alt ? 'ABCD'[x.upp.alt.findIndex(a => a.ratt)] + ', ' : ''}${html(x.upp.s)}</b>${x.upp.alt ? `<ul>${x.upp.alt.map((a, k) => a.ratt ? '' : `<li>${'ABCD'[k]}: ${rent(a.tanke)}</li>`).join('')}</ul>` : x.upp.l ? `<br>${html(x.upp.l)}` : ''}</li>`).join('')}</ol></div>`;
-    skrivUt(`<div class="sida lappar">${lapp.repeat(4)}</div><div class="sida">${facit}</div>`);
+    const tva = p.filter(x => x.upp.fig).length > 1;   // med flera figurer får det plats två lappar på ett A4, annars fyra
+    skrivUt(`<div class="sida lappar${tva ? ' lappar--tva' : ''}">${lapp.repeat(tva ? 2 : 4)}</div><div class="sida">${facit}</div>`);
   }
 
   /* ---------- Mina egna ---------- */
@@ -173,15 +179,15 @@
       <div class="pt-rad"><button class="pt-knapp" type="button" data-gor="nyegen">Skriv en uppgift</button>
         <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="sparafil"${data.egna.length ? '' : ' disabled'}>Spara som fil</button>
         <button class="pt-knapp pt-knapp--sekundar" type="button" data-gor="oppnafil">Läs in från fil</button></div>
-      <div class="egna">${data.egna.map(e => `<section class="pt-kort egen" data-id="${rent(e.id)}"><div><span class="pt-badge ak${rent(Mallar.find(m => m.id === e.mal)?.ak)}">${rent(Mallar.find(m => m.id === e.mal)?.namn)}</span><p>${html(e.gor)} ${html(e.t)}</p><p class="pt-muted">Svar: ${html(e.s)}</p></div>
+      <div class="egna">${data.egna.map(e => `<section class="pt-kort egen" data-id="${rent(e.id)}"><div><span class="pt-badge ak${rent(Mallar.find(m => m.id === e.mal)?.ak)}">${rent(Mallar.find(m => m.id === e.mal)?.namn)}</span><p>${html(e.gor)} ${html(e.t)}</p>${Figur.html(e.fig)}<p class="pt-muted">Svar: ${html(e.s)}</p></div>
         <div class="pt-rad"><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-gor="andraegen">Ändra</button><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-gor="tabort">Ta bort</button></div></section>`).join('') || '<p class="pt-muted">Du har inga egna uppgifter än.</p>'}</div>`;
   }
   $('fil').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     try {
       const o = JSON.parse(await f.text()); if (o.typ !== 'matteverktyg-uppgifter' || !Array.isArray(o.egna)) throw 0;
-      const nya = o.egna.filter(x => typeof x.t === 'string' && Mallar.some(m => m.id === x.mal) && !data.egna.some(y => y.mal === x.mal && y.t === x.t));
-      data.egna.push(...nya.map(x => ({ id: nyttId(), mal: x.mal, gor: String(x.gor ?? ''), t: x.t, s: String(x.s ?? '') }))); spara(); rita(); saga(`${nya.length} nya uppgifter lästes in.`);
+      const nya = o.egna.filter(x => typeof x.t === 'string' && Mallar.some(m => m.id === x.mal) && !data.egna.some(y => y.mal === x.mal && Motor.nyckel(y) === Motor.nyckel(x)));
+      data.egna.push(...nya.map(x => ({ id: nyttId(), mal: x.mal, gor: String(x.gor ?? ''), t: x.t, s: String(x.s ?? ''), fig: x.fig && typeof x.fig === 'object' ? x.fig : undefined }))); spara(); rita(); saga(`${nya.length} nya uppgifter lästes in.`);
     } catch { saga('Filen gick inte att läsa. Välj en fil som är sparad här.'); }
   };
 
@@ -191,7 +197,7 @@
     nya: () => { alla(lista()); spara(); ritaPass(); },
     text: async () => { try { await navigator.clipboard.writeText(lista().map(somText).join('\n\n')); saga('Uppgifterna är kopierade som text.'); } catch { saga('Webbläsaren lät inte sidan kopiera texten.'); } },
     byt: i => { slumpa(lista()[i], lista().filter((_, k) => k !== i)); spara(); ritaPass(); }, en: i => kopiera(i),
-    andra: i => { const p = lista()[i]; redigera({ rubrik: 'Ändra uppgiften', upp: p.upp, mal: malAv(p.steg), sparaval: true, klar: (u, mal, egen) => { p.upp = u; p.visaSvar = false; if (egen) data.egna.push({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaPass(); } }); },
+    andra: i => { const p = lista()[i]; redigera({ rubrik: 'Ändra uppgiften', upp: p.upp, mal: malAv(p.steg), sparaval: true, klar: (u, mal, egen) => { p.upp = { ...u, fig: p.upp.fig }; p.visaSvar = false; if (egen) data.egna.push({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s, fig: p.upp.fig }); spara(); ritaPass(); } }); },
     nyttblad: () => { nyttBlad(); ritaBlad(); }, skrivblad: () => skrivUt(`<div class="sida">${bladHtml(false)}</div><div class="sida">${bladHtml(true)}</div>`),
     nyegen: () => redigera({ rubrik: 'Skriv en uppgift', upp: { gor: 'Beräkna.', t: '', s: '' }, mal: 'a8-ekv', klar: (u, mal) => { data.egna.unshift({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaEgna(); } }),
     andraegen: (_, id) => { const e = data.egna.find(x => x.id === id); redigera({ rubrik: 'Ändra uppgiften', upp: e, mal: e.mal, klar: (u, mal) => { Object.assign(e, { mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaEgna(); } }); },
@@ -201,6 +207,7 @@
   };
   vy.onclick = e => {
     if (e.target.id === 'duk') return tryck({ currentTarget: e.target, clientX: e.clientX, clientY: e.clientY });
+    const ak = e.target.closest('[data-ak]'); if (ak) { data.ak = ak.dataset.ak; spara(); rita(); vy.querySelector(`[data-ak="${data.ak}"]`).focus(); return; }
     const k = e.target.closest('[data-gor]'); if (k) GOR[k.dataset.gor](+k.closest('[data-nr]')?.dataset.nr, k.closest('[data-id]')?.dataset.id);
   };
   vy.onchange = e => {

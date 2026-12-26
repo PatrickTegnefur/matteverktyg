@@ -1,12 +1,12 @@
 /* Alla mål, delmål och mallar som uppgifterna slumpas ur. Hur en mall skrivs står överst i motor.js.
    Mål och delmål har samma id som i planering/start.js (a8-ekv, a8-ekv-1 ...), så att verktygen kan kopplas ihop.
    Bråk, decimaltal, negativa tal, procent och cirkeln bygger på generatorerna i Uppgiftsbanken. */
-const Mallar = (() => {
-  const mal = (id, ak, omrade, namn, gor, steg) => ({ id, ak, omrade, namn, steg: steg.map(([namn, mallar, eget], i) => ({ id: `${id}-${i + 1}`, namn, gor: eget || gor, mallar })) });
+const Algebra = (() => {
+  const mal = (id, ak, omrade, namn, gor, steg) => ({ id, ak, omrade, namn, steg: steg.map((s, i) => s && { id: `${id}-${i + 1}`, namn: s[0], gor: s[2] || gor, mallar: s[1] }).filter(Boolean) });   // null = delmål som behöver en figur, numret hoppas över
   const EKV = 'Lös ekvationen.', UTTRYCK = 'Skriv ett uttryck.', SKRIVEKV = 'Skriv en ekvation som passar texten.';
   const LAGGIHOP = 'Lägger ihop x-termer och tal', FORSTA = 'Multiplicerar bara den första termen i parentesen', TECKEN = 'Ändrar bara tecken på den första termen i parentesen';
 
-  return [
+  const lista = [
     /* ==================== ÅK 7 ==================== */
     mal('a7-prio', '7', 'Algebra', 'Använda prioriteringsreglerna', 'Beräkna.', [
       ['Multiplikation före addition', [
@@ -217,5 +217,6 @@ const Mallar = (() => {
       ['Diametern given', [
         { p: { d: '3..20', e: '|cm|dm|m' }, t: 'd = {d} {e}', s: '{dec(pi*d*d/4,1)} {e}²', l: 'r = {n(d/2)} {e}\nπ · {n(d/2)}² ≈ {dec(pi*d*d/4,1)} {e}²', f: [['{dec(pi*d*d,1)} {e}²', 'Använder diametern som radie'], ['{dec(pi*d,1)} {e}²', 'Räknar ut omkretsen']] }]]])
   ];
+  return { lista, mal };
 })();
-if (typeof module !== 'undefined') module.exports = Mallar;
+if (typeof module !== 'undefined') module.exports = Algebra;

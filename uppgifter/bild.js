@@ -4,17 +4,27 @@ const Bild = (() => {
   const B = 1920, H = 1080, BLACK = '#100E28', GRA = '#5D5966', LINJE = '#9B99A9', RATT = '#377A3A', RATTLJUS = '#E6F4E7';
   const font = (px, vikt = 300) => `${vikt} ${px}px Lexend, system-ui, sans-serif`;
 
+  /* En rad vanlig text med exponenter, 10⟪6⟫. Ger bredden och skriver ut om x är angivet. */
+  function text(c, t, px, x, y) {
+    let w = 0;
+    t.split(/(⟪[^⟫]*⟫)/).filter(Boolean).forEach(b => {
+      const upp = b[0] === '⟪', s = upp ? b.slice(1, -1) : b; c.font = font(upp ? px * .62 : px);
+      if (x !== undefined) c.fillText(s, x + w, upp ? y - px * .38 : y);
+      w += c.measureText(s).width;
+    });
+    return w;
+  }
   /* Delar upp en text i ord. Ett ord är en lista av bitar: vanlig text, bråk eller en tom ruta. */
-  const ord = text => text.split(/ (?![^⟦]*⟧)/).map(o => o.split(/(⟦[^⟧]*⟧|▢)/).filter(Boolean).map(b => b[0] === '⟦' ? { brak: b.slice(1, -1).split('|') } : b === '▢' ? { ruta: true } : { text: b }));
+  const ord = rad => rad.split(/ (?![^⟦]*⟧)/).map(o => o.split(/(⟦[^⟧]*⟧|▢)/).filter(Boolean).map(b => b[0] === '⟦' ? { brak: b.slice(1, -1).split('|') } : b === '▢' ? { ruta: true } : { text: b }));
   function matt(c, bit, px) {
     if (bit.ruta) return px * 1.05;
-    if (!bit.brak) { c.font = font(px); return c.measureText(bit.text).width; }
-    c.font = font(px * .86); return Math.max(...bit.brak.map(t => c.measureText(t).width)) + px * .5;
+    if (!bit.brak) { return text(c, bit.text, px); }
+    return Math.max(...bit.brak.map(t => text(c, t, px * .86))) + px * .5;
   }
   /* Radbryter en text som ska bli högst "bredd" bred */
-  function rader(c, text, px, bredd) {
+  function rader(c, hel, px, bredd) {
     const ut = []; c.font = font(px); const mellan = c.measureText(' ').width;
-    text.split('\n').forEach(stycke => {
+    hel.split('\n').forEach(stycke => {
       let rad = { ord: [], w: 0 };
       ord(stycke).forEach(o => {
         const w = o.reduce((s, b) => s + matt(c, b, px), 0);
@@ -27,7 +37,7 @@ const Bild = (() => {
     return { rader: ut, px, mellan, h: ut.reduce((s, r) => s + r.h, 0), w: Math.max(...ut.map(r => r.w)) };
   }
   /* Största storleken som får plats */
-  function passa(c, text, storlekar, bredd, hojd) { let m; for (const px of storlekar) { m = rader(c, text, px, bredd); if (m.h <= hojd && m.w <= bredd) break; } return m; }
+  function passa(c, hel, storlekar, bredd, hojd) { let m; for (const px of storlekar) { m = rader(c, hel, px, bredd); if (m.h <= hojd && m.w <= bredd) break; } return m; }
   function skriv(c, m, x, y, farg = BLACK) {
     c.fillStyle = c.strokeStyle = farg; c.textBaseline = 'middle';
     m.rader.forEach(r => {
@@ -38,10 +48,9 @@ const Bild = (() => {
           const w = matt(c, b, m.px);
           if (b.ruta) { c.lineWidth = 3; c.strokeRect(cx + m.px * .08, mitt - m.px * .48, m.px * .88, m.px * .88); }
           else if (b.brak) {
-            c.font = font(m.px * .86); c.textAlign = 'center';
-            c.fillText(b.brak[0], cx + w / 2, mitt - m.px * .55); c.fillText(b.brak[1], cx + w / 2, mitt + m.px * .6);
-            c.fillRect(cx + m.px * .08, mitt - m.px * .03, w - m.px * .16, Math.max(3, m.px * .06)); c.textAlign = 'left';
-          } else { c.font = font(m.px); c.fillText(b.text, cx, mitt); }
+            b.brak.forEach((t, k) => text(c, t, m.px * .86, cx + (w - text(c, t, m.px * .86)) / 2, mitt + m.px * (k ? .6 : -.55)));
+            c.fillRect(cx + m.px * .08, mitt - m.px * .03, w - m.px * .16, Math.max(3, m.px * .06));
+          } else text(c, b.text, m.px, cx, mitt);
           cx += w;
         });
       });
@@ -59,8 +68,8 @@ const Bild = (() => {
   }
 
   function ruta(c, [x, y, b, h], post, nr, { rubriker }, ensam) {
-    const u = post.upp, kant = 48, skala = ensam ? 1.3 : 1; if (!u) return;
-    let ty = y + 40; const tx = x + kant, bredd = b - 2 * kant;
+    const u = post.upp, kant = 48, skala = ensam ? 1.3 : 1, figb = u?.fig ? Math.min(b * .5, 760) : 0; if (!u) return;   // figuren står till höger om texten
+    let ty = y + 40; const tx = x + kant; let bredd = b - 2 * kant;
     /* Nummer och rubrik */
     let hx = tx;
     if (nr) {
@@ -73,15 +82,18 @@ const Bild = (() => {
     if (rubriker && post.etikett) { c.fillStyle = GRA; c.font = font(26); c.textAlign = 'right'; c.fillText(post.etikett, x + b - kant, ty + 27); c.textAlign = 'left'; }
     ty += Math.max(52, gor.h) + 22;
 
+    if (u.fig) { Figur.rita(c, u.fig, x + b - figb - 24, ty - 12, figb, y + h - ty - 8); bredd -= figb; }
+
     /* Uppgiften: stor om den är kort, mindre om det är en lång text */
     const kort = u.t.length < 45, alt = u.alt, plats = (h - 130) * (alt ? .42 : .55);
-    const m = passa(c, u.t, (kort ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats);
+    const m = passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats);
     skriv(c, m, tx, ty); ty += m.h + 24;
 
     if (alt) {
-      const kol = b > 1000 ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
-      const px = storst.find(p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.w <= kb - 90; })) || 20;
-      const rh = Math.max(76, px * 2.5);
+      const brak = alt.some(a => a.t.includes('⟦')), kol = u.fig ? (brak ? 2 : 1) : b > 1000 ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
+      const hogst = u.fig ? (y + h - 24 - ty) / Math.ceil(alt.length / kol) : 999;   // plats per rad
+      const px = storst.find(p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.h <= hogst && r.w <= kb - 90; })) || 20;
+      const rh = Math.min(hogst, Math.max(u.fig && !brak ? 76 * skala : 76, px * 2.5));
       alt.forEach((a, i) => {
         const ax = tx + (i % kol) * kb, ay = ty + Math.floor(i / kol) * rh, r = rader(c, a.t, px, kb - 90), vald = post.visaSvar && a.ratt;
         if (vald) { c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(ax - 10, ay + 2, Math.min(kb - 10, r.w + 100), rh - 4, 14); c.fill(); }
@@ -91,8 +103,9 @@ const Bild = (() => {
       });
     } else if (post.visaSvar) {
       const s = passa(c, 'Svar: ' + u.s, [48, 42, 36, 30, 26].map(p => p * skala), bredd - 40, 130 * skala);
-      c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(x + b - kant - s.w - 40, y + h - 34 - s.h - 12, s.w + 40, s.h + 12, 14); c.fill();
-      skriv(c, s, x + b - kant - s.w - 20, y + h - 40 - s.h, RATT);
+      const sx = u.fig ? tx : x + b - kant - s.w - 40;
+      c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(sx, y + h - 34 - s.h - 12, s.w + 40, s.h + 12, 14); c.fill();
+      skriv(c, s, sx + 20, y + h - 40 - s.h, RATT);
     }
   }
 
