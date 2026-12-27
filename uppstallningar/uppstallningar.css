@@ -7,8 +7,8 @@
 .papper { --ruta: 48px; --rutlinje: color-mix(in srgb, var(--text) 13%, transparent); display: grid; padding: var(--ruta); border: 1.5px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface);
   background-image: linear-gradient(var(--rutlinje) 1px, transparent 1px), linear-gradient(90deg, var(--rutlinje) 1px, transparent 1px); background-size: var(--ruta) var(--ruta);
   font-size: 1.75rem; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; line-height: 1; }
-.papper--mul { --ruta: 44px; }
-.papper--div { --ruta: 42px; padding: 40px 20px; background-image: none; }
+.papper--mul { --ruta: 42px; padding: var(--ruta) calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) 0; }
+.papper--div { --ruta: 44px; padding: 56px 24px 36px; background-image: none; }
 .ruta { position: relative; display: grid; place-items: center; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-variant-numeric: inherit; }
 .ruta.ar-hog { align-self: center; height: var(--ruta); }
 .ruta.ar-ord { font-size: 1.2rem; }
@@ -16,16 +16,19 @@
 :root[data-theme="dark"] .ruta.ar-skriven { color: var(--bla); }
 .ruta.ar-minne { font-size: 1.15rem; }
 /* Minnessiffran står nära siffran den hör till */
-.papper:not(.papper--div) .ruta.ar-minne:not(.ar-tom) { align-items: end; padding-bottom: 6px; }
+.papper--add .ruta.ar-minne:not(.ar-tom), .papper--sub .ruta.ar-minne:not(.ar-tom) { align-items: end; padding-bottom: 6px; }
 .ruta.ar-senast { background: var(--bla-ljus); color: #100E28 !important; border-radius: 8px; }
 .ruta.ar-struken { color: var(--muted) !important; }
 .ruta.ar-struken::after { content: ""; position: absolute; left: 18%; right: 18%; top: 50%; height: 2.5px; background: var(--text); transform: rotate(-50deg); }
+/* Tunnare streck över de små siffrorna, så att de går att läsa */
+.ruta.ar-minne.ar-struken::after { height: 1.5px; }
 .linje { align-self: start; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--text); pointer-events: none; z-index: 1; }
 
 /* Rutor att skriva i */
 .ruta.ar-tom { margin: 3px; border: 1.5px solid var(--kant); border-radius: 8px; background: var(--surface2); }
 .ruta.ar-tom.ar-hog { height: calc(var(--ruta) - 6px); }
-.papper--div .ruta.ar-tom.ar-minne { margin-inline: 0; }
+/* Resten i en division står snett ovanför siffran den hör till, åt vänster */
+.papper--div .ruta.ar-minne { justify-self: center; align-self: center; width: calc(var(--ruta) * .72); height: calc(var(--ruta) * .72); margin: 0; transform: translateY(calc(var(--ruta) * -.62)); font-size: 1.05rem; }
 .ruta.ar-tom.ar-minne { border-style: dashed; background: var(--surface); }
 .ruta.ar-tom.ar-nu { border: 3px solid var(--mark); }
 .ruta.ar-tom.ar-ratt { border: 1.5px solid var(--correct-line); background: var(--correct-soft); color: var(--correct); }
@@ -45,12 +48,12 @@ button.ruta:disabled { cursor: default; opacity: 1; }
 .kortdiv { display: inline-flex; align-items: center; gap: 8px; }
 .kortdiv > span:first-child { display: inline-grid; text-align: center; }
 .kortdiv > span:first-child > span:first-child { padding: 0 6px 2px; border-bottom: 2px solid currentColor; }
-.kortdiv small { font-size: .65em; vertical-align: .35em; margin-right: 1px; }
+.kortdiv small { font-size: .65em; vertical-align: .75em; line-height: 0; }
 
 @media (max-width: 480px) {
   .bord { min-height: 0; gap: var(--space-3); }
   .hoger { width: min(100%, 300px); }
   .papper { --ruta: 42px; padding: calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: 1.55rem; }
-  .papper--mul { --ruta: 38px; }
-  .papper--div { --ruta: 36px; padding: 24px 6px; }
+  .papper--mul { --ruta: 36px; padding: calc(var(--ruta) / 2) 0; background-position: 0 calc(var(--ruta) / 2); }
+  .papper--div { --ruta: 40px; padding: 44px 12px 24px; }
 }

@@ -57,15 +57,15 @@
       });
     } else {
       klara.forEach((s, i) => {
-        if (!s.val) ut.push(`<span class="${klass(s, ` ar-skriven${s.minne || s.stryk && s.r === 1 ? ' ar-minne' : ''}${i === gjort - 1 && val.lage === 'visa' ? ' ar-senast' : ''}`)}" style="${plats(s.r, s.c, 1, s.hog)}">${s.v}</span>`);
+        if (!s.val) ut.push(`<span class="${klass(s, ` ar-skriven${s.minne || u.sort === 'sub' && s.r === 1 ? ' ar-minne' : ''}${i === gjort - 1 && val.lage === 'visa' ? ' ar-senast' : ''}`)}" style="${plats(s.r, s.c, 1, s.hog)}">${s.v}</span>`);
         if (s.ny) ut.push(`<span class="${klass(s.ny, ' ar-skriven ar-minne')}" style="${plats(s.ny.r, s.ny.c)}">${s.ny.t}</span>`);
       });
-      if (aktiv && val.lage === 'steg') ut.push(aktiv.val ? '' : `<span class="${klass(aktiv, ' ar-tom ar-nu' + (aktiv.minne || aktiv.stryk && aktiv.r === 1 ? ' ar-minne' : ''))}" id="aktiv" style="${plats(aktiv.r, aktiv.c, 1, aktiv.hog)}"></span>`);
+      if (aktiv && val.lage === 'steg') ut.push(aktiv.val ? '' : `<span class="${klass(aktiv, ' ar-tom ar-nu' + (aktiv.minne || u.sort === 'sub' && aktiv.r === 1 ? ' ar-minne' : ''))}" id="aktiv" style="${plats(aktiv.r, aktiv.c, 1, aktiv.hog)}"></span>`);
     }
     const p = $('papper');
     p.className = `papper papper--${u.sort}`;
-    // Divisionens kolumner är olika breda: siffra, liten rest, siffra och så vidare
-    p.style.gridTemplateColumns = u.sort === 'div' ? Array.from({ length: u.kol }, (_, i) => i < 2 * u.siffror - 1 && i % 2 ? 'calc(var(--ruta) * .55)' : 'var(--ruta)').join(' ') : `repeat(${u.kol}, var(--ruta))`;
+    // I täljaren står siffrorna tätt. Den smala kolumnen före varje siffra är platsen för resten, som lyfts upp i stilen
+    p.style.gridTemplateColumns = u.sort === 'div' ? Array.from({ length: u.kol }, (_, i) => i >= 2 * u.siffror - 1 ? 'var(--ruta)' : `calc(var(--ruta) * ${i % 2 ? .3 : .7})`).join(' ') : `repeat(${u.kol}, var(--ruta))`;
     p.style.gridTemplateRows = `repeat(${u.rader}, var(--ruta))`;
     p.innerHTML = ut.join('');
 
@@ -120,7 +120,7 @@
       const rad = u.svar.filter(s => s.r === +vald.split(',')[0]), i = rad.findIndex(s => nyckel(s) === vald);
       if (i > 0 && !rattade.has(nyckel(rad[i - 1]))) vald = nyckel(rad[i - 1]);
     }
-    delete skrivet[vald]; fela.delete(vald); rita();
+    delete skrivet[vald]; fela.delete(vald); struket.delete(vald); rita();
   }
   function ratta() {
     if (!u.svar.some(s => skrivet[nyckel(s)])) return sag(`Skriv ditt svar i rutorna ${u.sort === 'div' ? 'efter likhetstecknet' : 'under strecket'} först.`);
@@ -184,7 +184,9 @@
   $('papper').onclick = e => {
     const k = e.target.closest('button'); if (!k || klar) return;
     if (k.dataset.stryk) { struket.has(k.dataset.stryk) ? struket.delete(k.dataset.stryk) : struket.add(k.dataset.stryk); }
-    else if (!rattade.has(k.dataset.ruta)) vald = k.dataset.ruta;
+    else if (u.sort === 'mul' && k.dataset.ruta === vald && skrivet[vald] && !u.svar.some(s => nyckel(s) === vald)) {   // en gång till på minnessiffran stryker den
+      struket.has(vald) ? struket.delete(vald) : struket.add(vald);
+    } else if (!rattade.has(k.dataset.ruta)) vald = k.dataset.ruta;
     rita();
   };
   document.addEventListener('keydown', e => {

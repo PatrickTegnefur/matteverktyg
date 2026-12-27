@@ -80,39 +80,43 @@ const Uppstallning = (() => {
       minne: rad(1, 0, w - 1, C), svar: rad(4, 0, w - 1, C) };
   }
 
-  /* En rad i multiplikationen: talet A gånger en siffra f. skift = 1 när f är tiotal. */
-  function ganger(A, f, skift, C, rMinne, rSvar, steg) {
+  /* En rad i multiplikationen: talet A gånger en siffra f. skift = 1 när f är tiotal.
+     Minnessiffrorna skrivs under varandra till höger om uppställningen, i kolumn cMinne, och stryks när de har adderats. */
+  function ganger(A, f, skift, C, cMinne, rSvar, steg) {
+    let anvand = null;       // minnessiffran som väntar på att adderas
     let m = 0;
     A.forEach((x, i) => {
       const fore = m, prod = f * x + m, d = prod % 10, n = Math.floor(prod / 10), tal = `${f} · ${x}${m ? ` + ${m}` : ''}`, sist = i === A.length - 1;
-      steg.push(ruta(rSvar, C(i + skift), { v: d, fraga: `${f} · ${x}${m ? `, plus ${m} i minne` : ''}. Vilken siffra skriver du under strecket?`,
-        tips: `${tal} = ${prod}. ${n ? 'Bara den sista siffran får plats.' : ''}`, visa: `${tal} = ${prod}. Skriv ${d} under strecket.`,
+      steg.push(ruta(rSvar, C(i + skift), { v: d, stryk: anvand ? [anvand] : [], fraga: `${f} · ${x}${m ? `, plus ${m} i minne` : ''}. Vilken siffra skriver du under strecket?`,
+        tips: `${tal} = ${prod}. ${n ? 'Bara den sista siffran får plats.' : ''}`, visa: `${tal} = ${prod}. Skriv ${d} under strecket${fore ? ' och stryk minnessiffran' : ''}.`,
         fel: v => fore && v === (prod - fore) % 10 ? 'Kom ihåg att lägga till minnessiffran.' : n && v === n ? 'Produkten har två siffror. Den sista ska stå här, den första är minnessiffra.'
           : v === (f + x + fore) % 10 ? `Här ska du multiplicera ${f} med ${x}, inte addera.` : `Inte riktigt. Räkna ${tal} en gång till.` }));
-      m = n; if (!n) return;
+      m = n; anvand = null; if (!n) return;
+      const plats = [steg.filter(s => s.minne).length, cMinne]; if (!sist) anvand = plats;
       const fel = () => `Det blev ${prod}. Vilken siffra har du inte skrivit än?`;
       steg.push(sist ? ruta(rSvar, C(i + 1 + skift), { v: n, fraga: `Det blev ${prod}. Vad skriver du längst till vänster?`, tips: 'Det finns inget mer att multiplicera, så siffran ska in i svaret.', visa: `Inget mer att multiplicera. Skriv ${n} längst till vänster.`, fel })
-        : ruta(rMinne, C(i + 1), { minne: true, v: n, fraga: `Vilken minnessiffra skriver du över ${PLATS[i + 1]}en?`, tips: `Det blev ${prod}. Den första siffran är minnessiffran.`, visa: `Skriv ${n} som minnessiffra över ${PLATS[i + 1]}en.`, fel }));
+        : ruta(...plats, { minne: true, v: n, fraga: 'Vilken minnessiffra skriver du till höger?', tips: `Det blev ${prod}. Den första siffran är minnessiffran.`, visa: `Skriv ${n} som minnessiffra till höger.`, fel }));
     });
   }
+  const hoger = (antal, c) => Array.from({ length: antal }, (_, r) => ({ r, c }));
   function mul(a, b) {
     const A = siffror(a), B = siffror(b), l = A.length, steg = [], bas = { sort: 'mul', steg, facit: a * b };
     if (B.length === 1) {
-      const C = p => l - p; ganger(A, b, 0, C, 0, 3, steg);
-      return { ...bas, kol: l + 1, rader: 4, fast: [...skriv(a, 1, C), { r: 2, c: C(0), t: b }, { r: 2, c: 0, t: '·' }], streck: [{ r: 3, c: 0, antal: l + 1 }], minne: rad(0, 1, l - 1, C), svar: rad(3, 0, l, C) };
+      const C = p => l - p; ganger(A, b, 0, C, l + 2, 2, steg);
+      return { ...bas, kol: l + 3, rader: 3, fast: [...skriv(a, 0, C), { r: 1, c: C(0), t: b }, { r: 1, c: 0, t: '·' }], streck: [{ r: 2, c: 0, antal: l + 1 }], minne: hoger(l - 1, l + 2), svar: rad(2, 0, l, C) };
     }
     const w = l + 2, C = p => w - p, tio = B[1];
-    ganger(A, B[0], 0, C, 1, 5, steg);
-    steg.push(ruta(6, C(0), { v: 0, stryk: rad(1, 1, l - 1, C).map(x => [x.r, x.c]), fraga: `Nu är det ${tio} tiotal, alltså ${tio * 10}. Vilken siffra ska stå längst till höger?`,
+    ganger(A, B[0], 0, C, w + 2, 3, steg);
+    steg.push(ruta(4, C(0), { v: 0, fraga: `Nu är det ${tio} tiotal, alltså ${tio * 10}. Vilken siffra ska stå längst till höger?`,
       tips: `Allt som multipliceras med ${tio * 10} slutar på samma siffra.`, visa: `Nu är det ${tio} tiotal, alltså ${tio * 10}. Börja med en nolla längst till höger.`, fel: () => `Du multiplicerar med ${tio * 10}, inte med ${tio}. Vad slutar svaret på då?` }));
-    ganger(A, tio, 1, C, 0, 6, steg);
-    addera(siffror(a * B[0]), siffror(a * tio * 10), C, 4, 7, steg);
-    return { ...bas, kol: w + 1, rader: 8, fast: [...skriv(a, 2, C), ...skriv(b, 3, C), { r: 3, c: C(l), t: '·' }, { r: 6, c: 0, t: '+' }],
-      streck: [{ r: 4, c: C(l), antal: l + 1 }, { r: 7, c: 0, antal: w + 1 }],
-      minne: [...rad(0, 1, l - 1, C), ...rad(1, 1, l - 1, C), ...rad(4, 1, w - 1, C)], svar: [...rad(5, 0, l, C), ...rad(6, 0, l + 1, C), ...rad(7, 0, w - 1, C)] };
+    ganger(A, tio, 1, C, w + 2, 4, steg);
+    addera(siffror(a * B[0]), siffror(a * tio * 10), C, 2, 5, steg);
+    return { ...bas, kol: w + 3, rader: 6, fast: [...skriv(a, 0, C), ...skriv(b, 1, C), { r: 1, c: C(l), t: '·' }, { r: 4, c: 0, t: '+' }],
+      streck: [{ r: 2, c: C(l), antal: l + 1 }, { r: 5, c: 0, antal: w + 1 }],
+      minne: [...hoger(2 * (l - 1), w + 2), ...rad(2, 1, w - 1, C)], svar: [...rad(3, 0, l, C), ...rad(4, 0, l + 1, C), ...rad(5, 0, w - 1, C)] };
   }
 
-  /* Kort division. Täljarens siffror står i kolumn 0, 2, 4 och resten skrivs i kolumnen före nästa siffra. */
+  /* Kort division. Täljarens siffror står i kolumn 0, 2, 4 och resten hör till kolumnen före nästa siffra, där den visas snett ovanför. */
   function div(a, d, { fraga = true, medRest = false } = {}) {
     const D = [...String(a)].map(Number), l = D.length, K = 2 * l, steg = []; let rest = 0, plats = 0;
     D.forEach((x, i) => {
@@ -125,7 +129,7 @@ const Uppstallning = (() => {
         visa: q ? `${d} går ${q} ${q === 1 ? 'gång' : 'gånger'} i ${hela}. Skriv ${q} i svaret.` : `${d} går inte i ${hela}. Skriv 0 i svaret.`,
         fel: v => v * d > hela ? `${v} · ${d} = ${v * d}. Det är mer än ${hela}.` : `${v} · ${d} = ${v * d}. Det får plats fler.` });
       if (kvar) steg.push(ruta(sist ? 2 : 0, sist ? K + 2 : 2 * i + 1, { minne: !sist, v: kvar, fraga: `${q} · ${d} = ${q * d}. Hur mycket är kvar av ${hela}?`, tips: `Räkna ${hela} − ${q * d}.`,
-        visa: `${hela} − ${q * d} = ${kvar}. ${sist ? 'Det är resten.' : `Skriv ${kvar} framför nästa siffra.`}`, fel: () => `Räkna ${hela} − ${q * d} en gång till.` }));
+        visa: `${hela} − ${q * d} = ${kvar}. ${sist ? 'Det är resten.' : `Skriv ${kvar} snett ovanför nästa siffra, till vänster.`}`, fel: () => `Räkna ${hela} − ${q * d} en gång till.` }));
       rest = kvar;
     });
     const q = Math.floor(a / d);

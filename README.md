@@ -72,7 +72,8 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 
 - `uppstallning.js` räknar ut alla rutor och steg i en uppgift och vet inget om sidan. `steg.js` är trappan. `uppstallningar.js` ritar och sparar. Stilen delas med Räkneregler.
 - Varje steg har en fråga, en ledtråd, en förklaring och ett felsvar som utgår från vad eleven skrev.
-- Växling visas med överstruken siffra och en liten tia. Division är kort division, skriven som stående bråk.
+- Växling visas med överstruken siffra och en liten tia. Division är kort division, skriven som stående bråk, med resten snett ovanför till vänster om nästa siffra.
+- I multiplikation står minnessiffrorna till höger om uppställningen och stryks när de har adderats. I addition står de över kolumnen.
 - En uppgift är felfri om eleven löst den utan fel och ledtråd. Den som har sett lösningen med Visa mig får ingen prick för den uppgiften.
 - En länk som slutar på `?steg=7&lage=egen` öppnar steg 7 på egen hand. Lägena heter `visa`, `steg` och `egen`.
 - Bara valt steg, läge och antal felfria sparas, i webbläsaren (`pm-uppstallningar`).
