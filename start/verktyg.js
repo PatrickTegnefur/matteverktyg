@@ -6,7 +6,7 @@ const GRUPPER = [
   { id: 'uppgifter', namn: 'Uppgifter', farg: 'lila', verktyg: [
     { namn: 'Startuppgift', ikon: 'start', lank: 'uppgifter/#start', kort: 'Fyra uppgifter till tavlan eller bildspelet' },
     { namn: 'Exit-ticket', ikon: 'exit', lank: 'uppgifter/#exit', kort: 'Tre frågor som visar vad eleverna fick med sig' },
-    { namn: 'Arbetsblad', ikon: 'blad', lank: 'arbetsblad/', kort: 'Exempel, rutinuppgifter och textproblem' }
+    { namn: 'Arbetsblad', ikon: 'blad', lank: 'arbetsblad/', kort: 'Träna ett eller flera mål, eller blandat inför prov' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Miniräknare', ikon: 'raknare', lank: SIDOR.larare + 'miniraknare/', kort: 'Stor för tavlan' },

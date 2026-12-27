@@ -5,6 +5,7 @@
              k är kontrollen, där lösningen sätts in i en ekvation. prov är kontrollen av ett förenklat uttryck.
    gor       instruktionen till textproblemen.
    utan      delmål som inte ska vara med på bladet.   start  antal uppgifter från början, om det inte ska vara 6.
+   brett     delmål med längre text, som skrivs i en kolumn.
    ovning    egna rutinuppgifter till ett delmål, när de i uppgifter/ har för mycket text.
    text      textproblem. kraver är delmålet som eleven behöver ha tränat på: problemet kommer bara med om det finns på bladet. */
 const Innehall = {

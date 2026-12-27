@@ -28,9 +28,11 @@ const Kod = (() => {
   const kontroll = t => TECKEN[hash(t) % 32];
 
   /* pass: { typ, fro, poster: [{ steg, flerval, k }] } eller { typ: 'blad', fro, steg: [[id, antal]] }.
-     Ett arbetsblad är { typ: 'ark', fro, steg: [[id, antal]], text: antalet textproblem }. Ger null om något saknar nummer. */
+     Ett arbetsblad är { typ: 'ark', fro, steg: [[id, antal]], text: antalet textproblem }.
+     Med flera mål: { typ: 'ark', fro, blandat, mal: [{ steg: [[id, antal]], text }] }, se skrivMal. Ger null om något saknar nummer. */
   function skriv(pass) {
     let bitar = ''; const lagg = (v, n) => bitar += v.toString(2).padStart(n, '0');
+    if (pass.mal) return skrivMal(pass, lagg) ? tecken(bitar) : null;
     const delar = pass.poster || pass.steg, nr = delar.map(d => NUMMER.indexOf(d.steg ?? d[0])); if (nr.includes(-1)) return null;
     lagg(TYPER.indexOf(pass.typ), 2); lagg(delar.length, 4); lagg(pass.fro, FRO);
     delar.forEach((d, i) => {
@@ -39,8 +41,20 @@ const Kod = (() => {
       if (pass.poster) { lagg(+!!d.flerval, 1); lagg(d.k, 5); } else lagg(d[1], 5);
     });
     if (pass.typ === 'ark') lagg(pass.text, 5);
+    return tecken(bitar);
+  }
+  function tecken(bitar) {
     const t = bitar.match(/.{1,5}/g).map(b => TECKEN[parseInt(b.padEnd(5, '0'), 2)]).join('');
     return (t + kontroll(t)).match(/.{1,4}/g).join(' ');
+  }
+  /* Flera mål känns igen på att antalet delmål är 0. Delmålen i ett mål står i följd i NUMMER, så det räcker med det första och hur många de är. */
+  function skrivMal({ typ, fro, blandat, mal }, lagg) {
+    lagg(TYPER.indexOf(typ), 2); lagg(0, 4); lagg(fro, FRO); lagg(+blandat, 1); lagg(mal.length, 4);
+    return mal.every(({ steg, text }) => {
+      const nr = NUMMER.indexOf(steg[0][0]), lika = steg.every(s => s[1] === steg[0][1]);
+      if (nr < 0 || steg.length > 7 || steg.some((s, i) => NUMMER[nr + i] !== s[0])) return false;
+      lagg(nr, 10); lagg(steg.length, 3); lagg(+lika, 1); (lika ? steg.slice(0, 1) : steg).forEach(s => lagg(s[1], 5)); lagg(text, 5); return true;
+    });
   }
   /* Läser en kod som någon har skrivit. Ger null om den är fel. */
   function las(text) {
@@ -49,6 +63,13 @@ const Kod = (() => {
     const bitar = [...t.slice(0, -1)].map(c => TECKEN.indexOf(c).toString(2).padStart(5, '0')).join('');
     let i = 0; const ta = n => { i += n; return parseInt(bitar.slice(i - n, i), 2); };
     const typ = TYPER[ta(2)], antal = ta(4), fro = ta(FRO), delar = []; let nr;
+    if (typ === 'ark' && antal === 0) {
+      const blandat = !!ta(1), mal = Array.from({ length: ta(4) || 0 }, () => {
+        const forsta = ta(10), n = ta(3), lika = ta(1), tal = Array.from({ length: lika ? 1 : n || 0 }, () => ta(5));
+        return { steg: Array.from({ length: n || 0 }, (_, j) => [NUMMER[forsta + j], tal[lika ? 0 : j]]), text: ta(5) };
+      });
+      return !mal.length || i > bitar.length || mal.some(m => !m.steg.length || m.steg.some(s => !s[0])) ? null : { typ, fro, blandat, mal };
+    }
     for (let d = 0; d < antal; d++) { if (!d || !ta(1)) nr = ta(10); delar.push(typ === 'blad' || typ === 'ark' ? [NUMMER[nr], ta(5)] : { steg: NUMMER[nr], flerval: !!ta(1), k: ta(5) }); }
     const problem = typ === 'ark' ? ta(5) : 0;
     if (!typ || !antal || i > bitar.length || delar.some(d => !(d.steg ?? d[0])) || ((typ === 'start' || typ === 'exit') && antal > 4)) return null;

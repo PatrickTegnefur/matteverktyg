@@ -2,14 +2,20 @@
 .trappa label { cursor: pointer; }
 .kodrad .kodin { grid-template-columns: minmax(0, 220px) auto; }
 .ark h3 { margin: 20px 0 8px; font: 700 1.05rem var(--font-head); }
+/* Namnraden bryts aldrig, i stället får en lång rubrik två rader */
+.ark .blad__topp > span { flex: none; white-space: nowrap; }
 .ark .gor { margin: 0 0 6px; }
 .ark .tal > div { break-inside: avoid; }
 
 /* Det lösta exemplet: uträkningen till vänster och varför till höger */
-.exempel { margin: 0 0 14px; padding: 10px 16px 12px; border: 1.5px solid #9B99A9; border-left: 5px solid #2A726E; border-radius: 8px; break-inside: avoid; }
+.exempel { margin: 0 0 14px; padding: 10px 16px 12px; border: 1.5px solid #9B99A9; border-left: 5px solid #2A726E; border-radius: 8px; break-inside: avoid; break-after: avoid; }
 .exempel h4 { margin: 0 0 4px; color: #2A726E; font: 500 .95rem var(--font-body); }
 .exempel p { max-width: none; margin: 0; }
 .exempel__rader { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 28px; align-items: center; }
+.exempel__rader .fraga { grid-column: 1 / -1; }
+.exempel__med { display: flex; gap: 20px; align-items: center; justify-content: space-between; }
+.exempel__med > .exempel__rader { flex: 1; min-width: 0; }
+.exempel__med > :not(.exempel__rader) { flex: 0 1 auto; width: auto; max-width: 46mm; max-height: 36mm; margin: 0; }
 .exempel .varfor, .exempel .kontroll { color: #4A4757; font-size: .92em; }
 .exempel .kontroll { margin-top: 8px; padding-top: 6px; border-top: 1px solid #D5D3DC; }
 .exempel, .exempel h4 { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -18,4 +24,24 @@
   .ark h3, .ark .gor { break-after: avoid; }
   .ark { font-size: 11.5pt; }
 }
-.ark .tal b { white-space: nowrap; }
+.ark .tal b:not(.lang) { white-space: nowrap; }
+
+/* Flera mål på samma blad */
+.sorter { margin-bottom: 4px; }
+.sortinfo { margin: 0 0 16px; color: var(--muted); }
+.valda { display: grid; gap: 4px; max-width: 720px; margin: 0 0 8px; padding-left: 1.6em; }
+.valda li > span { margin-right: 8px; }
+.finjustera { margin-bottom: 16px; }
+.finjustera h3 { margin: 12px 0 8px; }
+.malval { display: grid; padding: 0 14px 8px; }
+.malval input { flex: none; }
+/* Knapparna ligger kvar längst ner i rutan, ända ut i kanten, så att inget syns under dem */
+.valfot { position: sticky; bottom: -24px; margin-bottom: -24px; padding: 12px 0 24px; background: var(--surface); }
+.kodrad .kod { white-space: normal; }
+.ark .malrubrik { margin: 28px 0 0; padding: 6px 12px; border-radius: 6px; background: #EFEFF3; font-size: 1.15rem; break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ark .langkod { max-width: none; margin: -8px 0 16px; }
+.ark .malnamn { display: block; color: #5D5966; font-size: .85em; }
+.ark .malen { width: 100%; margin: 0 0 18px; border-collapse: collapse; break-inside: avoid; }
+.ark .malen th, .ark .malen td { padding: 5px 10px 5px 0; border-bottom: 1px solid #D5D3DC; color: #100E28; text-align: left; vertical-align: top; }
+.ark .malen td:last-child { white-space: nowrap; }
+.ark .tal .figur { max-height: 44mm; }
