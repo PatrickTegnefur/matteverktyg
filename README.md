@@ -51,7 +51,7 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 
 ## Arbetsblad
 
-- `arbetsblad/innehall.js` är exemplen med förklaringar och textproblemen till varje mål. Ett mål som läggs till där går att välja på sidan. Rutinuppgifterna kommer från mallarna i `uppgifter/`.
+- `arbetsblad/innehall.js` (algebra) och `innehall-brak.js` (bråk och procent) är exemplen med förklaringar och textproblemen till varje mål. Ett mål som läggs till där går att välja på sidan. Rutinuppgifterna kommer från mallarna i `uppgifter/`.
 - Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
 - Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
 

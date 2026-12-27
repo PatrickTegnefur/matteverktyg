@@ -10,15 +10,17 @@
   const spara = () => { try { Demo.minne.setItem(NYCKEL, JSON.stringify(data)); } catch { saga('Det gick inte att spara i webbläsaren.'); } };
   let tid; const saga = t => { $('besked').textContent = t; clearTimeout(tid); tid = setTimeout(() => $('besked').textContent = '', 6000); };
 
-  const mal = () => MAL.find(m => m.id === data.mal), antal = s => data.antal[s.id] ?? STANDARD;
-  const kod = () => Kod.skriv({ typ: 'ark', fro: data.fro, steg: mal().steg.map(s => [s.id, antal(s)]), text: data.text });
+  const mal = () => MAL.find(m => m.id === data.mal), antal = s => data.antal[s.id] ?? Innehall[data.mal].start?.[s.id] ?? STANDARD;
+  /* Delmålen på bladet. Några mål har egna rutinuppgifter här, utan den text som startuppgifterna har. */
+  const steg = () => { const { utan = [], ovning = {} } = Innehall[data.mal]; return mal().steg.filter(s => !utan.includes(s.id)).map(s => ({ ...s, ...ovning[s.id] })); };
+  const kod = () => Kod.skriv({ typ: 'ark', fro: data.fro, steg: steg().map(s => [s.id, antal(s)]), text: data.text });
 
   /* ---------- Innehållet på bladet ---------- */
   const ny = (id, mallar, plats, undvik = []) => Motor.ny({ id, gor: '', mallar }, { undvik, fro: Kod.hash(`${data.fro}/ark/${id}/${plats}`) });
   function skapa() {
     const tagna = [], inne = Innehall[data.mal];
     const lagg = (u, till) => { if (u && !tagna.includes(Motor.nyckel(u))) { tagna.push(Motor.nyckel(u)); till.push(u); } };
-    const delar = mal().steg.filter(s => antal(s)).map(s => {
+    const delar = steg().filter(s => antal(s)).map(s => {
       const ex = inne.exempel[s.id], exempel = [], upp = []; if (ex) lagg(ny(s.id, [{ ...ex, l: `${ex.l}${(ex.k || ex.prov || '').split('\n').map(r => r && `\n¦¦${r}`).join('')}` }], 'exempel'), exempel);
       for (let i = 0; i < antal(s); i++) lagg(ny(s.id, s.mallar, i, tagna), upp);
       return { steg: s, exempel: exempel[0], upp };
@@ -32,7 +34,7 @@
   /* ---------- Visa ---------- */
   function exempelHtml(u, ex) {
     const rader = u.l.split('\n'), steg = rader.filter(r => !r.startsWith('¦¦')).map(r => r.split('¦').map(x => x.trim())), kontroll = rader.filter(r => r.startsWith('¦¦')).map(r => r.slice(2));
-    return `<section class="exempel"><h4>Exempel</h4><div class="exempel__rader"><p>${html(u.t)}</p><p></p>${steg.map(([a, b]) => `<p>${a.replace('= ', '') === u.s || a === u.s ? `<b>${html(a)}</b>` : html(a)}</p><p class="varfor">${html(b)}</p>`).join('')}</div>
+    return `<section class="exempel"><h4>Exempel</h4><div class="exempel__rader"><p>${html(u.t)}</p><p></p>${steg.map(([a, b]) => `<p>${a === u.s || a.endsWith('= ' + u.s) || a === '≈ ' + u.s ? `<b>${html(a)}</b>` : html(a)}</p><p class="varfor">${html(b)}</p>`).join('')}</div>
       ${ex.k ? `<p class="kontroll"><b>Kontroll.</b> Sätt in ${html(u.s)}. ${kontroll.map(html).join('. ')}. Leden är lika, så lösningen stämmer.</p>` : ''}
       ${ex.prov ? `<p class="kontroll"><b>Kontroll.</b> Prova med x = 10. ${html(kontroll[0])} Samma värde båda gångerna, så det stämmer.</p>` : ''}</section>`;
   }
@@ -50,10 +52,10 @@
     const kryss = (id, text) => `<label class="kryss"><input type="checkbox" id="${id}"${data[id] ? ' checked' : ''}> ${text}</label>`;
     const rad = (id, namn, v) => `<li><label for="${id}">${rent(namn)}</label><input class="falt" type="number" inputmode="numeric" min="0" max="${STORST}" value="${v}" id="${id}"></li>`;
     vy.innerHTML = `
-      <div class="dagens"><label class="pt-etikett" for="mal">Mål</label>${val('mal', data.mal, MAL.map(m => [m.id, `Åk ${m.ak}: ${rent(m.namn)}`]))}</div>
-      <p class="pt-muted">Hittills finns algebra för åk 7 och 8. Fler områden är på väg.</p>
+      <div class="dagens"><label class="pt-etikett" for="mal">Mål</label><select class="falt" id="mal">${[...new Set(MAL.map(m => m.omrade))].map(o => `<optgroup label="${rent(o)}">${MAL.filter(m => m.omrade === o).map(m => `<option value="${m.id}"${m.id === data.mal ? ' selected' : ''}>Åk ${m.ak}: ${rent(m.namn)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+      <p class="pt-muted">Hittills finns algebra för åk 7 och 8 samt bråk och procent. Fler områden är på väg.</p>
       <p class="pt-etikett">Antal uppgifter. Skriv 0 för att hoppa över en del.</p>
-      <ol class="trappa">${mal().steg.map(s => rad(s.id, s.namn, antal(s))).join('')}${rad('text', 'Textproblem', data.text)}</ol>
+      <ol class="trappa">${steg().map(s => rad(s.id, s.namn, antal(s))).join('')}${rad('text', 'Textproblem', data.text)}</ol>
       <div class="valrad"><label style="flex:0 1 150px"><span class="pt-etikett">Kolumner</span>${val('kol', data.kol, [[1, '1'], [2, '2'], [3, '3']])}</label>
         <label style="flex:0 1 190px"><span class="pt-etikett">Plats att räkna</span>${val('rad', data.rad, [[12, 'Ingen'], [26, 'Lite'], [42, 'Mycket']])}</label></div>
       <div class="under"><div class="pt-rad"><button class="pt-knapp" type="button" id="skriv">Skriv ut med facit</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="nya">Nya tal</button></div>

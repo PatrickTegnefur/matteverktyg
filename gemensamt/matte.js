@@ -9,7 +9,7 @@ const Matte = (() => {
   function medLosning(u) {
     const svar = `<b>${html(u.s)}</b>`; if (!u.l) return svar;
     if (u.l === u.s) return svar;
-    if (u.l.endsWith('\n' + u.s) || u.l.endsWith(' = ' + u.s)) return html(u.l.slice(0, -u.s.length)) + svar;
+    if (u.l.endsWith('\n' + u.s) || u.l.endsWith(' = ' + u.s) || u.l.endsWith(' ≈ ' + u.s)) return html(u.l.slice(0, -u.s.length)) + svar;
     return html(u.l) + '<br>' + svar;
   }
   return { rent, html, medLosning };

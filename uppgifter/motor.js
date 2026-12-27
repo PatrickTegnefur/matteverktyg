@@ -104,7 +104,7 @@ const Motor = (() => {
     if (regel.includes('..')) { const [lag, hog] = regel.split('..').map(x => rakna(x, env).n); if (hog < lag) throw 'tomt intervall'; return Q(lag + Math.floor(slump() * (hog - lag + 1))); }
     return rakna(nagon(regel.split(',')), env);
   }
-  const utanDubblett = text => text.split('\n').map(rad => rad.split(' = ').filter((d, i, a) => d !== a[i - 1]).join(' = ')).join('\n');   // 9/4 = 9/4 blir 9/4
+  const utanDubblett = text => text.split('\n').map(rad => rad.split(' = ').filter((d, i, a) => d !== a[i - 1] && !(a[i + 1]?.startsWith(d + ' ') && /^ [a-zåäö²]+$/.test(a[i + 1].slice(d.length)))).join(' = ')).join('\n');   // 9/4 = 9/4 blir 9/4, och 5/3 = 5/3 km blir 5/3 km
   /* En uppgift ur en mall, eller null om talen inte gick ihop */
   function ur(mall) {
     for (let forsok = 0; forsok < 500; forsok++) {
