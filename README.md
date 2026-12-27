@@ -39,6 +39,9 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Mallens vanliga fel (`f`) blir svarsalternativ i flervalsfrågor, med en förklaring av hur eleven kan ha tänkt.
 - Målen har samma id som i `planering/start.js`, så att verktygen kan kopplas ihop.
 - Bilden är 1920 × 1080 och kopieras eller sparas som PNG.
+- Varje pass har en kod (`kod.js`) som tar fram samma uppgifter igen på vilken dator som helst. Nya delmål läggs sist i listan `NUMMER` i `kod.js`, annars slutar gamla koder att stämma. Ändras talen i en mall ger gamla koder andra tal.
+- Pass som har använts sparas under Tidigare och koder, de senaste 40. Där finns även egna och ändrade uppgifter.
+- Mallens lösning (`l`) visas rad för rad på tavlan och i facit.
 - Allt sparas i webbläsaren (`pm-uppgifter`). Egna uppgifter kan sparas som fil. Inga elevsvar sparas.
 
 ## När du ändrar en fil
