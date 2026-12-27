@@ -10,6 +10,8 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
+| `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
+| `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -95,3 +97,11 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 ## Villkor
 
 © Patrick Tegnefur. Använd gärna verktygen i din undervisning och låt dig inspireras, men kopiera eller publicera inte koden och innehållet vidare utan samtycke. Hela texten finns i [LICENSE.md](LICENSE.md).
+
+## Bråktavlan och Bråkbrickor
+
+- `gemensamt/brak.js` räknar med bråk åt båda verktygen och vet inget om sidan.
+- I Bråktavlan står en färg för ett värde: lika stora bråk får samma färg och delar etikett. Inget sparas.
+- `brakbrickor/rad.js` är reglerna för en rad med brickor. Alla brickor är stambråk och ligger kant i kant från 0, så bråket tre fjärdedelar är tre brickor med samma `g`.
+- Byt brickor behåller varje bråk på raden om det går, annars byts hela längden. Blir det inte ett helt antal brickor händer inget.
+- Det senaste läget i Bråkbrickor sparas i webbläsaren (`pm-brakbrickor`). Inga elevuppgifter sparas.

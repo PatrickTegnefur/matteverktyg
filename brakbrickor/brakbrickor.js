@@ -5,6 +5,8 @@
   const LADA = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], BYT = [...LADA, 14, 15, 16, 18, 20, 24, 30, 36];
   const ANTAL = 8, MAX = 4, MINNE = 'pm-brakbrickor';               // rader på spelplanen, och hur många hela en rad rymmer
   const plan = $('plan');
+  /* I demoläget (se gemensamt/demo.js) sparas läget bara i fliken */
+  const lager = () => sessionStorage.getItem('pm-demo') === '1' ? sessionStorage : localStorage;
 
   const tom = () => ({ rader: Array.from({ length: ANTAL }, (_, i) => ({ b: i ? [] : Rad.grupp(1, 1), fore: '' })), rad: 1 });
   let lage = las() || tom();
@@ -14,13 +16,13 @@
 
   function las() {
     try {
-      const l = JSON.parse(localStorage.getItem(MINNE));
+      const l = JSON.parse(lager().getItem(MINNE));
       const ok = l && l.rader.length === ANTAL && l.rader.every(r => Array.isArray(r.b) && r.b.every(x => BYT.includes(x.n) && x.id && x.g) && Array.isArray(r.fore || []));
       if (!ok || !(l.rad >= 0 && l.rad < ANTAL)) return null;
       Rad.borjaEfter(l.rader); return l;
     } catch (e) { return null; }
   }
-  const spara = () => { try { localStorage.setItem(MINNE, JSON.stringify(lage)); } catch (e) { /* privat läge */ } };
+  const spara = () => { try { lager().setItem(MINNE, JSON.stringify(lage)); } catch (e) { /* privat läge */ } };
 
   /* Allt som ändrar brickorna går hit, så att Ångra alltid fungerar */
   function andra(gor) {
