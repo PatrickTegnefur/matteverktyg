@@ -18,3 +18,4 @@
   .ark h3, .ark .gor { break-after: avoid; }
   .ark { font-size: 11.5pt; }
 }
+.ark .tal b { white-space: nowrap; }

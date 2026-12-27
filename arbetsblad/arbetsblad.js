@@ -4,7 +4,7 @@
   const NYCKEL = 'pm-arbetsblad', $ = id => document.getElementById(id), vy = $('vy'), { rent, html, medLosning } = Matte;
   const MAL = Mallar.filter(m => Innehall[m.id]), STANDARD = 6, STORST = 24;
 
-  let data = { version: 1, mal: MAL[0].id, fro: Kod.nyttFro(), antal: {}, text: 4, exempel: true, losningar: true, kol: 3, rad: 26 };
+  let data = { version: 1, mal: 'a8-ekv', fro: Kod.nyttFro(), antal: {}, text: 4, exempel: true, losningar: true, kol: 3, rad: 26 };
   try { const s = JSON.parse(Demo.minne.getItem(NYCKEL)); if (s?.version === 1) data = { ...data, ...s }; } catch { /* trasigt minne: börja om */ }
   if (!MAL.some(m => m.id === data.mal)) data.mal = MAL[0].id;
   const spara = () => { try { Demo.minne.setItem(NYCKEL, JSON.stringify(data)); } catch { saga('Det gick inte att spara i webbläsaren.'); } };
@@ -19,7 +19,7 @@
     const tagna = [], inne = Innehall[data.mal];
     const lagg = (u, till) => { if (u && !tagna.includes(Motor.nyckel(u))) { tagna.push(Motor.nyckel(u)); till.push(u); } };
     const delar = mal().steg.filter(s => antal(s)).map(s => {
-      const ex = inne.exempel[s.id], exempel = [], upp = []; if (ex) lagg(ny(s.id, [{ ...ex, l: `${ex.l}\n¦¦${ex.k.replace('\n', '\n¦¦')}` }], 'exempel'), exempel);
+      const ex = inne.exempel[s.id], exempel = [], upp = []; if (ex) lagg(ny(s.id, [{ ...ex, l: `${ex.l}${(ex.k || ex.prov || '').split('\n').map(r => r && `\n¦¦${r}`).join('')}` }], 'exempel'), exempel);
       for (let i = 0; i < antal(s); i++) lagg(ny(s.id, s.mallar, i, tagna), upp);
       return { steg: s, exempel: exempel[0], upp };
     });
@@ -30,18 +30,19 @@
   }
 
   /* ---------- Visa ---------- */
-  function exempelHtml(u) {
+  function exempelHtml(u, ex) {
     const rader = u.l.split('\n'), steg = rader.filter(r => !r.startsWith('¦¦')).map(r => r.split('¦').map(x => x.trim())), kontroll = rader.filter(r => r.startsWith('¦¦')).map(r => r.slice(2));
-    return `<section class="exempel"><h4>Exempel</h4><div class="exempel__rader"><p>${html(u.t)}</p><p></p>${steg.map(([a, b]) => `<p>${a === u.s ? `<b>${html(a)}</b>` : html(a)}</p><p class="varfor">${html(b)}</p>`).join('')}</div>
-      <p class="kontroll"><b>Kontroll.</b> Sätt in ${html(u.s)}. ${kontroll.map(html).join('. ')}. Leden är lika, så lösningen stämmer.</p></section>`;
+    return `<section class="exempel"><h4>Exempel</h4><div class="exempel__rader"><p>${html(u.t)}</p><p></p>${steg.map(([a, b]) => `<p>${a.replace('= ', '') === u.s || a === u.s ? `<b>${html(a)}</b>` : html(a)}</p><p class="varfor">${html(b)}</p>`).join('')}</div>
+      ${ex.k ? `<p class="kontroll"><b>Kontroll.</b> Sätt in ${html(u.s)}. ${kontroll.map(html).join('. ')}. Leden är lika, så lösningen stämmer.</p>` : ''}
+      ${ex.prov ? `<p class="kontroll"><b>Kontroll.</b> Prova med x = 10. ${html(kontroll[0])} Samma värde båda gångerna, så det stämmer.</p>` : ''}</section>`;
   }
   function bladHtml(facit) {
     const { delar, text } = skapa(), k = kod(); let nr = 0;
     const lista = (upp, kol, rad) => `<div class="tal" style="--kol:${kol};--rad:${rad}mm">${upp.map(u => `<div><span>${++nr}.</span><span>${facit ? (data.losningar ? medLosning(u) : html(u.s)) : html(u.t) + Figur.html(u.fig)}</span></div>`).join('')}</div>`;
     return `<div class="blad ark"><div class="blad__topp"><h2>${rent(mal().namn)}${facit ? ': facit' : ''}</h2><span>${facit ? `Kod: ${k}` : 'Namn: ______________________'}</span></div>
-      ${delar.map((d, i) => `<section class="del"><h3>${'ABCDEFG'[i]}. ${rent(d.steg.namn)}</h3>${!facit && data.exempel && d.exempel ? exempelHtml(d.exempel) : ''}
+      ${delar.map((d, i) => `<section class="del"><h3>${'ABCDEFG'[i]}. ${rent(d.steg.namn)}</h3>${!facit && data.exempel && d.exempel ? exempelHtml(d.exempel, Innehall[data.mal].exempel[d.steg.id]) : ''}
         ${facit ? '' : `<p class="gor">${rent(d.steg.gor)}</p>`}${lista(d.upp, facit ? 3 : data.kol, facit ? 9 : data.rad)}</section>`).join('')}
-      ${text.length ? `<section class="del"><h3>${'ABCDEFGH'[delar.length]}. Textproblem</h3>${facit ? '' : '<p class="gor">Skriv en ekvation och lös problemet.</p>'}${lista(text, facit ? 2 : 1, facit ? 9 : Math.max(20, data.rad * 1.6))}</section>` : ''}
+      ${text.length ? `<section class="del"><h3>${'ABCDEFGH'[delar.length]}. Textproblem</h3>${facit ? '' : `<p class="gor">${rent(Innehall[data.mal].gor)}</p>`}${lista(text, facit ? 2 : 1, facit ? 9 : Math.max(20, data.rad * (data.mal.endsWith('ekv') ? 1.6 : 1)))}</section>` : ''}
       ${delar.length ? '' : '<p>Välj minst en uppgift.</p>'}</div>`;
   }
   function rita() {
@@ -50,7 +51,7 @@
     const rad = (id, namn, v) => `<li><label for="${id}">${rent(namn)}</label><input class="falt" type="number" inputmode="numeric" min="0" max="${STORST}" value="${v}" id="${id}"></li>`;
     vy.innerHTML = `
       <div class="dagens"><label class="pt-etikett" for="mal">Mål</label>${val('mal', data.mal, MAL.map(m => [m.id, `Åk ${m.ak}: ${rent(m.namn)}`]))}</div>
-      <p class="pt-muted">Det här är en provversion med ett mål.</p>
+      <p class="pt-muted">Hittills finns algebra för åk 7 och 8. Fler områden är på väg.</p>
       <p class="pt-etikett">Antal uppgifter. Skriv 0 för att hoppa över en del.</p>
       <ol class="trappa">${mal().steg.map(s => rad(s.id, s.namn, antal(s))).join('')}${rad('text', 'Textproblem', data.text)}</ol>
       <div class="valrad"><label style="flex:0 1 150px"><span class="pt-etikett">Kolumner</span>${val('kol', data.kol, [[1, '1'], [2, '2'], [3, '3']])}</label>

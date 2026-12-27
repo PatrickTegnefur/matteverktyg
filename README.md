@@ -7,11 +7,15 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `kalender/` | Grovplanering: kalender för flera klasser, med lov, provdatum och buffert |
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
-| `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål (provversion) |
+| `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
 - Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
+
+## Startsidan
+
+Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också adresserna till andra repon och ikonerna.
 
 ## Planering
 

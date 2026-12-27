@@ -340,8 +340,11 @@
     ({ start: ritaPass, exit: ritaPass, blad: ritaBlad, egna: ritaEgna })[data.flik]();
     if (vag) (vag[1] ? $(vag[1]) : vag[3] ? vy.querySelector(`[data-antal="${vag[3]}"]`) : vag[2] && vy.querySelector(`[data-nr="${vag[0]}"] [data-falt="${vag[2]}"]`))?.focus();
   }
-  /* En länk med #kod=... öppnar passet direkt */
-  function franLank() { const k = location.hash.match(/^#kod=([^&]+)/); if (!k) return; history.replaceState(null, '', location.pathname + location.search); if (!oppnaKod(decodeURIComponent(k[1]))) saga('Koden i länken stämmer inte.'); }
+  /* En länk med #kod=... öppnar passet direkt. #start, #exit, #blad och #egna öppnar en flik. */
+  function franLank() {
+    const flik = location.hash.slice(1), k = location.hash.match(/^#kod=([^&]+)/);
+    if (['start', 'exit', 'blad', 'egna'].includes(flik)) { data.flik = flik; spara(); rita(); return; } if (!k) return;
+    history.replaceState(null, '', location.pathname + location.search); if (!oppnaKod(decodeURIComponent(k[1]))) saga('Koden i länken stämmer inte.'); }
   addEventListener('hashchange', franLank);
   rita(); franLank(); Bild.redo().then(() => { if ($('duk')) ritaBild(); });   // typsnittet kan komma efter första ritningen
 })();
