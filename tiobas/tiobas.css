@@ -1,0 +1,95 @@
+/* Tiobasmaterial: brädan fyller skärmen, med en kolumn per talsort. */
+body.pt { height: 100vh; height: 100dvh; min-height: 540px; overflow: hidden auto; }
+.topp { position: relative; z-index: 40; display: flex; align-items: center; gap: 4px; padding: 6px 12px; }
+.topp a { margin-right: auto; }
+.pt .ikon { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: 500 1rem var(--font-body); white-space: nowrap; cursor: pointer; }
+.pt a.ikon { padding: 0; }
+.ikon svg { flex: none; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ikon .pt-logga { width: 36px; height: 36px; }
+.pt .ikon:disabled { opacity: .4; cursor: default; }
+.pt .ikon[aria-pressed="true"], .pt .ikon[aria-expanded="true"] { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--kant); }
+.snedstreck { opacity: 0; } [aria-pressed="true"] .snedstreck { opacity: 1; }
+@media (hover: hover) { .pt .ikon:not(:disabled):hover { background: var(--surface); } }
+
+.panel { position: absolute; right: 12px; top: 100%; width: min(440px, calc(100% - 24px)); padding: 14px 16px 16px; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-kort); }
+.pt .panel p { margin: 0 0 10px; font-weight: 500; }
+#helval { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pt #helval button { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: none; color: var(--text); font: 300 1rem/1.35 var(--font-body); text-align: left; cursor: pointer; }
+.pt #helval button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+#helval b { font-weight: 500; }
+
+main { flex: 1; min-height: 0; width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; }
+.brada { position: relative; flex: 1; min-height: 0; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); }
+#kolumner { position: absolute; inset: 0; display: grid; overflow: hidden; border-radius: inherit; }
+.kol { position: relative; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border); }
+.kol:first-child { border-left: 0; }
+.kol.mal { background: var(--surface2); }
+.huvud { flex: none; display: flex; flex-direction: column; align-items: center; padding: 10px 2px 0; }
+.siffra { min-width: 1.3em; padding: 0 .16em; border-radius: var(--radius-sm); font: 500 clamp(2.6rem, 8.5vh, 5rem)/1.12 var(--font-body); font-variant-numeric: tabular-nums; text-align: center; }
+.siffra.svag { color: var(--border); }
+.siffra.many { background: var(--gul); color: var(--black-djup); }
+.kol.komma .huvud::after { content: ","; position: absolute; right: -.14em; top: 10px; z-index: 1; font: 500 clamp(2.6rem, 8.5vh, 5rem)/1.12 var(--font-body); }
+.namn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; font-size: 1.125rem; line-height: 1.2; }
+.namn .pt-brak { font-size: .9rem; }
+.plats { flex: 1; min-height: 0; }
+.vaxlarad { flex: none; display: flex; justify-content: center; min-height: 48px; }
+.pt .vaxla, .pt #dela { min-height: 48px; padding: 0 18px; border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--on-accent); font: 500 1rem var(--font-body); white-space: nowrap; cursor: pointer; }
+.fot-knappar { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 4px 10px; }
+.pt .fot-knappar button { width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--kant); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 300 1.7rem/1 var(--font-body); cursor: pointer; touch-action: manipulation; transition: transform .25s var(--studs); }
+.pt .fot-knappar button:active { transform: scale(.92); }
+.pt .fot-knappar button:disabled { opacity: .35; cursor: default; }
+
+/* Blocken. Bläck som kant, en färg per block. Linjerna är lika tjocka oavsett storlek. */
+.block { --f: var(--gul); }
+.block[data-sort="0"] { --f: var(--lila); } .block[data-sort="1"] { --f: var(--bla); } .block[data-sort="2"] { --f: var(--teal); }
+.pt #block .block { position: absolute; padding: 0; border: 0; border-radius: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: left .4s ease-in-out, top .4s ease-in-out; }
+.block svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.block .yta { fill: var(--f); } .block .ljus { fill: color-mix(in srgb, var(--f), #fff 45%); } .block .mork { fill: color-mix(in srgb, var(--f), var(--black-djup) 22%); }
+.block path { vector-effect: non-scaling-stroke; }
+.block .nat { fill: none; stroke: var(--black-djup); stroke-width: 1; opacity: .3; }
+.block .kant { fill: none; stroke: var(--black-djup); stroke-width: 2; stroke-linejoin: round; }
+:root[data-theme="dark"] .block .kant { stroke: #000; }
+.pt #block .block.vald { outline: 3.5px solid var(--accent); outline-offset: 2px; }
+.pt #block .block:focus-visible { outline: 3.5px solid var(--accent); outline-offset: 2px; }
+.pt #block .block.dras { z-index: 30 !important; transition: none; cursor: grabbing; filter: drop-shadow(0 6px 10px rgba(16, 14, 40, .3)); }
+.pt #block .block.pavag { z-index: 25 !important; pointer-events: none; }
+.block.vantar { visibility: hidden; }
+.block.ny { animation: ny .25s ease-out; }
+@keyframes ny { from { opacity: 0; transform: scale(.85); } }
+#block.stilla .block { transition: none !important; }
+.drar { cursor: grabbing; }
+.block.mini { display: inline-block; flex: none; }
+.block.mini[data-sort="0"] { width: 32px; height: 32px; } .block.mini[data-sort="1"] { width: 26px; height: 26px; }
+.block.mini[data-sort="2"] { width: 6px; height: 30px; } .block.mini[data-sort="3"] { width: 11px; height: 11px; }
+.block.mini .nat { display: none; } .block.mini .kant { stroke-width: 1.5; }
+#helbild { display: grid; place-items: center; min-width: 24px; }
+#ringar i { position: absolute; border: 2.5px dashed var(--mark); border-radius: 8px; }
+.pt #dela { position: absolute; z-index: 28; box-shadow: var(--shadow-kort); }
+
+.pt .besked { position: absolute; z-index: 35; left: 50%; bottom: 74px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border-radius: var(--radius-sm); background: var(--black-djup); color: #fff; }
+.besked:empty { display: none; }
+.pt .rakning { flex: none; max-width: none; margin: 0; min-height: 2.4em; padding: .5em 0 .2em; overflow: hidden; font-size: clamp(1.2rem, 3.4vh, 2.1rem); font-weight: 500; line-height: 1.4; text-align: center; white-space: nowrap; }
+
+#ruta { width: min(420px, calc(100vw - 32px)); padding: 20px; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); color: var(--text); }
+#ruta::backdrop { background: rgba(16, 14, 40, .45); }
+#form { display: flex; gap: 10px; }
+#form .falt { font-size: 1.5rem; } #form button { flex: none; }
+.pt #fel { margin: 10px 0 0; } #fel:empty { display: none; }
+
+.fot { padding: 4px 24px 8px; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
+@media (max-width: 900px) { .ikon .text { display: none; } }
+@media (max-width: 640px) {
+  main { padding: 0 8px; }
+  .topp { padding: 4px 8px; gap: 0; }
+  .pt .ikon { min-width: 44px; padding: 0 8px; }
+  .namn { font-size: .8125rem; flex-direction: column; gap: 2px; justify-content: flex-start; min-height: 62px; }
+  .siffra, .kol.komma .huvud::after { font-size: 2.6rem; }
+  .pt .rakning { display: grid; place-items: center; height: 3.4em; padding: 0; font-size: 1.05rem; white-space: normal; }
+  .fot-knappar { flex-direction: column-reverse; }
+  .fot-knappar .mini { display: none; }
+  .pt .vaxla { padding: 0 6px; font-size: .875rem; white-space: normal; }
+  #helval { grid-template-columns: 1fr; }
+  .pt .besked { bottom: 130px; }
+  .fot { padding: 4px 12px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .pt #block .block, .pt .fot-knappar button { transition: none; } .block.ny { animation: none; } }

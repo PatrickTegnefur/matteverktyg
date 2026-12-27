@@ -13,6 +13,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
+| `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -120,3 +121,11 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `brakbrickor/rad.js` är reglerna för en rad med brickor. Alla brickor är stambråk och ligger kant i kant från 0, så bråket tre fjärdedelar är tre brickor med samma `g`.
 - Byt brickor behåller varje bråk på raden om det går, annars byts hela längden. Blir det inte ett helt antal brickor händer inget.
 - Det senaste läget i Bråkbrickor sparas i webbläsaren (`pm-brakbrickor`). Inga elevuppgifter sparas.
+
+## Tiobasmaterial
+
+- `brada.js` är reglerna för brädan och vet inget om sidan. `tiobas.js` ritar och sparar.
+- Alla mått räknas i `u`, sidan på den lilla kuben, så att blocken alltid är rätt storlek mot varandra. Tio block lägger sig som nästa större block.
+- `hel` säger vilket block som är en hel. Det styr kolumnernas namn och var decimaltecknet står, men ändrar aldrig blocken.
+- Växling sker ett steg i taget: dra till kolumnen bredvid, eller använd knapparna. Talet är alltid detsamma före och efter.
+- Den senaste brädan sparas i webbläsaren (`pm-tiobas`). Inga elevuppgifter sparas.
