@@ -63,6 +63,7 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - `rakneregler/regler.js` läser uttryck, vet vad som får räknas och varför något annat går före. `steg.js` är nivåtrappan. De vet inget om sidan. `rakneregler.js` visar och sparar.
 - Ett nytt steg är ett block i `steg.js` med mönster som `'a + b*c'` och gränser för talen. Alla uttryck kontrolleras innan de visas: varje tillåten ordning ger hela tal mellan 1 och 100.
 - Varje riktig ordning godkänns, inte bara en. I 3 · 4 − 2 · 5 går det bra att börja med vilken multiplikation som helst.
+- Räkneordningen förklaras som PEMDAS i tre grupper, P – EMD – AS, i inforutan och i ledtrådarna.
 - En uppgift är felfri när ordningen är rätt hela vägen utan ledtråd. Räknefel påverkar inte. Fem felfria gör steget klart.
 - En länk som slutar på `?steg=5` öppnar steg 5. Framstegen sparas bara i webbläsaren (`pm-rakneregler`).
 

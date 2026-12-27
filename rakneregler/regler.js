@@ -96,11 +96,11 @@ const Regler = (() => {
   function ledtrad(l) {
     const rang = m => m.djup * 10 + (m.d.t === 'w' ? 3 : m.d.t === 'f' || m.d.v === '·' ? 2 : 1);
     const m = mojliga(l).sort((a, b) => rang(b) - rang(a))[0];
-    const text = m.plats === 'parentes' ? 'Börja inuti parentesen.'
-      : m.plats === 'brak' ? 'Bråkstrecket fungerar som en parentes. Räkna ut täljaren och nämnaren var för sig.'
-      : m.d.t === 'w' ? 'Potenser räknas före de andra räknesätten.'
-      : m.d.t === 'f' || m.d.v === '·' ? 'Multiplikation och division räknas före plus och minus.'
-      : 'Nu är bara plus och minus kvar. Gå från vänster till höger.';
+    const text = m.plats === 'parentes' ? 'P kommer först: räkna inuti parentesen.'
+      : m.plats === 'brak' ? 'P kommer först, och bråkstrecket fungerar som en parentes. Räkna ut täljaren och nämnaren var för sig.'
+      : m.d.t === 'w' ? 'EMD före AS, och börja med exponenten. Den gäller bara talet den sitter på.'
+      : m.d.t === 'f' || m.d.v === '·' ? 'EMD före AS: multiplikation och division räknas före plus och minus.'
+      : 'Nu är bara AS kvar, plus och minus. Gå från vänster till höger.';
     return { id: m.d.id, text };
   }
 

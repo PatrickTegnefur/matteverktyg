@@ -139,6 +139,8 @@
   function visaSteg() {
     const s = STEG[val.steg];
     $('stegnamn').textContent = s.namn; $('stegnytt').innerHTML = chip(s) + s.nytt;
+    const potens = /\^/.test([].concat(...s.uttryck).join());
+    $('hur').textContent = $('inforubrik').textContent = potens ? 'Så fungerar potenser' : 'Räkneordningen'; $('infopotens').hidden = !potens;
     $('ova').style.setProperty('--farg', `var(--ak${s.ak})`);
     ko = []; trappan(); prickar(); raknare(); nyUppgift();
   }
@@ -152,6 +154,8 @@
   $('kedja').addEventListener('input', e => e.target.classList.remove('ar-fel'));
   $('ny').onclick = nyUppgift;
   $('ledtrad').onclick = hjalp;
+  $('hur').onclick = () => { $('info').showModal(); $('info').scrollTop = 0; };
+  $('info').onclick = e => { if (e.target === $('info')) $('info').close(); };   // tryck utanför rutan
   $('stegen').onclick = e => {
     const k = e.target.closest('[data-steg]'); if (!k) return;
     val.steg = +k.dataset.steg; spara();

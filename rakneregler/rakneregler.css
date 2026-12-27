@@ -71,6 +71,21 @@
 .prickar i { width: 16px; height: 16px; border: 1.5px solid var(--kant); border-radius: 50%; }
 .prickar i.pa { background: var(--correct-line); border-color: var(--correct); }
 
+/* Inforutan: PEMDAS i tre grupper */
+.info { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; color: var(--text); }
+.info::backdrop { background: rgba(16,14,40,.5); }
+.grupper { display: grid; gap: 8px; margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.grupper li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); }
+.grupper b { font: 800 1.35rem var(--font-head); text-align: center; }
+.grupper strong, .grupper span { display: block; line-height: 1.4; }
+.grupper span { color: var(--muted); font-size: .92rem; }
+.grupper sup { font-size: .7em; line-height: 1; }
+@media (max-width: 480px) { .info { padding: var(--space-3); } .info .pt-ruta { padding: 12px var(--space-3); } }
+.info .pt-ruta { margin-bottom: var(--space-3); }
+.info .pt-ruta p { margin-bottom: 6px; }
+.infotal { font-size: 1.25rem; font-weight: var(--fw-bold); }
+.infotal sup { font-size: .62em; line-height: 1; }
+
 @media (max-width: 900px) {
   .rr { grid-template-columns: minmax(0, 1fr); }
   .trappa, .ova { grid-column: 1; grid-row: auto; }
