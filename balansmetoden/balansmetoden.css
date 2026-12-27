@@ -35,3 +35,13 @@
   .kedja .ekv .ok { margin-left: 6px; padding: 6px 12px; }
 }
 @media (max-width: 480px) { .ekv .svarsruta { width: 2.8em; } }
+/* Flaggan: riktigt, men det finns en enklare väg */
+.sager.ar-flagga { border-color: var(--mark); }
+.sager.ar-flagga::before { content: "↪"; }
+.kedja .atgard #in { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+.vagar { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 var(--space-3); }
+.led--v .svarsruta { width: 2.4em; padding-inline: 2px; }
+@media (max-width: 480px) { .led--v .svarsruta { width: 1.9em; margin-inline: 2px; } }
+.led--v .brak .svarsruta { width: 1.7em; margin-inline: 0 2px; }
+.led--v .brak:has(.svarsruta) { margin: 0 2px; }
+.led--v .brak:has(.svarsruta) > .bit { padding: 0; }

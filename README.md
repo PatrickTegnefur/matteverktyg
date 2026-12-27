@@ -61,7 +61,8 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 ## Balansmetoden
 
 - `ekvation.js` är reglerna och vet inget om sidan. `steg.js` är trappan, som följer målet a7-ekv i planeringen. `balansmetoden.js` ritar och sparar. Stilen delas med Räkneregler.
-- Alla åtgärder som håller balansen är tillåtna, även omvägar. Går en division inte jämnt ut säger verktyget vad som ska bort först.
+- Åtgärder som håller balansen är tillåtna. Att dividera först i 4x + 12 = 24 går, men flaggas eftersom det finns en enklare väg.
+- I 4(x + 3) = 24 är båda vägarna lika rätt: dividera båda led med 4, eller multiplicera in.
 - Bara antal felfria sparas, i webbläsaren (`pm-balansmetoden`).
 
 ## Räkneregler
