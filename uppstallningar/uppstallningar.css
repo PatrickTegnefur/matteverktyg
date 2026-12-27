@@ -1,0 +1,74 @@
+/* Uppställningar. Sidan, trappan och raden med text är samma som i Räkneregler (rakneregler.css). */
+.ova { --farg: var(--bla); }
+.steg { --farg: var(--bla); grid-template-columns: 30px minmax(0, 1fr); }
+.bord { display: flex; flex-wrap: wrap; gap: var(--space-3) 32px; align-items: center; justify-content: center; min-height: 26rem; }
+
+/* Rutat papper. Linjerna är lika stora som rutorna, så att siffrorna hamnar rätt under varandra. */
+.papper { --ruta: 48px; --rutlinje: color-mix(in srgb, var(--text) 13%, transparent); display: grid; padding: var(--ruta); border: 1.5px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface);
+  background-image: linear-gradient(var(--rutlinje) 1px, transparent 1px), linear-gradient(90deg, var(--rutlinje) 1px, transparent 1px); background-size: var(--ruta) var(--ruta);
+  font-size: 1.75rem; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; line-height: 1; }
+.papper--mul { --ruta: 42px; padding: var(--ruta) calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) 0; }
+.papper--div { --ruta: 44px; padding: 56px 24px 36px; background-image: none; }
+.ruta { position: relative; display: grid; place-items: center; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-variant-numeric: inherit; }
+.ruta.ar-hog { align-self: center; height: var(--ruta); }
+.ruta.ar-ord { font-size: 1.2rem; }
+.ruta.ar-skriven { color: var(--bla-djup); }
+:root[data-theme="dark"] .ruta.ar-skriven { color: var(--bla); }
+.ruta.ar-minne { font-size: 1.15rem; }
+/* Minnessiffran står nära siffran den hör till */
+.papper--add .ruta.ar-minne:not(.ar-tom), .papper--sub .ruta.ar-minne:not(.ar-tom) { align-items: end; padding-bottom: 6px; }
+.ruta.ar-senast { background: var(--bla-ljus); color: #100E28 !important; border-radius: 8px; }
+.ruta.ar-struken { color: var(--muted) !important; }
+.ruta.ar-struken::after { content: ""; position: absolute; left: 18%; right: 18%; top: 50%; height: 2.5px; background: var(--text); transform: rotate(-50deg); }
+/* Tunnare streck över de små siffrorna, så att de går att läsa */
+.ruta.ar-minne.ar-struken::after { height: 1.5px; }
+.linje { align-self: start; height: 3px; margin-top: -1.5px; border-radius: 2px; background: var(--text); pointer-events: none; z-index: 1; }
+
+/* Ringen runt det som räknas just nu. Den ligger bakom siffrorna. */
+.ring { margin: 2px 5px; border: 2.5px solid var(--gul-djup); border-radius: calc(var(--ruta) / 2); background: color-mix(in srgb, var(--gul) 38%, transparent); pointer-events: none; animation: ring .25s; }
+:root[data-theme="dark"] .ring { border-color: var(--gul); background: color-mix(in srgb, var(--gul) 18%, transparent); }
+.papper--div .ring { margin: 4px -3px; }
+.kontur { width: var(--ruta); height: var(--ruta); overflow: visible; fill: color-mix(in srgb, var(--gul) 38%, transparent); stroke: var(--gul-djup); stroke-width: 2.5px; pointer-events: none; animation: ring .25s; }
+.kontur path { vector-effect: non-scaling-stroke; }
+:root[data-theme="dark"] .kontur { fill: color-mix(in srgb, var(--gul) 18%, transparent); stroke: var(--gul); }
+.papper--div .ring.ar-namnare { justify-self: center; width: calc(var(--ruta) * .85); }
+@keyframes ring { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ring, .kontur { animation: none; } }
+
+/* Rutor att skriva i */
+.ruta.ar-tom { margin: 3px; border: 1.5px solid var(--kant); border-radius: 8px; background: var(--surface2); }
+.ruta.ar-tom.ar-hog { height: calc(var(--ruta) - 6px); }
+/* Resten i en division står snett ovanför siffran den hör till, åt vänster */
+.papper--div .ruta.ar-minne { justify-self: center; align-self: center; width: calc(var(--ruta) * .72); height: calc(var(--ruta) * .72); margin: 0; transform: translateY(calc(var(--ruta) * -.62)); font-size: 1.05rem; }
+.ruta.ar-tom.ar-minne { border-style: dashed; background: var(--surface); }
+.ruta.ar-tom.ar-nu { border: 3px solid var(--mark); }
+.ruta.ar-tom.ar-ratt { border: 1.5px solid var(--correct-line); background: var(--correct-soft); color: var(--correct); }
+.ruta.ar-tom.ar-fel { border-color: var(--wrong-line); background: var(--wrong-soft); color: var(--wrong); }
+button.ruta { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.ruta:disabled { cursor: default; opacity: 1; }
+
+.hoger { display: grid; gap: 12px; width: min(100%, 260px); min-height: 172px; align-content: center; }
+.siffror { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.siffror button { min-height: 52px; padding: 0; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font: var(--fw-bold) 1.3rem var(--font-body); cursor: pointer; transition: transform .2s var(--studs); }
+.siffror button:active { transform: scale(.93); }
+.siffror #sudda { grid-column: 1 / -1; font-size: 1rem; }
+.siffror.ar-vilande { visibility: hidden; }
+@media (hover: hover) { .siffror button:hover { border-color: var(--accent); } }
+.valen { display: grid; gap: 10px; }
+.valen .pt-knapp, .hoger > .pt-knapp { min-height: 52px; width: 100%; justify-content: center; }
+.kortdiv { display: inline-flex; align-items: center; gap: 8px; }
+.kortdiv > span:first-child { display: inline-grid; text-align: center; }
+.kortdiv > span:first-child > span:first-child { padding: 0 6px 2px; border-bottom: 2px solid currentColor; }
+.kortdiv small { font-size: .65em; vertical-align: .75em; line-height: 0; }
+
+@media (max-width: 480px) {
+  .bord { min-height: 0; gap: var(--space-3); }
+  .hoger { width: min(100%, 300px); }
+  .papper { --ruta: 42px; padding: calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: 1.55rem; }
+  .papper--mul { --ruta: 36px; padding: calc(var(--ruta) / 2) 0; background-position: 0 calc(var(--ruta) / 2); }
+  .papper--div { --ruta: 40px; padding: 44px 12px 24px; }
+}
+
+/* Vägen tillbaka ligger överst, så trappan och övningen börjar på rad två */
+#ovning .trappa, #ovning .ova { grid-row: 2; }
+@media (max-width: 900px) { #ovning .trappa, #ovning .ova { grid-row: auto; } }

@@ -1,0 +1,74 @@
+/* Startsidan, i samma stil som ADlas: toppdel med skolans gradient, färdiga pass och bildkort */
+:root { --topp: 256px; --mork: #100E28; --toppbild: url("bild/veck-ljus.svg"), linear-gradient(120deg, #66C7C2 0%, #FDD785 50%, #EC6095 100%); }
+:root[data-theme="dark"] { --toppbild: url("bild/veck-mork.svg"), linear-gradient(180deg, #212121, #1B1A21); }
+/* Bannern och toppdelen visar varsin bit av samma bild, så att skarven inte syns */
+[data-vy="start"] .pt-banner, .topp { background-image: var(--toppbild); background-size: 100% var(--topp); background-repeat: no-repeat; }
+[data-vy="start"] .pt-banner { height: 64px; background-position: 0 0; transition: box-shadow .25s; }
+[data-vy="start"] .pt-banner:not(.skrollad) { box-shadow: none; border-bottom: 0 !important; }
+.topp { height: calc(var(--topp) - 64px); background-position: 0 -64px; border-bottom: 3px solid var(--text); overflow: hidden; }
+.topp__in { position: relative; height: 100%; max-width: var(--max); margin: 0 auto; padding: 22px 16px 0; }
+.pt .topp h2 { margin: 0; font-size: min(clamp(1.7rem, 1.1rem + 2.8vw, 3.2rem), (100vw - 32px) / 9.6); line-height: 1.2; white-space: nowrap; }
+.pt .topp p { max-width: 32rem; margin: 10px 0 0; font-size: 1.1rem; }
+/* Papperet sticker upp bakom kanten */
+.topp__papper { position: absolute; right: 40px; top: 6px; padding: 0; font: 500 1rem var(--font-body); border: 0; background: none; color: inherit; cursor: pointer; transform: rotate(3deg); transition: transform .4s var(--studs); -webkit-tap-highlight-color: transparent; }
+.topp__papper:focus-visible { outline: 3px solid var(--text); outline-offset: -8px; }
+.topp__papper:active { transform: rotate(0deg); }
+.topp__papper .papper { --ruta: 34px; min-width: 238px; justify-content: center; padding: calc(var(--ruta) / 2) var(--ruta) var(--ruta); background-position: 0 calc(var(--ruta) / 2); border: 2.5px solid var(--text); font-size: 1.35rem; }
+.topp__papper .ruta.ar-minne { font-size: .95rem; padding-bottom: 3px !important; }
+@media (hover: hover) { .topp__papper:hover { transform: rotate(1deg) translateY(-4px); } }
+
+.pt #start main h3 { margin: 0 0 14px; font-size: 1.5rem; }
+.direkt { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px; }
+.pt .direkt a, .pt #fortsatt { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 16px; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font: 700 1.1rem/1.25 var(--font-head); text-decoration: none; box-shadow: var(--shadow-kort); transition: transform .3s var(--studs); }
+.pt #fortsatt { margin-bottom: 24px; padding: 12px 20px; font: 300 .95rem/1.4 var(--font-body); }
+#fortsatt > span:first-child { flex: 1; }
+#fortsatt b { display: block; font: 700 1.1rem/1.3 var(--font-head); }
+.direkt a:active, #fortsatt:active { transform: scale(.97); }
+.mynt { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: var(--mork); font: 500 1.6rem/1 var(--font-body); transition: transform .3s var(--studs); }
+.direkt a:nth-child(3n + 2) .mynt { background: var(--gul); }
+.direkt a:nth-child(3n) .mynt { background: var(--rosa); }
+.mynt svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+.pil { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--studs); }
+
+.teman { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tema { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-kort); transition: transform .3s var(--studs), box-shadow .2s; }
+.tema__bild { position: relative; display: block; height: 190px; overflow: hidden; }
+.tema__bild svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.figur .blad { fill: #fff; stroke: var(--mork); stroke-width: 3; }
+.figur text { fill: var(--mork); font: 500 28px var(--font-body); text-anchor: middle; }
+.figur text.liten { font-size: 17px; }
+.figur .l { fill: none; stroke: var(--mork); stroke-width: 3; stroke-linecap: round; }
+.figur .r { transition: transform .5s var(--studs); }
+.tema:hover .r, .tema:active .r, .tema:focus-within .r { transform: var(--till); }
+.tema__text { flex: 1; padding: 16px 20px 20px; }
+.pt .tema h4 { margin: 0 0 10px; font: 700 1.35rem var(--font-head); }
+.pt .tema p { margin: -6px 0 10px; }
+.val { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt .val a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: var(--surface2); color: var(--text); font-weight: 500; text-decoration: none; transition: background .2s, color .2s, transform .25s var(--studs); }
+.pt .val a.ar-klart { background: var(--correct-soft); color: var(--correct); }
+.val a:active { transform: scale(.94); }
+@media (hover: hover) {
+  .direkt a:hover, #fortsatt:hover { transform: translateY(-3px); }
+  .direkt a:hover .mynt { transform: scale(1.12); }
+  .tema:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(16,14,40,.14), 0 18px 40px rgba(16,14,40,.2); }
+  .pt .val a:hover { background: var(--accent); color: var(--on-accent); }
+  a:hover > .pil { transform: translateX(5px); }
+}
+.in { animation: in .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes in { from { opacity: 0; transform: translateY(26px); } }
+
+/* Vägen tillbaka från övningen */
+.pt .tillbaka { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -12px 0 -8px; color: var(--text); font-weight: 500; text-decoration: none; }
+.tillbaka .pil { transform: rotate(180deg); }
+@media (hover: hover) { .pt .tillbaka:hover { text-decoration: underline; } .tillbaka:hover > .pil { transform: rotate(180deg) translateX(4px); } }
+
+@media (max-width: 760px) {
+  :root { --topp: 340px; }
+  .topp__in { padding-top: 12px; }
+  .pt .topp p { margin-top: 4px; font-size: min(1rem, 4vw); }
+  .topp__papper { right: 50%; top: 88px; margin-right: -125px; }
+  .direkt { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pt .direkt a { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 1rem; }
+  .teman { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .in { animation: none; } .topp__papper, .figur .r { transition: none; } }

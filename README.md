@@ -10,6 +10,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
+| `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
@@ -66,6 +67,18 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - Åtgärder som håller balansen är tillåtna. Att dividera först i 4x + 12 = 24 går, men flaggas eftersom det finns en enklare väg.
 - I 4(x + 3) = 24 är båda vägarna lika rätt: dividera båda led med 4, eller multiplicera in.
 - Bara antal felfria sparas, i webbläsaren (`pm-balansmetoden`).
+
+## Uppställningar
+
+- `uppstallning.js` räknar ut alla rutor och steg i en uppgift och vet inget om sidan. `steg.js` är trappan. `uppstallningar.js` ritar och sparar. Stilen delas med Räkneregler.
+- Varje steg har en fråga, en ledtråd, en förklaring och ett felsvar som utgår från vad eleven skrev.
+- Växling visas med överstruken siffra och en liten tia. Division är kort division, skriven som stående bråk, med resten snett ovanför till vänster om nästa siffra.
+- I multiplikation står minnessiffrorna till höger om uppställningen och stryks när de har adderats. I addition står de över kolumnen.
+- `ser` i varje steg säger vilka siffror som ringas in medan steget räknas. På egen hand syns ringen bara vid en ledtråd.
+- En uppgift är felfri om eleven löst den utan fel och ledtråd. Den som har sett lösningen med Visa mig får ingen prick för den uppgiften.
+- `startvy.js` och `startvy.css` är startsidan, med samma upplägg som ADlas. Papperet i toppdelen räknar med samma kod som övningarna.
+- Utan `#` i adressen visas startsidan. `#sub4` öppnar ett steg (id i `steg.js`) och `#sub4-egen` väljer även läge. Lägena heter `visa`, `steg` och `egen`.
+- Bara valt steg, läge och antal felfria sparas, i webbläsaren (`pm-uppstallningar`).
 
 ## Räkneregler
 
