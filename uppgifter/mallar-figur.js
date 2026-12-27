@@ -19,7 +19,7 @@ if (typeof require !== 'undefined' && typeof Mallar === 'undefined') { globalThi
     'g7-omkr': [
       ['Med figur', [
         { p: { b: '3..9', a: 'b+1..b+7' }, v: 'a*b!=2*a+2*b', t: 'Hur stor är omkretsen?', s: '{2*(a+b)} cm', l: '{a} + {b} + {a} + {b} = {2*(a+b)}', fig: { typ: 'rect', w: '{a}', h: '{b}' }, f: [['{a+b} cm', KVAR2], ['{a*b} cm', 'Räknar ut arean']] },
-        { p: { a: '5..12', b: '5..12', c: '5..12' }, v: 'a+b>c+4 && a+c>b+4 && b+c>a+4 && a!=b', t: 'Hur stor är omkretsen?', s: '{a+b+c} cm', fig: { typ: 'tri', a: '{a}', b: '{b}', c: '{c}' }, f: [['{b+c} cm', 'Glömmer en sida'], ['{n(b*c/2)} cm', 'Försöker räkna ut arean']] }]],
+        { p: { a: '5..12', b: '5..12', c: '5..12' }, v: 'a+b>c+4 && a+c>b+4 && b+c>a+4 && a!=b', t: 'Hur stor är omkretsen?', s: '{a+b+c} cm', l: '{a} + {b} + {c} = {a+b+c} cm', fig: { typ: 'tri', a: '{a}', b: '{b}', c: '{c}' }, f: [['{b+c} cm', 'Glömmer en sida'], ['{n(b*c/2)} cm', 'Försöker räkna ut arean']] }]],
       ['Sammansatt figur', [
         { p: { w: '7..12', h: '5..9', x: '3..w-3', y: '2..h-2' }, t: 'Hur stor är omkretsen? Alla hörn är räta.', s: '{2*(w+h)} cm', l: 'Sidorna utan mått är {w-x} cm och {h-y} cm.\n{w} + {y} + {w-x} + {h-y} + {x} + {h} = {2*(w+h)}', fig: { typ: 'lform', w: '{w}', h: '{h}', iw: '{x}', ih: '{y}' }, f: [['{w+h+x+y} cm', KVAR2], ['{w*h-(w-x)*(h-y)} cm', 'Räknar ut arean']] }]]],
     'g7-area': [

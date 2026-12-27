@@ -7,10 +7,15 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `kalender/` | Grovplanering: kalender för flera klasser, med lov, provdatum och buffert |
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
+| `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
 - Utseendet kommer från PT Design 2.0 (`https://patricktegnefur.github.io/brand/`).
+
+## Startsidan
+
+Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också adresserna till andra repon och ikonerna.
 
 ## Planering
 
@@ -39,7 +44,16 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Mallens vanliga fel (`f`) blir svarsalternativ i flervalsfrågor, med en förklaring av hur eleven kan ha tänkt.
 - Målen har samma id som i `planering/start.js`, så att verktygen kan kopplas ihop.
 - Bilden är 1920 × 1080 och kopieras eller sparas som PNG.
+- Varje pass har en kod (`kod.js`) som tar fram samma uppgifter igen på vilken dator som helst. Nya delmål läggs sist i listan `NUMMER` i `kod.js`, annars slutar gamla koder att stämma. Ändras talen i en mall ger gamla koder andra tal.
+- Pass som har använts sparas under Tidigare och koder, de senaste 40. Där finns även egna och ändrade uppgifter.
+- Mallens lösning (`l`) visas rad för rad på tavlan och i facit.
 - Allt sparas i webbläsaren (`pm-uppgifter`). Egna uppgifter kan sparas som fil. Inga elevsvar sparas.
+
+## Arbetsblad
+
+- `arbetsblad/innehall.js` (algebra) och `innehall-brak.js` (bråk och procent) är exemplen med förklaringar och textproblemen till varje mål. Ett mål som läggs till där går att välja på sidan. Rutinuppgifterna kommer från mallarna i `uppgifter/`.
+- Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
+- Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
 
 ## När du ändrar en fil
 

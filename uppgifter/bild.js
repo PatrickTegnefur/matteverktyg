@@ -108,9 +108,24 @@ const Bild = (() => {
     /* Uppgiften: stor om den är kort, mindre om det är en lång text */
     const kort = u.t.length < 45, alt = u.alt, dubbel = u.t.includes('⟬'), plats = (h - 130) * (dubbel ? .66 : alt ? .42 : .55);   // bråk i bråk är högt men smalt
     const egen = post.storlek || 1, m = andraStorlek(c, passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats), u.t, egen, bredd, (h - 130) * (dubbel ? .7 : alt ? .46 : .68));
-    skriv(c, m, tx, ty); ty += m.h + 24;
+    skriv(c, m, tx, ty); const upptill = ty; ty += m.h + 24;
 
-    if (alt) {
+    /* Svaret mäts först, så att lösningen inte hamnar på det */
+    const s = passa(c, `Svar: ${alt ? 'ABCD'[alt.findIndex(a => a.ratt)] + ', ' : ''}${u.s}`, [48, 42, 36, 30, 26].map(p => p * skala), bredd - 40, 130 * skala);
+    /* Lösningen, så många rader som läraren har tryckt fram. Den står under uppgiften, eller till höger om en smal uppgift.
+       Finns det svarsalternativ i vägen får de vika undan. */
+    let doljAlt = false;
+    if (post.visade && u.l) {
+      /* En rad som är för lång bryts vid likhetstecknen */
+      const rad = u.l.split('\n'), brutna = rad.map(r => r.split(' = ').join('\n= ')), bryts = (l, m) => m.rader.length > l.join('\n').split('\n').length;
+      const STL = [48, 44, 40, 36, 32, 28, 24, 20, 17].map(p => p * skala), botten = y + h - 34, mat = p => { const hela = passa(c, u.l, STL, p.b, p.h); return bryts(rad, hela) ? { ...p, l: brutna, m: passa(c, brutna.join('\n'), STL, p.b, p.h) } : { ...p, l: rad, m: hela }; }, far = p => p.m.h <= p.h && p.m.w <= p.b;
+      const under = mat({ x: tx, y: ty, b: u.fig ? bredd : bredd - s.w - 60, h: botten - ty - (u.fig ? s.h + 24 : 0) }), hoger = m.w < bredd * .5 && mat({ x: tx + m.w + 70, y: upptill, b: bredd - m.w - 70, h: (alt ? ty - 12 : botten - s.h - 24) - upptill });
+      const bra = hoger && far(hoger) && (alt ? hoger.m.px >= 36 * skala : hoger.m.px > under.m.px || !far(under));
+      const plats = bra ? hoger : under; doljAlt = !!alt && !bra;
+      skriv(c, rader(c, plats.l.slice(0, post.visade).join('\n'), plats.m.px, plats.b), plats.x, plats.y, RATT);
+    }
+
+    if (alt && !doljAlt) {
       const brak = alt.some(a => a.t.includes('⟦')), kol = u.fig ? (brak ? 2 : 1) : b > 1000 || dubbel && kort ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
       const hogst = (y + h - 24 - ty) / Math.ceil(alt.length / kol);   // plats per rad
       const ryms = p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.h <= hogst && r.w <= kb - 90; });
@@ -125,14 +140,13 @@ const Bild = (() => {
         skriv(c, r, ax + 64, ay + (rh - r.h) / 2, vald ? RATT : BLACK);
       });
     } else if (post.visaSvar) {
-      const s = passa(c, 'Svar: ' + u.s, [48, 42, 36, 30, 26].map(p => p * skala), bredd - 40, 130 * skala);
       const sx = u.fig ? tx : x + b - kant - s.w - 40;
       c.fillStyle = RATTLJUS; c.beginPath(); c.roundRect(sx, y + h - 34 - s.h - 12, s.w + 40, s.h + 12, 14); c.fill();
       skriv(c, s, sx + 20, y + h - 40 - s.h, RATT);
     }
   }
 
-  /* poster: [{ upp, etikett, visaSvar }]. val: { rubriker }. ensamNr: numret när bara en uppgift ritas. */
+  /* poster: [{ upp, etikett, visaSvar, visade }], där visade är antalet rader av lösningen som syns. val: { rubriker }. ensamNr: numret när bara en uppgift ritas. */
   function rita(duk, poster, val, ensamNr) {
     duk.width = B; duk.height = H; const c = duk.getContext('2d'), r = rutor(poster.length);
     c.fillStyle = '#fff'; c.fillRect(0, 0, B, H); c.fillStyle = LINJE;

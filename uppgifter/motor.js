@@ -93,15 +93,18 @@ const Motor = (() => {
   const fyll = (mall, env) => mall.replace(/\{([^{}]+)\}/g, (_, x) => { const v = rakna(x, env); return typeof v === 'string' ? v : forkortat(v); });
 
   /* ---------- Slumpa ---------- */
-  const nagon = a => a[Math.floor(Math.random() * a.length)];
-  const blanda = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let slump = Math.random;
+  /* Slumptal som blir desamma varje gång för samma frö (mulberry32). Därför kan en kod ta fram samma uppgifter igen. */
+  const medFro = fro => () => { fro = fro + 0x6D2B79F5 | 0; let t = Math.imul(fro ^ fro >>> 15, 1 | fro); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const nagon = a => a[Math.floor(slump() * a.length)];
+  const blanda = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(slump() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   function varde(regel, env) {
     if (regel[0] === '|') return nagon(regel.slice(1).split('|'));
     if (regel[0] === '=') return rakna(regel.slice(1), env);
-    if (regel.includes('..')) { const [lag, hog] = regel.split('..').map(x => rakna(x, env).n); if (hog < lag) throw 'tomt intervall'; return Q(lag + Math.floor(Math.random() * (hog - lag + 1))); }
+    if (regel.includes('..')) { const [lag, hog] = regel.split('..').map(x => rakna(x, env).n); if (hog < lag) throw 'tomt intervall'; return Q(lag + Math.floor(slump() * (hog - lag + 1))); }
     return rakna(nagon(regel.split(',')), env);
   }
-  const utanDubblett = text => text.split('\n').map(rad => rad.split(' = ').filter((d, i, a) => d !== a[i - 1]).join(' = ')).join('\n');   // 9/4 = 9/4 blir 9/4
+  const utanDubblett = text => text.split('\n').map(rad => rad.split(' = ').filter((d, i, a) => d !== a[i - 1] && !(a[i + 1]?.startsWith(d + ' ') && /^ [a-zåäö²]+$/.test(a[i + 1].slice(d.length)))).join(' = ')).join('\n');   // 9/4 = 9/4 blir 9/4, och 5/3 = 5/3 km blir 5/3 km
   /* En uppgift ur en mall, eller null om talen inte gick ihop */
   function ur(mall) {
     for (let forsok = 0; forsok < 500; forsok++) {
@@ -116,9 +119,10 @@ const Motor = (() => {
   }
   /* Det som skiljer två uppgifter åt. Med figur är texten ofta densamma. */
   const nyckel = u => u.fig ? u.t + JSON.stringify(u.fig) : u.t;
-  /* Ny uppgift till ett delmål. undvik: nycklar som redan används. flerval: svarsalternativ av vanliga fel, om det finns minst två. */
-  function ny(steg, { undvik = [], flerval = false } = {}) {
-    let reserv = null;
+  /* Ny uppgift till ett delmål. undvik: nycklar som redan används. flerval: svarsalternativ av vanliga fel, om det finns minst två.
+     fro: ett tal som bestämmer vilken uppgift det blir. Utan frö blir den ny varje gång. */
+  function ny(steg, { undvik = [], flerval = false, fro } = {}) {
+    let reserv = null; slump = fro === undefined ? Math.random : medFro(fro);
     for (let forsok = 0; forsok < 150; forsok++) {
       const mall = nagon(steg.mallar), u = ur(mall); if (!u) continue;
       const upp = { steg: steg.id, gor: mall.gor || steg.gor, t: u.t, s: u.s, l: u.l };

@@ -12,16 +12,10 @@
   <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
   <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
   <link rel="stylesheet" href="gemensamt/matteverktyg.css?v=1">
+  <link rel="stylesheet" href="start/start.css?v=1">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
-  <style>
-    .verktyg { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-    .verktyg a { color: inherit; text-decoration: none; }
-    .verktyg a:hover h2 { text-decoration: underline; }
-  </style>
 </head>
 <body class="pt">
-  <div class="pt-bubblor" aria-hidden="true"><span></span><span></span><span></span></div>
-
   <header class="pt-banner">
     <a class="pt-banner__logo" href="./">
       <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
@@ -34,14 +28,11 @@
     </div>
   </header>
 
+  <div class="topp" aria-hidden="true"></div>
+
   <main class="pt-main">
-    <div class="verktyg">
-      <a class="pt-kort" href="kalender/"><h2>Grovplanering</h2><p>Lägg ut arbetsområdena på klassernas lektioner. Ställs en lektion in flyttas resten fram.</p></a>
-      <a class="pt-kort" href="uppgifter/"><h2>Uppgifter</h2><p>Skapa startuppgifter, exit-tickets och blad för mängdträning. Nya tal varje gång, med facit.</p></a>
-      <a class="pt-kort" href="planering/"><h2>Planering</h2><p>Lägg ut lärandemålen över läsåret och få förslag på när de ska plockas fram igen.</p></a>
-    </div>
-    <p id="demo" style="margin-top:24px"><a class="pt-knapp pt-knapp--sekundar" href="?demo">Prova utan att spara</a></p>
-    <p class="pt-muted" style="margin-top:24px">Det du gör sparas bara i den här webbläsaren.</p>
+    <div id="sida"></div>
+    <div class="demotips"><p>Det du gör sparas bara i den här webbläsaren.</p><a class="pt-knapp pt-knapp--sekundar" id="demo" href="?demo">Prova utan att spara</a></div>
   </main>
 
   <footer class="pt-sidfot">
@@ -50,6 +41,7 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="gemensamt/demo.js?v=1"></script>
-<script>document.getElementById('demo').hidden = Demo.pa;</script>
+<script src="start/verktyg.js?v=1"></script>
+<script src="start/start.js?v=1"></script>
 </body>
 </html>

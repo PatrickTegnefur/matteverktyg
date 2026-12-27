@@ -36,19 +36,19 @@ const Mallar = (() => {
       ['Delbart med 3 och 9', [
         { p: { a: '1..9', b: '0..9', c: '1..9', d: '3,9', J: '|Ja', N: '|Nej', S: '=a+b+c' }, t: 'Är {a*100+b*10+c} delbart med {d}?', s: '{if(S%d==0,J,N)}. Siffersumman är {S}.' }]],
       ['Dela upp i primfaktorer', [
-        { p: { p: '2,3', q: '2,3,5', r: '3,5,7,11' }, v: 'p<=q && q<=r', t: '{p*q*r}', s: '{p} · {q} · {r}', f: [['{p} · {q*r}', 'Slutar innan alla faktorer är primtal'], ['{p*q} · {r}', 'Slutar innan alla faktorer är primtal'], ['{p} + {q} + {r}', 'Skriver en summa i stället för en produkt']] }], 'Dela upp talet i primfaktorer.']]),
+        { p: { p: '2,3', q: '2,3,5', r: '3,5,7,11' }, v: 'p<=q && q<=r', t: '{p*q*r}', s: '{p} · {q} · {r}', l: '{p} · {q*r} = {p} · {q} · {r}', f: [['{p} · {q*r}', 'Slutar innan alla faktorer är primtal'], ['{p*q} · {r}', 'Slutar innan alla faktorer är primtal'], ['{p} + {q} + {r}', 'Skriver en summa i stället för en produkt']] }], 'Dela upp talet i primfaktorer.']]),
 
     mal('b7-delen', '7', 'Bråk', 'Beräkna delen med bråk', BERAKNA, [
       ['En del', [
-        { p: { b: '3..9', x: '3..12' }, t: '{f(1,b)} av {b*x}', s: '{x}', f: [['{b*x-b}', 'Subtraherar nämnaren'], ['{b*x-x}', KVAR]] }]],
+        { p: { b: '3..9', x: '3..12' }, t: '{f(1,b)} av {b*x}', s: '{x}', l: '⟦{b*x}|{b}⟧ = {x}', f: [['{b*x-b}', 'Subtraherar nämnaren'], ['{b*x-x}', KVAR]] }]],
       ['Flera delar', [
         { p: { b: '3..9', a: '2..b-1', x: '3..12' }, v: 'gcd(a,b)==1', t: '{f(a,b)} av {b*x}', s: '{a*x}', l: '{f(1,b)} är {x}\n{a} · {x} = {a*x}', f: [['{x}', 'Räknar bara ut en av delarna'], ['{b*x-a*x}', KVAR]] }]]]),
 
     mal('b7-form', '7', 'Bråk', 'Förkorta och förlänga bråk', 'Skriv i enklaste form.', [
       ['Förkorta', [
-        { p: { b: '3..9', a: '1..b-1', k: '2..6' }, v: 'gcd(a,b)==1', t: '{f(a*k,b*k)}', s: '{f(a,b)}', f: [['{f(a,b*k)}', 'Dividerar bara täljaren'], ['{f(a*k,b)}', 'Dividerar bara nämnaren']] }]],
+        { p: { b: '3..9', a: '1..b-1', k: '2..6' }, v: 'gcd(a,b)==1', t: '{f(a*k,b*k)}', s: '{f(a,b)}', l: 'Dela täljaren och nämnaren med {k}.', f: [['{f(a,b*k)}', 'Dividerar bara täljaren'], ['{f(a*k,b)}', 'Dividerar bara nämnaren']] }]],
       ['Förläng', [
-        { p: { b: '2..9', a: '1..b-1', k: '2..6' }, v: 'gcd(a,b)==1', t: '{f(a,b)} så att nämnaren blir {b*k}', s: '{f(a*k,b*k)}', f: [['{f(a+b*k-b,b*k)}', 'Adderar lika mycket i täljare och nämnare'], ['{f(a,b*k)}', 'Ändrar bara nämnaren']] }], 'Förläng.']]),
+        { p: { b: '2..9', a: '1..b-1', k: '2..6' }, v: 'gcd(a,b)==1', t: '{f(a,b)} så att nämnaren blir {b*k}', s: '{f(a*k,b*k)}', l: 'Multiplicera täljaren och nämnaren med {k}.', f: [['{f(a+b*k-b,b*k)}', 'Adderar lika mycket i täljare och nämnare'], ['{f(a,b*k)}', 'Ändrar bara nämnaren']] }], 'Förläng.']]),
 
     mal('b7-jamf', '7', 'Bråk', 'Jämföra bråk', 'Vilket bråk är störst?', [
       ['Samma täljare', [
@@ -58,7 +58,7 @@ const Mallar = (() => {
 
     mal('b7-dec', '7', 'Bråk', 'Bråkform och decimalform', 'Skriv i decimalform.', [
       ['Från bråk till decimaltal', [
-        { p: { b: '2,4,5,10,20,25,50', a: '1..b-1' }, v: 'gcd(a,b)==1', t: '{f(a,b)}', s: '{n(a/b)}', f: [['{a},{b}', 'Skriver täljaren före och nämnaren efter decimaltecknet'], ['0,{b}', 'Skriver nämnaren som decimaler'], ['{n(a/b/10)}', 'Flyttar decimaltecknet ett steg fel']] }]],
+        { p: { b: '2,4,5,10,20,25,50', a: '1..b-1' }, v: 'gcd(a,b)==1', t: '{f(a,b)}', s: '{n(a/b)}', l: '⟦{a*100/b}|100⟧ = {n(a/b)}', f: [['{a},{b}', 'Skriver täljaren före och nämnaren efter decimaltecknet'], ['0,{b}', 'Skriver nämnaren som decimaler'], ['{n(a/b/10)}', 'Flyttar decimaltecknet ett steg fel']] }]],
       ['Från decimaltal till bråk', [
         { p: { k: '2..98' }, v: 'k%10!=0 && gcd(k,100)>1', t: '{n(k/100)}', s: '{r(k/100)}', l: '{f(k,100)} = {r(k/100)}', f: [['{r(k/1000)}', 'Räknar med tusendelar'], ['{r(k/10)}', 'Räknar med tiondelar']] }], 'Skriv som bråk i enklaste form.']]),
 
@@ -76,41 +76,41 @@ const Mallar = (() => {
 
     mal('p7-form', '7', 'Procent', 'Bråkform, decimalform och procentform', 'Skriv i decimalform.', [
       ['Från procent till decimaltal', [
-        { p: { p: '1..99' }, v: 'p%10!=0', t: '{p} %', s: '{n(p/100)}', f: [['{n(p/10)}', 'Dividerar med 10 i stället för 100'], ['{n(p/1000)}', 'Dividerar med 1000 i stället för 100']] },
-        { p: { p: '1..9' }, t: '{p} %', s: '{n(p/100)}', f: [['{n(p/10)}', 'Dividerar med 10 i stället för 100'], ['{p},0', 'Tar bara bort procenttecknet']] }]],
+        { p: { p: '1..99' }, v: 'p%10!=0', t: '{p} %', s: '{n(p/100)}', l: '⟦{p}|100⟧ = {n(p/100)}', f: [['{n(p/10)}', 'Dividerar med 10 i stället för 100'], ['{n(p/1000)}', 'Dividerar med 1000 i stället för 100']] },
+        { p: { p: '1..9' }, t: '{p} %', s: '{n(p/100)}', l: '⟦{p}|100⟧ = {n(p/100)}', f: [['{n(p/10)}', 'Dividerar med 10 i stället för 100'], ['{p},0', 'Tar bara bort procenttecknet']] }]],
       ['Från bråk till procent', [
         { p: { b: '2,4,5,10,20,25,50', a: '1..b-1' }, v: 'gcd(a,b)==1', t: '{f(a,b)}', s: '{100*a/b} %', l: '{f(a,b)} = {f(100*a/b,100)} = {100*a/b} %', f: [['{n(a/b)} %', 'Skriver decimalformen med procenttecken'], ['{a*b} %', 'Multiplicerar täljare och nämnare'], ['{100-100*a/b} %', KVAR]] }], 'Skriv i procentform.']]),
 
     mal('g7-vinkel', '7', 'Geometri', 'Vinklar och vinkelsummor', 'Beräkna vinkeln.', [
       ['På en rak linje', [
-        { p: { a: '12..168' }, v: 'a!=90', t: 'Två vinklar bildar tillsammans en rak linje. Den ena är {a}°. Hur stor är den andra?', s: '{180-a}°', f: [['{360-a}°', 'Räknar med ett helt varv'], ['{a}°', 'Tror att vinklarna är lika stora']] }]],
+        { p: { a: '12..168' }, v: 'a!=90', t: 'Två vinklar bildar tillsammans en rak linje. Den ena är {a}°. Hur stor är den andra?', s: '{180-a}°', l: '180° − {a}° = {180-a}°', f: [['{360-a}°', 'Räknar med ett helt varv'], ['{a}°', 'Tror att vinklarna är lika stora']] }]],
       ['Triangel', [
-        { p: { a: '20..95', b: '20..75' }, v: 'a+b<165 && a+b!=90', t: 'Två av vinklarna i en triangel är {a}° och {b}°. Hur stor är den tredje?', s: '{180-a-b}°', f: [['{a+b}°', 'Svarar med summan av de två vinklarna'], ['{360-a-b}°', 'Tror att vinkelsumman är 360°']] }]],
+        { p: { a: '20..95', b: '20..75' }, v: 'a+b<165 && a+b!=90', t: 'Två av vinklarna i en triangel är {a}° och {b}°. Hur stor är den tredje?', s: '{180-a-b}°', l: '180° − {a}° − {b}° = {180-a-b}°', f: [['{a+b}°', 'Svarar med summan av de två vinklarna'], ['{360-a-b}°', 'Tror att vinkelsumman är 360°']] }]],
       ['Likbent triangel', [
         { p: { h: '10..75', t: '=2*h' }, v: 't!=60', t: 'I en likbent triangel är toppvinkeln {t}°. Hur stora är basvinklarna?', s: '{90-h}°', l: '⟦180 − {t}|2⟧ = {90-h}', f: [['{180-t}°', 'Glömmer att dela på två'], ['{t}°', 'Tror att alla vinklar är lika stora']] },
         { p: { b: '35..80' }, v: 'b!=60', t: 'I en likbent triangel är basvinklarna {b}°. Hur stor är toppvinkeln?', s: '{180-2*b}°', l: '180 − 2 · {b} = {180-2*b}', f: [['{180-b}°', 'Drar bara bort den ena basvinkeln'], ['{b}°', 'Tror att alla vinklar är lika stora']] }]],
       ['Fyrhörning', [
-        { p: { a: '50..130', b: '50..130', c: '50..130' }, v: '360-a-b-c>30', t: 'Tre av vinklarna i en fyrhörning är {a}°, {b}° och {c}°. Hur stor är den fjärde?', s: '{360-a-b-c}°', f: [['{a+b+c}°', 'Svarar med summan av de tre vinklarna'], ['{n(abs(180-a-b-c))}°', 'Tror att vinkelsumman är 180°']] }]]]),
+        { p: { a: '50..130', b: '50..130', c: '50..130' }, v: '360-a-b-c>30', t: 'Tre av vinklarna i en fyrhörning är {a}°, {b}° och {c}°. Hur stor är den fjärde?', s: '{360-a-b-c}°', l: '360° − {a}° − {b}° − {c}° = {360-a-b-c}°', f: [['{a+b+c}°', 'Svarar med summan av de tre vinklarna'], ['{n(abs(180-a-b-c))}°', 'Tror att vinkelsumman är 180°']] }]]]),
 
     mal('g7-omkr', '7', 'Geometri', 'Beräkna omkrets', LOS, [
       ['Rektangel', [
-        { p: { b: '2..9', a: 'b+1..15' }, v: 'a*b!=2*a+2*b', t: 'En rektangel är {a} cm lång och {b} cm bred. Hur stor är omkretsen?', s: '{2*(a+b)} cm', f: [['{a+b} cm', 'Räknar bara med två av sidorna'], ['{a*b} cm', 'Räknar ut arean']] }]],
+        { p: { b: '2..9', a: 'b+1..15' }, v: 'a*b!=2*a+2*b', t: 'En rektangel är {a} cm lång och {b} cm bred. Hur stor är omkretsen?', s: '{2*(a+b)} cm', l: '2 · {a} + 2 · {b} = {2*a} + {2*b} = {2*(a+b)} cm', f: [['{a+b} cm', 'Räknar bara med två av sidorna'], ['{a*b} cm', 'Räknar ut arean']] }]],
       ['Okänd sida', [
         { p: { b: '2..9', a: 'b+1..15' }, t: 'En rektangel har omkretsen {2*(a+b)} cm. Den är {a} cm lång. Hur bred är den?', s: '{b} cm', l: '⟦{2*(a+b)}|2⟧ − {a} = {b}', f: [['{2*b} cm', 'Glömmer att det finns två kortsidor'], ['{a+2*b} cm', 'Drar bara bort en långsida']] }]]]),
 
     mal('g7-area', '7', 'Geometri', 'Beräkna area', LOS, [
       ['Rektangel', [
-        { p: { b: '2..9', a: 'b+1..15' }, v: 'a*b!=2*a+2*b', t: 'En rektangel är {a} cm lång och {b} cm bred. Hur stor är arean?', s: '{a*b} cm²', f: [['{2*(a+b)} cm²', 'Räknar ut omkretsen'], ['{a+b} cm²', 'Adderar sidorna']] }]],
+        { p: { b: '2..9', a: 'b+1..15' }, v: 'a*b!=2*a+2*b', t: 'En rektangel är {a} cm lång och {b} cm bred. Hur stor är arean?', s: '{a*b} cm²', l: '{a} · {b} = {a*b} cm²', f: [['{2*(a+b)} cm²', 'Räknar ut omkretsen'], ['{a+b} cm²', 'Adderar sidorna']] }]],
       ['Triangel', [
         { p: { b: '3..14', h: '3..14' }, v: 'b*h%2==0 && b!=h && b*h/2!=b+h', t: 'En triangel har basen {b} cm och höjden {h} cm. Hur stor är arean?', s: '{b*h/2} cm²', l: '⟦{b} · {h}|2⟧ = {b*h/2}', f: [['{b*h} cm²', 'Glömmer att dela på två'], ['{b+h} cm²', 'Adderar basen och höjden']] }]],
       ['Parallellogram', [
-        { p: { h: '3..9', s: 'h+1..h+3', b: 's+1..15' }, t: 'I en parallellogram är basen {b} cm, den andra sidan {s} cm och höjden mot basen {h} cm. Hur stor är arean?', s: '{b*h} cm²', f: [['{b*s} cm²', 'Använder sidan i stället för höjden'], ['{n(b*h/2)} cm²', 'Delar på två som för en triangel'], ['{2*(b+s)} cm²', 'Räknar ut omkretsen']] }]]]),
+        { p: { h: '3..9', s: 'h+1..h+3', b: 's+1..15' }, t: 'I en parallellogram är basen {b} cm, den andra sidan {s} cm och höjden mot basen {h} cm. Hur stor är arean?', s: '{b*h} cm²', l: '{b} · {h} = {b*h} cm²', f: [['{b*s} cm²', 'Använder sidan i stället för höjden'], ['{n(b*h/2)} cm²', 'Delar på två som för en triangel'], ['{2*(b+s)} cm²', 'Räknar ut omkretsen']] }]]]),
 
     mal('g7-volym', '7', 'Geometri', 'Volym och begränsningsyta', LOS, [
       ['Volym av rätblock', [
-        { p: { a: '2..12', b: '2..9', c: '2..9' }, v: 'a>b && a*b*c!=2*(a*b+a*c+b*c)', t: 'Ett rätblock är {a} cm långt, {b} cm brett och {c} cm högt. Hur stor är volymen?', s: '{a*b*c} cm³', f: [['{a+b+c} cm³', 'Adderar sidorna'], ['{2*(a*b+a*c+b*c)} cm³', 'Räknar ut begränsningsytan']] }]],
+        { p: { a: '2..12', b: '2..9', c: '2..9' }, v: 'a>b && a*b*c!=2*(a*b+a*c+b*c)', t: 'Ett rätblock är {a} cm långt, {b} cm brett och {c} cm högt. Hur stor är volymen?', s: '{a*b*c} cm³', l: '{a} · {b} · {c} = {a*b*c} cm³', f: [['{a+b+c} cm³', 'Adderar sidorna'], ['{2*(a*b+a*c+b*c)} cm³', 'Räknar ut begränsningsytan']] }]],
       ['Volym av kub', [
-        { p: { a: '2,3,4,5,10' }, t: 'En kub har sidan {a} cm. Hur stor är volymen?', s: '{a^3} cm³', f: [['{3*a} cm³', 'Multiplicerar med 3 i stället för att räkna a · a · a'], ['{a*a} cm³', 'Räknar ut arean av en sida'], ['{6*a*a} cm³', 'Räknar ut begränsningsytan']] }]],
+        { p: { a: '2,3,4,5,10' }, t: 'En kub har sidan {a} cm. Hur stor är volymen?', s: '{a^3} cm³', l: '{a} · {a} · {a} = {a^3} cm³', f: [['{3*a} cm³', 'Multiplicerar med 3 i stället för att räkna a · a · a'], ['{a*a} cm³', 'Räknar ut arean av en sida'], ['{6*a*a} cm³', 'Räknar ut begränsningsytan']] }]],
       ['Begränsningsyta', [
         { p: { a: '3..10', b: '2..9', c: '2..9' }, v: 'a>b && a*b*c!=2*(a*b+a*c+b*c)', t: 'Ett rätblock är {a} cm långt, {b} cm brett och {c} cm högt. Hur stor är begränsningsytan?', s: '{2*(a*b+a*c+b*c)} cm²', l: '2 · ({a} · {b} + {a} · {c} + {b} · {c}) = {2*(a*b+a*c+b*c)}', f: [['{a*b+a*c+b*c} cm²', 'Räknar bara tre av de sex sidorna'], ['{a*b*c} cm²', 'Räknar ut volymen']] }]]]),
 
@@ -128,8 +128,8 @@ const Mallar = (() => {
     /* ==================== ÅK 8 ==================== */
     mal('t8-decmul', '8', 'Tal', 'Multiplicera och dividera tal i decimalform', BERAKNA, [
       ['Decimaltal gånger decimaltal', [
-        { p: { a: '2..9', b: '2..9' }, v: 'a*b%10!=0', t: '{n(a/10)} · {n(b/10)}', s: '{n(a*b/100)}', f: [['{n(a*b/10)}', 'Räknar med en decimal för lite i svaret'], ['{n(a*b/1000)}', 'Räknar med en decimal för mycket i svaret']] },
-        { p: { a: '11..49', b: '2..9' }, v: 'a%10!=0 && a*b%10!=0', t: '{n(a/10)} · {n(b/10)}', s: '{n(a*b/100)}', f: [['{n(a*b/10)}', 'Räknar med en decimal för lite i svaret'], ['{a*b}', 'Glömmer decimaltecknet']] }]],
+        { p: { a: '2..9', b: '2..9' }, v: 'a*b%10!=0', t: '{n(a/10)} · {n(b/10)}', s: '{n(a*b/100)}', l: '⟦{a}|10⟧ · ⟦{b}|10⟧ = ⟦{a*b}|100⟧ = {n(a*b/100)}', f: [['{n(a*b/10)}', 'Räknar med en decimal för lite i svaret'], ['{n(a*b/1000)}', 'Räknar med en decimal för mycket i svaret']] },
+        { p: { a: '11..49', b: '2..9' }, v: 'a%10!=0 && a*b%10!=0', t: '{n(a/10)} · {n(b/10)}', s: '{n(a*b/100)}', l: '⟦{a}|10⟧ · ⟦{b}|10⟧ = ⟦{a*b}|100⟧ = {n(a*b/100)}', f: [['{n(a*b/10)}', 'Räknar med en decimal för lite i svaret'], ['{a*b}', 'Glömmer decimaltecknet']] }]],
       ['Dividera med decimaltal', [
         { p: { q: '2..12', d: '2..9' }, t: '⟦{n(q*d/10)}|{n(d/10)}⟧', s: '{q}', l: '⟦{q*d}|{d}⟧ = {q}', f: [['{n(q/10)}', 'Förlänger bara nämnaren'], ['{n(q/100)}', 'Flyttar decimaltecknet åt fel håll']] },
         { p: { q: '2..12', d: '2..9' }, t: '⟦{q*d}|{n(d/10)}⟧', s: '{10*q}', l: '⟦{10*q*d}|{d}⟧ = {10*q}', f: [['{q}', 'Räknar som om nämnaren vore {d}'], ['{n(q/10)}', 'Tror att svaret alltid blir mindre vid division']] }]]]),
@@ -152,17 +152,17 @@ const Mallar = (() => {
 
     mal('p8-ff', '8', 'Procent', 'Förändringsfaktor', 'Vilken är förändringsfaktorn?', [
       ['Från procent till förändringsfaktor', [
-        { p: { p: '2..45' }, v: 'p%10!=0', t: 'En ökning med {p} %', s: '{n(1+p/100)}', f: [['{n(p/100)}', 'Glömmer de 100 procent som fanns från början'], ['{n(1+p/10)}', 'Räknar {p} % som {n(p/10)}'], ['{n(1-p/100)}', 'Räknar ut faktorn för en minskning']] },
-        { p: { p: '2..45' }, v: 'p%10!=0', t: 'En minskning med {p} %', s: '{n(1-p/100)}', f: [['{n(p/100)}', 'Skriver minskningen i stället för det som är kvar'], ['{n(1+p/100)}', 'Räknar ut faktorn för en ökning']] }]],
+        { p: { p: '2..45' }, v: 'p%10!=0', t: 'En ökning med {p} %', s: '{n(1+p/100)}', l: '1 + {n(p/100)} = {n(1+p/100)}', f: [['{n(p/100)}', 'Glömmer de 100 procent som fanns från början'], ['{n(1+p/10)}', 'Räknar {p} % som {n(p/10)}'], ['{n(1-p/100)}', 'Räknar ut faktorn för en minskning']] },
+        { p: { p: '2..45' }, v: 'p%10!=0', t: 'En minskning med {p} %', s: '{n(1-p/100)}', l: '1 − {n(p/100)} = {n(1-p/100)}', f: [['{n(p/100)}', 'Skriver minskningen i stället för det som är kvar'], ['{n(1+p/100)}', 'Räknar ut faktorn för en ökning']] }]],
       ['Från förändringsfaktor till procent', [
-        { p: { p: '3..45' }, t: '{n(1-p/100)}', s: 'En minskning med {p} %', f: [['En minskning med {100-p} %', 'Läser av det som är kvar'], ['En ökning med {100-p} %', 'Tror att faktorn alltid betyder en ökning']] },
-        { p: { p: '3..45' }, t: '{n(1+p/100)}', s: 'En ökning med {p} %', f: [['En ökning med {100+p} %', 'Räknar med de 100 procent som fanns från början'], ['En minskning med {p} %', 'Blandar ihop ökning och minskning']] }], 'Vilken förändring betyder förändringsfaktorn?']]),
+        { p: { p: '3..45' }, t: '{n(1-p/100)}', s: 'En minskning med {p} %', l: '1 − {n(1-p/100)} = {n(p/100)} = {p} %', f: [['En minskning med {100-p} %', 'Läser av det som är kvar'], ['En ökning med {100-p} %', 'Tror att faktorn alltid betyder en ökning']] },
+        { p: { p: '3..45' }, t: '{n(1+p/100)}', s: 'En ökning med {p} %', l: '{n(1+p/100)} − 1 = {n(p/100)} = {p} %', f: [['En ökning med {100+p} %', 'Räknar med de 100 procent som fanns från början'], ['En minskning med {p} %', 'Blandar ihop ökning och minskning']] }], 'Vilken förändring betyder förändringsfaktorn?']]),
 
     mal('g8-enhet', '8', 'Geometri', 'Omvandla enheter', SAKNAS, [
       ['Längd', [
-        { p: { a: '12..98' }, v: 'a%10!=0', t: '{n(a/10)} m = ▢ cm', s: '{a*10}', f: [['{a}', 'Multiplicerar med 10 i stället för 100'], ['{a*100}', 'Multiplicerar med 1000 i stället för 100']] },
-        { p: { a: '12..98' }, v: 'a%10!=0', t: '{a} mm = ▢ cm', s: '{n(a/10)}', f: [['{a*10}', 'Multiplicerar i stället för att dividera'], ['{n(a/100)}', 'Dividerar med 100 i stället för 10']] },
-        { p: { a: '12..98' }, v: 'a%10!=0', t: '{a*10} m = ▢ km', s: '{n(a/100)}', f: [['{n(a/10)}', 'Dividerar med 100 i stället för 1000'], ['{n(a/1000)}', 'Dividerar med 10 000 i stället för 1000']] }]],
+        { p: { a: '12..98' }, v: 'a%10!=0', t: '{n(a/10)} m = ▢ cm', s: '{a*10}', l: '1 m = 100 cm', f: [['{a}', 'Multiplicerar med 10 i stället för 100'], ['{a*100}', 'Multiplicerar med 1000 i stället för 100']] },
+        { p: { a: '12..98' }, v: 'a%10!=0', t: '{a} mm = ▢ cm', s: '{n(a/10)}', l: '1 cm = 10 mm', f: [['{a*10}', 'Multiplicerar i stället för att dividera'], ['{n(a/100)}', 'Dividerar med 100 i stället för 10']] },
+        { p: { a: '12..98' }, v: 'a%10!=0', t: '{a*10} m = ▢ km', s: '{n(a/100)}', l: '1 km = 1000 m', f: [['{n(a/10)}', 'Dividerar med 100 i stället för 1000'], ['{n(a/1000)}', 'Dividerar med 10 000 i stället för 1000']] }]],
       ['Area', [
         { p: { a: '2..60' }, t: '{a} dm² = ▢ cm²', s: '{a*100}', l: '1 dm² = 10 cm · 10 cm = 100 cm²', f: [['{a*10}', 'Använder omvandlingen för längd'], ['{st(a*1000)}', 'Använder omvandlingen för volym']] },
         { p: { a: '12..98' }, v: 'a%10!=0', t: '{a*10} dm² = ▢ m²', s: '{n(a/10)}', l: '1 m² = 10 dm · 10 dm = 100 dm²', f: [['{a}', 'Använder omvandlingen för längd'], ['{n(a/100)}', 'Använder omvandlingen för volym']] }]],
@@ -237,7 +237,7 @@ const Mallar = (() => {
 
     mal('sa8-ber', '8', 'Sannolikhet', 'Beräkningar med sannolikhet', 'Hur stor är sannolikheten? Svara i enklaste form.', [
       ['En händelse', [
-        { p: { a: '2..9', b: '2..9' }, v: 'a!=b', t: 'I en påse ligger {a} röda och {b} blå kulor. Du tar en kula utan att titta. Den är röd.', s: '{r(a/(a+b))}', f: [['{f(a,b)}', 'Jämför med de blå kulorna i stället för alla'], ['{f(1,2)}', 'Tror att två färger alltid är lika sannolika'], ['{r(b/(a+b))}', 'Räknar ut sannolikheten för blå']] }]],
+        { p: { a: '2..9', b: '2..9' }, v: 'a!=b', t: 'I en påse ligger {a} röda och {b} blå kulor. Du tar en kula utan att titta. Den är röd.', s: '{r(a/(a+b))}', l: '⟦{a}|{a} + {b}⟧ = {f(a,a+b)} = {r(a/(a+b))}', f: [['{f(a,b)}', 'Jämför med de blå kulorna i stället för alla'], ['{f(1,2)}', 'Tror att två färger alltid är lika sannolika'], ['{r(b/(a+b))}', 'Räknar ut sannolikheten för blå']] }]],
       ['Att något inte händer', [
         { p: { b: '5..12', a: '1..b-1' }, v: 'gcd(a,b)==1 && a*2!=b', t: 'Sannolikheten att vinna i ett lotteri är {f(a,b)}. Du vinner inte.', s: '{f(b-a,b)}', l: '1 − {f(a,b)} = {f(b-a,b)}', f: [['{f(a,b)}', 'Svarar med sannolikheten att vinna'], ['{f(b,a)}', 'Vänder på bråket']] }]]]),
 
@@ -250,7 +250,7 @@ const Mallar = (() => {
 
     mal('sa8-komb', '8', 'Sannolikhet', 'Kombinatorik', LOS, [
       ['Välja en av varje', [
-        { p: { a: '3..8', b: '2..6' }, t: 'Du har {a} tröjor och {b} par byxor. Hur många olika klädval kan du göra?', s: '{a*b}', f: [['{a+b}', 'Adderar i stället för att multiplicera'], ['{2*a*b}', 'Räknar varje klädval två gånger']] }]],
+        { p: { a: '3..8', b: '2..6' }, t: 'Du har {a} tröjor och {b} par byxor. Hur många olika klädval kan du göra?', s: '{a*b}', l: '{a} · {b} = {a*b}', f: [['{a+b}', 'Adderar i stället för att multiplicera'], ['{2*a*b}', 'Räknar varje klädval två gånger']] }]],
       ['Ordna i rad', [
         { p: { k: '3,4,5' , s: '=if(k==3,6,if(k==4,24,120))' }, t: 'På hur många sätt kan {k} böcker ställas i rad på en hylla?', s: '{s}', l: 'Första platsen har {k} val, nästa {k-1} och så vidare.', f: [['{k*k}', 'Multiplicerar antalet böcker med antalet platser'], ['{k*(k-1)}', 'Räknar bara med de två första platserna'], ['{k}', 'Räknar bara med den första platsen']] }]],
       ['Par utan ordning', [
@@ -262,8 +262,8 @@ const Mallar = (() => {
         { p: { a: '12..98', e: '|W|B|Hz' }, v: 'a%10!=0', t: '{n(a/10)} G{e} = ▢ M{e}', s: '{a*100}', l: '1 G{e} = 1000 M{e}', f: [['{a*10}', 'Räknar med faktorn 100 i stället för 1000'], ['{n(a/10000)}', 'Dividerar i stället för att multiplicera']] },
         { p: { a: '12..98', e: '|W|Hz' }, v: 'a%10!=0', t: '{a*10} k{e} = ▢ M{e}', s: '{n(a/100)}', l: '1 M{e} = 1000 k{e}', f: [['{n(a/10)}', 'Räknar med faktorn 100 i stället för 1000'], ['{st(a*10000)}', 'Multiplicerar i stället för att dividera']] }]],
       ['Små tal', [
-        { p: { a: '2..60' }, t: '{a} mm = ▢ µm', s: '{st(a*1000)}', f: [['{a*100}', 'Räknar med faktorn 100 i stället för 1000'], ['{n(a/1000)}', 'Dividerar i stället för att multiplicera']] },
-        { p: { a: '12..980' }, v: 'a%10!=0', t: '{a} mg = ▢ g', s: '{n(a/1000)}', f: [['{n(a/100)}', 'Räknar med faktorn 100 i stället för 1000'], ['{st(a*1000)}', 'Multiplicerar i stället för att dividera']] }]]]),
+        { p: { a: '2..60' }, t: '{a} mm = ▢ µm', s: '{st(a*1000)}', l: '1 mm = 1000 µm', f: [['{a*100}', 'Räknar med faktorn 100 i stället för 1000'], ['{n(a/1000)}', 'Dividerar i stället för att multiplicera']] },
+        { p: { a: '12..980' }, v: 'a%10!=0', t: '{a} mg = ▢ g', s: '{n(a/1000)}', l: '1 g = 1000 mg', f: [['{n(a/100)}', 'Räknar med faktorn 100 i stället för 1000'], ['{st(a*1000)}', 'Multiplicerar i stället för att dividera']] }]]]),
 
     mal('t9-grund', '9', 'Tal', 'Grundpotensform', 'Skriv i grundpotensform.', [
       ['Stora tal', [
@@ -274,16 +274,16 @@ const Mallar = (() => {
         { p: { d: '11..99', k: '3..7' }, v: 'd%10!=0', t: '{n(d/10)} · 10⟪{k}⟫', s: '{st(d*10^(k-1))}', f: [['{st(d*10^k)}', 'Skriver dit {k} nollor efter siffrorna'], ['{st(d*10^(k-2))}', 'Flyttar ett steg för lite']] },
         { p: { d: '11..99', k: '2..5' }, v: 'd%10!=0', t: '{n(d/10)} · 10⟪{n(-k)}⟫', s: '{n(d/10^(k+1))}', f: [['{st(d*10^(k-1))}', 'Glömmer minustecknet i exponenten'], ['{n(d/10^(k+2))}', 'Skriver dit {k} nollor efter decimaltecknet']] }], 'Skriv utan tiopotens.'],
       ['Multiplicera', [
-        { p: { a: '2..4', b: '2..4', m: '2..8', n: '3..9' }, v: 'a*b<10 && m!=n && a!=b', t: '{a} · 10⟪{m}⟫ · {b} · 10⟪{n}⟫', s: '{a*b} · 10⟪{m+n}⟫', f: [['{a*b} · 10⟪{m*n}⟫', 'Multiplicerar exponenterna'], ['{a+b} · 10⟪{m+n}⟫', 'Adderar talen framför']] },
+        { p: { a: '2..4', b: '2..4', m: '2..8', n: '3..9' }, v: 'a*b<10 && m!=n && a!=b', t: '{a} · 10⟪{m}⟫ · {b} · 10⟪{n}⟫', s: '{a*b} · 10⟪{m+n}⟫', l: '{a} · {b} · 10⟪{m}+{n}⟫ = {a*b} · 10⟪{m+n}⟫', f: [['{a*b} · 10⟪{m*n}⟫', 'Multiplicerar exponenterna'], ['{a+b} · 10⟪{m+n}⟫', 'Adderar talen framför']] },
         { p: { a: '3..9', b: '4..9', m: '2..8', n: '3..9' }, v: 'a*b>10 && a*b%10!=0', t: '{a} · 10⟪{m}⟫ · {b} · 10⟪{n}⟫', s: '{n(a*b/10)} · 10⟪{m+n+1}⟫', l: '{a*b} · 10⟪{m+n}⟫ = {n(a*b/10)} · 10⟪{m+n+1}⟫', f: [['{a*b} · 10⟪{m+n}⟫', 'Talet framför är inte mellan 1 och 10'], ['{n(a*b/10)} · 10⟪{m+n-1}⟫', 'Ändrar exponenten åt fel håll'], ['{n(a*b/10)} · 10⟪{m*n+1}⟫', 'Multiplicerar exponenterna']] }], 'Beräkna och svara i grundpotensform.'],
       ['Dividera', [
-        { p: { q: '2..4', b: '2..4', n: '2..5', d: '2..5', m: '=n+d' }, v: 'q*b<10', t: '⟦{q*b} · 10⟪{m}⟫|{b} · 10⟪{n}⟫⟧', s: '{q} · 10⟪{d}⟫', f: [['{q} · 10⟪{m+n}⟫', 'Adderar exponenterna'], ['{q*b-b} · 10⟪{d}⟫', 'Subtraherar talen framför']] }], 'Beräkna och svara i grundpotensform.']]),
+        { p: { q: '2..4', b: '2..4', n: '2..5', d: '2..5', m: '=n+d' }, v: 'q*b<10', t: '⟦{q*b} · 10⟪{m}⟫|{b} · 10⟪{n}⟫⟧', s: '{q} · 10⟪{d}⟫', l: '⟦{q*b}|{b}⟧ · 10⟪{m}−{n}⟫ = {q} · 10⟪{d}⟫', f: [['{q} · 10⟪{m+n}⟫', 'Adderar exponenterna'], ['{q*b-b} · 10⟪{d}⟫', 'Subtraherar talen framför']] }], 'Beräkna och svara i grundpotensform.']]),
 
     mal('t9-rot', '9', 'Tal', 'Kvadratrötter och andragradsekvationer', BERAKNA, [
       ['Kvadratrot', [
-        { p: { a: '3..15' }, t: '√{a*a}', s: '{a}', f: [['{n(a*a/2)}', 'Dividerar med 2'], ['{2*a}', 'Dubblar roten']] }]],
+        { p: { a: '3..15' }, t: '√{a*a}', s: '{a}', l: '{a} · {a} = {a*a}', f: [['{n(a*a/2)}', 'Dividerar med 2'], ['{2*a}', 'Dubblar roten']] }]],
       ['x² = a', [
-        { p: { a: '3..12' }, t: 'x² = {a*a}', s: 'x = {a} och x = −{a}', f: [['x = {a}', 'Glömmer den negativa lösningen'], ['x = {n(a*a/2)}', 'Dividerar med 2']] }], 'Lös ekvationen.'],
+        { p: { a: '3..12' }, t: 'x² = {a*a}', s: 'x = {a} och x = −{a}', l: '{a} · {a} = {a*a} och (−{a}) · (−{a}) = {a*a}', f: [['x = {a}', 'Glömmer den negativa lösningen'], ['x = {n(a*a/2)}', 'Dividerar med 2']] }], 'Lös ekvationen.'],
       ['Flera steg', [
         { p: { a: '2..10', b: '1..20' }, t: 'x² + {b} = {a*a+b}', s: 'x = {a} och x = −{a}', l: 'x² = {a*a}', f: [['x = {a}', 'Glömmer den negativa lösningen'], ['x = {a*a} och x = −{a*a}', 'Glömmer att dra roten ur']] },
         { p: { k: '2..5', a: '2..10' }, t: '{k}x² = {k*a*a}', s: 'x = {a} och x = −{a}', l: 'x² = {a*a}', f: [['x = {a}', 'Glömmer den negativa lösningen'], ['x = {a*a} och x = −{a*a}', 'Glömmer att dra roten ur']] }], 'Lös ekvationen.']]),
@@ -302,7 +302,7 @@ const Mallar = (() => {
 
     mal('p9-enhet', '9', 'Procent', 'Procentenheter, promille och ppm', LOS, [
       ['Procentenheter', [
-        { p: { a: '4,5,8,10,20,25,40', k: '10,20,25,50', b: '=a+a*k/100' }, v: 'b==floor(b)', t: 'Ett parti ökar från {a} % till {b} % av rösterna. Hur stor är ökningen i procentenheter?', s: '{b-a} procentenheter', f: [['{k} procentenheter', 'Räknar ut ökningen i procent'], ['{b} procentenheter', 'Svarar med den nya andelen']] },
+        { p: { a: '4,5,8,10,20,25,40', k: '10,20,25,50', b: '=a+a*k/100' }, v: 'b==floor(b)', t: 'Ett parti ökar från {a} % till {b} % av rösterna. Hur stor är ökningen i procentenheter?', s: '{b-a} procentenheter', l: '{b} − {a} = {b-a} procentenheter', f: [['{k} procentenheter', 'Räknar ut ökningen i procent'], ['{b} procentenheter', 'Svarar med den nya andelen']] },
         { p: { a: '4,5,8,10,20,25,40', k: '10,20,25,50', b: '=a+a*k/100' }, v: 'b==floor(b) && b-a!=k', t: 'Ett parti ökar från {a} % till {b} % av rösterna. Hur stor är ökningen i procent?', s: '{k} %', l: '⟦{b-a}|{a}⟧ = {n(k/100)} = {k} %', f: [['{b-a} %', 'Svarar med ökningen i procentenheter'], ['{b} %', 'Svarar med den nya andelen']] }]],
       ['Promille', [
         { p: { a: '2..9', N: '2000,3000,5000,8000,20000' }, t: 'Hur mycket är {a} promille av {st(N)}?', s: '{a*N/1000}', l: '⟦{a}|1000⟧ · {st(N)} = {a*N/1000}', f: [['{st(a*N/100)}', 'Räknar med procent'], ['{n(a*N/10000)}', 'Räknar med tiotusendelar']] }]],

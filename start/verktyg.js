@@ -1,0 +1,31 @@
+/* Alla verktyg på startsidan. Ett nytt verktyg = ett nytt block i listan.
+   Adresser till andra repon står på ETT ställe, så att ett byte av domän bara ändras här. */
+const SIDOR = { larare: 'https://patricktegnefur.github.io/lararverktyg/' };
+
+const GRUPPER = [
+  { id: 'uppgifter', namn: 'Uppgifter', farg: 'lila', verktyg: [
+    { namn: 'Startuppgift', ikon: 'start', lank: 'uppgifter/#start', kort: 'Fyra uppgifter till tavlan eller bildspelet' },
+    { namn: 'Exit-ticket', ikon: 'exit', lank: 'uppgifter/#exit', kort: 'Tre frågor som visar vad eleverna fick med sig' },
+    { namn: 'Arbetsblad', ikon: 'blad', lank: 'arbetsblad/', kort: 'Exempel, rutinuppgifter och textproblem' }
+  ] },
+  { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
+    { namn: 'Miniräknare', ikon: 'raknare', lank: SIDOR.larare + 'miniraknare/', kort: 'Stor för tavlan' },
+    { namn: 'Trippmätaren', ikon: 'matare', lank: SIDOR.larare + 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' }
+  ] },
+  { id: 'planering', namn: 'Planering', farg: 'orange', verktyg: [
+    { namn: 'Grovplanering', ikon: 'kalender', lank: 'kalender/', kort: 'Arbetsområden på klassernas lektioner' },
+    { namn: 'Mål och återkomster', ikon: 'trappa', lank: 'planering/', kort: 'När målen ska plockas fram igen' }
+  ] }
+];
+
+/* Ikonerna följer figurreglerna: bläcklinjer och en ljus fyllning (klassen y).
+   Delen med klassen r rör sig när man pekar på raden, och --till säger hur. */
+const IKONER = {
+  start: '<rect class="y" x="5" y="8" width="38" height="28" rx="4"/><path d="M24 8v28M5 22h38"/><path class="r" style="--till: scale(1.25)" d="M12 15h5M31 15h5M12 29h5M31 29h5"/><path d="M18 42h12"/>',
+  exit: '<path class="y" d="M8 6h22v36H8z"/><path d="M14 15h10M14 23h6"/><path class="r" style="--till: translateX(5px)" d="M24 32h17M35 26l6 6-6 6"/>',
+  blad: '<path class="y" d="M10 5h20l8 8v30H10z"/><path d="M30 5v8h8M16 14h7"/><path class="r" style="--till: translateX(3px)" d="M16 23h15M16 30h15M16 37h9"/>',
+  raknare: '<rect x="9" y="5" width="30" height="38" rx="5"/><rect class="y" x="15" y="11" width="18" height="8" rx="2"/><path class="r" style="--till: scale(1.12)" d="M16 27h1M24 27h1M32 27h1M16 35h1M24 35h1M32 35h1"/>',
+  matare: '<rect x="4" y="13" width="40" height="22" rx="4"/><path class="y" d="M31 13h9a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-9z"/><path d="M17.5 13v22M31 13v22"/><path class="r" style="--till: translateY(-3px)" d="M11 20v8M24 20v8M37.5 20v8"/>',
+  kalender: '<rect class="y" x="6" y="10" width="36" height="32" rx="4"/><path d="M6 19h36M15 5v9M33 5v9"/><path class="r" style="--till: translateX(5px)" d="M13 27h13M20 34h13"/>',
+  trappa: '<path class="y" d="M5 42V32h12V22h12V12h14v30z"/><path class="r" style="--till: translate(3px, -3px)" d="M8 22L22 8M14 8h8v8"/>'
+};

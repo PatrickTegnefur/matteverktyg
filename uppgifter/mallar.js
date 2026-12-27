@@ -43,8 +43,8 @@ const Algebra = (() => {
         { p: { a: '2..9', b: '2..9', v: '|x|a|y' }, t: '{x(a,v)} + {x(b,v)}', s: '{x(a+b,v)}', f: [['{pol2(a+b,0,0,v)}', 'Ändrar exponenten vid addition'], ['{x(a*b,v)}', 'Multiplicerar siffrorna']] },
         { p: { b: '2..7', a: 'b+1..12', v: '|x|a|y' }, t: '{x(a,v)} − {x(b,v)}', s: '{x(a-b,v)}', f: [['{a-b}', 'Tar bort bokstaven'], ['{x(a+b,v)}', 'Adderar i stället för att subtrahera']] }]],
       ['Förenkla bokstavstermer och tal', [
-        { p: { a: '2..7', b: '2..9', c: '2..7' }, t: '{a}x + {b} + {c}x', s: '{pol(a+c,b)}', f: [['{x(a+b+c)}', LAGGIHOP], ['{pol2(a+c,0,b)}', 'Ändrar exponenten vid addition']] },
-        { p: { a: '2..6', c: '1..6', b: 'c+1..12' }, t: '{b} + {a}x − {c} + x', s: '{pol(a+1,b-c)}', f: [['{pol(a,b-c)}', 'Räknar inte med att x är 1x'], ['{x(a+1+b-c)}', LAGGIHOP]] }]]]),
+        { p: { a: '2..7', b: '2..9', c: '2..7' }, t: '{a}x + {b} + {c}x', s: '{pol(a+c,b)}', l: '{a}x + {c}x + {b} = {pol(a+c,b)}', f: [['{x(a+b+c)}', LAGGIHOP], ['{pol2(a+c,0,b)}', 'Ändrar exponenten vid addition']] },
+        { p: { a: '2..6', c: '1..6', b: 'c+1..12' }, t: '{b} + {a}x − {c} + x', s: '{pol(a+1,b-c)}', l: '{a}x + x + {b} − {c} = {pol(a+1,b-c)}', f: [['{pol(a,b-c)}', 'Räknar inte med att x är 1x'], ['{x(a+1+b-c)}', LAGGIHOP]] }]]]),
 
     mal('a7-ekv', '7', 'Algebra', 'Lösa ekvationer med balansmetoden', EKV, [
       ['Ett steg', [
@@ -89,7 +89,7 @@ const Algebra = (() => {
         { p: { b: '4,6,8,9,10', d: '4,6,8,9,10,12', a: '1..b-1', c: '1..d-1', L: '=lcm(b,d)' }, v: 'b%d!=0 && d%b!=0 && gcd(b,d)>1 && L<=40 && gcd(a,b)==1 && gcd(c,d)==1', t: '{f(a,b)} + {f(c,d)}', s: '{r(a/b+c/d)}', l: 'Gemensam nämnare: {L}\n{f(a*L/b,L)} + {f(c*L/d,L)} = {f(a*L/b+c*L/d,L)}', f: [['{f(a+c,b+d)}', 'Adderar täljare för sig och nämnare för sig'], ['{f(a+c,L)}', 'Förlänger nämnarna men inte täljarna']] },
         { p: { b: '4,6,8,9,10', d: '4,6,8,9,10,12', a: '1..b-1', c: '1..d-1', L: '=lcm(b,d)' }, v: 'b%d!=0 && d%b!=0 && gcd(b,d)>1 && L<=40 && gcd(a,b)==1 && gcd(c,d)==1 && a/b>c/d', t: '{f(a,b)} − {f(c,d)}', s: '{r(a/b-c/d)}', l: 'Gemensam nämnare: {L}\n{f(a*L/b,L)} − {f(c*L/d,L)} = {f(a*L/b-c*L/d,L)}' }]],
       ['Blandad form med växling', [
-        { p: { h: '3..7', g: '1..h-2', b: '2,3,4,5,6', d: '2,3,4,5,6', a: '1..b-1', c: '1..d-1' }, v: 'gcd(a,b)==1 && gcd(c,d)==1 && a/b<c/d && lcm(b,d)<=20', t: '{h}{f(a,b)} − {g}{f(c,d)}', s: '{bl(h-g+a/b-c/d)}', f: [['{bl(h-g+c/d-a/b)}', 'Tar den mindre bråkdelen från den större'], ['{bl(h-g+1+a/b-c/d)}', 'Växlar en hel men minskar inte heltalet']] }]],
+        { p: { h: '3..7', g: '1..h-2', b: '2,3,4,5,6', d: '2,3,4,5,6', a: '1..b-1', c: '1..d-1' }, v: 'gcd(a,b)==1 && gcd(c,d)==1 && a/b<c/d && lcm(b,d)<=20', t: '{h}{f(a,b)} − {g}{f(c,d)}', s: '{bl(h-g+a/b-c/d)}', l: '{h}{f(a*lcm(b,d)/b,lcm(b,d))} − {g}{f(c*lcm(b,d)/d,lcm(b,d))} = {h-1}{f((a/b+1)*lcm(b,d),lcm(b,d))} − {g}{f(c*lcm(b,d)/d,lcm(b,d))} = {bl(h-g+a/b-c/d)}', f: [['{bl(h-g+c/d-a/b)}', 'Tar den mindre bråkdelen från den större'], ['{bl(h-g+1+a/b-c/d)}', 'Växlar en hel men minskar inte heltalet']] }]],
       ['Okänd term', [
         { p: { b: '3,4,5,6', d: '3,4,5,6,8', a: '1..b-1', c: '1..d-1' }, v: 'gcd(a,b)==1 && gcd(c,d)==1 && b!=d && c/d>a/b', t: '{f(a,b)} + ▢ = {f(c,d)}', s: '{r(c/d-a/b)}', l: '▢ = {f(c,d)} − {f(a,b)} = {r(c/d-a/b)}', f: [['{r(c/d+a/b)}', 'Adderar i stället för att subtrahera'], ['{f(c+a,d+b)}', 'Adderar täljare för sig och nämnare för sig']] },
         { p: { b: '2,3,4,5', d: '2,3,4,5,6', a: '1..b-1', c: '1..d-1' }, v: 'gcd(a,b)==1 && gcd(c,d)==1 && b!=d', t: '▢ − {f(a,b)} = {f(c,d)}', s: '{r(c/d+a/b)}', l: '▢ = {f(c,d)} + {f(a,b)} = {r(c/d+a/b)}', f: [['{r(abs(c/d-a/b))}', 'Subtraherar i stället för att addera'], ['{f(c+a,d+b)}', 'Adderar täljare för sig och nämnare för sig']] }], 'Vilket tal saknas?'],
@@ -100,8 +100,8 @@ const Algebra = (() => {
       ['Lika många decimaler', [
         { p: { a: '11..99', c: '11..99', t: '1,-1', s: '=a/10+t*c/10' }, v: 's>0 && a%10!=0 && c%10!=0', t: '{dec(a/10,1)} {sym(t)} {dec(c/10,1)}', s: '{n(s)}' }]],
       ['Olika många decimaler', [
-        { p: { a: '101..999', c: '11..99' }, v: 'a%10!=0 && c%10!=0', t: '{dec(a/100,2)} + {dec(c/10,1)}', s: '{n(a/100+c/10)}', f: [['{n((a+c)/100)}', 'Ställer sista siffran under sista siffran'], ['{n((a+c)/10)}', 'Räknar som om decimaltecknen inte fanns']] },
-        { p: { c: '21..99', a: '101..999' }, v: 'a%10!=0 && c%10!=0 && c/10>a/100', t: '{dec(c/10,1)} − {dec(a/100,2)}', s: '{n(c/10-a/100)}' }]]]),
+        { p: { a: '101..999', c: '11..99' }, v: 'a%10!=0 && c%10!=0', t: '{dec(a/100,2)} + {dec(c/10,1)}', s: '{n(a/100+c/10)}', l: '{dec(a/100,2)} + {dec(c/10,2)} = {n(a/100+c/10)}', f: [['{n((a+c)/100)}', 'Ställer sista siffran under sista siffran'], ['{n((a+c)/10)}', 'Räknar som om decimaltecknen inte fanns']] },
+        { p: { c: '21..99', a: '101..999' }, v: 'a%10!=0 && c%10!=0 && c/10>a/100', t: '{dec(c/10,1)} − {dec(a/100,2)}', s: '{n(c/10-a/100)}', l: '{dec(c/10,2)} − {dec(a/100,2)} = {n(c/10-a/100)}' }]]]),
 
     mal('p7-del', '7', 'Procent', 'Räkna ut procent av ett tal', 'Beräkna.', [
       ['Enkla procentsatser', [
@@ -141,8 +141,8 @@ const Algebra = (() => {
 
     mal('a8-forenkla', '8', 'Algebra', 'Förenkla uttryck', 'Förenkla.', [
       ['Samla lika termer', [
-        { p: { a: '2..8', b: '2..9', c: '2..8', v: '|x|a|y' }, t: '{x(a,v)} + {b} + {x(c,v)}', s: '{pol(a+c,b,v)}', f: [['{x(a+b+c,v)}', 'Lägger ihop bokstavstermer och tal'], ['{pol2(a+c,0,b,v)}', 'Ändrar exponenten vid addition']] },
-        { p: { c: '2..6', a: 'c+1..10', b: '1..9', d: '1..9', v: '|x|a|y' }, v: 'b!=d', t: '{x(a,v)} − {b} − {x(c,v)} + {d}', s: '{pol(a-c,d-b,v)}', f: [['{pol(a-c,-b-d,v)}', 'Tappar tecknet framför den sista termen'], ['{pol(a+c,d-b,v)}', 'Tappar tecknet framför den andra bokstavstermen']] }]],
+        { p: { a: '2..8', b: '2..9', c: '2..8', v: '|x|a|y' }, t: '{x(a,v)} + {b} + {x(c,v)}', s: '{pol(a+c,b,v)}', l: '{x(a,v)} + {x(c,v)} + {b} = {pol(a+c,b,v)}', f: [['{x(a+b+c,v)}', 'Lägger ihop bokstavstermer och tal'], ['{pol2(a+c,0,b,v)}', 'Ändrar exponenten vid addition']] },
+        { p: { c: '2..6', a: 'c+1..10', b: '1..9', d: '1..9', v: '|x|a|y' }, v: 'b!=d', t: '{x(a,v)} − {b} − {x(c,v)} + {d}', s: '{pol(a-c,d-b,v)}', l: '{x(a,v)} − {x(c,v)} − {b} + {d} = {pol(a-c,d-b,v)}', f: [['{pol(a-c,-b-d,v)}', 'Tappar tecknet framför den sista termen'], ['{pol(a+c,d-b,v)}', 'Tappar tecknet framför den andra bokstavstermen']] }]],
       ['Plus framför parentes', [
         { p: { a: '2..8', b: '2..8', c: '1..9', v: '|x|a|y' }, t: '{x(a,v)} + ({x(b,v)} − {c})', s: '{pol(a+b,-c,v)}', l: '{x(a,v)} + {x(b,v)} − {c} = {pol(a+b,-c,v)}', f: [['{pol(a+b,c,v)}', 'Ändrar tecken fast det står plus framför'], ['{x(a+b-c,v)}', 'Lägger ihop bokstavstermer och tal']] },
         { p: { a: '2..12', b: '2..8', c: '1..12', v: '|x|a|y' }, v: 'a!=c', t: '{a} + ({x(b,v)} − {c})', s: '{pol(b,a-c,v)}', l: '{a} + {x(b,v)} − {c} = {pol(b,a-c,v)}', f: [['{pol(b,a+c,v)}', 'Ändrar tecken fast det står plus framför'], ['{x(a+b-c,v)}', 'Lägger ihop bokstavstermer och tal']] }]],
