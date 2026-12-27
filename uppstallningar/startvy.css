@@ -65,7 +65,7 @@
 @media (max-width: 760px) {
   :root { --topp: 340px; }
   .topp__in { padding-top: 12px; }
-  .pt .topp p { margin-top: 4px; font-size: 1rem; }
+  .pt .topp p { margin-top: 4px; font-size: min(1rem, 4vw); }
   .topp__papper { right: 50%; top: 88px; margin-right: -125px; }
   .direkt { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pt .direkt a { flex-direction: column; align-items: flex-start; gap: 8px; font-size: 1rem; }
