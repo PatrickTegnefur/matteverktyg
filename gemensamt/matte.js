@@ -1,0 +1,15 @@
+/* Visar matematik på sidan: uppställda bråk, exponenter och tomma rutor. Skrivsättet förklaras överst i uppgifter/motor.js. */
+const Matte = (() => {
+  const rent = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Bråk blir uppställda. I ett dubbelt bråk, ⟬⟦3|4⟧‖⟦2|5⟧⟭, är täljaren eller nämnaren själv ett bråk. */
+  const brak = t => t.replace(/⟬([^‖⟭]*)‖([^⟭]*)⟭|⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, a, b, c, d) => `<span class="pt-brak"><span>${c ?? brak(a)}</span><span>${d ?? brak(b)}</span></span>`);
+  const html = t => brak(rent(t).replace(/⟪([^⟫]*)⟫/g, '<sup>$1</sup>')).replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
+  /* Lösningen med svaret i fetstil sist, utan att svaret skrivs två gånger */
+  function medLosning(u) {
+    const svar = `<b>${html(u.s)}</b>`; if (!u.l) return svar;
+    if (u.l === u.s) return svar;
+    if (u.l.endsWith('\n' + u.s) || u.l.endsWith(' = ' + u.s)) return html(u.l.slice(0, -u.s.length)) + svar;
+    return html(u.l) + '<br>' + svar;
+  }
+  return { rent, html, medLosning };
+})();

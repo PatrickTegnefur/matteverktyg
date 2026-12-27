@@ -7,6 +7,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `kalender/` | Grovplanering: kalender för flera klasser, med lov, provdatum och buffert |
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
+| `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål (provversion) |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -43,6 +44,12 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 - Pass som har använts sparas under Tidigare och koder, de senaste 40. Där finns även egna och ändrade uppgifter.
 - Mallens lösning (`l`) visas rad för rad på tavlan och i facit.
 - Allt sparas i webbläsaren (`pm-uppgifter`). Egna uppgifter kan sparas som fil. Inga elevsvar sparas.
+
+## Arbetsblad
+
+- `arbetsblad/innehall.js` är exemplen med förklaringar och textproblemen till varje mål. Ett mål som läggs till där går att välja på sidan. Rutinuppgifterna kommer från mallarna i `uppgifter/`.
+- Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
+- Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
 
 ## När du ändrar en fil
 

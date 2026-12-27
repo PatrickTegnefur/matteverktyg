@@ -2,10 +2,7 @@
 (() => {
   const NYCKEL = 'pm-uppgifter', $ = id => document.getElementById(id), vy = $('vy');
   const STEG = new Map(Mallar.flatMap(m => m.steg.map(s => [s.id, { ...s, mal: m }])));
-  const rent = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  /* Bråk blir uppställda. I ett dubbelt bråk, ⟬⟦3|4⟧‖⟦2|5⟧⟭, är täljaren eller nämnaren själv ett bråk. */
-  const brak = t => t.replace(/⟬([^‖⟭]*)‖([^⟭]*)⟭|⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, a, b, c, d) => `<span class="pt-brak"><span>${c ?? brak(a)}</span><span>${d ?? brak(b)}</span></span>`);
-  const html = t => brak(rent(t).replace(/⟪([^⟫]*)⟫/g, '<sup>$1</sup>')).replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
+  const { rent, html, medLosning } = Matte;
   const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const idag = () => new Date().toLocaleDateString('sv-SE');
 
@@ -93,6 +90,7 @@
   function oppna(typ, innehall) { minns(typ); Object.assign(data[typ], structuredClone(innehall)); data.flik = typ; spara(); rita(); }
   function oppnaKod(text) {
     const l = Kod.las(text); if (!l) return false;
+    if (l.typ === 'ark') { location.href = `../arbetsblad/${location.search}#kod=${encodeURIComponent(text)}`; return true; }
     if (l.typ === 'blad') {
       const mal = malAv(l.steg[0][0]); minns('blad'); data.flik = 'blad'; Object.assign(data.blad, { mal, fro: l.fro, antal: { ...data.blad.antal, ...Object.fromEntries(l.steg) } }); nyttBlad(true); rita();
     } else {
@@ -241,13 +239,6 @@
     })).filter(x => x.upp.length);
     spara();
   }
-  /* Lösningen med svaret i fetstil sist, utan att svaret skrivs två gånger */
-  function medLosning(u) {
-    const svar = `<b>${html(u.s)}</b>`; if (!u.l) return svar;
-    if (u.l === u.s) return svar;
-    if (u.l.endsWith('\n' + u.s) || u.l.endsWith(' = ' + u.s)) return html(u.l.slice(0, -u.s.length)) + svar;
-    return html(u.l) + '<br>' + svar;
-  }
   function bladHtml(facit) {
     const b = data.blad, m = bladmal(), grupper = [], visaL = facit && b.losningar !== false, k = facit && kod('blad'); let nr = 0;
     /* Ny rubrik bara när instruktionen byts. I facit har varje steg sin rubrik. */
@@ -263,7 +254,7 @@
     const b = data.blad, m = bladmal(); if (!b.tal.length || malAv(b.tal[0].steg) !== m.id) nyttBlad();
     const val = (n, v, alt) => `<select class="falt" id="${n}">${alt.map(([x, t]) => `<option value="${x}"${+x === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     const saknas = m.steg.some(s => (antal(s)) > (b.tal.find(x => x.steg === s.id)?.upp.length || 0));
-    vy.innerHTML = `<div class="dagens"><span class="pt-etikett">Mål</span>${malknapp('data-gor="bladmal" id="b-mal"', m, m.namn)}</div><div class="valrad">
+    vy.innerHTML = `<p>Vill du ha ett blad med exempel, rutinuppgifter och textproblem? <a href="../arbetsblad/${location.search}">Prova nya Arbetsblad</a>.</p><div class="dagens"><span class="pt-etikett">Mål</span>${malknapp('data-gor="bladmal" id="b-mal"', m, m.namn)}</div><div class="valrad">
         <label style="flex:0 1 150px"><span class="pt-etikett">Kolumner</span>${val('b-kol', b.kol, [[1, '1'], [2, '2'], [3, '3']])}</label>
         <label style="flex:0 1 190px"><span class="pt-etikett">Plats att räkna</span>${val('b-rad', b.rad, [[10, 'Ingen'], [22, 'Lite'], [38, 'Mycket']])}</label>
         <label style="flex:0 1 150px"><span class="pt-etikett">Text</span>${val('b-text', b.text || 1, [[.88, 'Liten'], [1, 'Normal'], [1.2, 'Stor'], [1.45, 'Extra stor']])}</label></div>
@@ -350,7 +341,7 @@
     if (vag) (vag[1] ? $(vag[1]) : vag[3] ? vy.querySelector(`[data-antal="${vag[3]}"]`) : vag[2] && vy.querySelector(`[data-nr="${vag[0]}"] [data-falt="${vag[2]}"]`))?.focus();
   }
   /* En länk med #kod=... öppnar passet direkt */
-  function franLank() { const k = location.hash.match(/^#kod=([^&]+)/); if (!k) return; history.replaceState(null, '', location.pathname + location.search); if (!oppnaKod(k[1])) saga('Koden i länken stämmer inte.'); }
+  function franLank() { const k = location.hash.match(/^#kod=([^&]+)/); if (!k) return; history.replaceState(null, '', location.pathname + location.search); if (!oppnaKod(decodeURIComponent(k[1]))) saga('Koden i länken stämmer inte.'); }
   addEventListener('hashchange', franLank);
   rita(); franLank(); Bild.redo().then(() => { if ($('duk')) ritaBild(); });   // typsnittet kan komma efter första ritningen
 })();

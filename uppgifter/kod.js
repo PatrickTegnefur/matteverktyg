@@ -19,7 +19,7 @@ const Kod = (() => {
     't9-prefix-1 t9-prefix-2 t9-grund-1 t9-grund-2 t9-grund-3 t9-grund-4 t9-grund-5 t9-rot-1 t9-rot-2 t9-rot-3 p9-hela-1 p9-hela-2 p9-upp-1 p9-upp-2 ' +
     'p9-enhet-1 p9-enhet-2 p9-enhet-3 g9-pyth-1 g9-pyth-2 g9-pyth-3 g9-skala-1 g9-skala-2 g9-skala-3 g9-likf-1 f9-funk-1 f9-funk-2 f9-linje-1 f9-linje-2 ' +
     'f9-linje-3 f9-linje-4 st9-lada-1 st9-lada-2 st9-lada-3 f9-koord-1 f9-koord-2').split(' ');
-  const TECKEN = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', TYPER = ['start', 'exit', 'blad'];   // utan I, L, O och U som är lätta att läsa fel
+  const TECKEN = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', TYPER = ['start', 'exit', 'blad', 'ark'];   // utan I, L, O och U som är lätta att läsa fel
   const FRO = 15, OMSLAG = 32;                                             // bitar i fröet, och hur många varianter en ruta har per frö
 
   /* Ett tal av en text (FNV-1a) */
@@ -27,7 +27,8 @@ const Kod = (() => {
   const nyttFro = () => Math.floor(Math.random() * 2 ** FRO);
   const kontroll = t => TECKEN[hash(t) % 32];
 
-  /* pass: { typ, fro, poster: [{ steg, flerval, k }] } eller { typ: 'blad', fro, steg: [[id, antal]] }. Ger null om något saknar nummer. */
+  /* pass: { typ, fro, poster: [{ steg, flerval, k }] } eller { typ: 'blad', fro, steg: [[id, antal]] }.
+     Ett arbetsblad är { typ: 'ark', fro, steg: [[id, antal]], text: antalet textproblem }. Ger null om något saknar nummer. */
   function skriv(pass) {
     let bitar = ''; const lagg = (v, n) => bitar += v.toString(2).padStart(n, '0');
     const delar = pass.poster || pass.steg, nr = delar.map(d => NUMMER.indexOf(d.steg ?? d[0])); if (nr.includes(-1)) return null;
@@ -37,6 +38,7 @@ const Kod = (() => {
       if (nr[i] !== nr[i - 1]) lagg(nr[i], 10);
       if (pass.poster) { lagg(+!!d.flerval, 1); lagg(d.k, 5); } else lagg(d[1], 5);
     });
+    if (pass.typ === 'ark') lagg(pass.text, 5);
     const t = bitar.match(/.{1,5}/g).map(b => TECKEN[parseInt(b.padEnd(5, '0'), 2)]).join('');
     return (t + kontroll(t)).match(/.{1,4}/g).join(' ');
   }
@@ -47,8 +49,10 @@ const Kod = (() => {
     const bitar = [...t.slice(0, -1)].map(c => TECKEN.indexOf(c).toString(2).padStart(5, '0')).join('');
     let i = 0; const ta = n => { i += n; return parseInt(bitar.slice(i - n, i), 2); };
     const typ = TYPER[ta(2)], antal = ta(4), fro = ta(FRO), delar = []; let nr;
-    for (let d = 0; d < antal; d++) { if (!d || !ta(1)) nr = ta(10); delar.push(typ === 'blad' ? [NUMMER[nr], ta(5)] : { steg: NUMMER[nr], flerval: !!ta(1), k: ta(5) }); }
-    if (!typ || !antal || i > bitar.length || delar.some(d => !(d.steg ?? d[0])) || (typ !== 'blad' && antal > 4)) return null;
+    for (let d = 0; d < antal; d++) { if (!d || !ta(1)) nr = ta(10); delar.push(typ === 'blad' || typ === 'ark' ? [NUMMER[nr], ta(5)] : { steg: NUMMER[nr], flerval: !!ta(1), k: ta(5) }); }
+    const problem = typ === 'ark' ? ta(5) : 0;
+    if (!typ || !antal || i > bitar.length || delar.some(d => !(d.steg ?? d[0])) || ((typ === 'start' || typ === 'exit') && antal > 4)) return null;
+    if (typ === 'ark') return { typ, fro, steg: delar, text: problem };
     return typ === 'blad' ? { typ, fro, steg: delar } : { typ, fro, poster: delar };
   }
   return { NUMMER, OMSLAG, hash, nyttFro, skriv, las };
