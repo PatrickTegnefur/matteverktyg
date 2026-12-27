@@ -1,0 +1,73 @@
+/* Bråktavlan: ett rent verktyg för tavlan. Raderna delar på höjden så att allt ryms utan att rulla. */
+body.pt { height: 100vh; height: 100dvh; min-height: 520px; overflow: hidden auto; }
+.topp { position: relative; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 6px 12px; }
+.topp a { margin-right: auto; }
+.pt .ikon { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: 500 1rem var(--font-body); cursor: pointer; }
+.pt a.ikon { padding: 0; }
+.ikon svg { flex: none; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ikon .pt-logga { width: 36px; height: 36px; }
+.pt .ikon[aria-pressed="true"], .pt .ikon[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
+.pt .ikon:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .pt .ikon:not([aria-pressed="true"], [aria-expanded="true"], :disabled):hover { background: var(--surface); } }
+
+.panel { position: absolute; right: 12px; top: 58px; width: min(440px, calc(100vw - 24px)); padding: 16px; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-kort); }
+.panel div { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel #urval { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1.5px solid var(--border); }
+.panel #radval { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.panel .pt-pill { justify-content: center; min-height: 44px; }
+
+main { --namn: 152px; flex: 1; min-height: 0; width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 24px 4px; display: flex; }
+.yta { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* Etiketterna. Höjden är alltid densamma, så att tavlan inte hoppar. */
+.etiketter { position: relative; z-index: 3; flex: none; height: 5.6em; font-size: clamp(1rem, 2.3vh, 1.5rem); }
+.pt .etikett { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; min-width: 2.8em; padding: .3em .6em; border: 2px solid var(--fig-linje); border-radius: var(--radius-sm); background: var(--f); color: var(--black-djup); font: 500 calc(1em * var(--krymp, 1))/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
+.likhet { display: flex; align-items: center; min-height: 2.75em; font-size: 1.15em; }
+.likhet i { margin: 0 .15em; font-style: normal; }
+.varde { font-size: .9em; font-variant-numeric: tabular-nums; }
+
+.tat .varde { display: none; }
+.tat .etikett { min-width: 0; padding: .3em .25em; }
+
+.tallinje { position: relative; flex: none; height: 44px; margin: 0 0 0 var(--namn); }
+.tallinje::before { content: ""; position: absolute; left: -12px; right: -14px; top: -1.25px; height: 2.5px; background: var(--fig-linje); }
+.tallinje::after { content: ""; position: absolute; right: -22px; top: -6px; border: 6px solid transparent; border-left: 10px solid var(--fig-linje); border-right: 0; }
+#skala i { position: absolute; top: 0; height: 12px; border-left: 2.5px solid var(--fig-linje); margin-left: -1.25px; font-style: normal; }
+#skala .tiondel { height: 9px; border-left-width: 1.5px; }
+#skala b { position: absolute; z-index: 2; top: 13px; padding: 0 3px; background: var(--bg); transform: translateX(-50%); font-size: 1rem; line-height: 1.4; }
+#skala .tiondel b { font-weight: 300; }
+.utantal .tiondel { display: none; }
+
+.streck { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.streck path { fill: none; stroke: var(--fig-linje); stroke-width: 1.5; }
+.streck .lod { stroke-dasharray: 6 5; stroke-width: 2; }
+.streck circle { stroke: var(--fig-linje); stroke-width: 2.5; }
+
+/* Raderna. Bitarna ligger kant i kant, så att lika stora bråk slutar på exakt samma ställe. */
+.vagg { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: clamp(3px, .6vh, 7px); }
+.rad { flex: 1 1 0; min-height: 26px; max-height: 110px; display: flex; }
+.pt .namn { flex: none; width: var(--namn); display: flex; align-items: center; gap: 8px; padding: 0 10px 0 0; border: 0; background: none; color: var(--text); font: 500 clamp(.9rem, 1.9vh, 1.15rem)/1.1 var(--font-body); text-align: left; cursor: grab; touch-action: none; }
+.namn svg { flex: none; width: 12px; height: 20px; fill: none; stroke: var(--gra); stroke-width: 3; stroke-linecap: round; }
+.bitar { flex: 1; min-width: 0; display: flex; }
+.pt .bit { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1.25px var(--fig-linje); background: var(--surface); color: var(--text); font: 300 1em/1 var(--font-body); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pt .bit.vald { box-shadow: inset 0 0 0 1.25px var(--black-djup); color: var(--black-djup); font-weight: 500; }
+.pt .bit:focus-visible, .pt .namn:focus-visible { position: relative; z-index: 4; }
+/* Siffrorna ligger över det streckade lodet och täcker det */
+.bit .tal { position: relative; z-index: 2; background: inherit; }
+.bit .pt-brak { display: flex; margin: 0; line-height: 1.02; }
+.bit .pt-brak > :first-child { padding: 0 .2em .06em; border-bottom-width: max(1.25px, .08em); }
+.bit .pt-brak > :last-child { padding: .06em .2em 0; }
+@media (hover: hover) { .pt .bit:not(.vald):hover { background: var(--surface2); } }
+.rad.dras { position: relative; z-index: 4; }
+.rad.dras .namn { cursor: grabbing; }
+.rad.dras .bitar { box-shadow: var(--shadow-md); }
+
+.fot { padding: 4px 24px 8px; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
+@media (max-width: 1000px) { .ikon .text { display: none; } }
+@media (max-width: 760px) {
+  main { --namn: 28px; padding: 0 22px 4px 8px; }
+  .topp { padding: 4px 8px; gap: 0; }
+  .namn span { display: none; }
+  .etiketter { font-size: 1rem; }
+  .fot { padding: 4px 12px 8px; }
+}

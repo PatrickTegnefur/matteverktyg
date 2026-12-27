@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bråkbrickor</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="brakbrickor.css?v=1">
+</head>
+<body class="pt">
+  <header class="topp">
+    <a class="ikon" href="../"><span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span></a>
+    <h1 class="pt-dold">Bråkbrickor</h1>
+    <button class="ikon" type="button" id="angra" title="Ångra (Ctrl + Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></svg><span class="text">Ångra</span></button>
+    <button class="ikon" type="button" id="rensa" title="Rensa spelplanen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span class="text">Rensa</span></button>
+    <button class="ikon" type="button" id="helskarm" aria-label="Helskärm" title="Helskärm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </header>
+
+  <main>
+    <div class="axel" id="axel" aria-hidden="true"></div>
+    <div class="ram">
+      <div class="plan" id="plan">
+        <div id="banor"></div>
+        <div id="hela" aria-hidden="true"></div>
+        <div id="brickor"></div>
+        <div class="lod" id="lod" hidden></div>
+        <div class="mal" id="mal" hidden></div>
+      </div>
+    </div>
+    <div class="under">
+      <div class="rakning" id="rakning" role="status"></div>
+      <div class="gor">
+        <button type="button" id="byt" aria-expanded="false" aria-controls="bytruta">Byt brickor</button>
+        <button type="button" id="kopia">Kopiera raden</button>
+        <button type="button" id="tabort">Ta bort</button>
+      </div>
+      <p class="besked" id="besked" role="alert"></p>
+      <div class="bytruta" id="bytruta" role="group" aria-labelledby="bytrubrik" hidden>
+        <p id="bytrubrik">Byt raden mot lika långa brickor av en storlek:</p>
+        <div id="bytval"></div>
+        <p id="bytfel" role="alert"></p>
+      </div>
+    </div>
+    <div class="lada" id="lada" role="group" aria-label="Lådan med brickor"></div>
+  </main>
+  <footer class="fot">© Patrick Tegnefur</footer>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="rad.js?v=1"></script>
+<script src="brakbrickor.js?v=1"></script>
+</body>
+</html>

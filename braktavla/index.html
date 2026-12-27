@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bråktavlan</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="braktavla.css?v=1">
+</head>
+<body class="pt">
+  <header class="topp">
+    <a class="ikon" href="../"><span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span></a>
+    <h1 class="pt-dold">Bråktavlan</h1>
+    <button class="ikon" type="button" id="lika" aria-pressed="false" title="Visa lika stora bråk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg><span class="text">Lika stora</span></button>
+    <button class="ikon" type="button" id="tal" aria-pressed="false" title="Visa decimaltal och procent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c5-8 15-8 20 0-5 8-15 8-20 0z"/><circle cx="12" cy="12" r="3"/></svg><span class="text">Decimaltal och procent</span></button>
+    <button class="ikon" type="button" id="rader" aria-expanded="false" aria-controls="panel" title="Välj rader"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 9h16v5H4zM4 14h16v5H4zM12 9v5M9 14v5M15 14v5"/></svg><span class="text">Rader</span></button>
+    <button class="ikon" type="button" id="noll" title="Ta bort markeringarna"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.5-5.4M5 4v4h4"/></svg><span class="text">Nollställ</span></button>
+    <button class="ikon" type="button" id="helskarm" aria-label="Helskärm" title="Helskärm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <div class="panel" id="panel" role="group" aria-label="Välj rader" hidden><div id="urval"></div><div id="radval"></div></div>
+  </header>
+
+  <main>
+    <div class="yta" id="yta">
+      <div class="etiketter" id="etiketter"></div>
+      <div class="tallinje" id="tallinje" aria-hidden="true"><div id="skala"></div></div>
+      <div class="vagg" id="vagg"></div>
+      <svg class="streck" id="streck" aria-hidden="true"></svg>
+    </div>
+    <p class="pt-dold" id="upplast" role="status"></p>
+  </main>
+  <footer class="fot">© Patrick Tegnefur</footer>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="braktavla.js?v=1"></script>
+</body>
+</html>
