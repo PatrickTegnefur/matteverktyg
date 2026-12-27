@@ -39,6 +39,7 @@
   const ruta = (plats, varde) => `<input class="pt-svar svarsruta" data-plats="${plats}" data-varde="${varde}" inputmode="numeric" autocomplete="off" maxlength="5" aria-label="Vad blir det?">`;
   /* fraga: { v|h: ledet före åtgärden }. De tal som ändrades och är kvar blir rutor att fylla i. */
   function ritaLed(l, sida, fore) {
+    if (l.q > 1) return brak(ritaLed({ ...l, q: 1 }, sida, fore), l.q);
     if (l.f > 1) return `${fore && l.f !== fore.f ? ruta(sida + 'f', l.f) : l.f}(${ritaLed({ ...l, f: 1 })})`;
     // En term som bara skrevs till, som i 12 − 2x, är inget att räkna ut
     const ny = (nu, da) => fore && nu !== da && da !== 0;
@@ -60,7 +61,8 @@
   /* Raden där åtgärden syns i båda led: 3x + 2 − 2 = 14 − 2 */
   function ritaAtgard(l, { op, tal: t, x }) {
     const tal = x ? (t === 1 ? '' : t) + X : t < 0 ? op === '/' ? `−${-t}` : `(−${-t})` : t;
-    const inne = ritaLed(l), flera = l.a && l.b && l.f === 1, ganger = `<span class="gjort">${l.f}<span class="op">·</span></span>`;
+    const inne = ritaLed(l), flera = l.a && l.b && l.f === 1 && l.q === 1, ganger = `<span class="gjort">${l.f}<span class="op">·</span></span>`;
+    if (op === 'in' && l.q > 1) return brak(ritaAtgard({ ...l, q: 1 }, { op }), l.q);
     if (op === 'in') return l.a ? `${ganger}${X}<span class="op">${l.b < 0 ? '−' : '+'}</span>${ganger}${Math.abs(l.b)}` : inne;
     if (op === '/') return `<span class="brak"><span class="bit">${inne}</span><span class="streck gjort"></span><span class="bit gjort">${tal}</span></span>`;
     return `${op === '·' && flera ? `(${inne})` : inne}<span class="gjort"><span class="op">${op}</span>${tal}</span>`;
@@ -138,9 +140,10 @@
     const satt = l => {
       const a = Math.abs(l.a), t = a > 1 ? `${a}<span class="op">·</span>${x}` : x;
       const inne = ihop(l, l.a ? l.n > 1 ? brak(t, l.n) : t : '', l.b || !l.a ? Math.abs(l.b) : '');
-      return l.f > 1 ? `${l.f}<span class="op">·</span>(${inne})` : inne;
+      const hela = l.f > 1 ? `${l.f}<span class="op">·</span>(${inne})` : inne;
+      return l.q > 1 ? brak(hela, l.q) : hela;
     };
-    const bock = '<b class="stammer">✓</b>', h = start.h, summa = h.a * x + h.b, visa = summa < 0 ? `−${-summa}` : summa;
+    const bock = '<b class="stammer">✓</b>', h = start.h, summa = h.a * x / h.n + h.b, visa = summa < 0 ? `−${-summa}` : summa;
     return `<div class="prova"><span>Pröva svaret i den första ekvationen</span>${rad(satt(start.v), satt(h) + (h.a ? '' : bock))}${h.a ? rad(visa, visa + bock) : ''}</div>`;
   }
 
@@ -154,7 +157,8 @@
   }
 
   /* ---------- Trappan och framstegen ---------- */
-  const chip = s => `<span class="pt-badge ak${s.ak}">Åk ${s.ak}</span>`;
+  const chip = s => s.fordjupning ? '<span class="pt-badge fordjupning">Fördjupning</span>' : `<span class="pt-badge ak${s.ak}">Åk ${s.ak}</span>`;
+  const farg = s => s.fordjupning ? 'var(--lila)' : `var(--ak${s.ak})`;
   const smal = matchMedia('(max-width: 900px)');
   function trappan() {
     $('trapptitel').textContent = smal.matches ? `Steg ${val.steg + 1} av ${STEG.length}` : 'Trappan';
@@ -162,7 +166,7 @@
     $('stegen').innerHTML = STEG.map((s, i) => {
       const n = val.felfria[s.id] || 0, rubrik = s.grupp !== grupp ? `<h3>${grupp = s.grupp}</h3>` : '';
       return `${rubrik}<button type="button" class="steg${n >= MAL ? ' ar-klart' : ''}" data-steg="${i}" aria-pressed="${i === val.steg}">
-        <span class="steg__nr" style="--farg: var(--ak${s.ak})">${n >= MAL ? '✓' : i + 1}</span><span>${s.namn}${n ? `<small>${n >= MAL ? 'Klart' : `${n} av ${MAL} felfria`}</small>` : ''}</span>${chip(s)}</button>`;
+        <span class="steg__nr" style="--farg: ${farg(s)}">${n >= MAL ? '✓' : i + 1}</span><span>${s.namn}${n ? `<small>${n >= MAL ? 'Klart' : `${n} av ${MAL} felfria`}</small>` : ''}</span>${s.fordjupning ? '' : chip(s)}</button>`;
     }).join('');
   }
   function prickar() {
@@ -173,7 +177,7 @@
   function visaSteg() {
     const s = STEG[val.steg];
     $('stegnamn').textContent = s.namn; $('stegnytt').innerHTML = chip(s) + s.nytt;
-    $('ova').style.setProperty('--farg', `var(--ak${s.ak})`);
+    $('ova').style.setProperty('--farg', farg(s));
     trappan(); prickar(); raknare(); nyUppgift();
   }
 
