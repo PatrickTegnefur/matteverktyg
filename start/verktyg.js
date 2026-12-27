@@ -14,6 +14,7 @@ const GRUPPER = [
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Miniräknare', ikon: 'raknare', lank: SIDOR.larare + 'miniraknare/', kort: 'Stor för tavlan' },
     { namn: 'Trippmätaren', ikon: 'matare', lank: SIDOR.larare + 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
+    { namn: 'Tiobasmaterial', ikon: 'tiobas', lank: 'tiobas/', kort: 'Bygg tal med block, växla tio mot en' },
     { namn: 'Bråktavlan', ikon: 'braktavla', lank: 'braktavla/', kort: 'Se vilka bråk som är lika stora' },
     { namn: 'Bråkbrickor', ikon: 'brickor', lank: 'brakbrickor/', kort: 'Bygg, jämför och addera bråk med brickor' }
   ] },
@@ -34,6 +35,7 @@ const IKONER = {
   regler: '<path d="M15 9C7 17 7 31 15 39M33 9c8 8 8 22 0 30"/><circle class="y" cx="24" cy="24" r="8"/><path class="r" style="--till: scale(1.25)" d="M24 20v8M20 24h8"/>',
   raknare: '<rect x="9" y="5" width="30" height="38" rx="5"/><rect class="y" x="15" y="11" width="18" height="8" rx="2"/><path class="r" style="--till: scale(1.12)" d="M16 27h1M24 27h1M32 27h1M16 35h1M24 35h1M32 35h1"/>',
   matare: '<rect x="4" y="13" width="40" height="22" rx="4"/><path class="y" d="M31 13h9a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-9z"/><path d="M17.5 13v22M31 13v22"/><path class="r" style="--till: translateY(-3px)" d="M11 20v8M24 20v8M37.5 20v8"/>',
+  tiobas: '<path class="y" d="M5 14h20v20H5z"/><path d="M15 14v20M5 24h20M31 14h5v20h-5zM31 21h5M31 27h5"/><path class="r" style="--till: translateY(-3px)" d="M41 29h4v5h-4z"/>',
   braktavla: '<path class="y" d="M5 20h19v9H5z"/><rect x="5" y="8" width="38" height="32" rx="3"/><path d="M5 20h38M5 29h38M24 20v9M14.5 29v11M24 29v11M33.5 29v11"/><path class="r" style="--till: translateX(3px)" d="M20 14h8"/>',
   brickor: '<rect x="5" y="9" width="38" height="11" rx="3"/><rect class="y" x="5" y="27" width="19" height="11" rx="3"/><rect class="r" style="--till: translateX(-3px)" x="30" y="27" width="13" height="11" rx="3"/>',
   kalender: '<rect class="y" x="6" y="10" width="36" height="32" rx="4"/><path d="M6 19h36M15 5v9M33 5v9"/><path class="r" style="--till: translateX(5px)" d="M13 27h13M20 34h13"/>',
