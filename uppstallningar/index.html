@@ -14,12 +14,13 @@
   <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
   <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=7">
-  <link rel="stylesheet" href="uppstallningar.css?v=3">
+  <link rel="stylesheet" href="uppstallningar.css?v=4">
+  <link rel="stylesheet" href="startvy.css?v=1">
 </head>
 <body class="pt">
   <header class="pt-banner">
-    <a class="pt-banner__logo" href="../">
-      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
+    <a class="pt-banner__logo" href="#">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Startsida</span>
     </a>
     <span class="pt-banner__avdelare" aria-hidden="true"></span>
     <h1 class="pt-banner__titel">Uppställningar</h1>
@@ -29,7 +30,23 @@
     </div>
   </header>
 
-  <main class="pt-main rr">
+  <div id="start" hidden>
+    <div class="topp"><div class="topp__in">
+      <h2>Vad vill du räkna?</h2>
+      <p>En siffra i taget, med så mycket hjälp du vill ha.</p>
+      <button class="topp__papper" id="topp-papper" type="button" aria-label="Visa en ny uträkning"><span class="papper" aria-hidden="true"></span></button>
+    </div></div>
+    <main class="pt-main">
+      <a id="fortsatt" hidden></a>
+      <h3>Öva direkt</h3>
+      <div class="direkt" id="direkt"></div>
+      <h3>Välj räknesätt</h3>
+      <div class="teman" id="teman"></div>
+    </main>
+  </div>
+
+  <main class="pt-main rr" id="ovning" hidden>
+    <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla räknesätt</a>
     <details class="pt-kort trappa" id="trappa">
       <summary><span id="trapptitel"></span><span class="trappa__byt">Byt steg</span></summary>
       <div id="stegen"></div>
@@ -106,8 +123,9 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../gemensamt/demo.js?v=1"></script>
-<script src="uppstallning.js?v=3"></script>
-<script src="steg.js?v=3"></script>
-<script src="uppstallningar.js?v=3"></script>
+<script src="uppstallning.js?v=4"></script>
+<script src="steg.js?v=4"></script>
+<script src="startvy.js?v=1"></script>
+<script src="uppstallningar.js?v=4"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const STEG = (() => {
   const minus = (a1, a2, b1, b2, val) => () => { let a, b; do { a = s(a1, a2); b = s(b1, b2); } while (a <= b); return sub(a, b, val); };
   const delat = (d1, d2, q1, q2, val = {}) => () => { const d = s(d1, d2); return div(d * s(q1, q2) + (val.medRest ? s(1, d - 1) : 0), d, val); };
   const tresiffrig = u => u.siffror <= 3;
-  return [
+  const alla = [
     { id: 'add1', grupp: 'Addition', namn: 'En minnessiffra', nytt: 'Blir det tio eller mer får du en minnessiffra', ny: () => tills(() => add(s(120, 890), s(105, 890)), u => u.antal === 1) },
     { id: 'add2', grupp: 'Addition', namn: 'Flera minnessiffror', nytt: 'Minnessiffror i flera kolumner', ny: () => tills(() => add(s(150, 990), s(150, 990)), u => u.antal >= 2) },
     { id: 'add3', grupp: 'Addition', namn: 'Olika många siffror', nytt: 'Ental under ental', ny: () => tills(() => add(s(1100, 9800), s(45, 980)), u => u.antal >= 2) },
@@ -27,5 +27,7 @@ const STEG = (() => {
     { id: 'div4', grupp: 'Division', namn: 'Nolla i svaret', nytt: 'När talet inte går skriver du 0', ny: () => tills(delat(2, 9, 101, 480), u => tresiffrig(u) && u.nollor) },
     { id: 'div5', grupp: 'Division', namn: 'Rest i slutet', nytt: 'Allt går inte alltid jämnt upp', ny: () => tills(delat(3, 9, 12, 320, { medRest: true }), tresiffrig) }
   ];
+  // Blandat tar en uppgift från vilket steg som helst
+  return [...alla, { id: 'blandat', grupp: 'Blandat', namn: 'Alla räknesätt', nytt: 'Du vet inte vad som kommer', ny: () => alla[s(0, alla.length - 1)].ny() }];
 })();
 if (typeof module !== 'undefined') module.exports = STEG;

@@ -1,5 +1,6 @@
 /* Uppställningar: ritar sidan och sparar framsteg. Räknandet finns i uppstallning.js och trappan i steg.js.
-   Sparas i webbläsaren (pm-uppstallningar): valt steg, läge och antal felfria per steg. Inga elevuppgifter. */
+   Startsidan ritas av startvy.js.
+   Sparas i webbläsaren (pm-uppstallningar): valt och senaste steg, läge och antal felfria per steg. Inga elevuppgifter. */
 (() => {
   const $ = id => document.getElementById(id);
   const MAL = 5, NYCKEL = 'pm-uppstallningar';
@@ -9,10 +10,6 @@
   let val = { steg: 0, lage: 'steg', felfria: {} };
   try { val = { ...val, ...JSON.parse(Demo.minne.getItem(NYCKEL)) }; } catch (e) { /* första gången */ }
   const spara = () => { try { Demo.minne.setItem(NYCKEL, JSON.stringify(val)); } catch (e) { /* privat fönster */ } };
-  // En länk som slutar på ?steg=5&lage=egen öppnar steg 5 på egen hand
-  const lank = new URLSearchParams(location.search);
-  if (STEG[lank.get('steg') - 1]) val.steg = lank.get('steg') - 1;
-  if (LAGEN[lank.get('lage')]) val.lage = lank.get('lage');
   if (!STEG[val.steg]) val.steg = 0;
   if (!LAGEN[val.lage]) val.lage = 'steg';
 
@@ -194,7 +191,7 @@
     rita();
   };
   document.addEventListener('keydown', e => {
-    if ($('info').open || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.documentElement.dataset.vy !== 'ova' || $('info').open || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^\d$/.test(e.key)) return siffra(e.key);
     if (val.lage === 'egen' && !klar && (e.key === 'Backspace' || e.key === 'Delete')) { e.preventDefault(); return sudda(); }
     if (val.lage === 'visa' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { const h = e.key === 'ArrowRight' ? 1 : -1; if (h < 0 || !klar) visaNasta(h); return; }
@@ -211,11 +208,23 @@
   document.querySelectorAll('[data-lage]').forEach(k => k.onclick = () => bytLage(k.dataset.lage));
   $('stegen').onclick = e => {
     const k = e.target.closest('[data-steg]'); if (!k) return;
-    val.steg = +k.dataset.steg; spara();
     if (smal.matches) $('trappa').open = false;
-    visaSteg();
+    location.hash = STEG[+k.dataset.steg].id;
   };
   const bredd = () => { $('trappa').open = !smal.matches; trappan(); };
   smal.addEventListener('change', bredd);
-  bredd(); visaSteg();
+  bredd();
+
+  /* ---------- Startsidan eller övningen ----------
+     Adressen bestämmer: utan # visas startsidan, #sub4 öppnar ett steg och #sub4-egen väljer även läge. */
+  function visaVy() {
+    const [, id, lage] = location.hash.match(/^#([a-z]+\d*)(?:-(visa|steg|egen))?$/) || [], i = STEG.findIndex(s => s.id === id);
+    document.documentElement.dataset.vy = i < 0 ? 'start' : 'ova';
+    $('start').hidden = i >= 0; $('ovning').hidden = i < 0; scrollTo(0, 0);
+    if (i < 0) { document.title = 'Uppställningar'; return Startvy.rita(val); }
+    Startvy.stanna();
+    val.steg = i; val.senast = id; if (lage) val.lage = lage;
+    spara(); document.title = `${STEG[i].namn} – Uppställningar`; visaSteg();
+  }
+  addEventListener('hashchange', visaVy); visaVy();
 })();

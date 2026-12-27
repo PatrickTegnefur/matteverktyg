@@ -66,3 +66,7 @@ button.ruta:disabled { cursor: default; opacity: 1; }
   .papper--mul { --ruta: 36px; padding: calc(var(--ruta) / 2) 0; background-position: 0 calc(var(--ruta) / 2); }
   .papper--div { --ruta: 40px; padding: 44px 12px 24px; }
 }
+
+/* Vägen tillbaka ligger överst, så trappan och övningen börjar på rad två */
+#ovning .trappa, #ovning .ova { grid-row: 2; }
+@media (max-width: 900px) { #ovning .trappa, #ovning .ova { grid-row: auto; } }

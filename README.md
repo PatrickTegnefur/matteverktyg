@@ -76,7 +76,8 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - I multiplikation står minnessiffrorna till höger om uppställningen och stryks när de har adderats. I addition står de över kolumnen.
 - `ser` i varje steg säger vilka siffror som ringas in medan steget räknas. På egen hand syns ringen bara vid en ledtråd.
 - En uppgift är felfri om eleven löst den utan fel och ledtråd. Den som har sett lösningen med Visa mig får ingen prick för den uppgiften.
-- En länk som slutar på `?steg=7&lage=egen` öppnar steg 7 på egen hand. Lägena heter `visa`, `steg` och `egen`.
+- `startvy.js` och `startvy.css` är startsidan, med samma upplägg som ADlas. Papperet i toppdelen räknar med samma kod som övningarna.
+- Utan `#` i adressen visas startsidan. `#sub4` öppnar ett steg (id i `steg.js`) och `#sub4-egen` väljer även läge. Lägena heter `visa`, `steg` och `egen`.
 - Bara valt steg, läge och antal felfria sparas, i webbläsaren (`pm-uppstallningar`).
 
 ## Räkneregler
