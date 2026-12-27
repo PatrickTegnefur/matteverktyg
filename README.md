@@ -8,7 +8,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
-| `rakneregler/` | Räkneregler (provversion): eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
+| `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -59,7 +59,7 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 
 ## Räkneregler
 
-- Ny version av verktyget i repot Prioriteringsregler. Provversionen finns inte på startsidan än.
+- Ny version av verktyget i repot Prioriteringsregler.
 - `rakneregler/regler.js` läser uttryck, vet vad som får räknas och varför något annat går före. `steg.js` är nivåtrappan. De vet inget om sidan. `rakneregler.js` visar och sparar.
 - Ett nytt steg är ett block i `steg.js` med mönster som `'a + b*c'` och gränser för talen. Alla uttryck kontrolleras innan de visas: varje tillåten ordning ger hela tal mellan 1 och 100.
 - Varje riktig ordning godkänns, inte bara en. I 3 · 4 − 2 · 5 går det bra att börja med vilken multiplikation som helst.
