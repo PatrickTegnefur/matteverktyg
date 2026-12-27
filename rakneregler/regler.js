@@ -3,13 +3,15 @@
 
    Så skrivs ett uttryck:  12 + 3*4 - 2*5    (5 + 3)*2    2^3 + 4    {3 + 5|4 - 2} + 6   (bråk: {täljare|nämnare})
 
+   Med bokstav:  3x + 2    3(x + 2)   Ett dolt gångertecken syns inte förrän x har bytts ut.
+
    Ett uttryck är en lista: tal, räknetecken, tal, räknetecken, tal ... Delarna är
-     n = tal, p = parentes, f = bråk, w = potens, o = räknetecken (+ − ·)
+     n = tal, p = parentes, f = bråk, w = potens, o = räknetecken (+ − ·), x = bokstaven x med värdet v
    Allt som går att räkna ut (räknetecken, bråkstreck, potens) har ett eget nummer, id. */
 const Regler = (() => {
 
   /* ---------- Läsa ---------- */
-  function las(text) {
+  function las(text, x) {
     let i = 0, nr = 0;
     const s = text.replace(/\s+/g, '');
     const tal = () => { let t = ''; while (/\d/.test(s[i])) t += s[i++]; if (!t) throw new Error('Väntade ett tal i ' + text); return +t; };
@@ -17,13 +19,16 @@ const Regler = (() => {
       let d;
       if (s[i] === '(') { i++; d = { t: 'p', e: lista(')') }; }
       else if (s[i] === '{') { i++; const a = lista('|'), b = lista('}'); d = { t: 'f', id: nr++, a, b }; }
+      else if (s[i] === 'x') { i++; d = { t: 'x', id: nr++, v: x }; }
       else d = { t: 'n', v: tal() };
       if (s[i] === '^') { i++; d = { t: 'w', id: nr++, b: d, x: tal() }; }
       return d;
     }
     function lista(slut) {
       const l = [del()];
-      while (i < s.length && s[i] !== slut) { l.push({ t: 'o', id: nr++, v: { '+': '+', '-': '−', '*': '·' }[s[i++]] }); l.push(del()); }
+      while (i < s.length && s[i] !== slut) {
+        if (/[x(]/.test(s[i])) { l.push({ t: 'o', id: nr++, v: '·', dold: true }); l.push(del()); continue; }
+        l.push({ t: 'o', id: nr++, v: { '+': '+', '-': '−', '*': '·' }[s[i++]] }); l.push(del()); }
       i++;
       return l;
     }
@@ -37,10 +42,10 @@ const Regler = (() => {
   /* Går igenom allt som kan räknas ut: gor(del, listan den står i, platsen, djup, var) */
   function varje(l, gor, djup = 0, plats = '') {
     l.forEach((d, i) => {
-      if (d.t === 'o') gor(d, l, i, djup, plats);
+      if (d.t === 'o' && !d.dold || d.t === 'x') gor(d, l, i, djup, plats);
       if (d.t === 'p') varje(d.e, gor, djup + 1, 'parentes');
       if (d.t === 'f') { varje(d.a, gor, djup + 1, 'brak'); varje(d.b, gor, djup + 1, 'brak'); gor(d, l, i, djup, plats); }
-      if (d.t === 'w') { if (d.b.t === 'p') varje(d.b.e, gor, djup + 1, 'parentes'); gor(d, l, i, djup, plats); }
+      if (d.t === 'w') { if (d.b.t === 'p') varje(d.b.e, gor, djup + 1, 'parentes'); if (d.b.t === 'x') gor(d.b, l, i, djup, plats); gor(d, l, i, djup, plats); }
     });
   }
 
@@ -54,7 +59,11 @@ const Regler = (() => {
     f: 'Räkna ut bråket först.'
   })[d.t];
 
-  function prova(d, l, i) {
+  const harX = l => { let x; varje(l, d => { if (d.t === 'x') x = d; }); return x; };
+
+  function prova(d, l, i, allt) {
+    if (d.t === 'x') return { ok: true, varde: d.v, byt: true };
+    const x = harX(allt); if (x) return nej(`Byt ut x mot ${x.v} först.`);
     if (d.t === 'w') return arTal(d.b) ? { ok: true, varde: d.b.v ** d.x } : nej('Räkna ut parentesen innan du tar potensen.');
     if (d.t === 'f') {
       const a = ensamt(d.a), b = ensamt(d.b);
@@ -73,13 +82,14 @@ const Regler = (() => {
   }
 
   function hitta(l, id) { let svar; varje(l, (d, i, n, djup, plats) => { if (d.id === id) svar = { d, l: i, i: n, djup, plats }; }); return svar; }
-  function far(l, id) { const h = hitta(l, id); return prova(h.d, h.l, h.i); }
+  function far(l, id) { const h = hitta(l, id); return prova(h.d, h.l, h.i, l); }
 
   /* ---------- Räkna ut en sak och få nästa rad ----------
      Det nya talet märks med ny: true. En parentes med bara ett tal kvar försvinner. */
   function rakna(l, id) {
-    const n = kopia(l), h = hitta(n, id), { varde } = prova(h.d, h.l, h.i), nytt = { t: 'n', v: varde, ny: true };
+    const n = kopia(l), h = hitta(n, id), { varde } = prova(h.d, h.l, h.i, n), nytt = { t: 'n', v: varde, ny: true };
     (function stada(x) { x.forEach(d => { delete d.ny; if (d.e) stada(d.e); if (d.a) { stada(d.a); stada(d.b); } if (d.t === 'w') stada([d.b]); }); })(n);
+    if (h.d.t === 'x') return { rad: byt(n), varde };
     if (h.d.t === 'o') h.l.splice(h.i - 1, 3, nytt); else h.l[h.i] = nytt;
     const platta = x => x.map(d => {
       if (d.t === 'p') { d.e = platta(d.e); return ensamt(d.e) ? d.e[0] : d; }
@@ -90,13 +100,24 @@ const Regler = (() => {
     return { rad: platta(n), varde };
   }
 
-  const mojliga = l => { const ut = []; varje(l, (d, x, i, djup, plats) => { if (prova(d, x, i).ok) ut.push({ d, i, djup, plats }); }); return ut; };
+  /* Byter alla x mot talet och visar de dolda gångertecknen */
+  const byt = l => l.map(d => {
+    if (d.t === 'x') return { t: 'n', v: d.v, ny: true };
+    if (d.t === 'o') delete d.dold;
+    if (d.e) d.e = byt(d.e);
+    if (d.a) { d.a = byt(d.a); d.b = byt(d.b); }
+    if (d.t === 'w') [d.b] = byt([d.b]);
+    return d;
+  });
+
+  const mojliga = l => { const ut = []; varje(l, (d, x, i, djup, plats) => { if (prova(d, x, i, l).ok) ut.push({ d, i, djup, plats }); }); return ut; };
 
   /* ---------- Nästa steg enligt räkneordningen, till ledtråden ---------- */
   function ledtrad(l) {
     const rang = m => m.djup * 10 + (m.d.t === 'w' ? 3 : m.d.t === 'f' || m.d.v === '·' ? 2 : 1);
     const m = mojliga(l).sort((a, b) => rang(b) - rang(a))[0];
-    const text = m.plats === 'parentes' ? 'P kommer först: räkna inuti parentesen.'
+    const text = m.d.t === 'x' ? `Byt ut x mot ${m.d.v}. Ett tal direkt framför x eller en parentes betyder gånger.`
+      : m.plats === 'parentes' ? 'P kommer först: räkna inuti parentesen.'
       : m.plats === 'brak' ? 'P kommer först, och bråkstrecket fungerar som en parentes. Räkna ut täljaren och nämnaren var för sig.'
       : m.d.t === 'w' ? 'EMD före AS, och börja med exponenten. Den gäller bara talet den sitter på.'
       : m.d.t === 'f' || m.d.v === '·' ? 'EMD före AS: multiplikation och division räknas före plus och minus.'

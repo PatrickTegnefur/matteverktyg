@@ -64,6 +64,12 @@
 .skaka { animation: skaka .35s; }
 @keyframes skaka { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
+/* Algebra */
+.bokstav { font-style: italic; }
+.givet { display: inline-block; margin: 0 0 8px !important; padding: 4px 14px; border-radius: var(--radius-sm); background: var(--bla-ljus); color: #100E28; font-size: 1.25rem; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.kedja button.term[aria-pressed="true"] { border: 2px solid var(--bla-djup); background: var(--bla-ljus); color: #100E28; }
+.kedja button.term .op { min-width: 1em; }
+
 .svarsruta { width: 3.2em; min-height: 48px; margin: 0 4px; font-size: 1em !important; }
 .kedja button.ok { min-width: 44px; min-height: 44px; margin-left: 14px; padding: 6px 16px; background: var(--accent); color: var(--on-accent); font-size: 1rem; }
 

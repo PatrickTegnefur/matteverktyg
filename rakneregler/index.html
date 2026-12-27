@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
   <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
-  <link rel="stylesheet" href="rakneregler.css?v=3">
+  <link rel="stylesheet" href="rakneregler.css?v=4">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -46,6 +46,7 @@
         </div>
       </div>
       <p class="sager" id="sager" role="status"></p>
+      <p class="givet" id="givet" hidden></p>
       <div class="kedja" id="kedja"></div>
       <div class="pt-knapprad">
         <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
@@ -59,7 +60,7 @@
   <!-- Räkneordningen som skolan lär ut den: PEMDAS i tre grupper -->
   <dialog class="pt-kort info" id="info" aria-labelledby="inforubrik">
     <h2 id="inforubrik"></h2>
-    <div class="pt-ruta pt-ruta--definition" id="infopotens">
+    <div class="pt-ruta pt-ruta--definition" data-info="potens">
       <div class="pt-ruta__rubrik">Potens</div>
       <p class="infotal">2<sup>3</sup> = 2 · 2 · 2 = 8</p>
       <p>Den lilla trean är exponenten. Den visar hur många tvåor som multipliceras.</p>
@@ -67,12 +68,37 @@
       <p class="infotal">2 · 3<sup>2</sup> = 2 · 3 · 3 = 18</p>
       <p class="infotal">(2 · 3)<sup>2</sup> = 6 · 6 = 36</p>
     </div>
+    <div class="pt-ruta pt-ruta--definition" data-info="varde">
+      <div class="pt-ruta__rubrik">Bokstav i stället för tal</div>
+      <p>Ett tal direkt framför x eller en parentes betyder gånger:</p>
+      <p class="infotal">3x = 3 · x</p>
+      <p class="infotal">3(x + 2) = 3 · (x + 2)</p>
+      <p>Om x är 4 blir 3x alltså 3 · 4 = 12, inte 34. När x är utbytt räknar du som vanligt.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition" data-info="termer">
+      <div class="pt-ruta__rubrik">Termer av samma sort</div>
+      <p>En term är en del av uttrycket, tillsammans med tecknet framför. Tre x och två x är fem x:</p>
+      <p class="infotal">3x + 2x = 5x</p>
+      <p>x-termer och tal är olika sorter. De kan inte slås ihop:</p>
+      <p class="infotal">3x + 5 + 2x = 5x + 5</p>
+      <p>Ett ensamt x är samma sak som 1x.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition" data-info="inmult">
+      <div class="pt-ruta__rubrik">Faktorn ska till varje term</div>
+      <p>3(x + 2) betyder tre stycken (x + 2):</p>
+      <p class="infotal">x + 2 + x + 2 + x + 2 = 3x + 6</p>
+      <p>Därför multipliceras 3 med både x och 2:</p>
+      <p class="infotal">3(x + 2) = 3 · x + 3 · 2</p>
+      <p class="infotal">3(x + 2) = 3x + 6</p>
+    </div>
+    <div id="pemdas">
     <p><strong>PEMDAS:</strong> räkna en grupp i taget, uppifrån och ner.</p>
     <ol class="grupper">
       <li><b>P</b><div><strong>Parenteser</strong><span>Även det som står över och under ett bråkstreck. Strecket fungerar som en parentes.</span></div></li>
       <li><b>EMD</b><div><strong>Exponent, multiplikation, division</strong><span>2<sup>3</sup> betyder 2 · 2 · 2. Därför hör exponenten ihop med multiplikation.</span></div></li>
       <li><b>AS</b><div><strong>Addition och subtraktion</strong><span>Gå från vänster till höger.</span></div></li>
     </ol>
+    </div>
     <form method="dialog"><button class="pt-knapp">Stäng</button></form>
   </dialog>
 
@@ -82,8 +108,9 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../gemensamt/demo.js?v=1"></script>
-<script src="regler.js?v=2"></script>
-<script src="steg.js?v=3"></script>
-<script src="rakneregler.js?v=3"></script>
+<script src="regler.js?v=3"></script>
+<script src="algebra.js?v=1"></script>
+<script src="steg.js?v=4"></script>
+<script src="rakneregler.js?v=4"></script>
 </body>
 </html>
