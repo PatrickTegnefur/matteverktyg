@@ -4,6 +4,8 @@
 (() => {
   const $ = id => document.getElementById(id);
   const MAL = 5, NYCKEL = 'pm-uppstallningar';
+  /* Konturen runt en siffra och resten snett ovanför: en stor båge runt siffran och en mindre runt resten. Måtten är andelar av en ruta. */
+  const KONTUR = 'M0.951 0.179A0.44 0.44 0 1 1 0.273 0.726L-0.133 0.050A0.33 0.33 0 0 1 0.376 -0.361Z';
   const LAGEN = { visa: 'Tryck på Nästa och se hur det går till.', steg: 'Skriv en siffra i taget i den markerade rutan.', egen: 'Räkna själv och rätta när du är klar.' };
 
   /* ---------- Sparade val ---------- */
@@ -44,7 +46,7 @@
     const klass = (s, mer = '') => `ruta${s.hog ? ' ar-hog' : ''}${strykta.has(nyckel(s)) ? ' ar-struken' : ''}${mer}`;
     // Ringarna runt det som räknas: steget som just visades, steget som är på tur eller ledtråden
     const ser = egen ? tipsSer : val.lage === 'visa' ? u.steg[gjort - 1]?.ser : aktiv && aktiv.ser;
-    const ut = (ser || []).map(g => `<span class="ring${g.hog ? ' ar-hog' : ''}${g.r === 1 && u.sort === 'div' ? ' ar-namnare' : ''}" style="grid-area: ${g.r + 1} / ${g.c + 1} / ${g.r2 + 2} / ${g.c2 + 2}"></span>`);
+    const ut = (ser || []).map(g => g.hog ? `<svg class="kontur" viewBox="0 0 1 1" aria-hidden="true" style="${plats(g.r, g.c, 2)}"><path d="${KONTUR}"/></svg>` : `<span class="ring${g.r === 1 && u.sort === 'div' ? ' ar-namnare' : ''}" style="grid-area: ${g.r + 1} / ${g.c + 1} / ${g.r2 + 2} / ${g.c2 + 2}"></span>`);
     ut.push(...u.fast.map(s => {
       const kan = egen && !klar && u.sort === 'sub' && s.r === 2;      // det övre talet går att stryka
       return `<${kan ? 'button type="button"' : 'span'} class="${klass(s, s.ord ? ' ar-ord' : '')}"${kan ? ` data-stryk="${nyckel(s)}" aria-label="Stryk ${s.t}" aria-pressed="${strykta.has(nyckel(s))}"` : ''} style="${plats(s.r, s.c, s.bredd, s.hog)}">${s.t}</${kan ? 'button' : 'span'}>`;

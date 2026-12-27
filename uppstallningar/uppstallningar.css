@@ -28,10 +28,12 @@
 .ring { margin: 2px 5px; border: 2.5px solid var(--gul-djup); border-radius: calc(var(--ruta) / 2); background: color-mix(in srgb, var(--gul) 38%, transparent); pointer-events: none; animation: ring .25s; }
 :root[data-theme="dark"] .ring { border-color: var(--gul); background: color-mix(in srgb, var(--gul) 18%, transparent); }
 .papper--div .ring { margin: 4px -3px; }
-.papper--div .ring.ar-hog { margin-top: calc(var(--ruta) * -.42); }   /* tar med resten som står ovanför */
+.kontur { width: var(--ruta); height: var(--ruta); overflow: visible; fill: color-mix(in srgb, var(--gul) 38%, transparent); stroke: var(--gul-djup); stroke-width: 2.5px; pointer-events: none; animation: ring .25s; }
+.kontur path { vector-effect: non-scaling-stroke; }
+:root[data-theme="dark"] .kontur { fill: color-mix(in srgb, var(--gul) 18%, transparent); stroke: var(--gul); }
 .papper--div .ring.ar-namnare { justify-self: center; width: calc(var(--ruta) * .85); }
 @keyframes ring { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ring, .kontur { animation: none; } }
 
 /* Rutor att skriva i */
 .ruta.ar-tom { margin: 3px; border: 1.5px solid var(--kant); border-radius: 8px; background: var(--surface2); }
