@@ -25,3 +25,23 @@
   .ark { font-size: 11.5pt; }
 }
 .ark .tal b:not(.lang) { white-space: nowrap; }
+
+/* Flera mål på samma blad */
+.sorter { margin-bottom: 4px; }
+.sortinfo { margin: 0 0 16px; color: var(--muted); }
+.valda { display: grid; gap: 4px; max-width: 720px; margin: 0 0 8px; padding-left: 1.6em; }
+.valda li > span { margin-right: 8px; }
+.finjustera { margin-bottom: 16px; }
+.finjustera h3 { margin: 12px 0 8px; }
+.malval { display: grid; padding: 0 14px 8px; }
+.malval input { flex: none; }
+/* Knapparna ligger kvar längst ner i rutan, ända ut i kanten, så att inget syns under dem */
+.valfot { position: sticky; bottom: -24px; margin-bottom: -24px; padding: 12px 0 24px; background: var(--surface); }
+.kodrad .kod { white-space: normal; }
+.ark .malrubrik { margin: 28px 0 0; padding: 6px 12px; border-radius: 6px; background: #EFEFF3; font-size: 1.15rem; break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ark .langkod { max-width: none; margin: -8px 0 16px; }
+.ark .malnamn { display: block; color: #5D5966; font-size: .85em; }
+.ark .malen { width: 100%; margin: 0 0 18px; border-collapse: collapse; break-inside: avoid; }
+.ark .malen th, .ark .malen td { padding: 5px 10px 5px 0; border-bottom: 1px solid #D5D3DC; color: #100E28; text-align: left; vertical-align: top; }
+.ark .malen td:last-child { white-space: nowrap; }
+.ark .tal .figur { max-height: 44mm; }

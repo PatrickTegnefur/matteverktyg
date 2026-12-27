@@ -53,6 +53,7 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 
 - `arbetsblad/innehall*.js` (algebra, bråk och procent, geometri, tal, samband, statistik med sannolikhet) är exemplen med förklaringar och textproblemen till varje mål. Ett mål som läggs till där går att välja på sidan. Rutinuppgifterna kommer från mallarna i `uppgifter/`.
 - Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
+- Ett blad kan ha upp till tio mål. **Träna** tar dem ett i taget med exempel, **Blandat inför prov** blandar uppgifterna och visar målen i facit. Koden innehåller målen, antalen och sorten, men inte rubriken.
 - Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
 
 ## När du ändrar en fil
