@@ -14,26 +14,33 @@ const Bild = (() => {
     });
     return w;
   }
-  /* Delar upp en text i ord. Ett ord är en lista av bitar: vanlig text, bråk eller en tom ruta. */
-  const ord = rad => rad.split(/ (?![^⟦]*⟧)/).map(o => o.split(/(⟦[^⟧]*⟧|▢)/).filter(Boolean).map(b => b[0] === '⟦' ? { brak: b.slice(1, -1).split('|') } : b === '▢' ? { ruta: true } : { text: b }));
+  /* Delar upp en text i ord. Ett ord är en lista av bitar: vanlig text, bråk eller en tom ruta.
+     Ett dubbelt bråk har bitar i täljaren och nämnaren, så att de själva kan vara bråk. */
+  const bitar = o => o.split(/(⟬[^⟭]*⟭|⟦[^⟧]*⟧|▢)/).filter(Boolean).map(b => b[0] === '⟬' ? { dubbel: b.slice(1, -1).split('‖').map(bitar) } : b[0] === '⟦' ? { brak: b.slice(1, -1).split('|') } : b === '▢' ? { ruta: true } : { text: b });
+  const ord = rad => rad.split(/ (?![^⟦]*⟧)(?![^⟬]*⟭)/).map(bitar);
+  const INRE = .9;                                                         // bråken i ett dubbelt bråk är lite mindre
+  const bredd = (c, lista, px) => lista.reduce((s, b) => s + matt(c, b, px), 0);
+  const hojdInre = (lista, px) => lista.some(b => b.brak) ? px * 2.05 : px * 1.2;
+  const hojd = (lista, px) => Math.max(...lista.map(b => b.dubbel ? 2 * Math.max(...b.dubbel.map(d => hojdInre(d, px * INRE))) + px * .3 : px * (b.brak ? 2.35 : 1.4)), 0);
   function matt(c, bit, px) {
     if (bit.ruta) return px * 1.05;
+    if (bit.dubbel) return Math.max(...bit.dubbel.map(d => bredd(c, d, px * INRE))) + px * .7;
     if (!bit.brak) { return text(c, bit.text, px); }
     return Math.max(...bit.brak.map(t => text(c, t, px * .86))) + px * .5;
   }
-  /* Radbryter en text som ska bli högst "bredd" bred */
-  function rader(c, hel, px, bredd) {
+  /* Radbryter en text som ska bli högst "plats" bred */
+  function rader(c, hel, px, plats) {
     const ut = []; c.font = font(px); const mellan = c.measureText(' ').width;
     hel.split('\n').forEach(stycke => {
       let rad = { ord: [], w: 0 };
       ord(stycke).forEach(o => {
-        const w = o.reduce((s, b) => s + matt(c, b, px), 0);
-        if (rad.ord.length && rad.w + mellan + w > bredd) { ut.push(rad); rad = { ord: [], w: 0 }; }
+        const w = bredd(c, o, px);
+        if (rad.ord.length && rad.w + mellan + w > plats) { ut.push(rad); rad = { ord: [], w: 0 }; }
         rad.w += (rad.ord.length ? mellan : 0) + w; rad.ord.push(o);
       });
       ut.push(rad);
     });
-    ut.forEach(r => r.h = r.ord.flat().some(b => b.brak) ? px * 2.35 : px * 1.4);
+    ut.forEach(r => r.h = hojd(r.ord.flat(), px) || px * 1.4);
     return { rader: ut, px, mellan, h: ut.reduce((s, r) => s + r.h, 0), w: Math.max(...ut.map(r => r.w)) };
   }
   /* Största storleken som får plats */
@@ -45,21 +52,28 @@ const Bild = (() => {
     while (px > m.px && (ny.h > hojd || ny.w > bredd)) ny = rader(c, hel, px = Math.max(m.px, px * .95), bredd);
     return ny;
   }
+  /* Skriver bitarna efter varandra med mitten av raden på höjden "mitt" */
+  function skrivBitar(c, lista, px, x, mitt) {
+    lista.forEach(b => {
+      const w = matt(c, b, px);
+      if (b.ruta) { c.lineWidth = 3; c.strokeRect(x + px * .08, mitt - px * .48, px * .88, px * .88); }
+      else if (b.dubbel) {
+        b.dubbel.forEach((d, k) => skrivBitar(c, d, px * INRE, x + (w - bredd(c, d, px * INRE)) / 2, mitt + (k ? 1 : -1) * (hojdInre(d, px * INRE) / 2 + px * .1)));
+        c.fillRect(x + px * .08, mitt - px * .05, w - px * .16, Math.max(5, px * .1));   // huvudstrecket är längst och tjockast
+      } else if (b.brak) {
+        b.brak.forEach((t, k) => text(c, t, px * .86, x + (w - text(c, t, px * .86)) / 2, mitt + px * (k ? .6 : -.55)));
+        c.fillRect(x + px * .08, mitt - px * .03, w - px * .16, Math.max(3, px * .06));
+      } else text(c, b.text, px, x, mitt);
+      x += w;
+    });
+  }
   function skriv(c, m, x, y, farg = BLACK) {
     c.fillStyle = c.strokeStyle = farg; c.textBaseline = 'middle';
     m.rader.forEach(r => {
       let cx = x; const mitt = y + r.h / 2;
       r.ord.forEach((o, i) => {
         if (i) cx += m.mellan;
-        o.forEach(b => {
-          const w = matt(c, b, m.px);
-          if (b.ruta) { c.lineWidth = 3; c.strokeRect(cx + m.px * .08, mitt - m.px * .48, m.px * .88, m.px * .88); }
-          else if (b.brak) {
-            b.brak.forEach((t, k) => text(c, t, m.px * .86, cx + (w - text(c, t, m.px * .86)) / 2, mitt + m.px * (k ? .6 : -.55)));
-            c.fillRect(cx + m.px * .08, mitt - m.px * .03, w - m.px * .16, Math.max(3, m.px * .06));
-          } else text(c, b.text, m.px, cx, mitt);
-          cx += w;
-        });
+        skrivBitar(c, o, m.px, cx, mitt); cx += bredd(c, o, m.px);
       });
       y += r.h;
     });
@@ -92,12 +106,12 @@ const Bild = (() => {
     if (u.fig) { Figur.rita(c, u.fig, x + b - figb - 24, ty - 12, figb, y + h - ty - 8); bredd -= figb; }
 
     /* Uppgiften: stor om den är kort, mindre om det är en lång text */
-    const kort = u.t.length < 45, alt = u.alt, plats = (h - 130) * (alt ? .42 : .55);
-    const egen = post.storlek || 1, m = andraStorlek(c, passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats), u.t, egen, bredd, (h - 130) * (alt ? .46 : .68));
+    const kort = u.t.length < 45, alt = u.alt, dubbel = u.t.includes('⟬'), plats = (h - 130) * (dubbel ? .66 : alt ? .42 : .55);   // bråk i bråk är högt men smalt
+    const egen = post.storlek || 1, m = andraStorlek(c, passa(c, u.t, (kort && !u.fig ? [68, 60, 52, 46, 40, 34, 28] : [44, 40, 36, 32, 28, 24]).map(p => p * skala), bredd, plats), u.t, egen, bredd, (h - 130) * (dubbel ? .7 : alt ? .46 : .68));
     skriv(c, m, tx, ty); ty += m.h + 24;
 
     if (alt) {
-      const brak = alt.some(a => a.t.includes('⟦')), kol = u.fig ? (brak ? 2 : 1) : b > 1000 ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
+      const brak = alt.some(a => a.t.includes('⟦')), kol = u.fig ? (brak ? 2 : 1) : b > 1000 || dubbel && kort ? alt.length : 2, kb = bredd / kol, storst = [44, 40, 36, 32, 28, 24, 20].map(p => p * (ensam ? 1.15 : 1));
       const hogst = (y + h - 24 - ty) / Math.ceil(alt.length / kol);   // plats per rad
       const ryms = p => alt.every(a => { const r = rader(c, a.t, p, kb - 90); return r.rader.length === 1 && r.h <= hogst && r.w <= kb - 90; });
       let px = storst.find(ryms) || 20;

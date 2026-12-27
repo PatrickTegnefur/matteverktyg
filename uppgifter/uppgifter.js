@@ -3,7 +3,9 @@
   const NYCKEL = 'pm-uppgifter', $ = id => document.getElementById(id), vy = $('vy');
   const STEG = new Map(Mallar.flatMap(m => m.steg.map(s => [s.id, { ...s, mal: m }])));
   const rent = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const html = t => rent(t).replace(/⟪([^⟫]*)⟫/g, '<sup>$1</sup>').replace(/⟦([^|⟧]*)\|([^⟧]*)⟧/g, '<span class="pt-brak"><span>$1</span><span>$2</span></span>').replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
+  /* Bråk blir uppställda. I ett dubbelt bråk, ⟬⟦3|4⟧‖⟦2|5⟧⟭, är täljaren eller nämnaren själv ett bråk. */
+  const brak = t => t.replace(/⟬([^‖⟭]*)‖([^⟭]*)⟭|⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, a, b, c, d) => `<span class="pt-brak"><span>${c ?? brak(a)}</span><span>${d ?? brak(b)}</span></span>`);
+  const html = t => brak(rent(t).replace(/⟪([^⟫]*)⟫/g, '<sup>$1</sup>')).replace(/▢/g, '<span class="tomruta"></span>').replace(/\n/g, '<br>');
   const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const idag = () => new Date().toLocaleDateString('sv-SE');
 
@@ -146,7 +148,7 @@
       <label><span class="pt-etikett">Instruktion</span><input class="falt" id="r-gor" value="${rent(upp.gor)}"></label>
       <label><span class="pt-etikett">Uppgift</span><textarea class="falt" id="r-t" required>${rent(Motor.tillText(upp.t))}</textarea></label>
       <label><span class="pt-etikett">Svar</span><input class="falt" id="r-s" value="${rent(Motor.tillText(upp.s))}"></label>
-      <p class="pt-muted" style="margin:0">Skriv 3/4 eller (x + 3)/4 så blir det ett uppställt bråk.</p>
+      <p class="pt-muted" style="margin:0">Skriv divisioner med snedstreck så blir de uppställda bråk: 3/4, (x + 3)/4 eller (3/4)/(2/5).</p>
       ${upp.fig ? '<p class="pt-muted" style="margin:0">Figuren följer med, men dess mått går inte att ändra här.</p>' : ''}
       ${sparaval ? '<label class="kryss"><input type="checkbox" id="r-egen"> Spara bland mina egna</label>' : ''}
       <div class="pt-rad"><button class="pt-knapp" value="ok">Klar</button><button class="pt-knapp pt-knapp--diskret" value="" formnovalidate>Avbryt</button></div>`;

@@ -15,7 +15,8 @@
      st(k) stora tal med mellanrum: 12 500   dec(k,2) två decimaler
      x(k) 3x, x eller −x   px(k) " + 3x"   pol(a,b) ax + b   pol2(a,b,c) ax² + bx + c   (sista argumentet kan vara en annan bokstav)
 
-   Bråk skrivs ⟦täljare|nämnare⟧ i texterna, exponenter 10⟪6⟫ och ▢ är en tom ruta. */
+   Bråk och divisioner skrivs ⟦täljare|nämnare⟧ i texterna, aldrig med kolon. Är täljaren eller nämnaren själv ett bråk
+   skrivs det yttre bråket ⟬täljare‖nämnare⟭: ⟬⟦3|4⟧‖⟦2|5⟧⟭. Exponenter skrivs 10⟪6⟫ och ▢ är en tom ruta. */
 const Motor = (() => {
   const M = '\u2212';                                                      // riktigt minustecken
   const sgd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
@@ -129,12 +130,15 @@ const Motor = (() => {
     return reserv;
   }
 
-  /* ---------- Bråk som vanlig text: ⟦x + 3|4⟧ skrivs (x + 3)/4 ---------- */
+  /* ---------- Bråk som vanlig text: ⟦x + 3|4⟧ skrivs (x + 3)/4 och ⟬⟦3|4⟧‖⟦2|5⟧⟭ skrivs (3/4)/(2/5) ---------- */
   const del = t => /^[\d,]*[a-zA-Z]?²?$/.test(t) ? t : `(${t})`;
   const UPP = '⁰¹²³⁴⁵⁶⁷⁸⁹⁻', NED = '0123456789−';
-  const tillText = t => t.replace(/⟪([^⟫]*)⟫/g, (_, e) => [...e].map(c => UPP[NED.indexOf(c)] ?? c).join('')).replace(/(\d)?⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, h, a, b) => (h ? h + ' ' : '') + del(a) + '/' + del(b));
-  const franText = t => t.replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, e) => `10⟪${[...e].map(c => NED[UPP.indexOf(c)]).join('')}⟫`).replace(/(^|[^\wåäöÅÄÖ²)])(\([^()]+\)|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)\/(\([^()]+\)|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)(?![\wåäöÅÄÖ])/g,
-    (_, fore, a, b) => fore + brak(a.replace(/^\((.*)\)$/, '$1'), b.replace(/^\((.*)\)$/, '$1')));
+  const tillText = t => t.replace(/⟬([^‖⟭]*)‖([^⟭]*)⟭/g, (_, a, b) => del(tillText(a)) + '/' + del(tillText(b))).replace(/⟪([^⟫]*)⟫/g, (_, e) => [...e].map(c => UPP[NED.indexOf(c)] ?? c).join('')).replace(/(\d)?⟦([^|⟧]*)\|([^⟧]*)⟧/g, (_, h, a, b) => (h ? h + ' ' : '') + del(a) + '/' + del(b));
+  const franText = t => t.replace(/10([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, e) => `10⟪${[...e].map(c => NED[UPP.indexOf(c)]).join('')}⟫`).replace(/(^|[^\wåäöÅÄÖ²)])(\([^()]+\)|10⟪[^⟫]+⟫|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)\/(\([^()]+\)|10⟪[^⟫]+⟫|\d+(?:,\d+)?[a-zA-Z]?²?|[a-zA-Z]²?)(?![\wåäöÅÄÖ])/g,
+    (_, fore, a, b) => {
+      const [ta, na] = [a, b].map(x => x.replace(/^\((.*)\)$/, '$1')), [tb, nb] = [ta, na].map(franText);
+      return fore + ((tb + nb).includes('⟦') ? `⟬${tb}‖${nb}⟭` : brak(ta, na));
+    });
 
   return { ny, ur, nyckel, rakna, tillText, franText };
 })();

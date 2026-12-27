@@ -209,7 +209,7 @@ const Algebra = (() => {
       ['Bråk gånger bråk', [
         { p: { b: '2..8', d: '2..8', a: '1..b-1', c: '1..d-1' }, v: 'b!=d && gcd(a,b)==1 && gcd(c,d)==1', t: '{f(a,b)} · {f(c,d)}', s: '{r(a*c/(b*d))}', l: '{f(a*c,b*d)} = {r(a*c/(b*d))}', f: [['{r(a*d/(b*c))}', 'Vänder på det andra bråket som vid division'], ['{r(a/b+c/d)}', 'Adderar i stället för att multiplicera']] }]],
       ['Bråk delat med bråk', [
-        { p: { b: '2..8', d: '2..8', a: '1..b-1', c: '1..d-1' }, v: 'b!=d && gcd(a,b)==1 && gcd(c,d)==1 && a*d/(b*c)<=6', t: '{f(a,b)} : {f(c,d)}', s: '{r(a*d/(b*c))}', l: '{f(a,b)} · {f(d,c)} = {f(a*d,b*c)} = {r(a*d/(b*c))}', f: [['{r(a*c/(b*d))}', 'Multiplicerar utan att vända på det andra bråket'], ['{r(b*c/(a*d))}', 'Vänder på fel bråk']] }]]]),
+        { p: { b: '2..8', d: '2..8', a: '1..b-1', c: '1..d-1' }, v: 'b!=d && gcd(a,b)==1 && gcd(c,d)==1 && a*d/(b*c)<=6', t: '⟬{f(a,b)}‖{f(c,d)}⟭', s: '{r(a*d/(b*c))}', l: '{f(a,b)} · {f(d,c)} = {f(a*d,b*c)} = {r(a*d/(b*c))}', f: [['{r(a*c/(b*d))}', 'Multiplicerar utan att vända på det andra bråket'], ['{r(b*c/(a*d))}', 'Vänder på fel bråk']] }]]]),
 
     mal('g8-cirkel', '8', 'Geometri', 'Beräkna cirkelns area', 'Beräkna cirkelns area. Svara med en decimal.', [
       ['Radien given', [
