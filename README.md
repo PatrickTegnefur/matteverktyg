@@ -8,6 +8,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `planering/` | Planering: lärandemål med delmål, veckoplan och förslag på när målen ska återkomma |
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
+| `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -55,6 +56,20 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
 - Ett blad kan ha upp till tio mål. **Träna** tar dem ett i taget med exempel, **Blandat inför prov** blandar uppgifterna och visar målen i facit. Koden innehåller målen, antalen och sorten, men inte rubriken.
 - Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
+
+## Räkneregler
+
+- Ny version av verktyget i repot Prioriteringsregler.
+- `rakneregler/regler.js` läser uttryck, vet vad som får räknas och varför något annat går före. `steg.js` är nivåtrappan. De vet inget om sidan. `rakneregler.js` visar och sparar.
+- Ett nytt steg är ett block i `steg.js` med mönster som `'a + b*c'` och gränser för talen. Alla uttryck kontrolleras innan de visas: varje tillåten ordning ger hela tal mellan 1 och 100.
+- Varje riktig ordning godkänns, inte bara en. I 3 · 4 − 2 · 5 går det bra att börja med vilken multiplikation som helst.
+- Plus och minus är väggar: det som står på varsin sida kan väljas och räknas på samma rad (`fler` i `regler.js`, `flera` i `algebra.js`). Eleven får också ta en sak i taget.
+- `algebra.js` sköter stegen Samla termer och Multiplicera in (`typ: 'algebra'` i `steg.js`). Värdet av ett uttryck använder `regler.js`, där x byts ut först. I åk 7 är faktorerna positiva. En term får bli negativ, som i 10x − 2, och då väljer eleven själv tecknet.
+- I algebran hör tecknet till termen efter. Uttrycket visas som vanligt, och lådan runt tecken och tal syns när eleven trycker på termen, tar en ledtråd eller väljer Visa lådor.
+- Framstegen sparas under stegets `id`, så steg kan flyttas utan att elevens framsteg hamnar fel.
+- Räkneordningen förklaras som PEMDAS i tre grupper, P – EMD – AS, i inforutan och i ledtrådarna.
+- En uppgift är felfri när ordningen är rätt hela vägen utan ledtråd. Räknefel påverkar inte. Fem felfria gör steget klart.
+- En länk som slutar på `?steg=5` öppnar steg 5. Framstegen sparas bara i webbläsaren (`pm-rakneregler`).
 
 ## När du ändrar en fil
 
