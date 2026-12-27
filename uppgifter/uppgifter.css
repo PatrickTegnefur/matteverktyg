@@ -60,7 +60,7 @@ sup { font-size: .65em; line-height: 0; }
 .blad__topp { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 2px solid #100E28; }
 .blad h3 { color: #100E28; font: 500 1rem var(--font-body); margin: 16px 0 8px; }
 .tal { display: grid; gap: 0 24px; grid-template-columns: repeat(var(--kol, 2), minmax(0, 1fr)); }
-.tal > div { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); min-height: var(--rad, 22mm); padding-top: 6px; break-inside: avoid; }
+.tal > div { display: grid; grid-template-columns: 2.2em minmax(0, 1fr); min-height: var(--rad, 22mm); padding: 6px 0 10px; break-inside: avoid; }
 .tal > div > span:first-child { color: #5D5966; }
 .blad .pt-brak { font-size: .95em; }
 
