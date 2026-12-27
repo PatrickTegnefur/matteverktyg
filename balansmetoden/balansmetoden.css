@@ -45,3 +45,5 @@
 .led--v .brak .svarsruta { width: 1.7em; margin-inline: 0 2px; }
 .led--v .brak:has(.svarsruta) { margin: 0 2px; }
 .led--v .brak:has(.svarsruta) > .bit { padding: 0; }
+.led:not(.led--v) { flex-wrap: wrap; }
+.kedja .tillagg { min-width: 44px; height: 48px; border: 1.5px solid var(--border); background: var(--surface); }

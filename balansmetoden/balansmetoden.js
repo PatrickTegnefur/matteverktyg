@@ -40,19 +40,26 @@
   /* fraga: { v|h: ledet före åtgärden }. De tal som ändrades och är kvar blir rutor att fylla i. */
   function ritaLed(l, sida, fore) {
     if (l.f > 1) return `${fore && l.f !== fore.f ? ruta(sida + 'f', l.f) : l.f}(${ritaLed({ ...l, f: 1 })})`;
-    const talet = (v, gammalt, plats) => fore && v !== gammalt ? ruta(sida + plats, v) : v;
-    let ut = '';
+    // En term som bara skrevs till, som i 12 − 2x, är inget att räkna ut
+    const ny = (nu, da) => fore && nu !== da && da !== 0;
+    let x = '', tal = '';
     if (l.a) {
-      const t = (l.a === 1 ? '' : talet(l.a, fore?.a, 'a')) + X;
-      ut = l.n > 1 ? brak(t, l.n) : t;
+      const a = Math.abs(l.a), t = (a === 1 ? '' : ny(l.a, fore?.a) ? ruta(sida + 'a', a) : a) + X;
+      x = l.n > 1 ? brak(t, l.n) : t;
     }
-    if (!l.b && l.a) return ut;
     // Bråk behöver eleven inte räkna ut, de visar bara varför vägen blev krånglig
-    const b = l.m > 1 ? brak(Math.abs(l.b), l.m) : fore && (l.b !== fore.b || fore.m > 1) ? ruta(sida + 'b', Math.abs(l.b)) : Math.abs(l.b);
-    return ut ? `${ut}<span class="op">${l.b < 0 ? '−' : '+'}</span>${b}` : (l.b < 0 ? '−' : '') + b;
+    if (l.b || !l.a) tal = l.m > 1 ? brak(Math.abs(l.b), l.m) : ny(l.b, fore?.b) || fore?.m > 1 ? ruta(sida + 'b', Math.abs(l.b)) : Math.abs(l.b);
+    return ihop(l, x, tal);
+  }
+  /* Sätter ihop x-termen och talet med tecken. 7 − 2x skrivs med talet först. */
+  function ihop(l, x, tal) {
+    const delar = [[x, l.a < 0], [tal, l.b < 0]].filter(d => d[0] !== '');
+    if (l.a < 0 && l.b > 0) delar.reverse();
+    return delar.map(([t, minus], i) => (i ? `<span class="op">${minus ? '−' : '+'}</span>` : minus ? '−' : '') + t).join('');
   }
   /* Raden där åtgärden syns i båda led: 3x + 2 − 2 = 14 − 2 */
-  function ritaAtgard(l, { op, tal }) {
+  function ritaAtgard(l, { op, tal: t, x }) {
+    const tal = x ? (t === 1 ? '' : t) + X : t < 0 ? op === '/' ? `−${-t}` : `(−${-t})` : t;
     const inne = ritaLed(l), flera = l.a && l.b && l.f === 1, ganger = `<span class="gjort">${l.f}<span class="op">·</span></span>`;
     if (op === 'in') return l.a ? `${ganger}${X}<span class="op">${l.b < 0 ? '−' : '+'}</span>${ganger}${Math.abs(l.b)}` : inne;
     if (op === '/') return `<span class="brak"><span class="bit">${inne}</span><span class="streck gjort"></span><span class="bit gjort">${tal}</span></span>`;
@@ -63,7 +70,7 @@
   const OPS = [['+', 'Addera', '+'], ['−', 'Subtrahera', '−'], ['·', 'Multiplicera med', '·'], ['/', 'Dividera med', '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="1.5" width="8" height="7" rx="1.5"/><path d="M4 12h16"/><rect x="8" y="15.5" width="8" height="7" rx="1.5"/></svg>']];
   const valjare = () => `<div class="atgard" id="atgard"><span class="atgard__namn">Gör i båda led</span>
       <span class="atgard__op" role="group" aria-label="Räknesätt">${OPS.map(([o, namn, bild]) => `<button type="button" data-op="${o}" aria-label="${namn}" aria-pressed="${o === op}">${bild}</button>`).join('')}</span>
-      <input class="pt-svar" id="tal" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="Tal"><button type="button" class="ok" id="gor">Gör</button>${nu().e.v.f > 1 ? '<span class="atgard__namn">Eller skriv om vänsterledet</span><button type="button" class="ok" id="in">Multiplicera in</button>' : ''}</div>`;
+      <input class="pt-svar" id="tal" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Tal">${start.h.a ? `<button type="button" class="tillagg" data-skriv="x" aria-label="Skriv x">${X}</button><button type="button" class="tillagg" data-skriv="−" aria-label="Gör talet negativt">±</button>` : ''}<button type="button" class="ok" id="gor">Gör</button>${nu().e.v.f > 1 ? '<span class="atgard__namn">Eller skriv om vänsterledet</span><button type="button" class="ok" id="in">Multiplicera in</button>' : ''}</div>`;
 
   function rita() {
     $('kedja').innerHTML = rader.map(({ e, at }, i) => {
@@ -77,10 +84,11 @@
 
   /* ---------- Eleven gör en åtgärd ---------- */
   function gor() {
-    const f = $('tal'), text = f.value.trim();
+    const f = $('tal'), text = f.value.replace(/\s/g, '').replace('-', '−').toLowerCase();
     if (!op) return sag('Välj ett räknesätt först.');
-    if (!/^\d+$/.test(text)) { sag('Skriv vilket tal du vill använda.'); return f.focus(); }
-    const at = { op, tal: +text }, svar = Ekvation.gor(nu().e, at);
+    const delar = text.match(/^(−?)(\d*)(x?)$/);
+    if (!delar || !delar[2] && !delar[3]) { sag('Skriv vilket tal du vill använda.'); return f.focus(); }
+    const at = { op, tal: (delar[1] ? -1 : 1) * (delar[2] || 1), x: !!delar[3] }, svar = Ekvation.gor(nu().e, at);
     if (!svar.ok) { felfri = false; sag(svar.skal, 'fel'); return f.select(); }
     genomfor(at, svar);
   }
@@ -116,21 +124,24 @@
       sag(forst + (flagga || (narmare ? 'Bra, nu är du närmare. Vad gör du härnäst?' : 'Balansen håller, men x blev inte mer ensamt. Ångra eller fortsätt härifrån.')), flagga ? 'flagga' : ''); knappar();
       return;
     }
-    const x = nu().e.h.b, id = STEG[val.steg].id, fore = val.felfria[id] || 0;
+    const hoger = !nu().e.v.a, x = hoger ? nu().e.v.b : nu().e.h.b, id = STEG[val.steg].id, fore = val.felfria[id] || 0;
     $('kedja').insertAdjacentHTML('beforeend', prova(x));
     if (felfri) { val.felfria[id] = fore + 1; spara(); }
     sag(forst + (!felfri ? 'Löst! Prova en till och se om du hittar vägen direkt.'
       : fore + 1 === MAL ? (STEG[val.steg + 1] ? 'Fem felfria! Du är redo för nästa steg.' : 'Fem felfria! Du kan alla steg i trappan.')
-      : start.v.f > 1 ? andraVagen() : 'Rätt! Nu är x ensamt.'), 'ratt');
+      : start.v.f > 1 ? andraVagen() : hoger ? `Rätt! ${x} = x är samma sak som x = ${x}.` : 'Rätt! Nu är x ensamt.'), 'ratt');
     knappar(); prickar(); trappan(); $('ny').focus({ preventScroll: true });
   }
   const andraVagen = () => rader[0].at.op === 'in' ? `Rätt! Det går också att börja med att dividera med ${start.v.f}.` : 'Rätt! Det går också att börja med att multiplicera in.';
   /* Prövningen: x byts mot svaret i den första ekvationen */
   function prova(x) {
-    const { a, n, b, f } = start.v, t = a > 1 ? `${a}<span class="op">·</span>${x}` : x;
-    const inne = (n > 1 ? brak(t, n) : t) + (b ? `<span class="op">${b < 0 ? '−' : '+'}</span>${Math.abs(b)}` : '');
-    const v = f > 1 ? `${f}<span class="op">·</span>(${inne})` : inne;
-    return `<div class="prova"><span>Pröva svaret i den första ekvationen</span>${rad(v, start.h.b + '<b class="stammer">✓</b>')}</div>`;
+    const satt = l => {
+      const a = Math.abs(l.a), t = a > 1 ? `${a}<span class="op">·</span>${x}` : x;
+      const inne = ihop(l, l.a ? l.n > 1 ? brak(t, l.n) : t : '', l.b || !l.a ? Math.abs(l.b) : '');
+      return l.f > 1 ? `${l.f}<span class="op">·</span>(${inne})` : inne;
+    };
+    const bock = '<b class="stammer">✓</b>', h = start.h, summa = h.a * x + h.b, visa = summa < 0 ? `−${-summa}` : summa;
+    return `<div class="prova"><span>Pröva svaret i den första ekvationen</span>${rad(satt(start.v), satt(h) + (h.a ? '' : bock))}${h.a ? rad(visa, visa + bock) : ''}</div>`;
   }
 
   function angra() {
@@ -162,6 +173,7 @@
   function visaSteg() {
     const s = STEG[val.steg];
     $('stegnamn').textContent = s.namn; $('stegnytt').innerHTML = chip(s) + s.nytt;
+    $('ova').style.setProperty('--farg', `var(--ak${s.ak})`);
     trappan(); prickar(); raknare(); nyUppgift();
   }
 
@@ -171,9 +183,14 @@
     if (k.id === 'ok') ratta();
     else if (k.id === 'gor') gor();
     else if (k.id === 'in') { const at = { op: 'in', f: nu().e.v.f }; genomfor(at, Ekvation.gor(nu().e, at)); }
-    else { op = k.dataset.op; document.querySelectorAll('[data-op]').forEach(b => b.setAttribute('aria-pressed', b === k)); $('tal').focus(); }
+    else if (k.dataset.skriv) {
+      const f = $('tal'), v = f.value;
+      f.value = k.dataset.skriv === 'x' ? v.includes('x') ? v.replace('x', '') : v + 'x' : v.startsWith('−') ? v.slice(1) : '−' + v;
+      f.focus();
+    } else { op = k.dataset.op; document.querySelectorAll('[data-op]').forEach(b => b.setAttribute('aria-pressed', b === k)); $('tal').focus(); }
   });
   $('kedja').addEventListener('keydown', e => {
+    if (e.target.id === 'tal' && e.key === '-' && '·/'.includes(op || '+') && !e.target.value) { e.preventDefault(); e.target.value = '−'; return; }
     if (e.target.id === 'tal' && ['+', '-', '*', '/'].includes(e.key)) {        // räknesättet går också att skriva
       e.preventDefault(); document.querySelector(`[data-op="${{ '+': '+', '-': '−', '*': '·', '/': '/' }[e.key]}"]`).click(); return;
     }
