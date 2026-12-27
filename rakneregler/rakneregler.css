@@ -35,7 +35,9 @@
 .rad.ar-gammal .vald { color: var(--bla-djup); background: var(--bla-ljus); }
 :root[data-theme="dark"] .rad.ar-gammal .vald { color: #100E28; background: var(--bla); }
 .nytt { color: var(--bla-djup); }
-:root[data-theme="dark"] .nytt { color: var(--bla); }
+:root[data-theme="dark"] .nytt { color: color-mix(in srgb, var(--bla) 75%, #fff); }
+/* Ett nytt tal som sedan markeras ligger på blå botten. Då får det markeringens textfärg, annars syns det inte. */
+.kedja .rad .vald .nytt { color: inherit; }
 .bit { display: inline-flex; align-items: center; }
 .op { display: inline-grid; place-items: center; min-width: 1.35em; }
 .brak { display: inline-flex; flex-direction: column; align-items: center; margin: 0 10px; font-size: .88em; }
