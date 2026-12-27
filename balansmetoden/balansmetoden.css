@@ -34,7 +34,7 @@
   .kedja .atgard__op button { width: 46px; }
   .kedja .ekv .ok { margin-left: 6px; padding: 6px 12px; }
 }
-@media (max-width: 480px) { .ekv .svarsruta { width: 2.8em; } }
+@media (max-width: 480px) { .ekv .svarsruta { width: 2.1em; margin-inline: 2px; padding-inline: 2px; } }
 /* Flaggan: riktigt, men det finns en enklare väg */
 .sager.ar-flagga { border-color: var(--mark); }
 .sager.ar-flagga::before { content: "↪"; }
@@ -47,3 +47,5 @@
 .led--v .brak:has(.svarsruta) > .bit { padding: 0; }
 .led:not(.led--v) { flex-wrap: wrap; }
 .kedja .tillagg { min-width: 44px; height: 48px; border: 1.5px solid var(--border); background: var(--surface); }
+.pt-badge.fordjupning { border-color: var(--lila-djup); background: var(--lila-ljus); color: #100E28; }
+.ekv .brak { margin-inline: 4px; }
