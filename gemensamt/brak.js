@@ -1,8 +1,13 @@
-/* Räknar med bråk och vet inget om sidan. */
+/* Räknar med bråk och vet inget om sidan. Används av Bråktavlan och Bråkbrickor. */
 const Brak = (() => {
   const sgd = (a, b) => b ? sgd(b, a % b) : a;                       // största gemensamma delare
   const lika = (t1, n1, t2, n2) => t1 * n2 === t2 * n1;
   const html = (t, n) => n === 1 ? String(t) : `<span class="pt-brak"><span>${t}</span><span>${n}</span></span>`;
+
+  /* Vad delarna heter: Brak.namn(3) är "tredjedelar" */
+  const NAMN = { 1: 'hela', 2: 'halvor', 3: 'tredjedelar', 4: 'fjärdedelar', 5: 'femtedelar', 6: 'sjättedelar', 7: 'sjundedelar', 8: 'åttondelar', 9: 'niondelar', 10: 'tiondelar', 11: 'elftedelar', 12: 'tolftedelar',
+    14: 'fjortondelar', 15: 'femtondelar', 16: 'sextondelar', 18: 'artondelar', 20: 'tjugondelar', 24: 'tjugofjärdedelar', 30: 'trettiondelar', 36: 'trettiosjättedelar' };
+  const namn = n => NAMN[n];
 
   /* t/n med högst så många decimaler. exakt är false när talet är avrundat. */
   function avrunda(t, n, decimaler) {
@@ -23,6 +28,6 @@ const Brak = (() => {
     for (let i = v.length - 1, stopp = till; i >= 0; i--) { v[i] = Math.min(v[i], stopp - etiketter[i].b); stopp = v[i] - lucka; }
     return v.map((x, i) => x + etiketter[i].b / 2);
   }
-  return { sgd, lika, html, avrunda, varde, isar };
+  return { sgd, lika, html, namn, avrunda, varde, isar };
 })();
 if (typeof module !== 'undefined') module.exports = Brak;

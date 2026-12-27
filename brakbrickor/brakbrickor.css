@@ -1,0 +1,103 @@
+/* Bråkbrickor: spelplanen fyller skärmen, och allt man kan göra ligger i en rad under den. */
+body.pt { height: 100vh; height: 100dvh; min-height: 540px; overflow: hidden auto; }
+.topp { display: flex; align-items: center; gap: 4px; padding: 6px 12px; }
+.topp a { margin-right: auto; }
+.pt .ikon { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: 500 1rem var(--font-body); cursor: pointer; }
+.pt a.ikon { padding: 0; }
+.ikon svg { flex: none; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ikon .pt-logga { width: 36px; height: 36px; }
+.pt .ikon:disabled, .pt .gor button:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .pt .ikon:not(:disabled):hover { background: var(--surface); } }
+
+main { flex: 1; min-height: 0; width: 100%; max-width: 1800px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; }
+
+/* Spelplanen med tallinjen överst */
+.axel { position: relative; flex: none; height: 34px; margin: 0 14px; }
+.axel div { position: absolute; left: 0; bottom: 6px; height: 2.5px; background: var(--fig-linje); }
+.axel i { position: absolute; bottom: 0; height: 13px; margin-left: -1.25px; border-left: 2.5px solid var(--fig-linje); font-style: normal; }
+.axel .halv { bottom: 3px; height: 8px; border-left-width: 1.5px; }
+.axel b { position: absolute; bottom: 13px; transform: translateX(-50%); font-size: 1rem; line-height: 1.2; }
+.ram { flex: 1; min-height: 0; display: flex; padding: 0 12.5px; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); overflow: hidden; }
+.plan { position: relative; flex: 1; min-width: 0; }
+#banor { position: absolute; inset: 0 -12.5px; }
+.pt .bana { display: block; width: 100%; padding: 0 12.5px 0 24px; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--muted); font: 300 1rem var(--font-body); text-align: left; cursor: pointer; }
+.pt .bana[aria-pressed="true"] { background: var(--surface2); box-shadow: inset 5px 0 0 var(--accent); }
+.pt .bana:focus-visible { outline-offset: -3px; }
+#hela i { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid var(--border); pointer-events: none; }
+.lod { position: absolute; z-index: 2; top: 0; bottom: 0; margin-left: -1px; border-left: 2px dashed var(--mark); pointer-events: none; transition: left .22s ease-out; }
+.mal { position: absolute; z-index: 5; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--mark); pointer-events: none; }
+
+/* Brickorna. En färg per nämnare. Släktingar har samma färg i ljusare ton: 4 och 8, 3 och 9, 5 och 10, 6 och 12. */
+.bricka { --f: var(--gra-ljus); }
+.bricka[data-n="1"] { --f: var(--black); } .bricka[data-n="2"] { --f: var(--teal); } .bricka[data-n="3"] { --f: var(--gul); }
+.bricka[data-n="4"] { --f: var(--bla); } .bricka[data-n="5"] { --f: var(--orange); } .bricka[data-n="6"] { --f: var(--rosa); } .bricka[data-n="7"] { --f: var(--lila); }
+.bricka[data-n="8"] { --f: var(--bla-ljus); } .bricka[data-n="9"] { --f: var(--gul-ljus); } .bricka[data-n="10"] { --f: var(--orange-ljus); }
+.bricka[data-n="11"] { --f: var(--lila-ljus); } .bricka[data-n="12"] { --f: var(--rosa-ljus); }
+.pt .bricka { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 0; background: var(--f); color: var(--black-djup); box-shadow: inset 0 0 0 .75px var(--black-djup), inset 0 1.5px var(--black-djup), inset 0 -1.5px var(--black-djup); font-family: var(--font-body); font-weight: 500; line-height: 1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#brickor .bricka { transition: left .22s ease-out, top .22s ease-out, width .22s ease-out; }
+.pt .bricka[data-n="1"] { color: #fff; }
+:root[data-theme="dark"] .pt .bricka[data-n="1"] { --f: var(--gra); color: var(--black-djup); }
+/* Siffrorna ligger över den streckade linjen och täcker den */
+.bricka > span { position: relative; z-index: 3; background: var(--f); }
+.bricka .pt-brak { display: flex; margin: 0; line-height: 1.04; }
+.bricka .pt-brak > :first-child { padding: 0 .2em .06em; border-bottom-width: max(1.25px, .08em); }
+.bricka .pt-brak > :last-child { padding: .06em .2em 0; }
+/* Ett bråk hålls ihop av en tjockare kant i början och slutet */
+.pt .bricka.forst { border-radius: 7px 0 0 7px; border-left: 2px solid var(--black-djup); }
+.pt .bricka.sist { border-radius: 0 7px 7px 0; border-right: 2px solid var(--black-djup); }
+.pt .bricka.forst.sist, .pt .bricka.stilla, .pt .bricka.svavar { border-radius: 7px; }
+.utantext span { display: none; }
+.pt .bricka.vald { z-index: 3; outline: 3px solid var(--accent); outline-offset: 1px; }
+.pt .bricka:focus-visible { z-index: 4; outline: 3px solid var(--accent); outline-offset: 2px; }
+.pt .bricka.dras { z-index: 20; transition: none; cursor: grabbing; filter: drop-shadow(0 6px 10px rgba(16, 14, 40, .3)); pointer-events: none; }
+.pt .bricka.svavar { position: fixed; }
+.bricka.ny { animation: ny .25s ease-out; }
+@keyframes ny { from { opacity: 0; transform: scale(.85); } }
+.drar { cursor: grabbing; }
+.drar .ram { overflow: visible; }
+.drar .lod { visibility: hidden; }
+
+/* Raden under spelplanen: uträkningen och det man kan göra med den markerade raden */
+.under { position: relative; flex: none; display: flex; align-items: center; gap: 16px; min-height: 84px; }
+.rakning { flex: 1; min-width: 0; display: flex; align-items: center; gap: .3em; min-height: 2.6em; overflow: hidden; font-size: clamp(1.3rem, 3.4vh, 2.2rem); font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.rakning i { font-style: normal; }
+.blandad { display: inline-flex; align-items: center; }
+.pt #svar { min-width: 44px; min-height: 44px; border: 2px solid var(--fig-linje); border-radius: var(--radius-sm); background: var(--gul); color: var(--black-djup); font: inherit; font-size: min(1em, 1.6rem); cursor: pointer; }
+.gor { flex: none; display: flex; gap: 8px; }
+.pt .gor button { min-height: 48px; padding: 0 16px; border: 1.5px solid var(--kant); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 1rem var(--font-body); cursor: pointer; }
+.pt .gor button#byt:not(:disabled) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.pt .besked { position: absolute; z-index: 9; left: 0; bottom: calc(100% + 8px); max-width: min(100%, 30em); margin: 0; padding: 8px 14px; border-radius: var(--radius-sm); background: var(--black-djup); color: #fff; }
+.besked:empty { display: none; }
+
+.bytruta { position: absolute; z-index: 8; right: 0; bottom: calc(100% - 6px); width: min(520px, 100%); padding: 14px 16px 16px; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-kort); }
+.pt .bytruta p { margin: 0 0 10px; font-weight: 500; }
+.pt #bytfel { min-height: 1.6em; margin: 10px 0 0; font-weight: 300; }
+#bytval { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+
+.lada { flex: none; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; border-radius: var(--radius-sm); }
+.pt .bricka.stilla { position: static; height: clamp(50px, 8vh, 72px); font-size: clamp(1rem, 2.6vh, 1.4rem); }
+.pt #bytval .bricka { cursor: pointer; height: 50px; font-size: 1.05rem; touch-action: manipulation; }
+.lada .bricka { transition: transform .25s var(--studs); }
+.lada .bricka:active, #bytval .bricka:active { transform: scale(.93); }
+.lada.slapp { position: relative; }
+.lada.slapp::after { content: "Släpp här för att ta bort"; position: absolute; inset: -4px; z-index: 6; display: grid; place-items: center; border: 2px dashed var(--kant); border-radius: var(--radius-sm); background: var(--bg); font-weight: 500; }
+.bricka.nekar { animation: neka .25s; }
+@keyframes neka { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.fot { padding: 6px 24px 8px; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
+@media (max-width: 860px) {
+  .under { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px 0 10px; }
+  .rakning { flex: none; }
+  .gor button { flex: 1; }
+}
+@media (max-width: 640px) {
+  main { padding: 0 8px; }
+  .topp { padding: 4px 8px; gap: 0; }
+  .ikon .text { display: none; }
+  .pt .gor button { padding: 0 6px; font-size: .95rem; }
+  .lada { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  #bytval { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .pt .bricka.stilla { height: 48px; }
+  .fot { padding: 6px 12px 8px; }
+}
+@media (prefers-reduced-motion: reduce) { #brickor .bricka, .lod, .lada .bricka { transition: none; } .bricka.ny, .bricka.nekar { animation: none; } }
