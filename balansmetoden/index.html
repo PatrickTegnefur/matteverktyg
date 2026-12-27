@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balansmetoden</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=7">
+  <link rel="stylesheet" href="balansmetoden.css?v=3">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="../">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Balansmetoden</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main rr">
+    <details class="pt-kort trappa" id="trappa">
+      <summary><span id="trapptitel"></span><span class="trappa__byt">Byt steg</span></summary>
+      <div id="stegen"></div>
+    </details>
+
+    <section class="pt-kort pt-kort--linje ova" id="ova" aria-labelledby="stegnamn">
+      <div class="ova__topp">
+        <div>
+          <h2 id="stegnamn"></h2>
+          <p class="pt-muted" id="stegnytt"></p>
+        </div>
+        <div class="pt-pillar" role="group" aria-label="Vem räknar?">
+          <button class="pt-pill" type="button" data-raknar="jag">Jag räknar</button>
+          <button class="pt-pill" type="button" data-raknar="datorn">Datorn räknar</button>
+        </div>
+      </div>
+      <p class="sager" id="sager" role="status"></p>
+      <div class="kedja" id="kedja"></div>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" id="angra">Ångra</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" id="hur">Så fungerar det</button>
+      </div>
+      <p class="prickar" id="prickar"></p>
+    </section>
+  </main>
+
+  <dialog class="pt-kort info" id="info" aria-labelledby="inforubrik">
+    <h2 id="inforubrik">Så fungerar det</h2>
+    <p>En ekvation är som en våg i balans. Det som står till vänster om likhetstecknet är lika mycket värt som det till höger.</p>
+    <p><strong>Det du gör i ena ledet måste du också göra i det andra.</strong> Då håller balansen.</p>
+    <p>Målet är att få x ensamt. Ta bort det som står runt x genom att göra motsatsen:</p>
+    <ul class="motsatser"><li>plus och minus</li><li>gånger och delat med</li></ul>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Exempel</div>
+      <p class="infotal">2x + 3 = 11</p>
+      <p>Subtrahera 3 i båda led:</p>
+      <p class="infotal">2x = 8</p>
+      <p>Dividera båda led med 2:</p>
+      <p class="infotal">x = 4</p>
+      <p>Pröva: 2 · 4 + 3 = 11. Det stämmer.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Två vägar med parentes</div>
+      <p class="infotal">4(x + 3) = 24</p>
+      <div class="vagar">
+        <div><p>Dividera båda led med 4:</p><p class="infotal">x + 3 = 6</p></div>
+        <div><p>Multiplicera in 4:</p><p class="infotal">4x + 12 = 24</p></div>
+      </div>
+      <p>Båda är rätt. Välj den du tycker är enklast.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">x i båda led</div>
+      <p class="infotal">5x + 3 = 2x + 12</p>
+      <p>Börja ta bort den minsta x-termen. Subtrahera 2x i båda led:</p>
+      <p class="infotal">3x + 3 = 12</p>
+      <p>Är en x-term negativ är den minst. I 7 − 2x = x − 8 adderar du 2x i båda led.</p>
+    </div>
+    <form method="dialog"><button class="pt-knapp">Stäng</button></form>
+  </dialog>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/demo.js?v=1"></script>
+<script src="ekvation.js?v=3"></script>
+<script src="steg.js?v=3"></script>
+<script src="balansmetoden.js?v=3"></script>
+</body>
+</html>
