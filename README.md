@@ -9,7 +9,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
-| `balansmetoden/` | Balansmetoden (provversion): eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
+| `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
