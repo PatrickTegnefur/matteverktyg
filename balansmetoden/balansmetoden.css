@@ -1,0 +1,37 @@
+/* Balansmetoden. Sidan, trappan och rutorna är samma som i Räkneregler (rakneregler.css), här finns bara ekvationerna. */
+.kedja { min-height: 19rem; }
+/* Likhetstecknen står under varandra */
+.ekv { display: grid; grid-template-columns: minmax(0, 7.2em) 1.4em minmax(0, 1fr); align-items: center; min-height: 2.9rem; }
+.led { display: flex; align-items: center; }
+.led--v { justify-content: flex-end; }
+.lika { text-align: center; }
+.ekv.ar-gammal, .ekv.ar-mellan { color: var(--muted); }
+.ekv.ar-mellan { margin-bottom: 6px; font-size: .85em; grid-template-columns: minmax(0, 8.47em) 1.647em minmax(0, 1fr); }
+.gjort { color: var(--bla-djup); }
+:root[data-theme="dark"] .gjort { color: var(--bla); }
+.streck.gjort { background: currentColor; }
+
+.atgard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); font-size: 1.35rem; }
+.atgard__namn { width: 100%; font-size: 1rem; font-weight: 300; }
+.atgard__op { display: flex; gap: 6px; }
+.kedja .atgard__op button { display: grid; place-items: center; width: 48px; height: 48px; border: 1.5px solid var(--border); background: var(--surface); }
+.kedja .atgard__op button[aria-pressed="true"] { border-color: var(--bla-djup); background: var(--bla-ljus); color: #100E28; }
+.atgard__op svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+.atgard #tal { width: 4em; min-height: 48px; font-size: 1em; }
+.kedja .atgard .ok { min-height: 48px; margin: 0; }
+@media (hover: hover) { .kedja .atgard__op button:hover { border-color: var(--accent); } }
+
+.prova { margin-top: 14px; padding-top: 10px; border-top: 1.5px solid var(--border); font-size: .8em; }
+.prova > span { font-size: 1rem; font-weight: 300; color: var(--muted); }
+.prova .ekv { grid-template-columns: minmax(0, 9em) 1.75em minmax(0, 1fr); }
+.stammer { margin-left: 12px; color: var(--correct); }
+.motsatser { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.motsatser li { padding: 10px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); text-align: center; }
+.info .brak { vertical-align: middle; }
+@media (max-width: 480px) {
+  .ekv { grid-template-columns: minmax(0, 6.2em) 1.3em minmax(0, 1fr); }
+  .ekv.ar-mellan { grid-template-columns: minmax(0, 7.3em) 1.53em minmax(0, 1fr); }
+  .kedja .atgard__op button { width: 46px; }
+  .kedja .ekv .ok { margin-left: 6px; padding: 6px 12px; }
+}
+@media (max-width: 480px) { .ekv .svarsruta { width: 2.8em; } }

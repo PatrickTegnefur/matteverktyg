@@ -9,6 +9,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `uppgifter/` | Uppgifter: startuppgifter, exit-tickets och blad för mängdträning |
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
+| `balansmetoden/` | Balansmetoden (provversion): eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -56,6 +57,12 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
 - Ett blad kan ha upp till tio mål. **Träna** tar dem ett i taget med exempel, **Blandat inför prov** blandar uppgifterna och visar målen i facit. Koden innehåller målen, antalen och sorten, men inte rubriken.
 - Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
+
+## Balansmetoden
+
+- `ekvation.js` är reglerna och vet inget om sidan. `steg.js` är trappan, som följer målet a7-ekv i planeringen. `balansmetoden.js` ritar och sparar. Stilen delas med Räkneregler.
+- Alla åtgärder som håller balansen är tillåtna, även omvägar. Går en division inte jämnt ut säger verktyget vad som ska bort först.
+- Bara antal felfria sparas, i webbläsaren (`pm-balansmetoden`).
 
 ## Räkneregler
 
