@@ -121,13 +121,14 @@
   }
 
   /* ---------- Trappan och framstegen ---------- */
+  const chip = s => `<span class="pt-badge ak${s.ak}">Åk ${s.ak}</span>`;
   function trappan() {
     $('trapptitel').textContent = matchMedia('(max-width: 900px)').matches ? `Steg ${val.steg + 1} av ${STEG.length}` : 'Trappan';
     let grupp = '';
     $('stegen').innerHTML = STEG.map((s, i) => {
       const n = val.felfria[i] || 0, rubrik = s.grupp !== grupp ? `<h3>${grupp = s.grupp}</h3>` : '';
       return `${rubrik}<button type="button" class="steg${n >= MAL ? ' ar-klart' : ''}" data-steg="${i}" aria-pressed="${i === val.steg}">
-        <span class="steg__nr">${n >= MAL ? '✓' : i + 1}</span><span>${s.namn}</span><small>${n >= MAL ? 'Klart' : n ? `${n} av ${MAL}` : ''}</small></button>`;
+        <span class="steg__nr" style="--farg: var(--ak${s.ak})">${n >= MAL ? '✓' : i + 1}</span><span>${s.namn}${n ? `<small>${n >= MAL ? 'Klart' : `${n} av ${MAL} felfria`}</small>` : ''}</span>${chip(s)}</button>`;
     }).join('');
   }
   function prickar() {
@@ -137,7 +138,8 @@
   function raknare() { document.querySelectorAll('[data-raknar]').forEach(k => k.setAttribute('aria-pressed', k.dataset.raknar === val.raknar)); }
   function visaSteg() {
     const s = STEG[val.steg];
-    $('stegnamn').textContent = s.namn; $('stegnytt').textContent = s.nytt;
+    $('stegnamn').textContent = s.namn; $('stegnytt').innerHTML = chip(s) + s.nytt;
+    $('ova').style.setProperty('--farg', `var(--ak${s.ak})`);
     ko = []; trappan(); prickar(); raknare(); nyUppgift();
   }
 
