@@ -1,7 +1,5 @@
-/* Uppställningar. Sidan, trappan och raden med text är samma som i Räkneregler (rakneregler.css). */
-.ova { --farg: var(--bla); }
+/* Papperet, siffrorna, ringarna och rutorna. Övningens uppställning på skärmen finns i fokus.css. Steglistan och inforutan är samma som i Räkneregler (rakneregler.css). */
 .steg { --farg: var(--bla); grid-template-columns: 30px minmax(0, 1fr); }
-.bord { display: flex; flex-wrap: wrap; gap: var(--space-3) 32px; align-items: center; justify-content: center; min-height: 26rem; }
 
 /* Rutat papper. Linjerna är lika stora som rutorna, så att siffrorna hamnar rätt under varandra. */
 .papper { --ruta: 48px; --rutlinje: color-mix(in srgb, var(--text) 13%, transparent); display: grid; padding: var(--ruta); border: 1.5px solid var(--border); border-radius: var(--radius-sm); background-color: var(--surface);
@@ -47,23 +45,18 @@
 button.ruta { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.ruta:disabled { cursor: default; opacity: 1; }
 
-.hoger { display: grid; gap: 12px; width: min(100%, 260px); min-height: 172px; align-content: center; }
 .siffror { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .siffror button { min-height: 52px; padding: 0; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font: var(--fw-bold) 1.3rem var(--font-body); cursor: pointer; transition: transform .2s var(--studs); }
 .siffror button:active { transform: scale(.93); }
-.siffror #sudda { grid-column: 1 / -1; font-size: 1rem; }
-.siffror.ar-vilande { visibility: hidden; }
+.ar-vilande { visibility: hidden; }
 @media (hover: hover) { .siffror button:hover { border-color: var(--accent); } }
-.valen { display: grid; gap: 10px; }
-.valen .pt-knapp, .hoger > .pt-knapp { min-height: 52px; width: 100%; justify-content: center; }
 .kortdiv { display: inline-flex; align-items: center; gap: 8px; }
 .kortdiv > span:first-child { display: inline-grid; text-align: center; }
 .kortdiv > span:first-child > span:first-child { padding: 0 6px 2px; border-bottom: 2px solid currentColor; }
 .kortdiv small { font-size: .65em; vertical-align: .75em; line-height: 0; }
 
 @media (max-width: 480px) {
-  .bord { min-height: 0; gap: var(--space-3); }
-  .hoger { width: min(100%, 300px); }
+    .hoger { width: min(100%, 300px); }
   .papper { --ruta: 42px; padding: calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: 1.55rem; }
   .papper--mul { --ruta: 36px; padding: calc(var(--ruta) / 2) 0; background-position: 0 calc(var(--ruta) / 2); }
   .papper--div { --ruta: 40px; padding: 44px 12px 24px; }

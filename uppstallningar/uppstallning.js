@@ -43,7 +43,7 @@ const Uppstallning = (() => {
   function add(a, b) {
     const A = siffror(a), B = siffror(b), w = Math.max(A.length, B.length), C = p => w - p, steg = [];
     const antal = addera(A, B, C, 0, 3, steg);
-    return { sort: 'add', kol: w + 1, rader: 4, steg, antal, facit: a + b, kontroll: `${a + b} − ${b} = ${a}`,
+    return { sort: 'add', tal: [a, b], kol: w + 1, rader: 4, steg, antal, facit: a + b, kontroll: `${a + b} − ${b} = ${a}`,
       fast: [...skriv(a, 1, C), ...skriv(b, 2, C), { r: 2, c: 0, t: '+' }], streck: [{ r: 3, c: 0, antal: w + 1 }],
       minne: rad(0, 1, w - 1, C), svar: rad(3, 0, w, C) };
   }
@@ -80,7 +80,7 @@ const Uppstallning = (() => {
         fel: v => har && O[p] < bort && v === bort - O[p] ? `Du räknade ${bort} − ${O[p]}, men det är ${bort} som ska tas bort. Växla först.`
           : lanat && v === t + 1 - bort ? `Du har växlat bort ett ${P}, så det är ett färre kvar.` : `Inte riktigt. Räkna ${t} − ${bort} en gång till.` }));
     }
-    return { sort: 'sub', kol: w + 1, rader: 5, steg, antal, overNoll, facit: a - b, kontroll: `${a - b} + ${b} = ${a}`,
+    return { sort: 'sub', tal: [a, b], kol: w + 1, rader: 5, steg, antal, overNoll, facit: a - b, kontroll: `${a - b} + ${b} = ${a}`,
       fast: [...skriv(a, 2, C), ...skriv(b, 3, C), { r: 3, c: 0, t: '−' }], streck: [{ r: 4, c: 0, antal: w + 1 }],
       minne: rad(1, 0, w - 1, C), svar: rad(4, 0, w - 1, C) };
   }
@@ -106,7 +106,7 @@ const Uppstallning = (() => {
   }
   const hoger = (antal, c) => Array.from({ length: antal }, (_, r) => ({ r, c }));
   function mul(a, b) {
-    const A = siffror(a), B = siffror(b), l = A.length, steg = [], bas = { sort: 'mul', steg, facit: a * b };
+    const A = siffror(a), B = siffror(b), l = A.length, steg = [], bas = { sort: 'mul', tal: [a, b], steg, facit: a * b };
     if (B.length === 1) {
       const C = p => l - p; ganger(A, b, 0, C, l + 2, 2, steg);
       return { ...bas, kol: l + 3, rader: 3, fast: [...skriv(a, 0, C), { r: 1, c: C(0), t: b }, { r: 1, c: 0, t: '·' }], streck: [{ r: 2, c: 0, antal: l + 1 }], minne: hoger(l - 1, l + 2), svar: rad(2, 0, l, C) };
@@ -141,7 +141,7 @@ const Uppstallning = (() => {
       rest = kvar;
     });
     const q = Math.floor(a / d);
-    return { sort: 'div', kol: K + Math.max(l, 3), rader: medRest ? 3 : 2, siffror: l, steg, facit: q, rest, medRest, nollor: String(q).slice(1).includes('0'), start2: D[0] < d,
+    return { sort: 'div', tal: [a, d], kol: K + Math.max(l, 3), rader: medRest ? 3 : 2, siffror: l, steg, facit: q, rest, medRest, nollor: String(q).slice(1).includes('0'), start2: D[0] < d,
       restPaVagen: steg.filter(s => s.minne).length, kontroll: `${q} · ${d}${rest ? ` + ${rest}` : ''} = ${a}`,
       fast: [...D.map((t, i) => ({ r: 0, c: 2 * i, t })), { r: 1, c: 0, t: d, bredd: K - 1 }, { r: 0, c: K - 1, t: '=', hog: true }, ...(medRest ? [{ r: 2, c: K, t: 'rest', bredd: 2, ord: true }] : [])],
       streck: [{ r: 1, c: 0, antal: K - 1 }],

@@ -14,8 +14,10 @@
   <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
   <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=7">
-  <link rel="stylesheet" href="uppstallningar.css?v=5">
-  <link rel="stylesheet" href="startvy.css?v=1">
+  <link rel="stylesheet" href="uppstallningar.css?v=6">
+  <link rel="stylesheet" href="startvy.css?v=2">
+  <link rel="stylesheet" href="fokus.css?v=1">
+  <link rel="stylesheet" href="utskrift.css?v=1">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -37,7 +39,10 @@
       <button class="topp__papper" id="topp-papper" type="button" aria-label="Visa en ny uträkning"><span class="papper" aria-hidden="true"></span></button>
     </div></div>
     <main class="pt-main">
-      <a id="fortsatt" hidden></a>
+      <div class="genvagar">
+        <a id="fortsatt" hidden></a>
+        <a class="skrivut" href="#utskrift"><span><b>Skriv ut uppgifter</b>Lös på papper, med lösta exempel och facit.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
       <h3>Öva direkt</h3>
       <div class="direkt" id="direkt"></div>
       <h3>Välj räknesätt</h3>
@@ -45,48 +50,83 @@
     </main>
   </div>
 
-  <main class="pt-main rr" id="ovning" hidden>
-    <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla räknesätt</a>
-    <details class="pt-kort trappa" id="trappa">
-      <summary><span id="trapptitel"></span><span class="trappa__byt">Byt steg</span></summary>
-      <div id="stegen"></div>
-    </details>
-
-    <section class="pt-kort pt-kort--linje ova" id="ova" aria-labelledby="stegnamn">
-      <div class="ova__topp">
-        <div>
-          <h2 id="stegnamn"></h2>
-          <p class="pt-muted" id="stegnytt"></p>
+  <!-- Övningen: ett fokusläge som fyller fönstret, utan banner och sidfot (fokus.css).
+       Uppifrån: raden, plattan med frågan, papperet, knapparna. På liggande skärm ligger papperet till höger och allt annat i en spalt till vänster. -->
+  <main class="fokus" id="ovning" hidden>
+    <div class="fokusrad">
+      <a class="rundknapp" id="avsluta" href="#" title="Avsluta" aria-label="Avsluta och gå till alla räknesätt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <div class="lagen" role="group" aria-label="Hur mycket hjälp vill du ha?">
+        <button type="button" data-lage="visa">Visa mig</button>
+        <button type="button" data-lage="steg">Steg för steg</button>
+        <button type="button" data-lage="egen">På egen hand</button>
+      </div>
+      <details class="meny" id="meny">
+        <summary class="rundknapp" title="Byt steg och inställningar"><span class="pt-dold">Byt steg och inställningar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
+        <div class="meny__ruta">
+          <div class="skarmval">
+            <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+            <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+            <button class="pt-pill" type="button" id="helskarm" hidden>Helskärm</button>
+            <a class="pt-pill" href="#utskrift">Skriv ut</a>
+            <button class="pt-pill" type="button" id="hur">Så fungerar det</button>
+          </div>
+          <div id="stegen"></div>
         </div>
-        <div class="pt-pillar" role="group" aria-label="Hur mycket hjälp vill du ha?">
-          <button class="pt-pill" type="button" data-lage="visa">Visa mig</button>
-          <button class="pt-pill" type="button" data-lage="steg">Steg för steg</button>
-          <button class="pt-pill" type="button" data-lage="egen">På egen hand</button>
-        </div>
+      </details>
+    </div>
+    <div class="platta" id="platta">
+      <div class="platta__topp">
+        <h2 id="stegnamn"></h2>
+        <p class="prickar" id="prickar"></p>
       </div>
       <p class="sager" id="sager" role="status"></p>
-      <div class="bord">
-        <div class="papper" id="papper"></div>
-        <div class="hoger">
-          <div class="valen" id="valen"></div>
-          <div class="siffror" id="siffror" role="group" aria-label="Siffror">
-            <button type="button" data-siffra="1">1</button><button type="button" data-siffra="2">2</button><button type="button" data-siffra="3">3</button><button type="button" data-siffra="4">4</button><button type="button" data-siffra="5">5</button>
-            <button type="button" data-siffra="6">6</button><button type="button" data-siffra="7">7</button><button type="button" data-siffra="8">8</button><button type="button" data-siffra="9">9</button><button type="button" data-siffra="0">0</button>
-            <button type="button" id="sudda">Sudda</button>
-          </div>
-          <button class="pt-knapp" type="button" id="nasta">Nästa</button>
-          <button class="pt-knapp" type="button" id="sjalv">Prova själv</button>
-          <button class="pt-knapp pt-knapp--diskret" type="button" id="bak">Bakåt</button>
-          <button class="pt-knapp" type="button" id="ratta">Rätta</button>
-        </div>
+    </div>
+    <div class="plan" id="plan"><div class="papper" id="papper"></div></div>
+    <div class="knappar">
+      <div class="valen" id="valen"></div>
+      <div class="siffror" id="siffror" role="group" aria-label="Siffror">
+        <button type="button" data-siffra="1">1</button><button type="button" data-siffra="2">2</button><button type="button" data-siffra="3">3</button><button type="button" data-siffra="4">4</button><button type="button" data-siffra="5">5</button>
+        <button type="button" data-siffra="6">6</button><button type="button" data-siffra="7">7</button><button type="button" data-siffra="8">8</button><button type="button" data-siffra="9">9</button><button type="button" data-siffra="0">0</button>
       </div>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="sudda">Sudda</button>
+      <button class="pt-knapp" type="button" id="ratta">Rätta</button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="bak">Bakåt</button>
+      <button class="pt-knapp" type="button" id="nasta">Nästa</button>
+      <button class="pt-knapp" type="button" id="sjalv">Prova själv</button>
+    </div>
+    <div class="fot">
+      <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="nastasteg">Nästa steg</button>
+    </div>
+  </main>
+
+  <!-- Utskrift: inställningar till vänster och arken till höger. Bara arken skrivs ut (utskrift.css). -->
+  <main class="pt-main utskrift" id="utskrift" hidden>
+    <section class="pt-kort val-ut">
+      <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla räknesätt</a>
+      <h2>Skriv ut uppgifter</h2>
       <div class="pt-knapprad">
-        <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
-        <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
-        <button class="pt-knapp pt-knapp--diskret" type="button" id="hur">Så fungerar det</button>
+        <button class="pt-knapp" type="button" id="ut-skriv">Skriv ut</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="ut-nya">Nya tal</button>
       </div>
-      <p class="prickar" id="prickar"></p>
+      <p class="pt-muted" id="ut-sidor" role="status"></p>
+      <h3 id="ut-steg">Vad ska övas?</h3>
+      <div id="utstegen" role="group" aria-labelledby="ut-steg"></div>
+      <h3 id="ut-antal">Uppgifter per steg</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="ut-antal" data-ut="antal">
+        <button class="pt-pill" type="button" data-v="3">3</button><button class="pt-pill" type="button" data-v="6">6</button><button class="pt-pill" type="button" data-v="9">9</button><button class="pt-pill" type="button" data-v="12">12</button>
+      </div>
+      <h3 id="ut-stod">Hur mycket stöd?</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="ut-stod" data-ut="stod">
+        <button class="pt-pill" type="button" data-v="rutor">Rutor att fylla i</button><button class="pt-pill" type="button" data-v="stalld">Färdigt uppställt</button><button class="pt-pill" type="button" data-v="tomt">Eleven ställer upp</button>
+      </div>
+      <div class="kryssen">
+        <label><input type="checkbox" id="ut-exempel"> Löst exempel först</label>
+        <label><input type="checkbox" id="ut-facit"> Facit på egen sida</label>
+      </div>
     </section>
+    <div class="arken" id="arken"></div>
   </main>
 
   <dialog class="pt-kort info" id="info" aria-labelledby="inforubrik">
@@ -123,9 +163,10 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../gemensamt/demo.js?v=1"></script>
-<script src="uppstallning.js?v=4"></script>
+<script src="uppstallning.js?v=5"></script>
 <script src="steg.js?v=4"></script>
-<script src="startvy.js?v=1"></script>
-<script src="uppstallningar.js?v=5"></script>
+<script src="startvy.js?v=2"></script>
+<script src="utskrift.js?v=1"></script>
+<script src="uppstallningar.js?v=6"></script>
 </body>
 </html>
