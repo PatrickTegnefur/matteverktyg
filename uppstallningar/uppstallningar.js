@@ -19,7 +19,7 @@
   /* ---------- Läget i uppgiften ----------
      gjort = antal steg som är klara (Visa mig och Steg för steg).
      skrivet, struket, vald, rattade = det eleven gjort På egen hand. */
-  let u, gjort, felfri, forsok, tips, klar, skrivet, struket, vald, rattade, fela;
+  let u, tipsSer, gjort, felfri, forsok, tips, klar, skrivet, struket, vald, rattade, fela;
   const nyckel = s => `${s.r},${s.c}`, nu = () => u.steg[gjort];
 
   function sag(text, sort = '') { const s = $('sager'); s.className = 'sager' + (sort && ' ar-' + sort); s.textContent = snyggt(text); }
@@ -33,7 +33,7 @@
   }
   /* Börjar om med samma tal, till exempel när eleven byter läge */
   function borja() {
-    gjort = forsok = tips = 0; klar = false; skrivet = {}; struket = new Set(); rattade = new Set(); fela = new Set();
+    gjort = forsok = tips = 0; klar = false; skrivet = {}; struket = new Set(); rattade = new Set(); fela = new Set(); tipsSer = null;
     vald = val.lage === 'egen' ? nyckel(u.svar[0]) : '';
     if (val.lage === 'visa') felfri = false;      // den som har sett lösningen får ingen prick för den
     rita(); sag(val.lage === 'steg' ? nu().fraga : LAGEN[val.lage]);
@@ -45,10 +45,13 @@
     const egen = val.lage === 'egen', aktiv = !klar && !egen && nu(), klara = egen ? [] : u.steg.slice(0, gjort);
     const strykta = new Set(egen ? struket : klara.flatMap(s => (s.stryk || []).map(p => p.join())));
     const klass = (s, mer = '') => `ruta${s.hog ? ' ar-hog' : ''}${strykta.has(nyckel(s)) ? ' ar-struken' : ''}${mer}`;
-    const ut = u.fast.map(s => {
+    // Ringarna runt det som räknas: steget som just visades, steget som är på tur eller ledtråden
+    const ser = egen ? tipsSer : val.lage === 'visa' ? u.steg[gjort - 1]?.ser : aktiv && aktiv.ser;
+    const ut = (ser || []).map(g => `<span class="ring${g.hog ? ' ar-hog' : ''}${g.r === 1 && u.sort === 'div' ? ' ar-namnare' : ''}" style="grid-area: ${g.r + 1} / ${g.c + 1} / ${g.r2 + 2} / ${g.c2 + 2}"></span>`);
+    ut.push(...u.fast.map(s => {
       const kan = egen && !klar && u.sort === 'sub' && s.r === 2;      // det övre talet går att stryka
       return `<${kan ? 'button type="button"' : 'span'} class="${klass(s, s.ord ? ' ar-ord' : '')}"${kan ? ` data-stryk="${nyckel(s)}" aria-label="Stryk ${s.t}" aria-pressed="${strykta.has(nyckel(s))}"` : ''} style="${plats(s.r, s.c, s.bredd, s.hog)}">${s.t}</${kan ? 'button' : 'span'}>`;
-    });
+    }));
     u.streck.forEach(s => ut.push(`<span class="linje" style="${plats(s.r, s.c, s.antal)}"></span>`));
     if (egen) {
       [...u.minne.map(s => ({ ...s, minne: true })), ...u.svar].forEach(s => {
@@ -107,7 +110,7 @@
     if (!vald || rattade.has(vald)) return;
     const minne = !u.svar.some(s => nyckel(s) === vald), fore = skrivet[vald] || '';
     skrivet[vald] = minne && fore.length === 1 ? fore + t : t;     // över en struken siffra kan det stå 13
-    fela.delete(vald);
+    fela.delete(vald); tipsSer = null;
     if (!minne) {     // hoppa till nästa ruta på raden, åt det håll man räknar
       const rad = u.svar.filter(s => s.r === +vald.split(',')[0]), i = rad.findIndex(s => nyckel(s) === vald);
       if (rad[i + 1]) vald = nyckel(rad[i + 1]);
@@ -125,7 +128,7 @@
   function ratta() {
     if (!u.svar.some(s => skrivet[nyckel(s)])) return sag(`Skriv ditt svar i rutorna ${u.sort === 'div' ? 'efter likhetstecknet' : 'under strecket'} först.`);
     const r = Uppstallning.ratta(u, k => skrivet[k] || '');
-    fela = new Set(r.fel.map(nyckel));
+    fela = new Set(r.fel.map(nyckel)); tipsSer = null;
     if (r.ratt) { u.svar.forEach(s => skrivet[nyckel(s)] && rattade.add(nyckel(s))); return fardig(); }
     felfri = false; vald = nyckel(r.fel[0]); rita(); sag(r.text, 'fel'); skaka($('papper'));
   }
@@ -145,13 +148,14 @@
     // På egen hand: frågan till den första rutan som saknas eller är fel
     if (u.sort === 'div') {
       const q = u.svar.filter(s => s.r === 0).map(s => skrivet[nyckel(s)] || '').join(''), facit = String(u.facit), i = [...facit].findIndex((t, n) => t !== q[n]);
-      return sag(i < 0 ? 'Svaret ser bra ut. Tryck på Rätta.' : `Siffra ${i + 1} i svaret: ${u.steg.filter(s => s.hog)[i].fraga}`);
+      if (i < 0) return sag('Svaret ser bra ut. Tryck på Rätta.');
+      const s = u.steg.filter(x => x.hog)[i]; tipsSer = s.ser; rita(); return sag(`Siffra ${i + 1} i svaret: ${s.fraga}`);
     }
     const s = u.steg.find(x => !x.val && u.svar.some(y => nyckel(y) === nyckel(x)) && skrivet[nyckel(x)] !== String(x.v));
     if (!s) return sag('Svaret ser bra ut. Tryck på Rätta.');
     // Behöver kolumnen en växling är det den som är ledtråden
     const i = u.steg.indexOf(s), vaxling = u.steg.slice(0, i).reverse().find(x => x.val && x.c === s.c);
-    sag(vaxling?.v ? vaxling.fel() + ' Växla först.' : s.fraga); vald = nyckel(s); rita();
+    sag(vaxling?.v ? vaxling.fel() + ' Växla först.' : s.fraga); vald = nyckel(s); tipsSer = s.ser; rita();
   }
 
   /* ---------- Trappan och framstegen ---------- */
