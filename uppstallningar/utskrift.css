@@ -1,0 +1,61 @@
+/* Utskrift: inställningar bredvid A4-ark. Vid utskrift syns bara arken. */
+.utskrift { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+.pt .tillbaka { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -8px; color: var(--text); font-weight: 500; text-decoration: none; }
+.tillbaka .pil { transform: rotate(180deg); }
+.val-ut { padding: var(--space-3); }
+.pt .val-ut h2 { margin: 0; font-size: 1.5rem; }
+.pt .val-ut h3 { margin: 20px 0 6px; font-size: 1.05rem; }
+.pt .val-ut .utgrupp { margin: 10px 0 4px; color: var(--muted); font-size: .9rem; }
+.pt .val-ut .pt-knapprad { margin: 12px 0 6px; }
+.pt .val-ut #ut-sidor { margin: 0; }
+.val-ut .pt-pillar { gap: 6px; }
+.val-ut .pt-pill { min-height: 44px; }
+.kryssen { display: grid; margin-top: 16px; }
+.kryssen label { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.kryssen input { width: 22px; height: 22px; accent-color: var(--accent); }
+.arken { display: grid; gap: 20px; justify-content: center; min-width: 0; overflow: hidden; }
+
+/* Ett ark är alltid vitt med bläck, även i mörkt tema */
+.ark { --surface: #fff; --text: #100E28; --muted: #4A4757; --kant: #8A869A; --rutlinje: #D3D1DA; zoom: var(--skala, 1);
+  box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 210mm; height: 297mm; padding: 12mm 14mm 8mm; background: #fff; color: #100E28; box-shadow: 0 2px 12px rgba(16,14,40,.2); font-size: 11pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ark header { display: flex; align-items: baseline; justify-content: space-between; gap: 10mm; margin-bottom: 5mm; }
+.pt .ark h2 { margin: 0; color: inherit; font-size: 15.5pt; line-height: 1.2; }
+.pt .ark header p { display: flex; flex: 0 0 62mm; align-items: baseline; gap: 3mm; margin: 0; }
+.ark header p span { flex: 1; border-bottom: .3mm solid #100E28; }
+.pt .ark h3 { margin: 2mm 0; color: inherit; font-size: 12.5pt; }
+.ark footer { padding-top: 2mm; color: #4A4757; font-size: 8pt; text-align: center; }
+.ark__in { min-height: 0; overflow: hidden; }
+.uppgrad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; margin-bottom: 5mm; }
+.uppgrad.ar-facit { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 4mm; }
+.pt .uppg__nr { display: flex; align-items: center; gap: 3mm; min-height: 6mm; margin: 0 0 1mm; font-size: 11pt; }
+.uppg__nr > span { font-size: 13pt; font-weight: 500; font-variant-numeric: tabular-nums; }
+.uppg__nr .brak { display: inline-grid; margin: 0; font-size: 1em; text-align: center; vertical-align: middle; line-height: 1.25; }
+.uppg__nr .brak > span:first-child { padding: 0 1mm; border-bottom: .4mm solid; }
+.ark .papper { box-sizing: border-box; width: max-content; padding: calc(var(--ruta) / 2); border: .25mm solid #8A869A; border-radius: 1.5mm; background-color: #fff; background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: calc(var(--ruta) * .62); }
+.ark .papper--div { padding: calc(var(--ruta) * 1.2) calc(var(--ruta) / 2) calc(var(--ruta) * .5); }
+.ark .ruta { color: #100E28 !important; }
+.ark .ruta.ar-minne { font-size: calc(var(--ruta) * .42); padding-bottom: 0; }
+.ark .papper--add .ruta.ar-minne:not(.ar-tom), .ark .papper--sub .ruta.ar-minne:not(.ar-tom) { padding-bottom: calc(var(--ruta) * .12); }
+.ark .ruta.ar-ord { font-size: calc(var(--ruta) * .45); }
+.ark .ruta.ar-tom { margin: .4mm; border: .25mm solid #6B6779; border-radius: 1mm; background: #fff; }
+.ark .ruta.ar-tom.ar-hog { height: calc(var(--ruta) - .8mm); }
+.ark .ruta.ar-tom.ar-minne { border: .25mm dashed #8A869A; }
+.ark .ruta.ar-struken { color: #6B6779 !important; }
+.ark .ruta.ar-struken::after, .ark .ruta.ar-minne.ar-struken::after { height: .35mm; }
+.ark .linje { height: .5mm; margin-top: -.25mm; border-radius: 0; }
+.exempel { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6mm; margin-bottom: 6mm; padding: 4mm; border: .4mm solid #100E28; border-radius: 2.5mm; }
+.pt .exempel .exempel__rubrik { margin: 0 0 1mm; font: 700 12pt var(--font-head); }
+.exempel ol { margin: 0; padding-left: 5mm; font-size: 9.5pt; line-height: 1.4; }
+.exempel ol.ar-lang { columns: 2; column-gap: 7mm; font-size: 8.5pt; }
+.exempel li { padding: 0 0 .6mm; break-inside: avoid; }
+
+@media (max-width: 900px) { .utskrift { grid-template-columns: minmax(0, 1fr); } }
+@page { size: A4; margin: 0; }
+@media print {
+  :root[data-vy="utskrift"], :root[data-vy="utskrift"] body { background: #fff !important; }
+  :root[data-vy="utskrift"] :is(.pt-banner, .pt-sidfot, .pt-bubblor, .demorad, .val-ut) { display: none !important; }
+  .utskrift { display: block; max-width: none; margin: 0; padding: 0 !important; }
+  .arken { display: block; overflow: visible; }
+  .ark { zoom: 1; box-shadow: none; break-after: page; break-inside: avoid; }
+  .ark:last-child { break-after: auto; }
+}

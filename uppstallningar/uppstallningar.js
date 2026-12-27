@@ -21,7 +21,7 @@
   let u, tipsSer, gjort, felfri, forsok, tips, klar, skrivet, struket, vald, rattade, fela;
   const nyckel = s => `${s.r},${s.c}`, nu = () => u.steg[gjort];
 
-  function sag(text, sort = '') { const s = $('sager'); s.className = 'sager' + (sort && ' ar-' + sort); s.textContent = snyggt(text); }
+  function sag(text, sort = '') { const s = $('sager'); s.className = 'sager' + (sort && ' ar-' + sort); $('platta').className = 'platta' + (sort && ' ar-' + sort); s.textContent = snyggt(text); }
   // 39852 blir 39 852, och ett räknetecken hamnar aldrig först på en ny rad
   const snyggt = t => t.replace(/\d{4,}/g, n => n.replace(/\B(?=(\d{3})+$)/g, '\u00a0')).replace(/ ([·−+=]) /g, '\u00a0$1\u00a0');
 
@@ -74,13 +74,24 @@
     const vill = val.lage === 'steg' && aktiv && aktiv.val;
     $('valen').hidden = !vill; $('valen').innerHTML = vill ? aktiv.val.map((t, i) => `<button type="button" class="pt-knapp pt-knapp--sekundar" data-val="${i}">${t}</button>`).join('') : '';
     $('siffror').hidden = val.lage === 'visa' || !!vill; $('siffror').classList.toggle('ar-vilande', klar);
-    $('sudda').hidden = !egen;
+    $('sudda').hidden = $('ratta').hidden = !egen;
+    ['sudda', 'ratta'].forEach(id => $(id).classList.toggle('ar-vilande', klar));      // platsen är kvar, så att papperet inte hoppar
+    $('nastasteg').hidden = !klar || !STEG[val.steg + 1] || (val.felfria[STEG[val.steg].id] || 0) < MAL;
     $('nasta').hidden = val.lage !== 'visa' || klar; $('bak').hidden = val.lage !== 'visa'; $('bak').disabled = !gjort;
-    $('ratta').hidden = !egen || klar;
     $('ledtrad').hidden = val.lage === 'visa'; $('ledtrad').disabled = klar;
     $('ny').className = 'pt-knapp' + (klar ? '' : ' pt-knapp--sekundar'); $('ny').textContent = klar ? 'Nästa uppgift' : 'Ny uppgift';
     $('sjalv').hidden = !(klar && val.lage === 'visa');
+    storlek();      // sist, när knapparna under papperet har fått sin höjd
   }
+
+  /* Papperet blir så stort som ytan tillåter. En ruta är alltid ett helt antal pixlar, så att linjerna blir skarpa.
+     Måtten räknas i rutor, med luften runt om inräknad (samma som i fokus.css). */
+  function storlek() {
+    const div = u.sort === 'div', l = u.siffror, yta = $('plan');
+    const bredd = div ? l * .7 + (l - 1) * .3 + 1 + Math.max(l, 3) + 1 : u.kol + 1, hojd = div ? u.rader + 1.8 : u.rader + 1;
+    $('papper').style.setProperty('--ruta', Math.max(24, Math.min(92, Math.floor(Math.min((yta.clientWidth - 4) / bredd, (yta.clientHeight - 4) / hojd)))) + 'px');
+  }
+  new ResizeObserver(() => { if (u && !$('ovning').hidden) storlek(); }).observe($('plan'));
 
   /* ---------- Visa mig ---------- */
   function visaNasta(hopp) {
@@ -158,9 +169,7 @@
   }
 
   /* ---------- Trappan och framstegen ---------- */
-  const smal = matchMedia('(max-width: 900px)');
   function trappan() {
-    $('trapptitel').textContent = smal.matches ? `${STEG[val.steg].grupp}: ${STEG[val.steg].namn}` : 'Trappan';
     let grupp = '';
     $('stegen').innerHTML = STEG.map((s, i) => {
       const n = val.felfria[s.id] || 0, rubrik = s.grupp !== grupp ? `<h3>${grupp = s.grupp}</h3>` : '';
@@ -170,13 +179,13 @@
   }
   function prickar() {
     const n = Math.min(MAL, val.felfria[STEG[val.steg].id] || 0);
-    $('prickar').innerHTML = Array.from({ length: MAL }, (_, i) => `<i class="${i < n ? 'pa' : ''}"></i>`).join('') + `<span>${n >= MAL ? 'Steget är klart' : `${n} av ${MAL} felfria`}</span>`;
+    $('prickar').innerHTML = Array.from({ length: MAL }, (_, i) => `<i class="${i < n ? 'pa' : ''}"></i>`).join('') + `<span>${n >= MAL ? 'Klart' : `${n} av ${MAL}<span class="pt-dold"> felfria</span>`}</span>`;
   }
   const lagen = () => document.querySelectorAll('[data-lage]').forEach(k => k.setAttribute('aria-pressed', k.dataset.lage === val.lage));
   function bytLage(l) { val.lage = l; spara(); lagen(); if (klar && l !== 'visa') nyUppgift(); else borja(); }
   function visaSteg() {
     const s = STEG[val.steg];
-    $('stegnamn').textContent = s.namn; $('stegnytt').textContent = s.nytt;
+    $('stegnamn').textContent = s.namn;
     trappan(); prickar(); lagen(); nyUppgift();
   }
 
@@ -205,26 +214,34 @@
   $('ledtrad').onclick = hjalp;
   $('ny').onclick = nyUppgift;
   $('sjalv').onclick = () => { val.lage = 'steg'; spara(); lagen(); nyUppgift(); };
-  $('hur').onclick = () => { $('info').showModal(); $('info').scrollTop = 0; };
+  $('hur').onclick = () => { $('meny').open = false; $('info').showModal(); $('info').scrollTop = 0; };
   $('info').onclick = e => { if (e.target === $('info')) $('info').close(); };   // tryck utanför rutan
   document.querySelectorAll('[data-lage]').forEach(k => k.onclick = () => bytLage(k.dataset.lage));
   $('stegen').onclick = e => {
     const k = e.target.closest('[data-steg]'); if (!k) return;
-    if (smal.matches) $('trappa').open = false;
     location.hash = STEG[+k.dataset.steg].id;
   };
-  const bredd = () => { $('trappa').open = !smal.matches; trappan(); };
-  smal.addEventListener('change', bredd);
-  bredd();
+  $('nastasteg').onclick = () => { location.hash = STEG[val.steg + 1].id; };
+  // Menyn stängs när man trycker utanför den eller på Esc
+  document.addEventListener('click', e => { if (!$('meny').contains(e.target)) $('meny').open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('meny').open = false; });
+  /* Riktig helskärm, där webbläsaren kan det (inte Safari på iPhone). Övningen fyller fönstret även utan den. */
+  $('helskarm').hidden = !document.fullscreenEnabled;
+  $('helskarm').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+  document.addEventListener('fullscreenchange', () => $('helskarm').setAttribute('aria-pressed', !!document.fullscreenElement));
+  $('avsluta').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); };
 
   /* ---------- Startsidan eller övningen ----------
      Adressen bestämmer: utan # visas startsidan, #sub4 öppnar ett steg och #sub4-egen väljer även läge. */
   function visaVy() {
     const [, id, lage] = location.hash.match(/^#([a-z]+\d*)(?:-(visa|steg|egen))?$/) || [], i = STEG.findIndex(s => s.id === id);
     document.documentElement.dataset.vy = i < 0 ? 'start' : 'ova';
-    $('start').hidden = i >= 0; $('ovning').hidden = i < 0; scrollTo(0, 0);
+    const skriv = id === 'utskrift';
+    if (skriv) document.documentElement.dataset.vy = 'utskrift';
+    $('start').hidden = i >= 0 || skriv; $('ovning').hidden = i < 0; $('utskrift').hidden = !skriv; scrollTo(0, 0);
+    if (skriv) { Startvy.stanna(); document.title = 'Skriv ut uppgifter – Uppställningar'; return Utskrift.visa(val, spara); }
     if (i < 0) { document.title = 'Uppställningar'; return Startvy.rita(val); }
-    Startvy.stanna();
+    Startvy.stanna(); $('meny').open = false;
     val.steg = i; val.senast = id; if (lage) val.lage = lage;
     spara(); document.title = `${STEG[i].namn} – Uppställningar`; visaSteg();
   }

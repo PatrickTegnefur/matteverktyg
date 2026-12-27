@@ -76,6 +76,8 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - I multiplikation står minnessiffrorna till höger om uppställningen och stryks när de har adderats. I addition står de över kolumnen.
 - `ser` i varje steg säger vilka siffror som ringas in medan steget räknas. På egen hand syns ringen bara vid en ledtråd.
 - En uppgift är felfri om eleven löst den utan fel och ledtråd. Den som har sett lösningen med Visa mig får ingen prick för den uppgiften.
+- `fokus.css` är övningens fokusläge, som fyller fönstret utan banner och sidfot, på samma sätt som i ADlas. `storlek` i `uppstallningar.js` gör papperet så stort som ytan tillåter.
+- `utskrift.js` och `utskrift.css` gör arbetsblad i A4 av samma uppgifter: rutor att fylla i, färdigt uppställt eller bara talen med rutat papper bredvid. Lösta exempel och facit kommer ur stegen i `uppstallning.js`. Adressen är `#utskrift`.
 - `startvy.js` och `startvy.css` är startsidan, med samma upplägg som ADlas. Papperet i toppdelen räknar med samma kod som övningarna.
 - Utan `#` i adressen visas startsidan. `#sub4` öppnar ett steg (id i `steg.js`) och `#sub4-egen` väljer även läge. Lägena heter `visa`, `steg` och `egen`.
 - Bara valt steg, läge och antal felfria sparas, i webbläsaren (`pm-uppstallningar`).
