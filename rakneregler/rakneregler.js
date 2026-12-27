@@ -17,7 +17,8 @@
   let ko = [], nu, rad, vantar, felfri, forsok, tips, klar, valda = [], ladhjalp;
   const algebra = () => STEG[val.steg].typ === 'algebra';
   const fardig = l => algebra() ? Algebra.klar(l) : Regler.ensamt(l);
-  /* vantar = det eleven har valt men inte räknat ut än: { id, varde, nasta, fel(svar) }. valda = markerade termer i algebran */
+  /* vantar = det eleven har valt men inte räknat ut än: { falt: { nummer: { varde, fel(svar) } }, nasta }.
+     valda = det som är markerat på raden: nummer på uträkningar, eller i algebran grupper av termer */
 
   function sag(text, sort = '') { const s = $('sager'); s.className = 'sager' + (sort && ' ar-' + sort); s.textContent = text; }
 
@@ -40,19 +41,23 @@
   }
 
   /* ---------- Rita ett uttryck ----------
-     lage 'aktiv' = det går att trycka, 'last' = vanlig text. vald = det som räknades på raden. */
+     lage 'aktiv' = det går att trycka, 'last' = vanlig text. vald = det är markerat på raden. */
   const ORD = { '+': 'plus', '−': 'minus', '·': 'gånger' };
-  function rita(l, lage, vald) {
+  function ruta(av, tecken = false) {
+    const f = `<input class="pt-svar svarsruta" data-av="${av}" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Vad blir det?">`;
+    return tecken ? `<button type="button" class="valjtecken" data-tecken-av="${av}" aria-label="Välj plus eller minus">±</button>${f}` : f;
+  }
+  function rita(l, lage, vald = []) {
     const aktiv = lage === 'aktiv';
     const ensam = x => Regler.ensamt(x);
     const lista = x => x.map((d, i) => {
       const ut = del(d);
       // Markera talen på båda sidor om tecknet som räknades
-      const nara = vald !== undefined && [x[i - 1], x[i + 1]].some(o => o && o.t === 'o' && o.id === vald);
-      return nara || d.id === vald && vald !== undefined ? `<span class="bit vald">${ut}</span>` : ut;
+      const nara = [x[i - 1], x[i + 1]].some(o => o && o.t === 'o' && vald.includes(o.id));
+      return nara || vald.includes(d.id) ? `<span class="bit vald">${ut}</span>` : ut;
     }).join('');
     const del = d => {
-      if (d.t === 'n') return d.ny && lage === 'fraga' ? '<input class="pt-svar svarsruta" id="svar" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Vad blir det?">' : `<span class="${d.ny ? 'nytt' : ''}">${d.v}</span>`;
+      if (d.t === 'n') return d.ny && lage === 'fraga' ? ruta(d.av) : `<span class="${d.ny ? 'nytt' : ''}">${d.v}</span>`;
       if (d.t === 'x') return aktiv ? `<button type="button" class="helt bokstav" data-id="${d.id}" aria-label="x">x</button>` : '<span class="bokstav">x</span>';
       if (d.t === 'o' && d.dold) return '';
       if (d.t === 'o') return aktiv ? `<button type="button" class="op" data-id="${d.id}" data-tecken="${d.v}" aria-label="${ORD[d.v]}"></button>` : `<span class="op">${d.v}</span>`;
@@ -79,7 +84,10 @@
   }
   const sista = () => $('kedja').lastElementChild;
 
-  /* ---------- Eleven väljer vad som ska räknas ---------- */
+  const rutor = () => [...sista().querySelectorAll('.svarsruta')];
+
+  /* ---------- Eleven väljer vad som ska räknas ----------
+     Finns det mer att räkna på samma rad får eleven välja det också, eller trycka på Räkna ut. */
   function valj(id, knapp) {
     const svar = Regler.far(rad, id);
     if (!svar.ok) {
@@ -87,29 +95,56 @@
       knapp.classList.remove('skaka'); void knapp.offsetWidth; knapp.classList.add('skaka');
       return;
     }
-    const fore = rad, nasta = Regler.rakna(rad, id).rad;
-    sista().classList.add('ar-gammal');
-    sista().querySelector('.uttr').innerHTML = rita(rad, 'last', id);
-    vantar = { varde: svar.varde, nasta, fel: s => Regler.felsvar(fore, id, s) }; forsok = 0;
-    if (svar.byt) return vidare('Nu är x utbytt. ');
-    fraga(nasta);
+    if (svar.byt) { las(rita(rad, 'last', [id])); vantar = { nasta: Regler.rakna(rad, id).rad }; return vidare('Nu är x utbytt. '); }
+    if (valda.includes(id)) valda = valda.filter(v => v !== id);
+    else if (Regler.krock(rad, id, valda)) return sag('Talet är redan med i en uträkning. Ta en i taget där.');
+    else valda = [...valda, id];
+    if (valda.length && !Regler.fler(rad, valda).length) return raknaUt();
+    sista().querySelector('.uttr').innerHTML = rita(rad, 'aktiv', valda) + (valda.length ? KLARKNAPP : '');
+    sista().querySelector(`[data-id="${id}"]`).focus({ preventScroll: true });
+    sag(valda.length ? MER : 'Vad ska räknas nu?');
   }
-  function fraga(nasta) {
-    if (val.raknar === 'datorn') return vidare();
-    nyRad(nasta, 'fraga');
-    sag('Rätt val! Vad blir det?');
-    knappar(); $('svar').focus();
-  }
+  const KLARKNAPP = '<button type="button" class="ok" id="raknaut">Räkna ut</button>';
+  const MER = 'Rätt! Kan mer räknas på samma rad? Annars trycker du på Räkna ut.';
 
+  function raknaUt() {
+    const fore = rad, falt = {};
+    if (algebra()) {
+      const { rad: nasta, varden } = Algebra.flera(rad, valda);
+      valda.forEach((g, nr) => falt[nr] = { varde: varden[nr], fel: s => Algebra.felsvar(fore, g, s) });
+      las(ritaTermer(rad, 'last', valda.flat())); vantar = { falt, nasta };
+    } else {
+      valda.forEach(id => falt[id] = { varde: Regler.far(rad, id).varde, fel: s => Regler.felsvar(fore, id, s) });
+      las(rita(rad, 'last', valda)); vantar = { falt, nasta: Regler.rakna(rad, valda).rad };
+    }
+    forsok = 0;
+    if (val.raknar === 'datorn') return vidare();
+    nyRad(vantar.nasta, 'fraga');
+    sag(rutor().length > 1 ? 'Rätt val! Räkna ut båda. Vad blir det?'.replace('båda', rutor().length > 2 ? 'alla' : 'båda') : 'Rätt val! Vad blir det?');
+    knappar(); rutor()[0].focus();
+  }
+  function las(html) { sista().classList.add('ar-gammal'); sista().querySelector('.uttr').innerHTML = html; }
+
+  /* Rättar alla rutor på raden. Rätta rutor låses, så att eleven bara ändrar det som blev fel. */
   function ratta() {
-    const f = $('svar'), text = f.value.trim().replace('−', '-');
-    if (!/^-?\d+$/.test(text)) { f.focus(); return; }
-    if (+text === vantar.varde) { sista().remove(); return vidare(); }
+    const kvar = rutor().filter(f => !f.disabled);
+    const tecken = f => sista().querySelector(`[data-tecken-av="${f.dataset.av}"]`);
+    const svar = f => {
+      let t = f.value.trim().replace('−', '-'); if (!/^[+-]?\d+$/.test(t)) return NaN;
+      const k = tecken(f); return k && !/^[+-]/.test(t) ? (k.textContent === '−' ? -t : +t) : +t;
+    };
+    const tom = kvar.find(f => isNaN(svar(f))); if (tom) { tom.focus(); return; }
+    const utan = kvar.find(f => tecken(f)?.textContent === '±' && !/^[+−-]/.test(f.value.trim()));
+    if (utan) { sag('Välj också plus eller minus. Tecknet hör till termen.'); tecken(utan).focus(); return; }
+    const fel = kvar.filter(f => svar(f) !== vantar.falt[f.dataset.av].varde);
+    kvar.filter(f => !fel.includes(f)).forEach(f => { f.disabled = true; f.classList.add('ar-ratt'); if (tecken(f)) tecken(f).disabled = true; });
+    if (!fel.length) { sista().remove(); return vidare(); }
     forsok++;
-    f.classList.add('ar-fel'); f.select();
-    if (forsok < 3) return sag(vantar.fel(+text), 'fel');
+    fel.forEach(f => f.classList.add('ar-fel'));
+    if (forsok < 3) { sag(vantar.falt[fel[0].dataset.av].fel(svar(fel[0])), 'fel'); fel[0].select(); return; }
     // Efter tre försök fyller datorn i, så att eleven kommer vidare med ordningen
-    const v = vantar.varde; sista().remove(); vidare(`Det blir ${v}. `);
+    const v = fel.map(f => String(vantar.falt[f.dataset.av].varde).replace('-', '−')).join(' och ');
+    sista().remove(); vidare(`Det blir ${v}. `);
   }
 
   function vidare(forst = '') {
@@ -129,52 +164,58 @@
   const harParentes = () => rad.some(t => t.inre), harProdukt = () => rad.some(t => Algebra.sort(t) === 'produkt');
   function uppmaning() {
     if (harParentes()) return `Tryck på allt som ${rad.find(t => t.inre).f} ska multipliceras med.`;
-    return harProdukt() ? 'Tryck på en multiplikation och räkna ut den.' : 'Tryck på två termer som går att slå ihop.';
+    return harProdukt() ? 'Tryck på det som kan räknas ut.' : 'Tryck på två termer som går att slå ihop.';
   }
   function ritaTermer(l, lage, last = []) {
     const aktiv = lage === 'aktiv';
     // Tecknet hör till termen efter och ligger därför i samma låda: 8x − 5 + 2x är [8x] [− 5] [+ 2x]
     const tecken = (t, i) => i || t.s < 0 ? `<span class="tecken">${t.s < 0 ? '−' : '+'}</span>` : '';
     const text = t => Algebra.namn(t).replace('x', '<span class="bokstav">x</span>');
-    const bit = (inne, attr, t, klass = '') => aktiv ? `<button type="button" class="helt term ${klass}" ${attr} aria-pressed="false">${inne}</button>` : `<span class="bit lada ${klass}">${inne}</span>`;
+    const bit = (inne, attr, t, klass = '') => aktiv ? `<button type="button" class="helt term ${klass}" ${attr} aria-pressed="${klass.includes('vald')}">${inne}</button>` : `<span class="bit lada ${klass}">${inne}</span>`;
     return l.map((t, i) => {
       if (t.inre) return `${tecken(t, i)}<span class="bit${last.includes(i) ? ' vald' : ''}">${t.f}(${t.inre.map((u, j) => bit(tecken(u, j) + text(u), `data-inre="${j}"`, u, j ? '' : 'forst')).join('')})</span>`;
-      if (t.ny && lage === 'fraga') return `<span class="bit lada nylada">${tecken(t, i)}<input class="pt-svar svarsruta" id="svar" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Vad blir det?">${t.x ? '<span class="bokstav">x</span>' : ''}</span>`;
+      if (t.ny && lage === 'fraga' && t.k) return `<span class="bit lada nylada">${t.produkt || !i ? tecken(t, i) + ruta(t.av) : ruta(t.av, true)}${t.x ? '<span class="bokstav">x</span>' : ''}</span>`;
       const inne = tecken(t, i) + (t.f ? `${t.f}<span class="op">·</span>${text(t)}` : text(t));
-      return bit(inne, `data-term="${i}"`, t, last.includes(i) ? 'vald' : t.ny && !aktiv ? 'nytt' : '');
+      return bit(inne, `data-term="${i}"`, t, (last.includes(i) ? 'vald' : t.ny && !aktiv ? 'nytt' : '') + (t.x ? '' : ' ar-tal'));
     }).join('') + (aktiv && l.some(t => t.inre) ? '<button type="button" class="ok" id="multin">Multiplicera in</button>' : '');
   }
-  function lasRad(plats) { sista().classList.add('ar-gammal'); sista().querySelector('.uttr').innerHTML = ritaTermer(rad, 'last', plats); }
-  function markera(k) { const pa = k.getAttribute('aria-pressed') !== 'true'; k.setAttribute('aria-pressed', pa); return pa; }
-  function avmarkera() { valda = []; sista().querySelectorAll('.term').forEach(k => k.setAttribute('aria-pressed', 'false')); }
-
   function valjTerm(k) {
-    if (k.id === 'multin') return multiplicera();
-    if (k.dataset.inre) { markera(k); return; }
-    const i = +k.dataset.term, fore = rad;
+    if (k.dataset.inre) { k.setAttribute('aria-pressed', k.getAttribute('aria-pressed') !== 'true'); return; }
+    const i = +k.dataset.term, grupp = valda.findIndex(g => g.includes(i));
     if (harParentes()) return sag('Multiplicera in i parentesen först. ' + uppmaning());
-    if (rad[i].f) {
-      const svar = Algebra.rakna(rad, i);
-      lasRad([i]); vantar = { varde: svar.varde, nasta: svar.rad, fel: s => Algebra.felsvar(fore, [i], s) }; forsok = 0;
-      return fraga(svar.rad);
-    }
-    if (harProdukt()) return sag('Räkna ut multiplikationerna först.');
-    valda = markera(k) ? [...valda, i] : [];
-    if (valda.length < 2) return sag(valda.length ? 'Tecknet framför hör till termen. Välj en term till av samma sort.' : uppmaning());
-    const val2 = valda, svar = Algebra.sla(rad, ...valda);
-    if (!svar.ok) { felfri = false; avmarkera(); return sag(svar.skal, 'fel'); }
-    lasRad(val2); vantar = { varde: svar.varde, nasta: svar.rad, fel: s => Algebra.felsvar(fore, val2, s) }; forsok = 0;
-    fraga(svar.rad);
+    if (!rad[i].f && harProdukt()) return sag('Räkna ut multiplikationerna först.');
+    const oppen = valda.find(g => g.length < 2 && !rad[g[0]].f);       // en term som väntar på sin kamrat
+    if (grupp >= 0) valda = valda.filter((_, nr) => nr !== grupp);      // tryck igen tar bort markeringen
+    else if (oppen) {
+      const svar = Algebra.sla(rad, oppen[0], i);
+      if (!svar.ok) { felfri = false; valda = valda.filter(g => g !== oppen); ritaVal(i); return sag(svar.skal, 'fel'); }
+      oppen.push(i);
+    } else valda = [...valda, [i]];
+    const vantarKamrat = valda.some(g => g.length < 2 && !rad[g[0]].f), upptagna = valda.flat();
+    const mer = harProdukt() ? rad.some((t, j) => t.f && !upptagna.includes(j)) : Algebra.par(rad).some(p => !p.some(j => upptagna.includes(j)));
+    if (valda.length && !vantarKamrat && !mer) return raknaUt();
+    ritaVal(i, valda.length && !vantarKamrat);
+    sag(vantarKamrat ? 'Tecknet framför hör till termen. Välj en term till av samma sort.' : valda.length ? MER : uppmaning());
+  }
+  function ritaVal(i, klart) {
+    sista().querySelector('.uttr').innerHTML = ritaTermer(rad, 'aktiv', valda.flat()) + (klart ? KLARKNAPP : '');
+    sista().querySelector(`[data-term="${i}"]`).focus({ preventScroll: true });
   }
   function multiplicera() {
     const i = rad.findIndex(t => t.inre), p = rad[i], saknas = p.inre.filter((t, j) => sista().querySelector(`[data-inre="${j}"]`).getAttribute('aria-pressed') !== 'true');
     if (saknas.length === p.inre.length) return sag(uppmaning());
     if (saknas.length) { felfri = false; return sag(`${p.f} ska multipliceras med varje term i parentesen. ${Algebra.medTecken(saknas[0])} saknas.`, 'fel'); }
-    lasRad([i]); vantar = { nasta: Algebra.in(rad, i) }; vidare('Bra, alla termer är med. ');
+    las(ritaTermer(rad, 'last', [i])); vantar = { nasta: Algebra.in(rad, i) }; vidare('Bra, alla termer är med. ');
   }
 
   /* ---------- Ledtråd: först regeln, sedan platsen ---------- */
   function hjalp() {
+    if (valda.some(g => !algebra() || g.length > 1 || rad[g[0]].f)) {      // något är redan rätt valt
+      sag(algebra() ? 'Det finns mer att räkna ut på samma rad.' : 'Plus och minus är som väggar. Det som står på varsin sida kan räknas på samma rad.');
+      const mer = algebra() ? (harProdukt() ? rad.map((t, j) => t.f ? [j] : []) : Algebra.par(rad)).filter(p => !p.some(j => valda.flat().includes(j))).flat().map(j => `[data-term="${j}"]`) : Regler.fler(rad, valda).map(id => `[data-id="${id}"]`);
+      if (mer.length) sista().querySelectorAll(mer.join()).forEach(k => k.classList.add('tips'));
+      return;
+    }
     const l = (algebra() ? Algebra : Regler).ledtrad(rad); felfri = false; tips++;
     sag(tips === 1 ? l.text : l.text + ' Börja med det som är markerat.');
     if (algebra()) { ladhjalp = true; knappar(); }   // första ledtråden visar också lådorna
@@ -212,9 +253,16 @@
   /* ---------- Knappar ---------- */
   $('kedja').addEventListener('click', e => {
     const k = e.target.closest('button'); if (!k) return;
-    if (k.id === 'ok') ratta(); else if (algebra()) valjTerm(k); else valj(+k.dataset.id, k);
+    if (k.id === 'ok') ratta();
+    else if (k.id === 'raknaut') raknaUt();
+    else if (k.id === 'multin') multiplicera();
+    else if (k.dataset.teckenAv) { k.textContent = k.textContent === '+' ? '−' : '+'; k.classList.remove('ar-fel'); }
+    else if (algebra()) valjTerm(k); else valj(+k.dataset.id, k);
   });
-  $('kedja').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'svar') { e.preventDefault(); ratta(); } });
+  $('kedja').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('svarsruta')) {
+    e.preventDefault();
+    const tom = rutor().find(f => !f.disabled && !f.value.trim()); if (tom) tom.focus(); else ratta();
+  } });
   $('kedja').addEventListener('input', e => e.target.classList.remove('ar-fel'));
   $('ny').onclick = nyUppgift;
   $('ledtrad').onclick = hjalp;

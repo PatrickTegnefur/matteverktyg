@@ -63,7 +63,8 @@ Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också
 - `rakneregler/regler.js` läser uttryck, vet vad som får räknas och varför något annat går före. `steg.js` är nivåtrappan. De vet inget om sidan. `rakneregler.js` visar och sparar.
 - Ett nytt steg är ett block i `steg.js` med mönster som `'a + b*c'` och gränser för talen. Alla uttryck kontrolleras innan de visas: varje tillåten ordning ger hela tal mellan 1 och 100.
 - Varje riktig ordning godkänns, inte bara en. I 3 · 4 − 2 · 5 går det bra att börja med vilken multiplikation som helst.
-- `algebra.js` sköter stegen Samla termer och Multiplicera in (`typ: 'algebra'` i `steg.js`). Värdet av ett uttryck använder `regler.js`, där x byts ut först. I åk 7 är faktorerna positiva och inget delresultat blir negativt.
+- Plus och minus är väggar: det som står på varsin sida kan väljas och räknas på samma rad (`fler` i `regler.js`, `flera` i `algebra.js`). Eleven får också ta en sak i taget.
+- `algebra.js` sköter stegen Samla termer och Multiplicera in (`typ: 'algebra'` i `steg.js`). Värdet av ett uttryck använder `regler.js`, där x byts ut först. I åk 7 är faktorerna positiva. En term får bli negativ, som i 10x − 2, och då väljer eleven själv tecknet.
 - I algebran hör tecknet till termen efter. Uttrycket visas som vanligt, och lådan runt tecken och tal syns när eleven trycker på termen, tar en ledtråd eller väljer Visa lådor.
 - Framstegen sparas under stegets `id`, så steg kan flyttas utan att elevens framsteg hamnar fel.
 - Räkneordningen förklaras som PEMDAS i tre grupper, P – EMD – AS, i inforutan och i ledtrådarna.

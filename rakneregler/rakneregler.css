@@ -79,12 +79,23 @@
 .kedja button.term[aria-pressed="true"] { border-color: var(--bla-djup); background: var(--bla-ljus); color: #100E28; }
 .kedja button.term.tips { border-color: var(--mark); }
 @media (hover: hover) { .kedja button.term:not([aria-pressed="true"]):hover { border-color: var(--border); } }
+/* Tecknet hör till svaret: ± byts mot + eller − */
+.kedja button.valjtecken { position: relative; width: 44px; height: 48px; margin-right: 4px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--accent-ink); }
+.kedja button.valjtecken:disabled { cursor: default; opacity: 1; }
+/* Valda tal får en annan färg än valda x-termer, så att sorterna syns */
+.kedja button.term.ar-tal[aria-pressed="true"] { border-color: var(--lila-djup); background: var(--lila-ljus); }
+.rad.ar-gammal .vald.ar-tal { color: var(--lila-djup); background: var(--lila-ljus); }
+:root[data-theme="dark"] .rad.ar-gammal .vald.ar-tal { color: #100E28; background: var(--lila); }
+.kedja .rad:not(.ar-gammal) .bit.vald { background: var(--bla-ljus); color: #100E28; }
+.kedja .vald button.op::before, .kedja .vald button.helt { border-color: var(--bla-djup); background: #fff; color: #100E28; }
+.kedja .vald button.helt { background: transparent; }
 .lada .svarsruta { margin: 0 4px 0 0; }
 #lador[aria-pressed="true"] { border-color: var(--accent); background: var(--surface2); }
 .info .lada { display: inline-flex; min-height: 0; margin: 0 6px 6px 0; border-color: currentColor; }
 .info .lada .tecken { margin-right: 6px; }
 
-.svarsruta { width: 3.2em; min-height: 48px; margin: 0 4px; font-size: 1em !important; }
+.brak .svarsruta { margin-block: 5px; }
+.svarsruta { width: 3.2em; min-height: 48px; margin-inline: 4px; font-size: 1em !important; }
 .kedja button.ok { min-width: 44px; min-height: 44px; margin-left: 14px; padding: 6px 16px; background: var(--accent); color: var(--on-accent); font-size: 1rem; }
 
 .prickar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; margin: var(--space-3) 0 0 !important; color: var(--muted); font-size: .95rem; }

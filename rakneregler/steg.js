@@ -32,7 +32,7 @@ const STEG = [
     uttryck: ['ax + b', 'ax - b', 's - ax', 'b + ax', 'a(x + b)', 'a(x - b)', 'ax + cx', '{x + b|c}', 's - a(x + b)'] },
   { id: 'termer', namn: 'Samla termer', nytt: 'x-termer för sig och tal för sig', grupp: 'Algebra', ak: 7, typ: 'algebra', info: 'termer', ex: '3x + 5 + 2x',
     tal: { a: [2, 9], b: [2, 9], c: [2, 9], d: [2, 9] },
-    uttryck: ['ax + bx', 'ax - bx', 'x + ax', 'ax + b + cx', 'ax + b + cx + d', 'ax + b - cx', 'a + bx - c', 'ax + b - cx + d', 'ax + b + x - c'] },
+    uttryck: ['ax + bx', 'ax - bx', 'x + ax', 'ax + b + cx', 'ax + b + cx + d', 'ax + b - cx', 'a + bx - c', 'ax - b + cx + d', 'ax - b - cx + d', 'ax + b + x - c'] },
   { id: 'inmult', namn: 'Multiplicera in', nytt: 'Faktorn ska till varje term', grupp: 'Algebra', ak: 7, typ: 'algebra', info: 'inmult', ex: '3(x + 2)',
     tal: { a: [2, 6], b: [2, 9], c: [2, 5], d: [2, 9] },
     uttryck: ['a(x + b)', 'a(x - b)', 'a(b + x)', 'a(cx + b)', 'a(cx - b)', 'a(x + b) + d', 'a(x + b) + cx'] },

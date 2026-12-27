@@ -24,16 +24,26 @@ const Algebra = (() => {
   const sort = t => t.inre ? 'parentes' : t.f ? 'produkt' : 'term';
   const namn = t => t.x ? (t.k === 1 ? 'x' : t.k + 'x') : String(t.k);
   const medTecken = t => (t.s < 0 ? '−' : '') + namn(t);
-  const rena = l => l.map(({ ny, ...t }) => t);
+  const rena = l => l.map(({ ny, av, produkt, ...t }) => t);
 
-  /* Slå ihop term i och j. Svaret hamnar där den första stod. */
+  /* Slå ihop term i och j. Svaret hamnar där den första stod. varde har tecknet med. */
   function sla(l, i, j) {
     [i, j] = [Math.min(i, j), Math.max(i, j)];
     const a = l[i], b = l[j];
     if (a.x !== b.x) return { ok: false, skal: `${medTecken(a)} och ${medTecken(b)} är olika sorter och kan inte bli en term. Samla x-termer för sig och tal för sig.` };
     const sum = a.s * a.k + b.s * b.k, rad = rena(l);
     rad[i] = { s: Math.sign(sum), k: Math.abs(sum), x: a.x, ny: true }; rad.splice(j, 1);
-    return { ok: true, varde: Math.abs(sum), rad };
+    return { ok: true, varde: sum, rad };
+  }
+  /* Flera saker på samma rad. grupper är par av termer att slå ihop, eller ensamma produkter att räkna ut.
+     Varje nytt tal märks med av: gruppens nummer. */
+  function flera(l, grupper) {
+    const rad = rena(l), bort = [], varden = grupper.map((g, nr) => {
+      const [i, j] = [...g].sort((a, b) => a - b), svar = g.length > 1 ? sla(l, i, j) : rakna(l, i);
+      rad[i] = { ...svar.rad[i], av: nr }; if (g.length > 1) bort.push(j);
+      return svar.varde;
+    });
+    return { rad: rad.filter((_, i) => !bort.includes(i)), varden };
   }
   /* Multiplicera in: 3(x + 2) blir 3 · x + 3 · 2 */
   function in_(l, i) {
@@ -43,7 +53,7 @@ const Algebra = (() => {
   }
   function rakna(l, i) {
     const p = l[i], rad = rena(l);
-    rad[i] = { s: p.s, k: p.f * p.k, x: p.x, ny: true };
+    rad[i] = { s: p.s, k: p.f * p.k, x: p.x, ny: true, produkt: true };
     return { varde: p.f * p.k, rad };
   }
   const klar = l => l.every(t => sort(t) === 'term') && l.filter(t => t.x).length < 2 && l.filter(t => !t.x).length < 2;
@@ -59,20 +69,22 @@ const Algebra = (() => {
   }
   function felsvar(l, val, svar) {
     if (val.length === 1) { const t = l[val[0]]; return svar === t.f + t.k ? 'Det står gånger, inte plus.' : 'Inte riktigt, prova igen!'; }
-    const [a, b] = val.map(i => l[i]), ratt = Math.abs(a.s * a.k + b.s * b.k);
-    if (a.s !== b.s && svar === a.k + b.k) return `Det står minus framför ${namn(a.s < 0 ? a : b)}.`;
+    const [a, b] = val.map(i => l[i]), ratt = a.s * a.k + b.s * b.k;
+    if (svar === -ratt) return 'Talet stämmer, men vilket tecken ska termen ha?';
+    if (a.s !== b.s && Math.abs(svar) === a.k + b.k) return `Det står minus framför ${namn(a.s < 0 ? a : b)}.`;
     if (a.x && (a.k === 1 || b.k === 1) && Math.abs(svar - ratt) === 1) return 'Kom ihåg att x är samma sak som 1x.';
     return 'Inte riktigt, prova igen!';
   }
 
-  /* Duger uttrycket? Ingen väg får ge noll, något negativt eller stora tal. Negativa tal kommer först i åk 8. */
+  /* Duger uttrycket? Ingen väg får ge noll eller stora tal. En term får bli negativ, som i 10x − 2,
+     men uttrycket ska inte börja med ett minustecken. */
   function duger(l) {
     const okTerm = (t, i) => t.k > 0 && t.k <= 100 && !(i === 0 && t.s < 0);
     if (!l.every((t, i) => t.inre ? true : okTerm(t, i))) return false;
     const p = l.findIndex(t => t.inre); if (p >= 0) return duger(in_(l, p));
     const m = l.findIndex(t => sort(t) === 'produkt'); if (m >= 0) return duger(rakna(l, m).rad);
-    return par(l).every(([i, j]) => { const sum = l[i].s * l[i].k + l[j].s * l[j].k; return sum !== 0 && !(l[i].s !== l[j].s && sum < 0) && duger(sla(l, i, j).rad); });
+    return par(l).every(([i, j]) => { const sum = l[i].s * l[i].k + l[j].s * l[j].k; return sum !== 0 && duger(sla(l, i, j).rad); });
   }
-  return { las, sort, namn, medTecken, sla, in: in_, rakna, klar, par, ledtrad, felsvar, duger };
+  return { las, sort, namn, medTecken, sla, flera, in: in_, rakna, klar, par, ledtrad, felsvar, duger };
 })();
 if (typeof module !== 'undefined') module.exports = Algebra;

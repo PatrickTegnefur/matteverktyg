@@ -84,11 +84,14 @@ const Regler = (() => {
   function hitta(l, id) { let svar; varje(l, (d, i, n, djup, plats) => { if (d.id === id) svar = { d, l: i, i: n, djup, plats }; }); return svar; }
   function far(l, id) { const h = hitta(l, id); return prova(h.d, h.l, h.i, l); }
 
-  /* ---------- Räkna ut en sak och få nästa rad ----------
-     Det nya talet märks med ny: true. En parentes med bara ett tal kvar försvinner. */
-  function rakna(l, id) {
-    const n = kopia(l), h = hitta(n, id), { varde } = prova(h.d, h.l, h.i, n), nytt = { t: 'n', v: varde, ny: true };
-    (function stada(x) { x.forEach(d => { delete d.ny; if (d.e) stada(d.e); if (d.a) { stada(d.a); stada(d.b); } if (d.t === 'w') stada([d.b]); }); })(n);
+  /* ---------- Räkna ut en eller flera saker och få nästa rad ----------
+     ids är ett nummer eller en lista. Nya tal märks med ny: true och av: numret på uträkningen. En parentes med bara ett tal kvar försvinner. */
+  function rakna(l, ids) {
+    return [].concat(ids).reduce((s, id, i) => raknaEn(s.rad, id, i > 0), { rad: l });
+  }
+  function raknaEn(l, id, behall) {
+    const n = kopia(l), h = hitta(n, id), { varde } = prova(h.d, h.l, h.i, n), nytt = { t: 'n', v: varde, ny: true, av: id };
+    if (!behall) (function stada(x) { x.forEach(d => { delete d.ny; if (d.e) stada(d.e); if (d.a) { stada(d.a); stada(d.b); } if (d.t === 'w') stada([d.b]); }); })(n);
     if (h.d.t === 'x') return { rad: byt(n), varde };
     if (h.d.t === 'o') h.l.splice(h.i - 1, 3, nytt); else h.l[h.i] = nytt;
     const platta = x => x.map(d => {
@@ -110,7 +113,17 @@ const Regler = (() => {
     return d;
   });
 
-  const mojliga = l => { const ut = []; varje(l, (d, x, i, djup, plats) => { if (prova(d, x, i, l).ok) ut.push({ d, i, djup, plats }); }); return ut; };
+  const mojliga = l => { const ut = []; varje(l, (d, x, i, djup, plats) => { if (prova(d, x, i, l).ok) ut.push({ d, l: x, i, djup, plats }); }); return ut; };
+
+  /* ---------- Vad mer kan räknas på samma rad? ----------
+     Plus och minus är väggar: i 4 · 5 + 3 · 8 kan båda multiplikationerna räknas samtidigt.
+     Plus och minus utanför parenteser räknas däremot en i taget, från vänster till höger. */
+  const krockar = (a, b) => a.l === b.l && a.d.t === 'o' && b.d.t === 'o' && Math.abs(a.i - b.i) === 2;
+  function fler(l, valda) {
+    const m = mojliga(l), v = m.filter(a => valda.includes(a.d.id));
+    return m.filter(a => !v.includes(a) && !v.some(b => krockar(a, b)) && (a.djup > 0 || a.d.t !== 'o' || a.d.v === '·')).map(a => a.d.id);
+  }
+  const krock = (l, id, valda) => { const m = mojliga(l), a = m.find(x => x.d.id === id); return m.some(b => valda.includes(b.d.id) && krockar(a, b)); };
 
   /* ---------- Nästa steg enligt räkneordningen, till ledtråden ---------- */
   function ledtrad(l) {
@@ -144,6 +157,6 @@ const Regler = (() => {
     return ms.every(m => { const { rad, varde } = rakna(l, m.d.id); return !(m.d.t === 'f' && m.d.b[0].v === 1) && Number.isInteger(varde) && varde >= 1 && varde <= max && duger(rad, max); });
   }
 
-  return { las, rakna, far, mojliga, ledtrad, felsvar, duger, hitta, ensamt };
+  return { las, rakna, far, mojliga, fler, krock, ledtrad, felsvar, duger, hitta, ensamt };
 })();
 if (typeof module !== 'undefined') module.exports = Regler;
