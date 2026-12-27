@@ -126,18 +126,19 @@
   const harParentes = () => rad.some(t => t.inre), harProdukt = () => rad.some(t => Algebra.sort(t) === 'produkt');
   function uppmaning() {
     if (harParentes()) return `Tryck på allt som ${rad.find(t => t.inre).f} ska multipliceras med.`;
-    return harProdukt() ? 'Tryck på en multiplikation och räkna ut den.' : 'Tryck på två termer som går att slå ihop.';
+    return harProdukt() ? 'Tryck på en multiplikation och räkna ut den.' : 'Varje låda är en term med sitt tecken. Tryck på två som går att slå ihop.';
   }
   function ritaTermer(l, lage, last = []) {
     const aktiv = lage === 'aktiv';
-    const tecken = (t, i) => i || t.s < 0 ? `<span class="op">${t.s < 0 ? '−' : '+'}</span>` : '';
+    // Tecknet hör till termen efter och ligger därför i samma låda: 8x − 5 + 2x är [8x] [− 5] [+ 2x]
+    const tecken = (t, i) => i || t.s < 0 ? `<span class="tecken">${t.s < 0 ? '−' : '+'}</span>` : '';
     const text = t => Algebra.namn(t).replace('x', '<span class="bokstav">x</span>');
-    const bit = (inne, attr, t, klass = '') => aktiv ? `<button type="button" class="helt term ${klass}" ${attr} aria-pressed="false">${inne}</button>` : `<span class="bit ${klass}">${inne}</span>`;
+    const bit = (inne, attr, t, klass = '') => aktiv ? `<button type="button" class="helt term ${klass}" ${attr} aria-pressed="false">${inne}</button>` : `<span class="bit lada ${klass}">${inne}</span>`;
     return l.map((t, i) => {
-      if (t.inre) return tecken(t, i) + `<span class="bit${last.includes(i) ? ' vald' : ''}">${t.f}(${t.inre.map((u, j) => tecken(u, j) + bit(text(u), `data-inre="${j}"`, u)).join('')})</span>`;
-      if (t.ny && lage === 'fraga') return tecken(t, i) + `<input class="pt-svar svarsruta" id="svar" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Vad blir det?">${t.x ? '<span class="bokstav">x</span>' : ''}`;
-      const inne = t.f ? `${t.f}<span class="op">·</span>${text(t)}` : text(t);
-      return tecken(t, i) + bit(inne, `data-term="${i}"`, t, last.includes(i) ? 'vald' : t.ny && !aktiv ? 'nytt' : '');
+      if (t.inre) return `${tecken(t, i)}<span class="bit${last.includes(i) ? ' vald' : ''}">${t.f}(${t.inre.map((u, j) => bit(tecken(u, j) + text(u), `data-inre="${j}"`, u)).join('')})</span>`;
+      if (t.ny && lage === 'fraga') return `<span class="bit lada nylada">${tecken(t, i)}<input class="pt-svar svarsruta" id="svar" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Vad blir det?">${t.x ? '<span class="bokstav">x</span>' : ''}</span>`;
+      const inne = tecken(t, i) + (t.f ? `${t.f}<span class="op">·</span>${text(t)}` : text(t));
+      return bit(inne, `data-term="${i}"`, t, last.includes(i) ? 'vald' : t.ny && !aktiv ? 'nytt' : '');
     }).join('') + (aktiv && l.some(t => t.inre) ? '<button type="button" class="ok" id="multin">Multiplicera in</button>' : '');
   }
   function lasRad(plats) { sista().classList.add('ar-gammal'); sista().querySelector('.uttr').innerHTML = ritaTermer(rad, 'last', plats); }
@@ -165,7 +166,7 @@
   function multiplicera() {
     const i = rad.findIndex(t => t.inre), p = rad[i], saknas = p.inre.filter((t, j) => sista().querySelector(`[data-inre="${j}"]`).getAttribute('aria-pressed') !== 'true');
     if (saknas.length === p.inre.length) return sag(uppmaning());
-    if (saknas.length) { felfri = false; return sag(`${p.f} ska multipliceras med varje term i parentesen. ${Algebra.namn(saknas[0])} saknas.`, 'fel'); }
+    if (saknas.length) { felfri = false; return sag(`${p.f} ska multipliceras med varje term i parentesen. ${Algebra.medTecken(saknas[0])} saknas.`, 'fel'); }
     lasRad([i]); vantar = { nasta: Algebra.in(rad, i) }; vidare('Bra, alla termer är med. ');
   }
 

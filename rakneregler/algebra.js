@@ -23,13 +23,14 @@ const Algebra = (() => {
   }
   const sort = t => t.inre ? 'parentes' : t.f ? 'produkt' : 'term';
   const namn = t => t.x ? (t.k === 1 ? 'x' : t.k + 'x') : String(t.k);
+  const medTecken = t => (t.s < 0 ? '−' : '') + namn(t);
   const rena = l => l.map(({ ny, ...t }) => t);
 
   /* Slå ihop term i och j. Svaret hamnar där den första stod. */
   function sla(l, i, j) {
     [i, j] = [Math.min(i, j), Math.max(i, j)];
     const a = l[i], b = l[j];
-    if (a.x !== b.x) return { ok: false, skal: `${namn(a)} och ${namn(b)} är olika sorter och kan inte bli en term. Samla x-termer för sig och tal för sig.` };
+    if (a.x !== b.x) return { ok: false, skal: `${medTecken(a)} och ${medTecken(b)} är olika sorter och kan inte bli en term. Samla x-termer för sig och tal för sig.` };
     const sum = a.s * a.k + b.s * b.k, rad = rena(l);
     rad[i] = { s: Math.sign(sum), k: Math.abs(sum), x: a.x, ny: true }; rad.splice(j, 1);
     return { ok: true, varde: Math.abs(sum), rad };
@@ -54,7 +55,7 @@ const Algebra = (() => {
     const p = l.findIndex(t => t.inre), m = l.findIndex(t => sort(t) === 'produkt');
     if (p >= 0) return { text: `${l[p].f} ska multipliceras med varje term i parentesen.`, inre: true };
     if (m >= 0) return { text: 'Räkna ut multiplikationerna, en i taget.', plats: [m] };
-    return { text: 'Samla x-termer för sig och tal för sig. Tecknet framför hör till termen.', plats: par(l)[0] };
+    return { text: 'Samla x-termer för sig och tal för sig. Tecknet framför följer med termen.', plats: par(l)[0] };
   }
   function felsvar(l, val, svar) {
     if (val.length === 1) { const t = l[val[0]]; return svar === t.f + t.k ? 'Det står gånger, inte plus.' : 'Inte riktigt, prova igen!'; }
@@ -72,6 +73,6 @@ const Algebra = (() => {
     const m = l.findIndex(t => sort(t) === 'produkt'); if (m >= 0) return duger(rakna(l, m).rad);
     return par(l).every(([i, j]) => { const sum = l[i].s * l[i].k + l[j].s * l[j].k; return sum !== 0 && !(l[i].s !== l[j].s && sum < 0) && duger(sla(l, i, j).rad); });
   }
-  return { las, sort, namn, sla, in: in_, rakna, klar, par, ledtrad, felsvar, duger };
+  return { las, sort, namn, medTecken, sla, in: in_, rakna, klar, par, ledtrad, felsvar, duger };
 })();
 if (typeof module !== 'undefined') module.exports = Algebra;
