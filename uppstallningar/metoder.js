@@ -181,18 +181,18 @@ const Metoder = (() => {
       .filter(l => { const [x, y] = l[l.length - 1]; return l.length > 1 && (y <= 10 || x % 10 === 0); }).sort((p, q) => p.length - q.length || p[0][1] - q[0][1]);
     const led = kan[0]; if (!led) return { inte: 'Metoden passar när en tvåsiffrig faktor blir ensiffrig när du halverar den, som 14 eller 16.' };
     const [x, y] = led[led.length - 1], vand = led[0][0] !== a, ut = (m, n) => vand ? `${f(n)} · ${f(m)}` : `${f(m)} · ${f(n)}`, S = f(a * b);
-    const steg = led.slice(1).map(([m, n], i) => `Dubbla ${f(led[i][0])} och halvera ${f(led[i][1])}. Nu är det ${ut(m, n)}, och produkten är densamma.`), rader = led.map(([m, n], i) => [i - 1, ut(m, n)]);
-    const p = delar(x), upp = Math.ceil(x / 10) * 10, e = upp - x;
-    let eller = '';
-    if (p.length > 1 && y < 10) {
-      steg.push(`Dela upp ${f(x)}: ${plus(p)} = ${f(x)}.`); rader.push([steg.length - 1, p.map(d => ut(d, y)).join(' + ')]);
-      steg.push(`${p.map(d => `${ut(d, y)} = ${f(d * y)}`).join(' och ')}. Tillsammans blir det ${plus(p.map(d => d * y))} = ${S}.`); rader.push([steg.length - 1, `${plus(p.map(d => d * y))} = <b>${S}</b>`]);
-      if (e && e < 5) {
-        steg.push(`Eller räkna med ${f(upp)}: ${ut(upp, y)} = ${f(upp * y)}. Det är ${ut(e, y)} = ${f(e * y)} för mycket, och ${f(upp * y)} − ${f(e * y)} = ${S}.`);
-        eller = `<span class="eller" data-i="${steg.length - 1}"><small>Eller</small> ${ut(upp, y)} − ${ut(e, y)}<br>= ${f(upp * y)} − ${f(e * y)} = <b>${S}</b></span>`;
-      }
-    } else { steg.push(`Nu är det lätt: ${ut(x, y)} = ${S}.`); rader.push([steg.length - 1, `<b>${S}</b>`]); }
-    return { steg, html: `<div class="kedja ar-rader">${rader.map(([i, l]) => `<span${i >= 0 ? ` data-i="${i}"` : ''}>${i >= 0 ? '= ' : ''}${l}</span>`).join('')}${eller}</div>` };
+    const steg = led.slice(1).map(([m, n], i) => `Dubbla ${f(led[i][0])} och halvera ${f(led[i][1])}. ${ut(m, n)} har samma svar${i === led.length - 2 ? ' men är lättare att räkna' : ''}.`);
+    const lattare = steg.length - 1, rader = led.map(([m, n], i) => `<span${i ? ` data-i="${i - 1}"` : ''}>${i ? '= ' : ''}${ut(m, n)}</span>`).join('');
+    const p = delar(x), upp = Math.ceil(x / 10) * 10, e = upp - x, ny = ut(x, y);
+    const slut = l => ({ steg, html: `<div class="omskriv ar-rader">${rader}<small class="omskriv__not" data-i="${lattare}">Samma svar, lättare tal</small>${l}</div>` });
+    if (p.length < 2 || y === 10) { steg.push(`Nu är det lätt: ${ny} = ${S}.`); return slut(`<span data-i="${lattare + 1}">= <b>${S}</b></span>`); }
+    // Här är metoden egentligen klar. Hur den nya uppgiften räknas är ett nytt val, med ett eller två förslag.
+    const tva = e && e < 5, val = [];
+    steg.push(tva ? `Nu gör du ett nytt val: hur vill du räkna ${ny}?` : `Nu räknar du ${ny} på det sätt du vill.`);
+    const forslag = (namn, text, led) => { steg.push(text); val.push(`<span class="nyval__val" data-i="${steg.length - 1}"><small>${namn}</small>${led.join('<br>= ')} = <b>${S}</b></span>`); };
+    forslag(`Dela upp ${f(x)}`, `${tva ? 'Du kan dela' : 'Dela till exempel'} upp ${f(x)}: ${p.map(d => `${ut(d, y)} = ${f(d * y)}`).join(' och ')}. ${plus(p.map(d => d * y))} = ${S}.`, [p.map(d => ut(d, y)).join(' + '), plus(p.map(d => d * y))]);
+    if (tva) forslag(`Runda av till ${f(upp)}`, `Eller så rundar du av till ${f(upp)}: ${ut(upp, y)} = ${f(upp * y)}. Ta bort ${ut(e, y)} = ${f(e * y)}. ${f(upp * y)} − ${f(e * y)} = ${S}.`, [`${ut(upp, y)} − ${ut(e, y)}`, `${f(upp * y)} − ${f(e * y)}`]);
+    return slut(`<span class="nyval" data-i="${lattare + 1}"><small>${tva ? 'Nytt val: hur' : 'Hur'} räknar du ${ny}?</small><span class="nyval__rad">${val.join(tva ? `<small data-i="${steg.length - 1}">eller</small>` : '')}</span></span>`);
   }
   /* Gitter: tiotalet över diagonalen, entalet under. Diagonalerna adderas från höger. */
   function gitter(a, b) {
@@ -250,11 +250,11 @@ const Metoder = (() => {
   function forenkla(a, d) {
     if ([2, 3, 7].includes(d)) return { inte: `Det går inte att förenkla när nämnaren är ${d}. Metoden passar när nämnaren är 4, 5, 6, 8 eller 9.` };
     if (a % d) return { inte: `Divisionen går inte jämnt ut, så här är en annan metod enklare.` };
-    if (d === 5) return { steg: ['Dubbla både täljaren och nämnaren. Då är värdet detsamma.', `Att dela med 10 är lätt. Svaret är ${f(a / 5)}.`], html: `<div class="kedja"><span>${brak(a, 5)}</span><span data-i="0">= ${brak(2 * a, 10)}</span><span data-i="1">= <b>${f(a / 5)}</b></span></div>` };
+    if (d === 5) return { steg: ['Dubbla både täljaren och nämnaren. Då är värdet detsamma.', `Att dela med 10 är lätt. Svaret är ${f(a / 5)}.`], html: `<div class="omskriv"><span>${brak(a, 5)}</span><span data-i="0">= ${brak(2 * a, 10)}</span><span data-i="1">= <b>${f(a / 5)}</b></span></div>` };
     const steg = [], led = [`<span>${brak(a, d)}</span>`]; let x = a, y = d;
     while (![2, 3].includes(y)) { const p = y % 2 ? 3 : 2; x /= p; y /= p; led.push(`<span data-i="${steg.length}">= ${brak(x, y)}</span>`); steg.push(`Dela både täljaren och nämnaren med ${p}. Då är värdet detsamma.`); }
     led.push(`<span data-i="${steg.length}">= <b>${f(x / y)}</b></span>`); steg.push(`${y} går ${f(x / y)} gånger i ${f(x)}. Svaret är ${f(x / y)}.`);
-    return { steg, html: `<div class="kedja">${led.join('')}</div>` };
+    return { steg, html: `<div class="omskriv">${led.join('')}</div>` };
   }
 
   /* id sparas i favoriterna, så ändra det inte. mall: med allt uträknat dolt blir bilden något att fylla i på papper. */
@@ -273,7 +273,7 @@ const Metoder = (() => {
       M('sub-delar', 'Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', 'När talet du tar bort är lätt att dela upp.', [785, 230], bakat, true)],
     mul: [
       M('mul-trad', 'Dela upp', 'Dela upp en faktor så att du får multiplicera med 10 och med små tal.', 'När du räknar i huvudet. 24 blir 20 och 4.', [24, 4], (a, b) => ({ ...trad(a, b), prova: b < 10 && a > 10 ? `#delaupp-${a}x${b}` : '#delaupp-mul' })),
-      M('mul-halvera', 'Förläng och förkorta', 'Dubbla den ena faktorn och halvera den andra. Produkten är densamma.', 'När en faktor är jämn, som 14 eller 16.', [23, 14], halvera),
+      M('mul-halvera', 'Förläng och förkorta', 'Dubbla den ena faktorn och halvera den andra. Svaret blir detsamma, men talen lättare.', 'När en faktor är jämn, som 14 eller 16.', [23, 14], halvera),
       M('mul-upp', 'Uppställning', 'Skriv talen under varandra och multiplicera en siffra i taget.', ALLTID, [467, 45], (a, b) => uppstalld(U.mul(a, b)), true),
       M('mul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', 'När du vill se alla delar. Samma idé används i algebra.', [43, 26], rutnat, true),
       M('mul-pinnar', 'Pinnar', 'Rita siffrorna som pinnar och räkna var de korsar varandra.', 'När siffrorna är små. Kallas ofta kinesisk multiplikation.', [21, 13], pinnar),

@@ -51,7 +51,7 @@
 .mrad.ar-tva { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .5em; }
 .mrad small { color: var(--muted); font-size: .85em; }
 .mrad { padding: .15em .5em; border-radius: .4em; }
-.mrad b, .par b, .kedja b, .delarna b { font-weight: var(--fw-bold); }
+.mrad b, .par b, .omskriv b, .delarna b { font-weight: var(--fw-bold); }
 .mrad.ar-start { font-size: 1.2em; font-weight: var(--fw-bold); }
 .mrad.ar-summa { border-top: 2px solid var(--text); border-radius: 0; padding-top: .4em; }
 .mrad.ar-mitt { width: max-content; margin: .3em auto 0; font-size: 1.15em; text-align: center; }
@@ -84,12 +84,12 @@
 .gitter .stor { font-size: 21px; } .gitter .svar { fill: var(--nytt); }
 .gitter text { font-size: 18px; } .gitter .ar-nytt text { fill: var(--nytt); }
 
-.uppdelad, .kedja { font-size: 1.1em; }
+.uppdelad, .omskriv { font-size: 1.1em; }
 .delarna { display: flex; justify-content: center; gap: .3em; margin-top: 1em; line-height: 2.6; }
 .delarna > div { display: grid; justify-items: center; }
 .delarna .ar-nytt { color: var(--nytt); }
-.kedja { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.35em; }
-.kedja .ar-nytt { color: var(--nytt); }
+.omskriv { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.35em; }
+.omskriv .ar-nytt { color: var(--nytt); }
 
 /* Dela upp som ett träd */
 .trad, .pinnar { display: block; margin: 0 auto; }
@@ -97,8 +97,12 @@
 .trad text, .pinnar text { fill: var(--text); font: 500 17px var(--font-body); text-anchor: middle; font-variant-numeric: tabular-nums; }
 .trad .stor { font-size: 21px; } .trad .l { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
 .trad .svar { fill: var(--nytt); font-weight: 700; } .trad .l.ar-nytt { stroke: var(--nytt); }
-.eller { margin-top: .5em; padding-top: .5em; border-top: 1.5px solid var(--border); font-size: .75em; line-height: 1.6; } .eller small { color: var(--muted); font-size: 1em; font-weight: 300; }
-.kedja.ar-rader { display: grid; justify-items: start; gap: .3em; }
+.omskriv__not { color: var(--muted); font-size: .65em; font-weight: 300; }
+.nyval { display: grid; justify-items: center; gap: .5em; margin-top: .4em; padding-top: .7em; border-top: 1.5px dashed var(--border); font-size: .72em; }
+.nyval small { font-size: 1em; font-weight: 500; }
+.nyval__rad { display: flex; align-items: center; gap: .7em; } .nyval__rad > small { color: var(--muted); font-weight: 300; }
+.nyval__val { padding: .5em .8em; border: 1.5px solid var(--border); border-radius: var(--radius-sm); line-height: 1.6; } .nyval__val small { display: block; color: var(--muted); font-weight: 300; }
+.omskriv.ar-rader { display: grid; justify-items: center; gap: .3em; }
 
 /* Pinnar: första talet är blått, det andra rosa. Varannat område har en ton, så att man ser vad som hör ihop. */
 .pinnar { width: 20em; max-height: 19em; }
@@ -130,3 +134,4 @@
   .metod.ar-stor { display: grid; grid-template: "topp bild" auto "ide bild" auto "sager bild" 1fr "knappar bild" auto / 300px minmax(0, 1fr); gap: 4px 14px; }
   .ar-stor .metod__topp { grid-area: topp; } .ar-stor .metod__ide { grid-area: ide; } .ar-stor .metod__bild { grid-area: bild; } .ar-stor .metod__sager { grid-area: sager; } .ar-stor .metod__knappar { grid-area: knappar; }
 }
+.omskriv > span:not(.nyval) { font-weight: 500; }

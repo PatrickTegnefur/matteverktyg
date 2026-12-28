@@ -85,4 +85,4 @@
   .ark { zoom: 1; box-shadow: none; break-after: page; break-inside: avoid; }
   .ark:last-child { break-after: auto; }
 }
-.ark .kedja.ar-rader { gap: 0; line-height: 1.45; } .ark .eller { margin-top: .3em; padding-top: .3em; }
+.ark .omskriv.ar-rader { gap: .1em; line-height: 1.45; } .ark .nyval { margin-top: .3em; padding-top: .4em; gap: .3em; }
