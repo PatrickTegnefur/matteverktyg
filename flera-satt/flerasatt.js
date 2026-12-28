@@ -1,0 +1,126 @@
+/* Sidan: samma uppgift med alla metoder bredvid varandra.
+   Adressen bestämmer vad som visas: #dec-mul är decimaltal och multiplikation, #blad-dec-mul är metodbladet för samma sak.
+   Bara favoriter, senaste val och bladets inställningar sparas, i webbläsaren (pm-flerasatt). */
+(() => {
+  const $ = id => document.getElementById(id), NYCKEL = 'pm-flerasatt';
+  let val = {}; try { val = JSON.parse(Demo.minne.getItem(NYCKEL)) || {}; } catch (e) {}
+  const spara = () => { try { Demo.minne.setItem(NYCKEL, JSON.stringify(val)); } catch (e) {} };
+  const tal = {}; for (const k in Omraden) tal[k] = structuredClone(Omraden[k].START);      // talen är kvar när man byter räknesätt
+  let omr = 'hel', sort = 'mul', lista = [], n = [], losta = true, stor = -1;
+  const favoriter = () => val.favoriter || Object.values(Omraden).flatMap(o => o.FAVORITER);
+  const FINNS = Object.values(Omraden).flatMap(o => Object.values(o.LISTA).flat().map(m => m.id));
+
+  // Ett räknetecken hamnar aldrig först på en ny rad. Långa summor får brytas efter plustecknet.
+  const helt = t => t.replace(/ ([·−+=]) /g, t.split(' + ').length > 3 ? '\u00a0$1 ' : '\u00a0$1\u00a0');
+  const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+  const passar = m => `<div class="metod__passar"><p>${helt(m.passar).replace(/^När/, '<b>Passar bra</b> när')}</p><button type="button" class="pt-pill" data-prova="${m.id}">Prova ${Omraden[omr].text(sort, m.tal)}</button></div>`;
+  function rita() {
+    const O = Omraden[omr], [a, b] = tal[omr][sort], fav = favoriter(), alla = O.alla(sort, a, b).sort((x, y) => fav.includes(y.id) - fav.includes(x.id));
+    lista = alla.filter(m => !m.inte); n = lista.map(m => losta ? m.steg.length - 1 : -1);
+    $('met-skriv').href = `#blad-${omr}-${sort}`;
+    // Rutorna byggs bara om när uppgiften byter form, så att markören är kvar när man skriver det andra talet
+    const form = omr + sort;
+    if ($('met-tal').dataset.for !== form) {
+      const falt = (id, namn) => `<input id="${id}" inputmode="${omr === 'dec' ? 'decimal' : 'numeric'}" maxlength="6" autocomplete="off" aria-label="${namn}" size="4">`;
+      const x = falt('met-a', sort === 'div' ? 'Täljare' : 'Första talet'), y = falt('met-b', sort === 'div' ? 'Nämnare' : 'Andra talet');
+      $('met-tal').className = sort === 'div' ? 'ar-brak' : ''; $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
+      $('met-tal').dataset.for = form;
+    }
+    $('met-a').value = String(a).replace('.', ','); $('met-b').value = String(b).replace('.', ',');
+    $('met-fel').textContent = '';
+    $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
+    $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod" data-m="${i}">
+      <div class="metod__topp"><h3>${m.namn}</h3><button type="button" class="rundknapp stjarna" data-fav="${m.id}" aria-pressed="${fav.includes(m.id)}" aria-label="Lärarens favorit" title="Lärarens favorit">${STJARNA}</button><button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
+      ${fav.includes(m.id) ? '<p class="favorit">Lärarens favorit</p>' : ''}<p class="metod__ide">${m.ide}</p>
+      <div class="metod__bild"><div class="metod__in">${m.html}</div></div><p class="metod__sager" role="status"></p>
+      <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button>${m.prova ? `<a class="pt-knapp pt-knapp--sekundar" href="../uppstallningar/${m.prova}">Öva själv</a>` : ''}</div>
+      ${passar(m)}</article>`).join('');
+    // Metoderna som inte går att använda på talen ligger sist, med förklaring och ett exempel där de passar
+    const inte = alla.filter(m => m.inte); $('passarinte').hidden = !inte.length;
+    $('inte').innerHTML = inte.map(m => `<article class="pt-kort"><h3>${m.namn}</h3><p>${m.inte}</p><button type="button" class="pt-pill" data-prova="${m.id}">Prova ${O.text(sort, m.tal)}</button></article>`).join('');
+    lista.forEach((m, i) => steg(i));
+    passa();
+  }
+
+  /* Visar bilden som den ser ut efter steg n[i] */
+  function steg(i) {
+    const m = lista[i], k = $('metoderna').children[i], nu = n[i], sist = nu === m.steg.length - 1;
+    k.querySelectorAll('[data-i]').forEach(e => { e.classList.toggle('ar-kommer', +e.dataset.i > nu); e.classList.toggle('ar-nytt', +e.dataset.i === nu && !sist); });
+    k.querySelectorAll('[data-ring]').forEach(e => e.classList.toggle('ar-kommer', +e.dataset.ring !== nu || sist));
+    k.querySelectorAll('[data-s]').forEach(e => e.classList.toggle('ar-struken', +e.dataset.s <= nu));
+    k.querySelector('.metod__sager').innerHTML = nu < 0 ? 'Hur skulle du börja?' : `<span>${nu + 1} av ${m.steg.length}</span> ${helt(m.steg[nu])}`;
+    k.querySelector('[data-hopp="-1"]').disabled = nu < 0;
+    k.querySelector('[data-hopp="1"]').textContent = sist ? 'Från början' : 'Nästa';
+  }
+  function hoppa(i, h) { const m = lista[i]; n[i] = h > 0 && n[i] === m.steg.length - 1 ? -1 : Math.max(-1, Math.min(m.steg.length - 1, n[i] + h)); steg(i); }
+
+  /* En metod i taget över hela fönstret, för tavlan. Bilden förstoras så mycket som får plats. */
+  function forstora(i) {
+    stor = i; const k = $('metoderna').children[i]; k.classList.add('ar-stor'); document.documentElement.classList.add('har-stor');
+    const b = k.querySelector('[data-stor]'); b.setAttribute('aria-label', 'Stäng'); b.title = 'Stäng'; b.querySelector('path').setAttribute('d', 'M6 6l12 12M18 6L6 18');
+    n[i] = -1; steg(i); passa();
+  }
+  /* Bilderna bryts aldrig: är en för bred för sitt kort blir den mindre. Den som visas stort växer tills den fyller ytan. */
+  function passa() {
+    [...$('metoderna').children].forEach((k, i) => {
+      const yta = k.querySelector('.metod__bild'); if (!yta.clientWidth) return;
+      const inne = yta.firstElementChild; inne.style.fontSize = '16px';
+      const bredd = yta.clientWidth / inne.offsetWidth, s = i === stor ? Math.min(bredd * .97, yta.clientHeight * .97 / inne.offsetHeight, 3.6) : Math.min(1, bredd);
+      inne.style.fontSize = Math.max(7, Math.floor(32 * s) / 2) + 'px';
+    });
+  }
+  function stang() { document.documentElement.classList.remove('har-stor'); if (stor < 0) return; stor = -1; rita(); }
+  addEventListener('resize', passa); document.fonts.ready.then(passa);
+
+  function byt() {
+    const t = [lasTal($('met-a').value), lasTal($('met-b').value)], fel = Omraden[omr].fel(sort, ...t);
+    if (fel) return $('met-fel').textContent = fel;
+    if (t.join() !== tal[omr][sort].join()) { tal[omr][sort] = t; rita(); }
+  }
+  $('met-form').onsubmit = e => { e.preventDefault(); byt(); };
+  $('met-form').onchange = byt;
+  $('met-nya').onclick = () => { tal[omr][sort] = Omraden[omr].slump(sort); rita(); };
+  $('met-lank').onclick = async () => {
+    const lank = `${location.href.split('#')[0]}#${omr}-${sort}?fav=${favoriter().join(',')}`;
+    try { await navigator.clipboard.writeText(lank); $('met-lank').textContent = 'Länken är kopierad'; setTimeout(() => $('met-lank').textContent = 'Kopiera länk till eleverna', 2500); }
+    catch (e) { prompt('Kopiera länken:', lank); }
+  };
+  $('met-los').onclick = () => { losta = !losta; rita(); };
+  $('metoder').addEventListener('click', e => {
+    const k = e.target.closest('button'), i = +e.target.closest('[data-m]')?.dataset.m; if (!k) return;
+    if (k.dataset.prova) {
+      const id = k.dataset.prova; tal[omr][sort] = [...Omraden[omr].LISTA[sort].find(m => m.id === id).tal]; rita();
+      return $('metoderna').children[lista.findIndex(m => m.id === id)].scrollIntoView({ block: 'center' });
+    }
+    if (k.dataset.fav) {
+      const id = k.dataset.fav, f = favoriter(); val.favoriter = f.includes(id) ? f.filter(x => x !== id) : [...f, id]; spara();
+      rita(); return $('metoderna').querySelector(`[data-fav="${id}"]`).focus({ preventScroll: true });
+    }
+    if (k.dataset.hopp) hoppa(i, +k.dataset.hopp);
+    else if ('stor' in k.dataset) { if (stor < 0) forstora(i); else stang(); $('metoderna').children[i].querySelector('[data-stor]').focus({ preventScroll: true }); }
+  });
+  document.addEventListener('keydown', e => {
+    if (stor < 0) return;
+    if (e.key === 'Escape') stang(); else if (e.key === 'ArrowRight' && n[stor] < lista[stor].steg.length - 1) hoppa(stor, 1); else if (e.key === 'ArrowLeft') hoppa(stor, -1);
+  });
+
+  /* ---------- Val av tal och räknesätt, på sidan och på metodbladet ---------- */
+  document.querySelectorAll('[data-omr], [data-sort]').forEach(k => k.onclick = () => {
+    let o = k.dataset.omr || omr, s = k.dataset.sort || sort; if (!Omraden[o].LISTA[s]) s = 'mul';
+    location.hash = `${$('blad').hidden ? '' : 'blad-'}${o}-${s}`;
+  });
+  function visaVy() {
+    const [, blad, o, s, fav] = location.hash.match(/^#(blad-)?(?:([a-z]+)-([a-z]+))?(?:\?fav=([a-z,-]*))?$/) || [];
+    omr = o in Omraden ? o : val.omr in Omraden ? val.omr : 'hel'; const alla = Omraden[omr].LISTA; sort = s in alla ? s : val.sort in alla ? val.sort : 'mul';
+    val.omr = omr; val.sort = sort;
+    if (fav !== undefined) val.favoriter = fav.split(',').filter(id => FINNS.includes(id));      // en länk från läraren har favoriterna med sig
+    spara(); history.replaceState(null, '', `#${blad || ''}${omr}-${sort}`);
+    document.querySelectorAll('[data-omr]').forEach(k => k.setAttribute('aria-pressed', k.dataset.omr === omr));
+    document.querySelectorAll('[data-sort]').forEach(k => { k.setAttribute('aria-pressed', k.dataset.sort === sort); k.hidden = !alla[k.dataset.sort]; });
+    document.documentElement.dataset.vy = blad ? 'utskrift' : 'metoder';
+    $('metoder').hidden = !!blad; $('blad').hidden = !blad; stang();
+    document.title = `${blad ? 'Metodblad' : `${Omraden[omr].namn}: ${RAKNESATT[sort]}`} – Flera sätt att räkna`;
+    if (blad) { $('ut-bak').href = `#${omr}-${sort}`; scrollTo(0, 0); Blad.visa(omr, sort, tal[omr][sort], val, spara, favoriter()); } else rita();
+  }
+  addEventListener('hashchange', visaVy); visaVy();
+})();

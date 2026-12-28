@@ -1,0 +1,30 @@
+/* Det som är nytt jämfört med metoder.css och utskrift.css i ../uppstallningar/ */
+[hidden] { display: none !important; }
+.pt .ingress { font-size: 1.1rem; }
+.valen2 { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.valen2 .pt-pillar { margin: 0; }
+.pt .pt-pill[aria-pressed="true"]:is([data-omr], [data-sort]) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.val-ut .pt-pillar + .pt-pillar { margin-top: 10px; }
+#passarinte { margin-top: 32px; }
+.pt #passarinte h2 { margin: 0 0 12px; font-size: 1.25rem; }
+.passarinte { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.passarinte > article { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 14px 16px; }
+.pt .passarinte h3 { margin: 0; font-size: 1.1rem; }
+.pt .passarinte p { flex: 1; margin: 0; }
+.passarinte .pt-pill { min-height: 44px; margin-top: 4px; }
+
+/* Heltal först: decimaltalen överst, heltalen under och pilar mellan */
+.skala { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; justify-items: center; align-items: center; gap: .35em .7em; font-size: 1.35em; }
+.skala > b { font-weight: var(--fw-bold); } .skala > span { font-weight: 500; }
+.skala i { font-size: .62em; font-style: normal; line-height: 1.5; text-align: center; color: var(--muted); }
+.skala .svar { color: var(--nytt); } .skala .ar-nytt { color: var(--nytt); }
+
+/* Överslag: samma siffror med decimaltecknet på tre ställen */
+.valj { display: flex; justify-content: center; gap: .6em; margin-top: .9em; font-size: 1.2em; font-weight: 500; }
+.valj > span { position: relative; padding: .3em .7em; border: 1.5px solid var(--border); border-radius: .5em; }
+.valj i { position: absolute; inset: -3px; border: 3px solid var(--nytt); border-radius: .6em; }
+
+.tallinje .tom { fill: var(--surface); stroke: var(--text); stroke-width: 2; } .tallinje .stapel { stroke-width: 1.5; } .tallinje .ram { fill: none; stroke: var(--text); stroke-width: 3; }
+.ar-uppgift { margin-bottom: .6em; } .ar-uppgift .pt-brak { vertical-align: middle; }
+.ark .ar-tomt .ar-uppgift { display: none; }
+.pt .metod .metod__sager > .pt-brak { margin-right: 0; color: inherit; font-weight: inherit; }

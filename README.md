@@ -90,6 +90,14 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Utan `#` i adressen visas startsidan. `#sub4` öppnar ett steg (id i `steg.js`) och `#sub4-egen` väljer även läge. Lägena heter `visa`, `steg` och `egen`.
 - Bara valt steg, läge och antal felfria sparas, i webbläsaren (`pm-uppstallningar`).
 
+## Flera sätt att räkna
+
+- Provversion i `flera-satt/`. Sidan jämför metoder för samma uppgift. Uppställningar har kvar sin egen metodsida tills vidare.
+- `talomraden.js` är listan med talområden (heltal, decimaltal). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. Heltalen räknas av `../uppstallningar/metoder.js`.
+- `decimaler.js` räknar med siffrorna och antalet decimaler i heltal, aldrig med decimaltal direkt, så att svaren blir exakta.
+- `flerasatt.js` är sidan och `blad.js` metodbladet för utskrift. Adresser: `#dec-mul`, `#hel-sub`, `#blad-dec-div`. `?fav=` för över lärarens favoriter.
+- Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
+
 ## Räkneregler
 
 - Ny version av verktyget i repot Prioriteringsregler.
