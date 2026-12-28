@@ -30,7 +30,7 @@ const Utskrift = (() => {
     return `<div class="papper papper--${div ? 'div' : u.sort === 'div' ? 'add' : u.sort}" style="--ruta:${mm}mm;grid-template:repeat(${u.sort === 'div' && !div ? 5 : u.rader}, var(--ruta)) / ${kol}">${ut.join('')}</div>`;
   }
   const TECKEN = { add: '+', sub: '−', mul: '·' };
-  const fraga = u => u.sort === 'div' ? `<span class="brak"><span>${u.tal[0]}</span><span>${u.tal[1]}</span></span> =` : `${u.tal[0]} ${TECKEN[u.sort]} ${u.tal[1]} =`;
+  const fraga = u => u.sort === 'div' ? `<span class="brak"><span>${u.tal[0]}</span><span>${u.tal[1]}</span></span> =` : `${u.tal.join(` ${TECKEN[u.sort]} `)} =`;
   const uppgift = (u, nr, sort, mm) => `<div class="uppg"><p class="uppg__nr"><b>${nr}</b>${sort === 'tomt' ? `<span>${fraga(u)}</span>` : ''}</p>${papper(u, sort, mm)}</div>`;
   const exempel = u => `<div class="exempel"><div>${papper(u, 'facit', 7.5)}</div><div><p class="exempel__rubrik">Så här går det till</p><ol${u.steg.length > 9 ? ' class="ar-lang"' : ''}>${u.steg.map(s => `<li>${s.visa}</li>`).join('')}</ol></div></div>`;
 
@@ -84,29 +84,32 @@ const Utskrift = (() => {
   const text = (sort, [a, b]) => sort === 'div' ? Metoder.brak(a, b) : Metoder.f(a) + TECKENRAD[sort] + Metoder.f(b);
   const metoder = () => { const alla = Metoder.LISTA[ut.sort], v = ut.metoder[ut.sort]; fav = Metodvy.favoriter(val); return alla.filter(m => v.includes(m.id)).sort((x, y) => fav.includes(y.id) - fav.includes(x.id)); };
   const gar = (m, t) => !m.gor(...t).inte;
-  /* Tal som alla valda metoder klarar. Finns inga sådana får varje metod sitt eget exempel. */
+  /* Tal som alla valda metoder klarar. Först de genomtänkta i Metoder.FORSLAG, sedan slumpade. */
   function gemensamma(sort, lista, ej) {
-    const s = (x, y) => x + Math.floor(Math.random() * (y - x + 1));
-    for (let i = 0; i < 2000; i++) {
+    const s = (x, y) => x + Math.floor(Math.random() * (y - x + 1)), duger = t => t.join() !== ej?.join() && lista.every(m => gar(m, t));
+    const val = Metoder.FORSLAG[sort].filter(duger); if (val.length) return val[s(0, val.length - 1)];
+    for (let i = 0; i < 1000; i++) {
       const b = s(110, 480), d = s(3, 9), t = { add: () => [s(120, 780), s(110, 480)], sub: () => [s(b + 60, 980), b], mul: () => [s(12, 45), i % 2 ? s(12, 32) : s(3, 9)], div: () => [d * s(12, 98), d] }[sort]();
-      // Hela tiotal blir för lätta, och i addition och subtraktion ska det finnas en minnessiffra eller en växling att öva på
-      if (t.some(n => n % 10 === 0) || sort === 'add' && t[0] % 10 + t[1] % 10 < 10 || sort === 'sub' && t[0] % 10 >= t[1] % 10) continue;
-      if (t.join() !== ej?.join() && lista.every(m => gar(m, t))) return t;
+      if (t.every(n => n % 10) && duger(t)) return t;
     }
-    return null;
+    return lista[0].tal;
   }
-  let par = {};      // exemplet och elevens tal, så att de är kvar när man ändrar något annat
+  let par = {};      // exemplet (a) och elevens tal (b), så att de är kvar när man ändrar något annat. egna = läraren har skrivit dem.
   function metodblad() {
     const sort = ut.sort, lista = metoder(), nyckel = sort + lista.map(m => m.id).join();
     if (par.nyckel !== nyckel) {
-      const nu = par.sort === sort ? par.a : Metodvy.tal[sort], a = nu && lista.every(m => gar(m, nu)) ? nu : gemensamma(sort, lista);
-      const b = par.sort === sort && par.b && lista.every(m => gar(m, par.b)) ? par.b : gemensamma(sort, lista, a); par = { nyckel, sort, a, b };
+      const samma = par.sort === sort, duger = t => t && (samma && par.egna || lista.every(m => gar(m, t))), nu = samma ? par.a : Metodvy.tal[sort];
+      const a = duger(nu) ? nu : gemensamma(sort, lista); par = { nyckel, sort, a, b: samma && duger(par.b) ? par.b : gemensamma(sort, lista, a), egna: samma && par.egna };
     }
+    const falt = (id, v) => `<input data-tal="${id}" inputmode="numeric" maxlength="4" autocomplete="off" value="${v}" aria-label="${id[0] === 'a' ? 'Exempel' : 'Din tur'}, ${id[1] === '0' ? 'första' : 'andra'} talet">`;
+    $('uttalen').innerHTML = [['a', 'Exempel'], ['b', 'Din tur']].filter(([k]) => k === 'a' || ut.prova).map(([k, n]) => `<div><span>${n}</span>${falt(k + 0, par[k][0])}<b>${{ add: '+', sub: '−', mul: '·', div: 'delat med' }[sort]}</b>${falt(k + 1, par[k][1])}</div>`).join('');
+    const egna = lista.filter(m => !gar(m, par.a) || ut.prova && !gar(m, par.b));
+    $('uttal-fel').textContent = egna.length ? `${egna.map(m => m.namn).join(' och ')} passar inte för talen och får egna tal på bladet.` : '';
     const fav = Metodvy.favoriter(val);
     const bild = (m, t, tom) => { const r = m.gor(...t); return `<div class="mblad__bild${tom ? ` ar-tomt${m.mall ? '' : ' ar-rutat'}` : ''}"><div class="metod__in">${tom && !m.mall ? '' : r.html}</div></div>`; };
     const delar = lista.map(m => {
-      const a = par.a || m.tal, b = par.b || gemensamma(sort, [m], a) || a, r = m.gor(...a);
-      return { html: `<div class="mblad"><div><h3>${m.namn}${fav.includes(m.id) ? ' <small>Lärarens favorit</small>' : ''}</h3><p>${m.ide}</p>${bild(m, a)}${r.steg.length < 5 ? `<ol>${r.steg.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}</div>${ut.prova ? `<div><p class="mblad__tur"><b>Din tur</b> ${text(sort, b)}</p>${bild(m, b, true)}</div>` : ''}</div>` };
+      const a = gar(m, par.a) ? par.a : m.tal, b = gar(m, par.b) ? par.b : gemensamma(sort, [m], a), r = m.gor(...a);
+      return { html: `<div class="mblad"><div><h3>${m.namn}${fav.includes(m.id) ? ' <small>Lärarens favorit</small>' : ''}</h3><p>${m.ide}</p>${bild(m, a)}${r.steg.length < 5 && !r.html.includes('ar-rader') ? `<ol>${r.steg.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}</div>${ut.prova ? `<div><p class="mblad__tur"><b>Din tur</b> ${text(sort, b)}</p>${bild(m, b, true)}</div>` : ''}</div>` };
     });
     if (ut.prova && lista.length > 1) delar.push({ html: '<div class="mblad__fraga"><p>Vilken metod passar bäst för de här talen, tycker du? Varför?</p><i></i><i></i></div>' });
     // Bilderna får rätt storlek innan raden mäts. Exemplet blir högst 46 mm högt, så att tre metoder ryms på en sida. Elevens bild fyller sin plats.
@@ -152,10 +155,16 @@ const Utskrift = (() => {
     const v = ut.metoder[ut.sort], kvar = v.includes(id) ? v.filter(x => x !== id) : [...v, id];
     if (kvar.length) { ut.metoder[ut.sort] = kvar; andra(); }      // minst en metod måste vara vald
   };
+  $('uttalen').onchange = () => {
+    const las = k => [0, 1].map(i => parseInt($('uttalen').querySelector(`[data-tal="${k}${i}"]`)?.value ?? par[k][i], 10)), a = las('a'), b = las('b'), fel = Metoder.fel(ut.sort, ...a) || Metoder.fel(ut.sort, ...b);
+    if (fel) return $('uttal-fel').textContent = fel;
+    // Rutorna ritas om, så kom ihåg var markören var
+    setTimeout(() => { const nu = document.activeElement.dataset?.tal; par = { ...par, a, b, egna: true }; rita(); if (nu) $('uttalen').querySelector(`[data-tal="${nu}"]`)?.select(); });
+  };
   $('ut-prova').onchange = e => { ut.prova = e.target.checked; andra(); };
   $('ut-exempel').onchange = e => { ut.exempel = e.target.checked; andra(); };
   $('ut-facit').onchange = e => { ut.facit = e.target.checked; andra(); };
-  $('ut-nya').onclick = () => { tal = {}; if (ut.typ === 'metoder') { const l = metoder(), a = gemensamma(ut.sort, l, par.a); par = { ...par, a, b: gemensamma(ut.sort, l, a) }; } rita(); };
+  $('ut-nya').onclick = () => { tal = {}; if (ut.typ === 'metoder') { const l = metoder(), a = gemensamma(ut.sort, l, par.a); par = { ...par, a, b: gemensamma(ut.sort, l, a), egna: false }; } rita(); };
   $('ut-skriv').onclick = () => window.print();
 
   let senast;

@@ -96,7 +96,8 @@
 .trad { width: calc(var(--b) * .0625em); }
 .trad text, .pinnar text { fill: var(--text); font: 500 17px var(--font-body); text-anchor: middle; font-variant-numeric: tabular-nums; }
 .trad .stor { font-size: 21px; } .trad .l { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
-.trad .svar text, .trad .ar-nytt text { fill: var(--nytt); } .trad .ar-nytt .l { stroke: var(--nytt); }
+.trad .svar { fill: var(--nytt); font-weight: 700; } .trad .l.ar-nytt { stroke: var(--nytt); }
+.eller { margin-top: .5em; padding-top: .5em; border-top: 1.5px solid var(--border); font-size: .75em; line-height: 1.6; } .eller small { color: var(--muted); font-size: 1em; font-weight: 300; }
 .kedja.ar-rader { display: grid; justify-items: start; gap: .3em; }
 
 /* Pinnar: första talet är blått, det andra rosa. Varannat område har en ton, så att man ser vad som hör ihop. */

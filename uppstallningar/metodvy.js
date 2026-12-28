@@ -66,7 +66,7 @@ const Metodvy = (() => {
       const yta = k.querySelector('.metod__bild'); if (!yta || !yta.clientWidth) return;
       const inne = yta.firstElementChild; inne.style.fontSize = '16px';
       const bredd = yta.clientWidth / inne.offsetWidth, s = i === stor ? Math.min(bredd * .97, yta.clientHeight * .97 / inne.offsetHeight, 3.6) : Math.min(1, bredd);
-      inne.style.fontSize = Math.max(8, Math.floor(32 * s) / 2) + 'px';
+      inne.style.fontSize = Math.max(7, Math.floor(32 * s) / 2) + 'px';
     });
   }
   function stang() { document.documentElement.classList.remove('har-stor'); if (stor < 0) return; stor = -1; rita(); }

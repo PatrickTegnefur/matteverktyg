@@ -15,6 +15,11 @@
 .kryssen input { width: 22px; height: 22px; accent-color: var(--accent); }
 .arken { display: grid; gap: 20px; justify-content: center; min-width: 0; overflow: hidden; }
 
+.uttalen { display: grid; gap: 8px; }
+.uttalen > div { display: grid; grid-template-columns: 5em minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.uttalen b { font-weight: 500; }
+.pt .uttalen input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 4px; border: 1.5px solid var(--kant); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 1.15rem var(--font-body); text-align: center; }
+
 /* Ett ark är alltid vitt med bläck, även i mörkt tema */
 .ark { --surface: #fff; --text: #100E28; --muted: #4A4757; --kant: #8A869A; --rutlinje: #D3D1DA; zoom: var(--skala, 1);
   box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 210mm; height: 297mm; padding: 12mm 13mm 8mm; background: #fff; color: #100E28; box-shadow: 0 2px 12px rgba(16,14,40,.2); font-size: 11pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -80,3 +85,4 @@
   .ark { zoom: 1; box-shadow: none; break-after: page; break-inside: avoid; }
   .ark:last-child { break-after: auto; }
 }
+.ark .kedja.ar-rader { gap: 0; line-height: 1.45; } .ark .eller { margin-top: .3em; padding-top: .3em; }

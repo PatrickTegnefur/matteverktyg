@@ -115,25 +115,34 @@ const Metoder = (() => {
     return { steg: [`${f(x)} är nära ${f(R)}. Räkna med ${f(R)} i stället.`, `${f(R)} · ${f(y)} = ${f(R * y)}.`, `Det är ${e} · ${f(y)} = ${f(e * y)} för ${for_ ? 'mycket' : 'lite'}.`, `${for_ ? 'Ta bort' : 'Lägg till'} det: ${f(R * y)} ${t} ${f(e * y)} = ${f(a * b)}.`],
       html: rader([rad(-1, `${f(a)} · ${f(b)}`, 'ar-start'), rad(1, `<span>${f(R)} · ${f(y)}</span><b>= ${f(R * y)}</b>`, 'ar-tva'), rad(2, `<span>${e} · ${f(y)} <small>för ${for_ ? 'mycket' : 'lite'}</small></span><b>= ${f(e * y)}</b>`, 'ar-tva'), rad(3, `<span>${f(R * y)} ${t} ${f(e * y)}</span><b>= ${f(a * b)}</b>`, 'ar-tva ar-summa')]) };
   }
-  /* Dela upp som ett träd: faktorerna förgrenas till delar som är lätta att multiplicera. Har båda talen flera siffror blir det två våningar. */
+  /* Dela upp som ett träd. Målet är lätta multiplikationer: 23 · 14 = 23 · 10 + 23 · 4, och bara 23 · 4 delas vidare.
+     Trädet behöver alltså inte vara lika djupt överallt. Är en faktor ensiffrig delas den andra: 24 · 4 = 20 · 4 + 4 · 4. */
   function trad(a, b) {
-    let [x, y] = delar(a).length > 1 ? [a, b] : [b, a]; const vand = x !== a;
-    const p = delar(x), q = delar(y), tva = q.length > 1 && p.length > 1, uttr = (m, n) => vand ? `${f(n)} · ${f(m)}` : `${f(m)} · ${f(n)}`;
-    if (p.length < 2) return { inte: 'Talen har bara en siffra som inte är noll, så det finns inget att dela upp.' };
-    const blad = p.flatMap(m => tva ? q.map(n => [m, n]) : [[m, y]]), LB = 92, B = blad.length * LB, V = 62, mitt = i => (i + .5) * LB, i0 = tva ? 2 : 1;
-    const text = (x, y, s, k = '') => `<text x="${x}" y="${y}"${k}>${s}</text>`, gren = (x1, y1, x2, y2) => `<path class="l" d="M${x1} ${y1 + 9}L${x2} ${y2 - 21}"/>`;
-    const steg = [`Dela upp ${f(x)}: ${plus(p)} = ${f(x)}.`]; let ut = text(B / 2, 22, uttr(x, y), ' class="stor"');
-    const bas = tva ? 22 + 2 * V : 22 + V;
-    if (tva) {
-      steg.push(`Dela upp ${f(y)} på samma sätt: ${plus(q)} = ${f(y)}.`);
-      p.forEach((m, i) => { const c = (i + .5) * q.length * LB; ut += `<g data-i="0">${gren(B / 2, 22, c, 22 + V)}${text(c, 22 + V, uttr(m, y))}</g><g data-i="1">${q.map((_, j) => gren(c, 22 + V, mitt(i * q.length + j), bas)).join('')}</g>`; });
-    }
-    blad.forEach(([m, n], i) => {
-      ut += `<g data-i="${i0 - 1}">${tva ? '' : gren(B / 2, 22, mitt(i), bas)}${text(mitt(i), bas, uttr(m, n))}</g><g data-i="${i0 + i}" class="svar">${text(mitt(i), bas + 34, f(m * n), ' class="stor"')}</g>${i ? `<g data-i="${i0 + blad.length}">${text(i * LB, bas + 33, '+')}</g>` : ''}`;
-      steg.push(`${uttr(m, n)} = ${f(m * n)}.`);
+    const flera = n => delar(n).length > 1, ett = n => n > 9 && n < 20;
+    if (!flera(a) && !flera(b)) return { inte: 'Talen har bara en siffra som inte är noll, så det finns inget att dela upp.' };
+    // y är faktorn som delas först: helst en med ett tiotal, annars den minsta
+    const y = a < 10 ? b : b < 10 ? a : [a, b].filter(flera).sort((m, n) => ett(n) - ett(m) || m - n)[0], delaB = y === b && !(y === a && a > b), x = delaB ? a : b;
+    const ut = (hel, del) => delaB ? `${f(hel)} · ${f(del)}` : `${f(del)} · ${f(hel)}`, p = delar(y), sist = p[p.length - 1];
+    const vidare = x > 9 && flera(x) && sist > 1 && sist < 10 ? delar(x) : null;
+    const langst = Math.max(...p.map(d => ut(x, d).length + f(x * d).length + 3)), LB = Math.max(118, langst * 9.6), V = 66, n = p.length - 1 + (vidare ? vidare.length : 1), B = n * LB, steg = [`Dela upp ${f(y)}: ${plus(p)} = ${f(y)}.`];
+    const nod = (cx, cy, s, v, i, k) => `<g data-i="${i}"><text x="${cx}" y="${cy}">${s}<tspan class="svar" data-i="${k}"> = ${f(v)}</tspan></text></g>`, gren = (x1, y1, x2, y2, i) => `<path class="l" data-i="${i}" d="M${x1} ${y1 + 9}L${x2} ${y2 - 20}"/>`;
+    const mitt = i => i < p.length - 1 || !vidare ? (i + .5) * LB : (p.length - 1 + vidare.length / 2) * LB, rot = (mitt(0) + mitt(p.length - 1)) / 2;
+    let bild = `<text class="stor" x="${rot}" y="22">${f(a)} · ${f(b)}</text>`;
+    p.forEach((d, i) => {
+      const c = mitt(i), y1 = 22 + V; bild += gren(rot, 22, c, y1, 0);
+      if (d === sist && vidare) {
+        const forst = steg.length;
+        steg.push(`${ut(x, d)} går att dela upp en gång till: ${plus(vidare)} = ${f(x)}.`);
+        vidare.forEach((e, j) => { const c2 = (p.length - 1 + j + .5) * LB; bild += gren(c, y1, c2, y1 + V, forst) + nod(c2, y1 + V, ut(e, d), e * d, forst, steg.length); steg.push(`${ut(e, d)} = ${f(e * d)}.`); });
+        bild += nod(c, y1, ut(x, d), x * d, 0, steg.length); steg.push(`Lägg ihop: ${plus(vidare.map(e => e * d))} = ${f(x * d)}.`);
+      } else {
+        bild += nod(c, y1, ut(x, d), x * d, 0, steg.length);
+        const m = d / 10 ** (String(d).length - 1), t = 10 ** (String(d).length - 1);
+        steg.push(x > 9 && d > 10 && m > 1 ? `${f(x)} · ${m} = ${f(x * m)}, så ${ut(x, d)} = ${f(x * d)}.` : `${ut(x, d)} = ${f(x * d)}.`);
+      }
     });
-    steg.push(`Lägg ihop: ${plus(blad.map(([m, n]) => m * n))} = ${f(a * b)}.`);
-    return { steg, html: `<svg class="trad" style="--b:${B}" viewBox="0 0 ${B} ${bas + 46}" role="img" aria-label="${a} gånger ${b} uppdelat som ett träd">${ut}</svg>` + rad(steg.length - 1, `= <b>${f(a * b)}</b>`, 'ar-mitt') };
+    const s = plus(p.map(d => x * d)); steg.push(`Lägg ihop: ${s} = ${f(a * b)}.`);
+    return { steg, html: `<svg class="trad" style="--b:${B}" viewBox="0 0 ${B} ${vidare ? 2 * V + 34 : V + 34}" role="img" aria-label="${a} gånger ${b} uppdelat som ett träd">${bild}</svg>` + rad(steg.length - 1, `${s} = <b>${f(a * b)}</b>`, 'ar-mitt') };
   }
   /* Pinnar: varje siffra är en bunt pinnar. Buntarna korsar varandra, och korsningarna rakt ovanför varandra har samma talsort. */
   function pinnar(a, b) {
@@ -165,13 +174,25 @@ const Metoder = (() => {
     const vx = Math.min(x0 - 12 * T, -G / 2), bredd = Math.max(x1, (omr - .5) * G) - vx;
     return { steg, html: uttryck(a, '·', b, steg.length - 1, a * b) + `<svg class="pinnar" style="--t:${T.toFixed(2)}" viewBox="${r(vx)} ${r(y0)} ${r(bredd)} ${r(y1 - y0 + fot)}" role="img" aria-label="${a} gånger ${b} med pinnar">${bild}</svg>` };
   }
+  /* Förläng den ena faktorn och förkorta den andra: 23 · 14 = 46 · 7. Sedan delas 46 upp, eller rundas av till 50. */
   function halvera(a, b) {
-    let [x, y] = b % 2 === 0 && a % 10 === 5 ? [a, b] : a % 2 === 0 && b % 10 === 5 ? [b, a] : [0, 0];
-    if (!x) return { inte: 'Metoden passar när det ena talet slutar på 5 och det andra är jämnt.' };
-    const steg = [], led = [`${f(a)} · ${f(b)}`];
-    do { steg.push(`Dubbla ${f(x)} och halvera ${f(y)}. Produkten är densamma: ${f(x * 2)} · ${f(y / 2)} = ${f(a * b)}.`.replace(/: .*/, '.')); x *= 2; y /= 2; led.push(`${f(x)} · ${f(y)}`); } while (y % 2 === 0 && y > 2 && x % 100);
-    steg.push(`Nu är det lättare: ${f(x)} · ${f(y)} = ${f(a * b)}.`);
-    return { steg, html: `<div class="kedja ar-rader">${led.map((l, i) => `<span${i ? ` data-i="${i - 1}"` : ''}>${i ? '= ' : ''}${l}</span>`).join('')}<span data-i="${led.length - 1}">= <b>${f(a * b)}</b></span></div>` };
+    // x dubblas och y halveras tills y är ensiffrigt eller x slutar på noll
+    const kan = [[a, b], [b, a]].map(([x, y]) => { const led = [[x, y]]; while (y % 2 === 0 && x % 10 && (y > 10 || x % 10 === 5) && (x > 9 || x === 5) && led.length < 3) { x *= 2; y /= 2; led.push([x, y]); } return led; })
+      .filter(l => { const [x, y] = l[l.length - 1]; return l.length > 1 && (y <= 10 || x % 10 === 0); }).sort((p, q) => p.length - q.length || p[0][1] - q[0][1]);
+    const led = kan[0]; if (!led) return { inte: 'Metoden passar när en tvåsiffrig faktor blir ensiffrig när du halverar den, som 14 eller 16.' };
+    const [x, y] = led[led.length - 1], vand = led[0][0] !== a, ut = (m, n) => vand ? `${f(n)} · ${f(m)}` : `${f(m)} · ${f(n)}`, S = f(a * b);
+    const steg = led.slice(1).map(([m, n], i) => `Dubbla ${f(led[i][0])} och halvera ${f(led[i][1])}. Nu är det ${ut(m, n)}, och produkten är densamma.`), rader = led.map(([m, n], i) => [i - 1, ut(m, n)]);
+    const p = delar(x), upp = Math.ceil(x / 10) * 10, e = upp - x;
+    let eller = '';
+    if (p.length > 1 && y < 10) {
+      steg.push(`Dela upp ${f(x)}: ${plus(p)} = ${f(x)}.`); rader.push([steg.length - 1, p.map(d => ut(d, y)).join(' + ')]);
+      steg.push(`${p.map(d => `${ut(d, y)} = ${f(d * y)}`).join(' och ')}. Tillsammans blir det ${plus(p.map(d => d * y))} = ${S}.`); rader.push([steg.length - 1, `${plus(p.map(d => d * y))} = <b>${S}</b>`]);
+      if (e && e < 5) {
+        steg.push(`Eller räkna med ${f(upp)}: ${ut(upp, y)} = ${f(upp * y)}. Det är ${ut(e, y)} = ${f(e * y)} för mycket, och ${f(upp * y)} − ${f(e * y)} = ${S}.`);
+        eller = `<span class="eller" data-i="${steg.length - 1}"><small>Eller</small> ${ut(upp, y)} − ${ut(e, y)}<br>= ${f(upp * y)} − ${f(e * y)} = <b>${S}</b></span>`;
+      }
+    } else { steg.push(`Nu är det lätt: ${ut(x, y)} = ${S}.`); rader.push([steg.length - 1, `<b>${S}</b>`]); }
+    return { steg, html: `<div class="kedja ar-rader">${rader.map(([i, l]) => `<span${i >= 0 ? ` data-i="${i}"` : ''}>${i >= 0 ? '= ' : ''}${l}</span>`).join('')}${eller}</div>` };
   }
   /* Gitter: tiotalet över diagonalen, entalet under. Diagonalerna adderas från höger. */
   function gitter(a, b) {
@@ -251,13 +272,13 @@ const Metoder = (() => {
       M('sub-lika', 'Lika tillägg', 'Lägg till lika mycket på båda talen.', 'När talet du tar bort ligger nära ett tiotal eller hundratal.', [642, 398], likaTillagg),
       M('sub-delar', 'Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', 'När talet du tar bort är lätt att dela upp.', [785, 230], bakat, true)],
     mul: [
-      M('mul-trad', 'Dela upp', 'Dela upp en faktor i delar som är lätta att multiplicera.', 'När du räknar i huvudet. 14 blir 10 och 4.', [14, 7], (a, b) => ({ ...trad(a, b), prova: b < 10 && a > 10 ? `#delaupp-${a}x${b}` : '#delaupp-mul' })),
+      M('mul-trad', 'Dela upp', 'Dela upp en faktor så att du får multiplicera med 10 och med små tal.', 'När du räknar i huvudet. 24 blir 20 och 4.', [24, 4], (a, b) => ({ ...trad(a, b), prova: b < 10 && a > 10 ? `#delaupp-${a}x${b}` : '#delaupp-mul' })),
+      M('mul-halvera', 'Förläng och förkorta', 'Dubbla den ena faktorn och halvera den andra. Produkten är densamma.', 'När en faktor är jämn, som 14 eller 16.', [23, 14], halvera),
       M('mul-upp', 'Uppställning', 'Skriv talen under varandra och multiplicera en siffra i taget.', ALLTID, [467, 45], (a, b) => uppstalld(U.mul(a, b)), true),
       M('mul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', 'När du vill se alla delar. Samma idé används i algebra.', [43, 26], rutnat, true),
       M('mul-pinnar', 'Pinnar', 'Rita siffrorna som pinnar och räkna var de korsar varandra.', 'När siffrorna är små. Kallas ofta kinesisk multiplikation.', [21, 13], pinnar),
       M('mul-gitter', 'Gitter', 'Skriv varje produkt i en ruta och addera längs diagonalerna.', 'När du vill slippa minnessiffror medan du multiplicerar.', [347, 28], gitter, true),
-      M('mul-runda', 'Runda av och justera', 'Räkna med ett enklare tal och rätta till efteråt.', 'När ett tal ligger nära ett tiotal eller hundratal.', [199, 6], justera),
-      M('mul-halvera', 'Dubbla och halvera', 'Dubbla det ena talet och halvera det andra.', 'När ett tal slutar på 5 och det andra är jämnt.', [35, 16], halvera)],
+      M('mul-runda', 'Runda av och justera', 'Räkna med ett enklare tal och rätta till efteråt.', 'När ett tal ligger nära ett tiotal eller hundratal.', [199, 6], justera)],
     div: [
       M('div-delaupp', 'Dela upp täljaren', 'Bryt ut delar ur täljaren som nämnaren går jämnt i.', 'När du känner igen tal som nämnaren går jämnt i.', [91, 7], (a, d) => ({ ...delaUpp(a, d), prova: a % d || a < 11 * d ? '#delaupp' : `#delaupp-${a}-${d}` })),
       M('div-kort', 'Kort division', 'Dela en siffra i taget och skriv resten vid nästa siffra.', 'När nämnaren har en siffra.', [936, 4], (a, d) => uppstalld(U.div(a, d, { fraga: false, medRest: a % d > 0 })), true),
@@ -265,10 +286,17 @@ const Metoder = (() => {
       M('div-forenkla', 'Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', 'När nämnaren är 4, 5, 6, 8 eller 9 och det går jämnt ut.', [435, 5], forenkla)]
   };
   /* Lärarens favoriter från början. Varje lärare kan ändra dem på sidan eller med en länk. */
-  const FAVORITER = ['mul-trad', 'mul-pinnar', 'div-delaupp'];
+  const FAVORITER = ['mul-trad', 'mul-halvera', 'mul-pinnar', 'div-delaupp'];
   /* Talen som får användas: [minsta, största] för vardera talet */
   const GRANS = { add: [[10, 9999], [10, 9999]], sub: [[10, 9999], [2, 9998]], mul: [[10, 999], [2, 99]], div: [[10, 9999], [2, 9]] };
-  const START = { add: [478, 356], sub: [432, 198], mul: [23, 14], div: [936, 4] };
+  const START = { add: [478, 356], sub: [432, 198], mul: [23, 14], div: [156, 4] };
+  /* Genomtänkta tal till metodbladen: siffrorna är små nog för pinnar, och de flesta metoder går att använda */
+  const FORSLAG = {
+    add: [[478, 356], [297, 148], [368, 254], [398, 247], [456, 378], [589, 234], [275, 186], [648, 195]],
+    sub: [[432, 198], [503, 297], [725, 348], [614, 389], [821, 596], [642, 398], [453, 267], [532, 185]],
+    mul: [[23, 14], [21, 16], [32, 14], [24, 12], [13, 16], [31, 12], [22, 14], [23, 12], [34, 12], [15, 14], [25, 16], [45, 12], [35, 14], [13, 18], [35, 8], [45, 6]],
+    div: [[156, 4], [96, 4], [84, 6], [135, 5], [144, 6], [168, 8], [198, 9], [216, 9], [252, 6], [136, 8], [225, 5], [92, 4], [91, 7], [161, 7]]
+  };
   function fel(sort, a, b) {
     const [[a1, a2], [b1, b2]] = GRANS[sort], ej = (n, x, y) => !Number.isInteger(n) || n < x || n > y;
     if (ej(a, a1, a2)) return `Det första talet ska vara mellan ${f(a1)} och ${f(a2)}.`;
@@ -276,6 +304,6 @@ const Metoder = (() => {
     return sort === 'sub' && a <= b ? 'Det första talet ska vara störst.' : '';
   }
   const alla = (sort, a, b) => LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) }));
-  return { alla, fel, GRANS, START, FAVORITER, LISTA, brak, f };
+  return { alla, fel, GRANS, START, FAVORITER, FORSLAG, LISTA, brak, f };
 })();
 if (typeof module !== 'undefined') module.exports = Metoder;

@@ -13,6 +13,7 @@ const STEG = (() => {
     { id: 'add1', grupp: 'Addition', namn: 'En minnessiffra', nytt: 'Blir det tio eller mer får du en minnessiffra', ny: () => tills(() => add(s(120, 890), s(105, 890)), u => u.antal === 1) },
     { id: 'add2', grupp: 'Addition', namn: 'Flera minnessiffror', nytt: 'Minnessiffror i flera kolumner', ny: () => tills(() => add(s(150, 990), s(150, 990)), u => u.antal >= 2) },
     { id: 'add3', grupp: 'Addition', namn: 'Olika många siffror', nytt: 'Ental under ental', ny: () => tills(() => add(s(1100, 9800), s(45, 980)), u => u.antal >= 2) },
+    { id: 'add4', grupp: 'Addition', namn: 'Tre termer', nytt: 'Minnessiffran kan bli 2', ny: () => tills(() => add(s(120, 890), s(105, 890), s(Math.random() < .3 ? 25 : 105, 890)), u => u.antal >= 2 && u.steg.some(x => x.minne && x.v === 2)) },
     { id: 'sub1', grupp: 'Subtraktion', namn: 'Utan växling', nytt: 'Ta bort en kolumn i taget', ny: () => tills(minus(210, 999, 101, 880, { fraga: false }), u => !u.antal && u.facit > 99) },
     { id: 'sub2', grupp: 'Subtraktion', namn: 'Växla en gång', nytt: 'När siffran där uppe inte räcker', ny: () => tills(minus(210, 999, 101, 880), u => u.antal === 1 && !u.overNoll && u.facit > 99) },
     { id: 'sub3', grupp: 'Subtraktion', namn: 'Växla flera gånger', nytt: 'Växla i mer än en kolumn', ny: () => tills(minus(310, 999, 101, 880), u => u.antal === 2 && !u.overNoll) },
