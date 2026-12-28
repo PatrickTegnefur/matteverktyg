@@ -14,7 +14,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
-| `figurer/` | Matematikfigurer: rita plana figurer, egna former, kroppar, nät och diagram till prov och bildspel |
+| `figurer/` | Matematikfigurer: rita plana figurer, egna former, kroppar, nät, bråk och diagram till prov och bildspel, även flera i samma bild |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -132,7 +132,10 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `bild.js` gör bilden (png) genom att måla svg-elementen på en canvas. Används ett nytt slags element i figurerna måste det läggas till där.
 - En ny färdig figur: lägg till den i `F` i `ritkod.js` och i `GRUPPER` i `figurer.js`.
 - `uppgifter/figurer.js` har en egen, äldre kopia av ritkoden. Ändringar här följer inte med dit.
-- Den senaste figuren och utseendet sparas i webbläsaren (`pm-figurer`). Inga elevuppgifter sparas.
+- En bild (`D` i `figurer.js`) har en till sex figurer. `A` är den som är vald just nu och `K` hur mycket den är förminskad. Med samma skala är en centimeter lika lång i alla figurer (`skalor`). Diagram, vinklar och bråkfigurer har ingen skala.
+- Rutnätet ritas av `rutnat` i `figurer.js`. En ruta är en hel längdenhet, och blir rutorna för små står det i bilden vad en ruta är värd.
+- Bråkfigurernas delar har `data-bit` och färgas med ett tryck. Vilka som är färgade ligger i figuren, så de följer med när man sparar.
+- Den senaste bilden, utseendet och Mina figurer sparas bara i webbläsaren (`pm-figurer`). Rensas webbläsaren försvinner de, så viktiga figurer sparas även som fil. Inga elevuppgifter sparas. Filer från första versionen går att öppna.
 - Med `?embed=1` i en ram skickas figuren till sidan runt om i stället för till urklipp (`skicka` i `figurer.js`).
 
 ## Tiobasmaterial

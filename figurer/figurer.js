@@ -4,7 +4,9 @@
      { sort: 'form', N, E, … }      en egen form på ett rutnät (form.js)
      { sort: 'kropp', delar, val }  delar som står på varandra (kroppar.js)
    Alla sorter har dessutom namn, texter (egna), flytt (flyttade texter), egna (utbytta eller dolda), lista (bokstäver) och not (rader i listan).
-   U är utseendet, gemensamt för alla figurer. A och U sparas i webbläsaren under pm-figurer. */
+   D är hela bilden: { figs, akt, lika, namn }. figs är en till sex sådana figurer och A är figs[akt], den man ändrar i.
+     lika = alla ritas i samma skala. namn = Figur 1, Figur 2 och så vidare står under figurerna.
+   U är utseendet, gemensamt för alla figurer. D, U och Mina figurer sparas i webbläsaren under pm-figurer. */
 (() => {
   const $ = id => document.getElementById(id), F = Ritkod.F, yta = $('yta'), pop = $('pop'), NYCKEL = 'pm-figurer';
   const NS = 'http://www.w3.org/2000/svg', INBADDAD = /[?&]embed/.test(location.search) && parent !== window;
@@ -12,24 +14,30 @@
   const kopia = o => JSON.parse(JSON.stringify(o)), versal = s => s[0].toUpperCase() + s.slice(1), komma = x => String(x).replace('.', ',');
   const FARGER = [['Ingen', null], ['Teal', '#66C7C2'], ['Gul', '#FDD785'], ['Rosa', '#EC6095'], ['Blå', '#5B9BE6'], ['Orange', '#F4A261'], ['Grå', '#8A869A']];
   const FRI = ['tri', 'rect', 'para', 'trap', 'romb'], BYGG = { box: 'box', prism: 'prism', pyr: 'pyr', cyl: 'cyl', cone: 'cone', sph: 'sph' };
+  const DIAGRAM = ['grid', 'line', 'tree', 'stapel', 'sektor', 'lada', 'brak'], FLEST = 6;
+  const RUTNAT = ['tri', 'rect', 'para', 'trap', 'romb', 'kite', 'ngon', 'circ', 'pyth', 'netbox', 'netprism', 'netpyr', 'netcyl', 'netcone'], LANGD = { mm: .001, cm: .01, dm: .1, m: 1, km: 1000 };
   const DRAS = { circ: ['ra', 'c1', 'c2', 'ta', 's1', 's2'], para: ['al'], romb: ['al'], trap: ['d'] };   /* ändras med ett handtag, behöver inget fält */
   const KROPPVAL = { unit: 'cm', md: true, hm: 1, nm: false, sep: true, rest: false, hid: true };
 
-  let U = { farg: 1, text: 1, linje: 1, sv: false, um: 0, tom: false }, A = null, bak = [], fram = [], filter = 'Alla', H = [], valt = null, lage = null, drag = null, last = false, sistaRuta = null;
+  let U = { farg: 1, text: 1, linje: 1, sv: false, um: 0, tom: false }, D = null, A = null, bak = [], fram = [], filter = 'Alla', H = [], valt = null, lage = null, drag = null, last = false, sistaRuta = null, K = 1, platser = [], lagger = false;
   let sparat = {}; try { sparat = JSON.parse(Demo.minne.getItem(NYCKEL)) || {}; } catch { /* första gången, eller spärrat minne */ }
   if (sparat.U) U = rensaU(sparat.U);
-  function spara() { sparat = { U, A: A || sparat.A }; try { Demo.minne.setItem(NYCKEL, JSON.stringify(sparat)); } catch { /* det går att rita ändå */ } }
+  if (sparat.A) { sparat.D = sparat.A; delete sparat.A; }   /* så sparades den senaste figuren förut */
+  function spara() { sparat = { U, D: D || sparat.D, mina: sparat.mina }; try { Demo.minne.setItem(NYCKEL, JSON.stringify(sparat)); return true; } catch { return false; } }
+  const flera = () => D.figs.length > 1, nyA = a => A = D.figs[D.akt] = a, tillbakaTill = t => { D = JSON.parse(t); A = D.figs[D.akt]; };
+  /* Kör f med en annan figur som den aktiva. k är hur mycket den förminskas */
+  function med(a, k, f) { const fore = [A, K]; A = a; K = k; try { return f(); } finally { [A, K] = fore; } }
 
   /* ---------- Ångra ---------- */
-  const minns = s => { bak.push(s || JSON.stringify(A)); if (bak.length > 80) bak.shift(); fram = []; };
+  const minns = s => { bak.push(s || JSON.stringify(D)); if (bak.length > 80) bak.shift(); fram = []; };
   const andra = f => { minns(); f(); rita(); };
-  function byt(fran, till) { if (!fran.length) return; stang(); lage = null; till.push(JSON.stringify(A)); A = JSON.parse(fran.pop()); rita(); }
+  function byt(fran, till) { if (!fran.length) return; stang(); lage = null; till.push(JSON.stringify(D)); tillbakaTill(fran.pop()); rita(); }
 
   /* ---------- Utseende ---------- */
   const ljus = (c, k) => { const m = Kropp.mix(c, k); return U.sv ? Kropp.gra(m) : m; };
   const yt = (i, k) => FARGER[i] && FARGER[i][1] ? ljus(FARGER[i][1], k) : 'none';
   function stil(red) {
-    const y = A?.ytor || {}, s = { s: U.sv ? '#000000' : '#100E28', w: [1.75, 2.5, 3.5][U.linje], fs: [16, 20, 25][U.text], ms: 20, lj: 0, bw: U.sv, um: U.um, red };
+    const y = A?.ytor || {}, s = { s: U.sv ? '#000000' : '#100E28', w: [1.75, 2.5, 3.5][U.linje] / K, fs: [16, 20, 25][U.text] / K, ms: 20 / Math.max(K, .55), farger: FARGER.slice(1).map((_, i) => yt(i + 1, .4)), lj: 0, bw: U.sv, um: U.um, red };
     return { ...s, fill: yt(U.farg, .78), base: y.base == null ? yt(U.farg, .45) : yt(y.base, .4), side: y.side == null ? yt(U.farg, .78) : yt(y.side, .4), top: y.top == null ? yt(U.farg, .62) : yt(y.top, .4), bot: 'none' };
   }
   const kroppstil = red => ({ ...KROPPVAL, ...A.val, ...stil(red), fs: stil().fs * 1.14, lj: .45 });
@@ -48,7 +56,7 @@
 
   /* ---------- Bilden ---------- */
   let nrBild = 0;
-  /* red = i verktyget, med svaga dolda texter. Annars den färdiga bilden. ovanpa är texter som ligger över tryckytorna */
+  /* red = i verktyget, med svaga dolda texter. Annars den färdiga bilden. skala är hur lång en längdenhet blir. ovanpa är texter som ligger över tryckytorna */
   function kod(red) {
     const o = stil(red); let r;
     if (A.sort === 'figur') {
@@ -56,7 +64,8 @@
       etiketter(A.typ).forEach(([k]) => { if (v[k] === '-') { v[k] = ''; egna[k] = '-'; } });
       const namn = kopplaTexter(A.typ, v, o); Text.borja({ ...A, egna, red });
       r = Ritkod.rita(A.typ, v, A.typ === 'grid' ? { ...o, fill: 'none' } : o, namn, red && A.v);
-    } else if (A.sort === 'form') { Text.borja({ ...A, red }); const f = Form.rita(A, { ...o, id: 'b' + ++nrBild }); r = { kod: f.b, ovanpa: f.l }; }
+      if (['angl', 'parl', ...DIAGRAM].includes(A.typ)) r.skala = 0;
+    } else if (A.sort === 'form') { Text.borja({ ...A, red }); const f = Form.rita(A, { ...o, id: 'b' + ++nrBild }); r = { kod: f.b, ovanpa: f.l, skala: Form.C / num(A.per) }; }
     else { Text.borja({ ...A, red }); r = Kropp.rita(kopia(A.delar), kroppstil(red)); }
     return { handtag: [], ovanpa: '', ...r, ...Text.klart() };
   }
@@ -77,42 +86,93 @@
   /* En text som råkar ligga på en linje eller en annan text knuffas åt sidan, kortaste vägen. Texter som man själv har dragit i får ligga kvar */
   let knuffar = {};
   function knuffa(g) {
-    knuffar = {}; if (A.sort === 'figur' && ['grid', 'line', 'tree'].includes(A.typ)) return;
-    const linjer = [...g.querySelectorAll('line, path, polygon, polyline, circle, ellipse, rect')].filter(e => !e.closest('[data-i], defs, mask, clipPath') && getComputedStyle(e).stroke !== 'none'), fs = stil().fs;
-    const klara = [];
-    const krockar = (b, dx, dy) => {   /* hur många punkter längs kanten på texten som ligger på något */
+    knuffar = {}; if (A.sort === 'figur' && DIAGRAM.includes(A.typ)) return;
+    const linjer = [...g.querySelectorAll('line, path, polygon, polyline, circle, ellipse, rect')].filter(e => !e.closest('[data-i], .rutnat, defs, mask, clipPath') && getComputedStyle(e).stroke !== 'none').map(e => { const l = e.getBBox(), t = 3 / K; return { e, x0: l.x - t, y0: l.y - t, x1: l.x + l.width + t, y1: l.y + l.height + t }; }), fs = stil().fs;
+    const klara = [], glapp = .9 / K;   /* tätare än linjerna är tjocka, även i en förminskad figur */
+    const krockar = (b, dx, dy, linjer, tak) => {   /* hur många punkter längs kanten på texten som ligger på något */
       let n = klara.some(k => b.x + dx < k.x + k.width && b.x + dx + b.width > k.x && b.y + dy < k.y + k.height && b.y + dy + b.height > k.y) ? 50 : 0;
-      const vid = (x, y) => { const p = new DOMPoint(b.x + dx + x, b.y + dy + y); if (linjer.some(e => e.isPointInStroke(p))) n++; };
-      for (let x = 0; x <= b.width; x += .9) [0, b.height / 2, b.height].forEach(y => vid(x, y)); for (let y = 0; y <= b.height; y += .9) [0, b.width].forEach(x => vid(x, y)); return n;
+      const vid = (x, y) => { const p = new DOMPoint(b.x + dx + x, b.y + dy + y); if (linjer.some(l => p.x > l.x0 && p.x < l.x1 && p.y > l.y0 && p.y < l.y1 && l.e.isPointInStroke(p))) n++; };
+      for (let x = 0; x <= b.width && n < tak; x += glapp) [0, b.height / 2, b.height].forEach(y => vid(x, y)); for (let y = 0; y <= b.height && n < tak; y += glapp) [0, b.width].forEach(x => vid(x, y)); return n;
     };
     g.querySelectorAll('[data-i]').forEach(t => {
       const n = t.dataset.i, b = t.getBBox(), k = fs * .12; b.y += k; b.height -= 2 * k; klara.push(b); if (A.flytt[n] || /^(x\d|listan|enhet)/.test(n)) return;
-      klara.pop(); let bast = [krockar(b, 0, 0), 0, 0], minst = bast[0];
-      for (let r = 3; bast[0] && r <= fs * 2; r += 3) for (const [x, y] of [[0, 1], [0, -1], [1, 0], [-1, 0], [.7, .7], [.7, -.7], [-.7, .7], [-.7, -.7]]) { const m = krockar(b, x * r, y * r); if (!m) { bast = [0, x * r, y * r]; break; } if (m + r * .3 < minst) { minst = m + r * .3; bast = [m, x * r, y * r]; } }
+      klara.pop(); const m = fs * 2 + 4, nara = linjer.filter(l => l.x0 < b.x + b.width + m && l.x1 > b.x - m && l.y0 < b.y + b.height + m && l.y1 > b.y - m);   /* bara linjer inom räckhåll behöver provas */
+      let bast = [krockar(b, 0, 0, nara, 1e9), 0, 0], minst = bast[0];
+      for (let r = 3; bast[0] && r <= fs * 2; r += fs * .15) for (const [x, y] of [[0, 1], [0, -1], [1, 0], [-1, 0], [.7, .7], [.7, -.7], [-.7, .7], [-.7, -.7]]) { const m = krockar(b, x * r, y * r, nara, minst); if (!m) { bast = [0, x * r, y * r]; break; } if (m + r * .3 < minst) { minst = m + r * .3; bast = [m, x * r, y * r]; } }
       const [kvar, dx, dy] = bast; b.x += dx; b.y += dy; klara.push(b); if (dx || dy) { knuffar[n] = { dx, dy }; t.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`); }
-      if (kvar) g.append(t), t.querySelectorAll('text').forEach(e => Object.entries({ 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 5, 'stroke-linejoin': 'round' }).forEach(([k, x]) => e.setAttribute(k, x)));   /* fick inte plats, så texten läggs överst med en vit kant */
+      if (kvar) g.append(t), t.querySelectorAll('text').forEach(vitKant);   /* fick inte plats, så texten läggs överst med en vit kant */
     });
   }
+  /* Rutnät som följer med i bilden, uppdelat i hela längdenheter. r är det som kod() lämnade */
+  function rutnat(g, r, red) {
+    if (!A.rut || A.sort === 'figur' && !(r.nat && RUTNAT.includes(A.typ)) || A.sort === 'kropp') return;
+    const form = A.sort === 'form', o = stil(), px = form ? Form.C : r.nat.s, varde = form ? num(A.per) : 1; 
+    const ytor = [...g.querySelectorAll('polygon, path, rect, circle')].filter(e => !e.closest('[data-i], defs, mask, clipPath')), fyllda = ytor.filter(e => e.getAttribute('fill') !== 'none' && e.getBBox().width > 12 / K), tal = fyllda.length ? 1 : 9 / K;
+    const b = (fyllda.length ? fyllda : ytor).map(e => e.getBBox()), x0 = Math.min(...b.map(z => z.x)) + tal, y0 = Math.min(...b.map(z => z.y)) + tal, x1 = Math.max(...b.map(z => z.x + z.width)) - tal, y1 = Math.max(...b.map(z => z.y + z.height)) - tal;
+    const stor = Math.max(x1 - x0, y1 - y0) / px, steg = form ? 1 : [.01, .1, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find(k => px * K * k >= 14 && (k >= 1 || stor < 2)) || 1e5;
+    const hel = k => { const m = Math.min(...A.N.map(q => q[k])); return (m - Math.floor(m)) * px; }, [ox, oy] = form ? [Form.OX + hel('x'), Form.OY + hel('y')] : r.nat([0, 0]), c = px * steg, v = Math.floor((x0 - ox) / c), h = Math.ceil((x1 - ox) / c), u = Math.floor((y0 - oy) / c), n = Math.ceil((y1 - oy) / c), X = i => (ox + i * c).toFixed(1), Y = i => (oy + i * c).toFixed(1); let t = '';
+    for (let i = v; i <= h; i++) t += `M${X(i)} ${Y(u)}V${Y(n)}`; for (let i = u; i <= n; i++) t += `M${X(v)} ${Y(i)}H${X(h)}`;
+    g.insertAdjacentHTML('beforeend', `<path class="rutnat" d="${t}" fill="none" stroke="${o.s}" stroke-width="${1 / K}" opacity=".4"/>`);
+    g.querySelectorAll('[data-i]').forEach(e => { g.append(e); e.querySelectorAll('text').forEach(vitKant); });   /* texterna ska ligga ovanpå rutorna */
+    if (steg * varde !== 1) { Text.borja({ ...A, lista: {}, red }); g.insertAdjacentHTML('beforeend', Text.rita('ruta', +X(h), +Y(n) + o.fs * 2.2, '1 ruta = ' + fmt(steg * varde) + (enhet() ? ' ' + enhet() : ''), { ...o, fs: o.fs * .85, a: 'end' })); Text.klart(); }
+  }
+  const vitKant = e => Object.entries({ 'paint-order': 'stroke', stroke: '#fff', 'stroke-width': 5 / K, 'stroke-linejoin': 'round' }).forEach(([k, x]) => e.setAttribute(k, x));
+  /* Fyller g med den aktiva figuren och allt som hör till den */
+  function fyll(g, r, red, mellan) {
+    g.innerHTML = `<g>${r.fel ? `<rect width="160" height="100" fill="#F4F3F7"/>${Text.kod(80, 50, '?', stil())}` : r.kod}</g>`; if (r.fel) return; mellan?.();
+    g.insertAdjacentHTML('beforeend', r.ovanpa); rutnat(g, r, red); g.insertAdjacentHTML('beforeend', ytterst(g, r, red));
+  }
+  /* Förminskningen av varje figur, så att en centimeter är lika lång i alla */
+  function skalor() {
+    if (!flera() || !D.lika) return D.figs.map(() => 1);
+    let p = D.figs.map(a => med(a, 1, () => { const r = kod(false); return r.fel ? 0 : r.skala || 0; })); const e = D.figs.map((a, i) => p[i] ? LANGD[String(med(a, 1, enhet)).trim().toLowerCase()] : 1); if (e.every(Boolean)) p = p.map((x, i) => x / e[i]);
+    const min = Math.min(...p.filter(Boolean)); return p.map(x => x ? min / x : 1);
+  }
+  /* Ställer figurerna bredvid varandra, högst tre på en rad. lador är figurernas mått: { b, k } */
+  function placera(lador) {
+    if (!flera()) return [{ x: 0, y: 0, k: 1 }];
+    const n = lador.length, per = n === 4 ? 2 : 3, luft = 50, under = D.namn ? med(A, 1, stil).fs * 2.4 : 0, ut = []; let y = 0;
+    const bredder = Array.from({ length: per }, (_, i) => Math.max(0, ...lador.filter((_, j) => j % per === i).map(({ b, k }) => b.width * k)));
+    for (let i = 0; i < n; i += per) { const rad = lador.slice(i, i + per), h = Math.max(...rad.map(({ b, k }) => b.height * k)); let x = 0; rad.forEach(({ b, k }, j) => { ut.push({ k, x: x + (bredder[j] - b.width * k) / 2 - b.x * k, y: y + h - (b.y + b.height) * k, mitt: x + bredder[j] / 2, fot: y + h }); x += bredder[j] + luft; }); y += h + under + luft; }
+    return ut;
+  }
+  const flytta = ({ x, y, k }) => k === 1 && !x && !y ? '' : `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${+k.toFixed(5)})`;
+  const figurnamn = () => flera() && D.namn ? med(A, 1, () => { const o = stil(); return platser.map((p, i) => Text.kod(p.mitt, p.fot + o.fs * 1.5, 'Figur ' + (i + 1), o)).join(''); }) : '';
+
   function rita() {
-    const r = kod(true); $('angra').disabled = !bak.length; $('gorom').disabled = !fram.length; $('namn').textContent = A.namn; under();
-    if (r.fel) { yta.style.opacity = .35; $('tips').textContent = r.fel; return; } yta.style.opacity = '';
-    H = r.handtag; const form = A.sort === 'form';
-    yta.innerHTML = '<g id="under-lager"></g><g id="figur"></g><g id="over-lager"></g>'; const g = $('figur');
-    g.innerHTML = `<g>${r.kod}</g>`; if (form) formYtor(); g.insertAdjacentHTML('beforeend', r.ovanpa); g.insertAdjacentHTML('beforeend', ytterst(g, r, true)); if (drag) Object.entries(knuffar).forEach(([n, f]) => { if (!A.flytt[n]) [...g.querySelectorAll('[data-i]')].find(t => t.dataset.i === n)?.setAttribute('transform', `translate(${f.dx} ${f.dy})`); }); else knuffa(g);
-    if (!drag) { const b = g.getBBox(), p = 12, q = form ? formruta() : RUTA[A.sort], x = Math.min(q[0], b.x - p), y = Math.min(q[1], b.y - p); sistaRuta = [x, y, Math.max(q[0] + q[2], b.x + b.width + p) - x, Math.max(q[1] + q[3], b.y + b.height + p) - y]; }
+    const ks = drag ? platser.map(p => p.k) : skalor(), form = A.sort === 'form'; K = ks[D.akt];
+    const r = kod(true); $('angra').disabled = !bak.length; $('gorom').disabled = !fram.length; $('namn').textContent = A.namn + (flera() ? ` (${D.akt + 1} av ${D.figs.length})` : ''); under();
+    if (r.fel) { yta.style.opacity = .35; $('tips').textContent = r.fel; if (yta.querySelector('#figur')) return; } yta.style.opacity = '';
+    H = r.handtag; yta.innerHTML = '<g id="andra"></g><g id="aktiv"><g id="under-lager"></g><g id="figur"></g><g id="over-lager"></g></g><g id="namnlager"></g>';
+    const lador = D.figs.map((a, i) => { if (i === D.akt) return null; const g = document.createElementNS(NS, 'g'); g.dataset.fig = i; $('andra').append(g); return med(a, ks[i], () => { const q = kod(false), inre = document.createElementNS(NS, 'g'); g.append(inre); fyll(inre, q, false); if (!q.fel) knuffa(inre); return { b: inre.getBBox(), k: K }; }); });
+    const g = $('figur'); fyll(g, r, true, form ? formYtor : null);
+    if (drag) Object.entries(knuffar).forEach(([n, f]) => { if (!A.flytt[n]) [...g.querySelectorAll('[data-i]')].find(t => t.dataset.i === n)?.setAttribute('transform', `translate(${f.dx} ${f.dy})`); }); else knuffa(g);
+    const b = g.getBBox(); lador[D.akt] = { b, k: K };
+    if (!drag) platser = placera(lador);
+    $('aktiv').setAttribute('transform', flytta(platser[D.akt])); $('aktiv').style.setProperty('--k', K); $('namnlager').innerHTML = figurnamn();
+    $('andra').querySelectorAll('[data-fig]').forEach(f => { const i = +f.dataset.fig, l = lador[i].b, m = 12 / ks[i]; f.setAttribute('transform', flytta(platser[i])); f.insertAdjacentHTML('beforeend', `<rect class="byt" x="${l.x - m}" y="${l.y - m}" width="${l.width + 2 * m}" height="${l.height + 2 * m}" rx="${10 / ks[i]}"/>`); Object.entries({ 'data-tryck': '', tabindex: 0, role: 'button', 'aria-label': `Ändra figur ${i + 1}, ${D.figs[i].namn}` }).forEach(([k, x]) => f.setAttribute(k, x)); });
+    if (!drag) {
+      const p = 12, q = flera() ? null : form ? formruta() : RUTA[A.sort], b2 = flera() ? [$('andra'), $('namnlager')].map(e => e.getBBox()).filter(z => z.width) : [], pl = platser[D.akt], m = flera() && form ? 60 * K : p; b2.push({ x: pl.x + b.x * K - m, y: pl.y + b.y * K - m, width: b.width * K + 2 * m, height: b.height * K + 2 * m }); if (q) b2.push({ x: q[0], y: q[1], width: q[2], height: q[3] });
+      const x = Math.min(...b2.map(z => z.x)), y = Math.min(...b2.map(z => z.y)); sistaRuta = [x, y, Math.max(...b2.map(z => z.x + z.width)) - x, Math.max(...b2.map(z => z.y + z.height)) - y]; if (flera()) sistaRuta[3] *= 1.1;   /* plats för tipset längst ned */
+    }
     yta.setAttribute('viewBox', sistaRuta.join(' '));
     g.querySelectorAll('[data-i]').forEach(t => {   /* en större tryckyta bakom varje text */
-      const b = t.getBBox(), z = document.createElementNS(NS, 'rect'); Object.entries({ class: 'traff' + (valt === t.dataset.i ? ' vald' : ''), x: b.x - 8, y: b.y - 5, width: b.width + 16, height: b.height + 10, rx: 7 }).forEach(([k, x]) => z.setAttribute(k, x)); t.prepend(z);
+      const b = t.getBBox(), z = document.createElementNS(NS, 'rect'); Object.entries({ class: 'traff' + (valt === t.dataset.i ? ' vald' : ''), x: b.x - 8 / K, y: b.y - 5 / K, width: b.width + 16 / K, height: b.height + 10 / K, rx: 7 / K }).forEach(([k, x]) => z.setAttribute(k, x)); t.prepend(z);
       Object.entries({ 'data-tryck': '', tabindex: 0, role: 'button', 'aria-label': 'Ändra ' + t.textContent }).forEach(([k, x]) => t.setAttribute(k, x));
     });
     g.querySelectorAll('[data-del]').forEach(t => Object.entries({ 'data-tryck': '', tabindex: 0, role: 'button', 'aria-label': 'Ändra ' + Kropp.TY[A.delar[t.dataset.del].t] }).forEach(([k, x]) => t.setAttribute(k, x)));
-    if (form) formHandtag(); else $('over-lager').innerHTML = H.map((h, i) => `<circle class="hand" data-hand="${i}" cx="${h.p[0]}" cy="${h.p[1]}" r="8"/>`).join('');
-    $('tips').textContent = r.varning || tipset(); if (!drag) spara();
+    g.querySelectorAll('[data-bit]').forEach(t => Object.entries({ 'data-tryck': '', tabindex: 0, role: 'button', 'aria-label': 'Del ' + t.dataset.bit, 'aria-pressed': fargade().includes(+t.dataset.bit) }).forEach(([k, x]) => t.setAttribute(k, x)));
+    if (form) formHandtag(); else $('over-lager').innerHTML = H.map((h, i) => `<circle class="hand" data-hand="${i}" cx="${h.p[0]}" cy="${h.p[1]}" r="${8 / K}"/>`).join('');
+    $('tips').textContent = r.fel || r.varning || tipset(); if (!drag) spara();
   }
+  /* Bråkfiguren: vilka delar som är färgade */
+  const fargade = () => String(A.v.mk).split(',').map(Number).filter(Boolean);
+  function farga(n) { const f = fargade(); andra(() => A.v.mk = (f.includes(n) ? f.filter(x => x !== n) : [...f, n].sort((a, b) => a - b)).join(', ')); yta.querySelector(`[data-bit="${n}"]`)?.focus({ preventScroll: true }); }
   const P = p => [Form.OX + p.x * Form.C, Form.OY + p.y * Form.C];
   /* Formens prickar, och de osynliga ytorna som gör att sidor, cirklar och hela figuren går att ta i */
   function formYtor() {
-    let s = '<g fill="#B9B7C6">'; for (let x = 0; x <= 22; x++) for (let y = 0; y <= 16; y++) s += `<circle cx="${Form.OX + x * Form.C}" cy="${Form.OY + y * Form.C}" r="1.6"/>`; $('under-lager').innerHTML = s + '</g>';
+    let s = '<g fill="#B9B7C6">'; const o = Form.plats(A), [x0, x1, y0, y1] = flera() ? [Math.floor(Math.min(...o.map(q => q.x))) - 1, Math.ceil(Math.max(...o.map(q => q.x))) + 1, Math.floor(Math.min(...o.map(q => q.y))) - 1, Math.ceil(Math.max(...o.map(q => q.y))) + 1] : [0, 22, 0, 16];
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) s += `<circle cx="${Form.OX + x * Form.C}" cy="${Form.OY + y * Form.C}" r="${1.6 / K}"/>`; $('under-lager').innerHTML = s + '</g>';
     const n = A.N.map(P), v = k => valt === k ? ' vald' : ''; let r = `<polygon class="kropp" data-allt points="${n.map(q => q.join()).join(' ')}"/>`;
     A.CIR.forEach((c, i) => { const q = P(c); r += `<circle class="kropp" data-cirkel="${i}" cx="${q[0]}" cy="${q[1]}" r="${c.r * Form.C}"/>`; });
     A.E.forEach((e, i) => { const a = n[i], b = n[(i + 1) % n.length]; r += `<line class="kant${v('e' + i)}" data-kant="e${i}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`; });
@@ -121,15 +181,16 @@
   }
   function formHandtag() {
     const n = A.N.map(P);
-    $('over-lager').innerHTML = (lage ? '' : A.E.map((e, i) => { if (e.bu) return ''; const a = n[i], b = n[(i + 1) % n.length], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; return Math.hypot(a[0] - b[0], a[1] - b[1]) < 36 ? '' : `<g data-ny="${i}"><circle class="plus" cx="${x}" cy="${y}" r="7"/><path d="M${x - 3.5} ${y}h7M${x} ${y - 3.5}v7" stroke="#1D68BF" stroke-width="1.5"/></g>`; }).join('')
-      + A.CIR.map((c, i) => `<circle class="hand" data-radie="${i}" cx="${P(c)[0] + c.r * Form.C}" cy="${P(c)[1]}" r="7"/>`).join(''))
-      + n.map((q, i) => `<circle class="hand${lage && lage.fran === i ? ' forst' : ''}" data-horn="${i}" cx="${q[0]}" cy="${q[1]}" r="8" tabindex="0" role="button" aria-label="Hörnet ${esc(Form.bokstav(A, i))}"/>`).join('');
+    $('over-lager').innerHTML = (lage ? '' : A.E.map((e, i) => { if (e.bu) return ''; const a = n[i], b = n[(i + 1) % n.length], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; return Math.hypot(a[0] - b[0], a[1] - b[1]) < 36 / K ? '' : `<g data-ny="${i}"><circle class="plus" cx="${x}" cy="${y}" r="${7 / K}"/><path d="M${x - 3.5 / K} ${y}h${7 / K}M${x} ${y - 3.5 / K}v${7 / K}" stroke="#1D68BF" stroke-width="${1.5 / K}"/></g>`; }).join('')
+      + A.CIR.map((c, i) => `<circle class="hand" data-radie="${i}" cx="${P(c)[0] + c.r * Form.C}" cy="${P(c)[1]}" r="${7 / K}"/>`).join(''))
+      + n.map((q, i) => `<circle class="hand${lage && lage.fran === i ? ' forst' : ''}" data-horn="${i}" cx="${q[0]}" cy="${q[1]}" r="${8 / K}" tabindex="0" role="button" aria-label="Hörnet ${esc(Form.bokstav(A, i))}"/>`).join('');
   }
   function tipset() {
     if (lage) return lage.fran == null ? 'Tryck på det hörn där hjälplinjen ska börja.' : 'Tryck på hörnet där den ska sluta.';
     if (A.sort === 'form') return 'Dra i hörn och sidor. Tryck på en sida, ett hörn eller en text för att ändra den, och på plus för ett nytt hörn.';
     if (A.sort === 'kropp') return 'Tryck på en del för att ändra mått eller färg. Texterna går att dra.';
-    return ['grid', 'line', 'tree'].includes(A.typ) ? 'Ändra innehållet under Inställningar. Texterna går att dra.' : 'Tryck på ett mått för att ändra det, eller dra det till en annan plats.' + (H.length ? ' Dra i de blå ringarna för att ändra formen.' : '');
+    if (A.typ === 'brak') return 'Tryck på delarna för att färga dem. Antalet delar ändrar du under Inställningar.';
+    return DIAGRAM.includes(A.typ) ? 'Ändra innehållet under Inställningar. Texterna går att dra.' : 'Tryck på ett mått för att ändra det, eller dra det till en annan plats.' + (H.length ? ' Dra i de blå ringarna för att ändra formen.' : '');
   }
 
   /* ---------- Raden under figuren ---------- */
@@ -140,21 +201,21 @@
   }
   let underNu = '';
   function under() {
-    const u = $('under'), nu = JSON.stringify([A.sort, A.typ, lage && 1, A.sort === 'figur' ? falt(A.typ).filter(x => x[2] === 'chk').map(x => +A.v[x[0]]) : [A.names, A.len, A.val?.nm]]); if (nu === underNu) return; underNu = nu;
+    const u = $('under'), nu = JSON.stringify([D.figs.length, D.akt, A.rut, A.sort, A.typ, lage && 1, A.sort === 'figur' ? falt(A.typ).filter(x => x[2] === 'chk').map(x => +A.v[x[0]]) : [A.names, A.len, A.val?.nm]]); if (nu === underNu) return; underNu = nu;
     const fokus = [...u.children].indexOf(document.activeElement); u.replaceChildren();
     const streck = () => { const s = document.createElement('span'); s.className = 'strack'; u.append(s); }, vaxla = (t, pa, f) => u.append(pill(t, pa, () => andra(f))), oppna = (t, f) => u.append(pill(t, null, e => f(e.currentTarget)));
     if (lage) { u.append(pill('Avbryt', null, () => { lage = null; rita(); })); return; }
     if (A.sort === 'figur') {
-      falt(A.typ).filter(x => x[2] === 'chk').forEach(x => vaxla(versal(x[1].replace(/^Visa /, '').replace(/ \(.*/, '')), +A.v[x[0]], () => A.v[x[0]] = +A.v[x[0]] ? 0 : 1)); if (u.children.length) streck();
+      falt(A.typ).filter(x => x[2] === 'chk').forEach(x => vaxla(versal(namnPa(x, A.v).replace(/^Visa /, '').replace(/ \(.*/, '')), +A.v[x[0]], () => A.v[x[0]] = +A.v[x[0]] ? 0 : 1)); if (RUTNAT.includes(A.typ)) vaxla('Rutnät', A.rut, () => A.rut = !A.rut); if (u.children.length) streck();
       if (F[A.typ].p) oppna('Varianter', el => popp(el, 'Varianter', b => { const g = document.createElement('div'); g.className = 'pt-pillar'; F[A.typ].p.forEach(([n, o]) => g.append(pill(n, null, () => { andra(() => { etiketter(A.typ).forEach(x => A.v[x[0]] = ''); Object.assign(A.v, o); A.flytt = {}; }); stang(); }))); b.append(g); }));
       if (installningar(A.typ).length) oppna('Inställningar', el => popp(el, 'Inställningar', b => installningar(A.typ).forEach(x => faltrad(b, x)), true));
       if (F[A.typ].d3) oppna('Färg på ytorna', ytfarger);
       if (FRI.includes(A.typ)) u.append(pill('Rita om fritt', null, () => andra(tillForm)));
       if (BYGG[A.typ]) u.append(pill('Bygg på med en del', null, () => { andra(tillKropp); laggPa($('under').firstChild); }));
     } else if (A.sort === 'form') {
-      vaxla('Längder', A.len, () => A.len = !A.len); vaxla('Hörnnamn', A.names, () => A.names = !A.names); streck(); oppna('Inställningar', forminst);
+      vaxla('Längder', A.len, () => A.len = !A.len); vaxla('Hörnnamn', A.names, () => A.names = !A.names); vaxla('Rutnät', A.rut, () => A.rut = !A.rut); streck(); oppna('Inställningar', forminst);
     } else { oppna('Lägg på en del', laggPa); vaxla('Delarnas namn', A.val.nm, () => A.val.nm = !A.val.nm); streck(); oppna('Inställningar', kroppinst); }
-    oppna('Lägg till', laggTill); oppna('Utseende', utseende); if (fokus >= 0) u.children[fokus]?.focus();
+    oppna('Lägg till', laggTill); if (flera()) oppna('Figurerna', figurerna); oppna('Utseende', utseende); if (fokus >= 0) u.children[fokus]?.focus();
   }
 
   /* ---------- Rutan med val ---------- */
@@ -189,7 +250,7 @@
   function faltrad(b, x) {
     const [id, , t, op] = x, namn = namnPa(x, A.v);
     if (t === 'sel') lista(b, namn, op, A.v[id], k => A.v[id] = k);
-    else if (t === 'text' || t === 'area') { const l = document.createElement('label'); l.className = 'hel'; l.style.display = 'block'; rubrik(l, namn); const i = document.createElement(t === 'area' ? 'textarea' : 'input'); i.value = A.v[id]; i.placeholder = { gpts: 'A(2,3) B(-1,4)', glin: 'y=2x+1; x=3', vt: 'x; 60°; y' }[id] || ''; l.append(skriv(i, s => A.v[id] = s)); b.append(l); }
+    else if (t === 'text' || t === 'area') { const l = document.createElement('label'); l.className = 'hel'; l.style.display = 'block'; rubrik(l, namn); const i = document.createElement(t === 'area' ? 'textarea' : 'input'); i.value = A.v[id]; i.placeholder = { gpts: 'A(2,3) B(-1,4)', glin: 'y=2x+1; x=3', vt: 'x; 60°; y', ys: 'automatiskt', ym: 'automatiskt', da: '3 5 5 8 12' }[id] || ''; l.append(skriv(i, s => A.v[id] = s)); b.append(l); }
     else rad(b, namn, komma(A.v[id]), s => A.v[id] = s);
   }
   /* Så visas ett mått: det riktiga måttet, x, egen text eller inte alls */
@@ -236,7 +297,7 @@
       const g = document.createElement('div'); g.className = 'delar'; b.append(g); const fel = stycke(b, '', 'fel'); fel.setAttribute('role', 'alert');
       [['rect', 'Rektangel', '<path d="M4 9h24v14H4z"/>'], ['tri', 'Triangel', '<path d="M4 25L16 7l12 18z"/>'], ['semi', 'Halvcirkel', '<path d="M4 22a12 12 0 0 1 24 0z"/>'], ['quart', 'Kvarts- cirkel', '<path d="M6 26V7a19 19 0 0 1 19 19z"/>'], ['circ', 'Cirkel', '<circle cx="16" cy="16" r="11"/>']].forEach(([t, n, ikon]) => {
         const k = document.createElement('button'); k.type = 'button'; k.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${ikon}</svg>${n}`; g.append(k);
-        k.onclick = () => { const fore = JSON.stringify(A), svar = Form.fast(A, i, t, { ...PASIDA, bredd: PASIDA.bredd.trim() }); if (svar) { A = JSON.parse(fore); fel.textContent = svar; return; } minns(fore); stang(); rita(); };
+        k.onclick = () => { const fore = JSON.stringify(D), svar = Form.fast(A, i, t, { ...PASIDA, bredd: PASIDA.bredd.trim() }); if (svar) { tillbakaTill(fore); fel.textContent = svar; return; } minns(fore); stang(); rita(); };
       });
     });
   }
@@ -302,13 +363,24 @@
   }
   function laggTill(el) {
     popp(el, 'Lägg till', b => {
-      knapp(b, 'Egen text', () => { const [x, y, w, h] = sistaRuta; andra(() => A.texter.push({ x: Math.round(x + w / 2), y: Math.round(y + h - 40), t: 'Text' })); andraText('x' + (A.texter.length - 1)); });
+      if (D.figs.length < FLEST) knapp(b, 'En figur till', () => popp(el, 'En figur till', c => { knapp(c, 'Välj ur galleriet', () => { stang(); lagger = true; visaGalleri(); }); knapp(c, 'Samma figur igen', () => { stang(); andra(() => laggIn([kopia(A)])); }); }));
+      knapp(b, 'Egen text', () => { const q = $('figur').getBBox(), [x, y, w, h] = flera() ? [q.x, q.y, q.width, q.height] : sistaRuta; andra(() => A.texter.push({ x: Math.round(x + w / 2), y: Math.round(y + h - 40), t: 'Text' })); andraText('x' + (A.texter.length - 1)); });
       knapp(b, 'Lista vid sidan', () => popp(el, 'Lista vid sidan', listval, true));
       if (A.sort === 'form') { knapp(b, 'Hjälplinje', () => { stang(); lage = { fran: null }; rita(); }); [['Cirkel', 0], ['Hål', 1]].forEach(([n, m]) => knapp(b, n, () => { const q = inuti(); andra(() => A.CIR.push({ ...q, r: 1, m, mt: 1, t: '' })); cirkel(A.CIR.length - 1); })); }
     });
   }
+  function laggIn(figs) { D.figs.push(...figs.slice(0, FLEST - D.figs.length)); D.akt = D.figs.length - 1; A = D.figs[D.akt]; }
+  function valjFig(i) { stang(); lage = null; D.akt = i; A = D.figs[i]; rita(); }
+  function figurerna(el) {
+    popp(el, 'Figurerna i bilden', b => {
+      valrad(b, 'Skala', ['Samma för alla', 'Fyll ytan'], D.lika ? 0 : 1, i => andra(() => D.lika = !i)); stycke(b, 'Samma skala gäller figurer med längder, inte diagram och vinklar.'); kryss(b, 'Figur 1, Figur 2 och så vidare', D.namn, x => D.namn = x); rubrik(b, `${A.namn}, figur ${D.akt + 1}`);
+      const byt = d => andra(() => { const j = D.akt + d; [D.figs[D.akt], D.figs[j]] = [D.figs[j], A]; D.akt = j; }), igen = () => figurerna(el.isConnected ? el : [...$('under').children].find(x => x.textContent === 'Figurerna'));
+      if (D.akt) knapp(b, 'Flytta fram', () => { byt(-1); igen(); }); if (D.akt < D.figs.length - 1) knapp(b, 'Flytta bak', () => { byt(1); igen(); });
+      knapp(b, 'Ta bort figuren', () => { stang(); andra(() => { D.figs.splice(D.akt, 1); D.akt = Math.max(0, D.akt - 1); A = D.figs[D.akt]; }); });
+    }, true);
+  }
   function listval(b) {
-    stycke(b, 'Kryssa i de mått som ska stå i en lista. I figuren står det en bokstav i stället.'); const diagram = ['grid', 'line', 'tree'].includes(A.typ);
+    stycke(b, 'Kryssa i de mått som ska stå i en lista. I figuren står det en bokstav i stället.'); const diagram = DIAGRAM.includes(A.typ);
     /* namn på hörn och delar, egna texter och siffror på axlar hör inte hemma i listan */
     const med = kod(true).texter.filter(t => !t.dold && !/^(n\d|H$|x\d|forklaring|t:[A-Z]~)/.test(t.nyckel) && !(diagram && t.nyckel.startsWith('t:')));
     med.forEach(t => kryss(b, t.t, A.lista[t.nyckel], pa => { if (!pa) { delete A.lista[t.nyckel]; return; } const tagna = Object.values(A.lista); A.lista[t.nyckel] = [...'abcdefghijklmnopqrstuvwxyz'].find(c => !tagna.includes(c)) || 'z'; }));
@@ -344,18 +416,20 @@
     else { const b = A.typ === 'para' ? n('b') : n('s'), w = n('al') * Math.PI / 180, s = n('s'); p = [[0, 0], [b, 0], [b + s * Math.cos(w), s * Math.sin(w)], [s * Math.cos(w), s * Math.sin(w)]]; }
     const xs = p.map(q => q[0]), h = Math.max(...p.map(q => q[1])), x0 = Math.min(...xs), stor = Math.max(Math.max(...xs) - x0, h * 1.4); if (!(stor > 0)) return;
     const per = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 10000, 100000].find(z => stor / z <= 12) || stor / 12;
-    A = Form.av(p.map(([x, y]) => [(x - x0) / per, (h - y) / per]), per, v.unit || '', 'Egen form');
+    nyA(Form.av(p.map(([x, y]) => [(x - x0) / per, (h - y) / per]), per, v.unit || '', 'Egen form'));
   }
   function tillKropp() {
     const o = {}; ['w', 'd', 'h', 'r'].forEach(k => { if (k in A.v) o[k] = num(A.v[k]) || 1; }); const t = A.typ === 'cone' && +A.v.lg === 2 ? 'icone' : A.typ === 'sph' && +A.v.hs ? 'hemi' : BYGG[A.typ];
-    A = { sort: 'kropp', namn: 'Egen kropp', ...gemensamt(), val: { ...KROPPVAL, unit: A.v.unit || 'cm' }, delar: [{ ...Kropp.ny(t, o), c: FARGER[U.farg || 1][1] }] };
+    nyA({ sort: 'kropp', namn: 'Egen kropp', ...gemensamt(), val: { ...KROPPVAL, unit: A.v.unit || 'cm' }, delar: [{ ...Kropp.ny(t, o), c: FARGER[U.farg || 1][1] }] });
   }
 
   /* ---------- Tryck och drag ---------- */
-  const punkt = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(yta.getScreenCTM().inverse()); return [p.x, p.y]; }, ruta = q => [(q[0] - Form.OX) / Form.C, (q[1] - Form.OY) / Form.C], snapp = v => Math.round(v / A.snap) * A.snap;
+  const punkt = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('aktiv').getScreenCTM().inverse()); return [p.x, p.y]; }, ruta = q => [(q[0] - Form.OX) / Form.C, (q[1] - Form.OY) / Form.C], snapp = v => Math.round(v / A.snap) * A.snap;
   yta.addEventListener('pointerdown', e => {
-    stang(); if (e.button) return; const t = e.target, d = k => t.closest(`[data-${k}]`)?.dataset[k], p = punkt(e), g = ruta(p), fore = JSON.stringify(A); let k;
-    if ((k = d('hand')) != null) { const h = H[k]; drag = { las: h.q, fn: q => h.fn(...h.q.inv(...q)) }; }
+    stang(); if (e.button) return; const t = e.target, d = k => t.closest(`[data-${k}]`)?.dataset[k], p = punkt(e), g = ruta(p), fore = JSON.stringify(D); let k;
+    if ((k = d('fig')) != null) drag = { tryck: () => valjFig(+k) };
+    else if ((k = d('bit')) != null) drag = { tryck: () => farga(+k) };
+    else if ((k = d('hand')) != null) { const h = H[k]; drag = { las: h.q, fn: q => h.fn(...h.q.inv(...q)) }; }
     else if (d('i') != null) { k = d('i'); const f = A.flytt[k] || knuffar[k] || { dx: 0, dy: 0 }; drag = { tryck: () => andraText(k), fn: q => A.flytt[k] = { dx: f.dx + q[0] - p[0], dy: f.dy + q[1] - p[1] } }; }
     else if (A.sort === 'form') {
       if ((k = d('horn')) != null) { k = +k; drag = lage ? { tryck: () => hjalpHorn(k) } : { tryck: () => horn(k), fn: q => { const [x, y] = ruta(q); A.N[k].x = Math.max(0, Math.min(22, snapp(x))); A.N[k].y = Math.max(0, Math.min(16, snapp(y))); } }; }
@@ -369,48 +443,65 @@
     if (drag) { Object.assign(drag, { start: p, fore }); yta.setPointerCapture(e.pointerId); }
   });
   yta.addEventListener('pointermove', e => {
-    if (!drag || !drag.fn) return; const p = punkt(e); if (!drag.ror && Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) < 5) return;
+    if (!drag || !drag.fn) return; const p = punkt(e); if (!drag.ror && Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) < 5 / K) return;
     if (!drag.ror) { drag.ror = true; if (drag.las) Ritkod.las(drag.las); } drag.fn(p); rita();
   });
-  const slapp = ok => () => { if (!drag) return; const d = drag; drag = null; Ritkod.las(null); if (d.ror) { if (d.fore !== JSON.stringify(A)) minns(d.fore); rita(); } else if (ok) d.tryck?.(); };
+  const slapp = ok => () => { if (!drag) return; const d = drag; drag = null; Ritkod.las(null); if (d.ror) { if (d.fore !== JSON.stringify(D)) minns(d.fore); rita(); } else if (ok) d.tryck?.(); };
   yta.addEventListener('pointerup', slapp(true)); yta.addEventListener('pointercancel', slapp(false));
   function hjalpHorn(i) {
     if (lage.fran == null) { lage.fran = i; rita(); return; } if (lage.fran === i) return; const a = lage.fran; lage = null; underNu = ''; andra(() => A.K.push({ a, b: i, st: 1, t: '' }));
   }
-  yta.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target; e.preventDefault(); if (t.dataset.i != null) andraText(t.dataset.i); else if (t.dataset.del != null) delen(t, +t.dataset.del); else if (t.dataset.horn != null) lage ? hjalpHorn(+t.dataset.horn) : horn(+t.dataset.horn); });
+  yta.addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') return; const t = e.target; e.preventDefault(); if (t.dataset.fig != null) valjFig(+t.dataset.fig); else if (t.dataset.bit != null) farga(+t.dataset.bit); else if (t.dataset.i != null) andraText(t.dataset.i); else if (t.dataset.del != null) delen(t, +t.dataset.del); else if (t.dataset.horn != null) lage ? hjalpHorn(+t.dataset.horn) : horn(+t.dataset.horn); });
   document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !yta.contains(e.target)) stang(); }, true);
   addEventListener('keydown', e => {
-    if (!A) return; if (e.key === 'Escape') { if (!pop.hidden) { const el = franEl; stang(); el?.isConnected && el.focus?.(); } else if (lage) { lage = null; rita(); } }
+    if (!A || $('rita').hidden) return; if (e.key === 'Escape') { if (!pop.hidden) { const el = franEl; stang(); el?.isConnected && el.focus?.(); } else if (lage) { lage = null; rita(); } }
     if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); byt(bak, fram); } else if (k === 'y' || k === 'z') { e.preventDefault(); byt(fram, bak); } else if (k === 's') { e.preventDefault(); sparaFil(); }
   });
   $('angra').onclick = () => byt(bak, fram); $('gorom').onclick = () => byt(fram, bak);
 
   /* ---------- Bild och fil ---------- */
-  /* Den färdiga bilden som svg, beskuren till figuren. ruta = [x, y, bredd, höjd] */
-  function bilden() {
-    const s = document.createElementNS(NS, 'svg'), r = kod(false), m = 12; if (r.fel) throw new Error(r.fel);
-    s.style.cssText = 'position:absolute;left:-9999px;width:560px;height:400px;font-family:Lexend,sans-serif;font-weight:300'; s.innerHTML = `<g>${r.kod}${r.ovanpa}</g>`; document.body.append(s);
-    const g = s.firstElementChild; g.insertAdjacentHTML('beforeend', ytterst(g, r, false)); knuffa(g); const b = g.getBBox(); s.remove();
-    const ruta = [b.x - m, b.y - m, b.width + 2 * m, b.height + 2 * m].map(z => +z.toFixed(1)); s.setAttribute('viewBox', ruta.join(' ')); s.setAttribute('width', ruta[2]); s.setAttribute('height', ruta[3]); return { s, ruta };
+  /* Den färdiga bilden som svg, beskuren till figurerna. ruta = [x, y, bredd, höjd] */
+  function bilden(d = D) {
+    const fore = [D, A, K, knuffar, platser], s = document.createElementNS(NS, 'svg'), m = 12; s.style.cssText = 'position:absolute;left:-9999px;width:560px;height:400px;font-family:Lexend,sans-serif;font-weight:300'; s.innerHTML = '<g></g>'; document.body.append(s);
+    try {
+      D = d; A = D.figs[D.akt]; const alla = s.firstChild, ks = skalor(), grupper = [];
+      const lador = D.figs.map((a, i) => med(a, ks[i], () => { const r = kod(false); if (r.fel) throw new Error(r.fel); const g = document.createElementNS(NS, 'g'); alla.append(g); fyll(g, r, false); knuffa(g); grupper.push(g); return { b: g.getBBox(), k: K }; }));
+      platser = placera(lador); grupper.forEach((g, i) => { const t = flytta(platser[i]); if (t) g.setAttribute('transform', t); }); alla.insertAdjacentHTML('beforeend', figurnamn());
+      const b = alla.getBBox(), ruta = [b.x - m, b.y - m, b.width + 2 * m, b.height + 2 * m].map(z => +z.toFixed(1)); s.setAttribute('viewBox', ruta.join(' ')); s.setAttribute('width', ruta[2]); s.setAttribute('height', ruta[3]); return { s, ruta };
+    } finally { s.remove(); [D, A, K, knuffar, platser] = fore; }
   }
   const png = () => { const { s, ruta } = bilden(); return Bild.png(s, ruta, 3, U.tom ? null : '#ffffff'); };
   function svgkod() { const { s, ruta } = bilden(); s.setAttribute('style', 'font-family:Lexend,Arial,sans-serif;font-weight:300'); if (!U.tom) s.insertAdjacentHTML('afterbegin', `<rect x="${ruta[0]}" y="${ruta[1]}" width="${ruta[2]}" height="${ruta[3]}" fill="#ffffff"/>`); return new XMLSerializer().serializeToString(s); }
   const filnamn = () => A.namn.toLowerCase().replace(/[^a-zåäö0-9]+/g, '-');
   function ladda(blob, namn) { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = namn; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
-  const sparaFil = () => ladda(new Blob([JSON.stringify({ verktyg: 'matematikfigurer', v: 1, A })], { type: 'application/json' }), filnamn() + '.json');
+  const sparaFil = () => ladda(new Blob([JSON.stringify({ verktyg: 'matematikfigurer', v: 2, D })], { type: 'application/json' }), filnamn() + '.json');
   const svara = (t, f = 'Kopiera bild') => { $('kopiera').textContent = t; setTimeout(() => $('kopiera').textContent = f, 2500); };
   $('kopiera').onclick = async () => { if (INBADDAD) return skicka(); try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': png() })]); svara('Kopierad'); } catch { svara('Gick inte, välj Spara'); } };
   $('spara').onclick = e => popp(e.currentTarget, 'Spara', b => {
+    knapp(b, 'I Mina figurer', () => minaRuta($('spara')));
     knapp(b, 'Bild (PNG)', async () => { stang(); try { ladda(await png(), filnamn() + '.png'); } catch (x) { $('tips').textContent = x.message; } }); knapp(b, 'Bild som går att förstora (SVG)', () => { stang(); ladda(new Blob([svgkod()], { type: 'image/svg+xml' }), filnamn() + '.svg'); });
     knapp(b, 'Fil att ändra i senare', () => { stang(); sparaFil(); }); stycke(b, 'Filen öppnar du här igen med Öppna sparad figur.', 'pt-muted').style.margin = '8px 0 0';
   });
+
+  /* ---------- Mina figurer: sparas bara i den här webbläsaren ---------- */
+  function minaRuta(el) {
+    popp(el, 'Spara i Mina figurer', b => {
+      const i = document.createElement('input'), nu = (sparat.mina ||= []).find(m => m.id === D.id), fel = document.createElement('p'); fel.className = 'fel'; fel.setAttribute('role', 'alert'); i.className = 'hel'; i.value = nu?.namn || D.figs[0].namn; i.maxLength = 60; i.setAttribute('aria-label', 'Namn'); rubrik(b, 'Namn'); b.append(i);
+      const gor = ny => {
+        const fore = JSON.stringify(sparat.mina), id = ny ? Date.now().toString(36) : nu.id; D.id = id; const post = { id, namn: i.value.trim() || 'Figur', D: kopia(D) }; if (ny) sparat.mina.unshift(post); else sparat.mina[sparat.mina.indexOf(nu)] = post;
+        if (!spara()) { sparat.mina = JSON.parse(fore); fel.textContent = 'Det gick inte att spara i webbläsaren. Spara som fil i stället.'; return; } stang(); $('tips').textContent = `${post.namn} finns nu i Mina figurer, överst bland alla figurer.`;
+      };
+      if (nu) knapp(b, 'Spara ändringarna', () => gor(false)); knapp(b, nu ? 'Spara som en ny' : 'Spara', () => gor(true)); b.append(fel); stycke(b, 'Figuren sparas i den här webbläsaren. Vill du ha den på en annan dator sparar du den som fil.', 'pt-muted').style.margin = '8px 0 0';
+      i.onkeydown = e => { if (e.key === 'Enter') gor(!nu); };
+    });
+  }
 
   /* ---------- Öppna en fil. Allt kontrolleras, så att en trasig fil inte kan ställa till något ---------- */
   function rensaU(u) { const h = (x, m, f) => Number.isInteger(x) && x >= 0 && x <= m ? x : f; return { farg: h(u.farg, FARGER.length - 1, 1), text: h(u.text, 2, 1), linje: h(u.linje, 2, 1), um: h(u.um, 1, 0), sv: u.sv === true, tom: u.tom === true }; }
   function rensaA(d) {
     const tal = (x, f = 0) => Number.isFinite(+x) && x !== null && x !== '' ? +x : f, txt = x => String(x ?? '').slice(0, 2000), kart = (o, f) => Object.fromEntries(Object.entries(o || {}).slice(0, 300).map(([k, x]) => [k, f(x)])), farg = x => /^#[0-9a-f]{6}$/i.test(x) ? x : '#66C7C2';
-    const bas = { namn: txt(d.namn) || 'Figur', texter: (d.texter || []).map(t => ({ x: tal(t.x), y: tal(t.y), t: txt(t.t) })), flytt: kart(d.flytt || d.O, x => ({ dx: tal(x.dx), dy: tal(x.dy) })), egna: d.egna ? kart(d.egna, txt) : kart(d.HK, () => '-'), lista: kart(d.lista || d.LS, txt), not: txt(d.not ?? d.NT) };
+    const bas = { namn: txt(d.namn) || 'Figur', texter: (d.texter || []).map(t => ({ x: tal(t.x), y: tal(t.y), t: txt(t.t) })), flytt: kart(d.flytt || d.O, x => ({ dx: tal(x.dx), dy: tal(x.dy) })), egna: d.egna ? kart(d.egna, txt) : kart(d.HK, () => '-'), lista: kart(d.lista || d.LS, txt), not: txt(d.not ?? d.NT), ...(d.rut === true ? { rut: true } : {}) };
     if (d.sort === 'figur') { if (!Object.hasOwn(F, d.typ)) throw 0; const v = forval(d.typ); falt(d.typ).forEach(([k, , t]) => { if (d.v && d.v[k] != null) v[k] = t === 'sel' || t === 'chk' ? tal(d.v[k]) : txt(d.v[k]); }); return { sort: 'figur', typ: d.typ, ...bas, v, ...(d.ytor ? { ytor: kart(d.ytor, x => tal(x)) } : {}) }; }
     const delar = d.sort === 'kropp' ? d.delar : d.S || (Array.isArray(d) ? d : null);
     if (delar) { if (!delar.length) throw 0; const val = { ...KROPPVAL }; Object.keys(val).forEach(k => { if (d.val?.[k] != null) val[k] = k === 'unit' ? txt(d.val[k]) : k === 'hm' ? tal(d.val[k]) : !!d.val[k]; }); if (d.unit != null) val.unit = txt(d.unit);
@@ -420,8 +511,10 @@
     return Form.tom({ ...bas, namn: d.namn ? bas.namn : 'Egen form', N: d.N.map(p => ({ x: tal(p.x), y: tal(p.y), ...(p.n ? { n: txt(p.n) } : {}) })), E: d.E.map(e => ({ st: tal(e.st), t: txt(e.t), bu: [0, 1, -1, 2, -2].includes(e.bu) ? e.bu : 0, un: txt(e.un) })), K: (d.K || []).filter(k => inom(k.a) && inom(k.b)).map(k => ({ a: k.a, b: k.b, st: tal(k.st), t: txt(k.t), un: txt(k.un) })),
       A: Object.fromEntries(Object.entries(d.A || {}).filter(([i]) => inom(+i)).map(([i, a]) => [i, { on: a.on ? 1 : 0, t: txt(a.t) }])), CIR: (d.CIR || []).map(c => ({ x: tal(c.x), y: tal(c.y), r: tal(c.r, 1), m: c.m ? 1 : 0, mt: tal(c.mt), t: txt(c.t), un: txt(c.un) })), unit: txt(d.unit ?? 'cm'), per: num(d.per) > 0 ? num(d.per) : 1, names: d.names !== false, len: d.len !== false, rv: d.rv === true, dots: d.dots === true, snap: d.snap === .5 ? .5 : 1 });
   }
+  /* Hela bilden, eller en ensam figur som i äldre filer */
+  function rensaD(d) { const figs = (Array.isArray(d.figs) ? d.figs.slice(0, FLEST) : [d]).map(rensaA); if (!figs.length) throw 0; return { figs, akt: Number.isInteger(d.akt) && figs[d.akt] ? d.akt : 0, lika: d.lika !== false, namn: d.namn === true, ...(Array.isArray(d.figs) && typeof d.id === 'string' ? { id: d.id.slice(0, 20) } : {}) }; }
   $('oppna').onclick = () => $('fil').click();
-  $('fil').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); visa(rensaA(d.A && d.verktyg ? d.A : d)); } catch { hem(); $('filfel').textContent = 'Filen gick inte att öppna. Välj en fil som är sparad här eller i de gamla ritverktygen.'; } };
+  $('fil').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const d = JSON.parse(await f.text()); const ny = rensaD(d.verktyg ? d.D || d.A : d); delete ny.id; visa(ny); } catch { if (!lagger) hem(); $('filfel').textContent = 'Filen gick inte att öppna. Välj en fil som är sparad här eller i de gamla ritverktygen.'; } };
 
   /* ---------- Galleriet ---------- */
   const figNamn = typ => F[typ].n.replace(/^Nät: /, 'Nät, '), fig = typ => ({ namn: figNamn(typ), ny: () => ({ sort: 'figur', typ, namn: figNamn(typ), v: forval(typ), ...gemensamt() }) }), form = (n, namn = n) => ({ namn, ny: () => ({ ...Form.start(n), namn }) });
@@ -431,34 +524,50 @@
     ['Sammansatta figurer', 'Plana', [form('Rektangel', 'Egen form'), ...['L-form', 'T-form', 'Hus', 'Port', 'Stadion'].map(n => form(n))]],
     ['Kroppar', 'Kroppar', ['box', 'prism', 'pyr', 'cyl', 'cone', 'sph'].map(fig)],
     ['Sammansatta kroppar', 'Kroppar', ['Cylinder på rätblock', 'Halvklot på cylinder', 'Kon på cylinder', 'Glasstrut', 'Pyramid på kub', 'Kub med hål'].map(kropp)],
-    ['Nät', 'Nät', ['netbox', 'netprism', 'netpyr', 'netcyl', 'netcone'].map(fig)], ['Diagram', 'Diagram', ['grid', 'line', 'tree'].map(fig)]
+    ['Nät', 'Nät', ['netbox', 'netprism', 'netpyr', 'netcyl', 'netcone'].map(fig)], ['Diagram', 'Diagram', ['stapel', 'sektor', 'lada', 'grid', 'line', 'tree'].map(fig)],
+    ['Bråk', 'Bråk', [['Cirkel i delar', { n: '4', mk: '1' }], ['Rektangel i delar', { fo: 1, n: '5', mk: '1, 2' }], ['Rutor i delar', { fo: 1, n: '12', ra: '3', mk: '1, 2, 3, 4, 5' }]].map(([namn, v]) => ({ namn, ny: () => ({ sort: 'figur', typ: 'brak', namn, v: { ...forval('brak'), ...v }, ...gemensamt() }) }))]
   ];
   function ikon(k) {   /* figuren utan texter, med lika tjocka linjer som de andra korten */
-    const fore = [A, U]; A = k.ny(); U = { ...U, um: 0 }; const o = stil(false); let r; Text.borja({});
+    const fore = [A, U, K]; K = 1; A = k.ny(); U = { ...U, um: 0 }; const o = stil(false); let r; Text.borja({});
     if (A.sort === 'form') { A.len = A.names = false; r = Form.rita(A, { ...o, w: o.w * 1.2, id: 'ikon' + ++nrBild }).b; }
     else if (A.sort === 'kropp') r = Kropp.rita(A.delar, { ...kroppstil(false), md: false, hm: 0, w: 4 }).kod;
     else { ['nums', 'fk', 'ml', 'hm', 'fm'].forEach(x => { if (x in A.v && A.typ !== 'line') A.v[x] = 0; }); r = Ritkod.rita(A.typ, A.v, { ...o, fill: A.typ === 'grid' ? 'none' : o.fill, w: 4 }).kod.replace(/<g data-i[^]*?<\/g>/g, ''); }
-    [A, U] = fore; return r;
+    [A, U, K] = fore; return r;
   }
   function galleri() {
-    $('filter').replaceChildren(...['Alla', 'Plana', 'Kroppar', 'Nät', 'Diagram'].map(n => pill(n, n === filter, () => { filter = n; galleri(); }))); $('senaste').hidden = !sparat.A; $('filfel').textContent = '';
-    const g = $('galleri'); g.replaceChildren();
+    $('filter').replaceChildren(...['Alla', 'Plana', 'Kroppar', 'Nät', 'Diagram', 'Bråk'].map(n => pill(n, n === filter, () => { filter = n; galleri(); }))); $('senaste').hidden = !sparat.D || lagger; $('avbryt').hidden = $('valjtext').hidden = !lagger; $('filfel').textContent = '';
+    const g = $('galleri'); g.replaceChildren(); if (filter === 'Alla' && sparat.mina?.length) minaKort(g);
     GRUPPER.filter(x => filter === 'Alla' || x[1] === filter).forEach(([n, , lista]) => {
       const h = document.createElement('h2'), d = document.createElement('div'); h.textContent = n; d.className = 'kort';
       lista.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<svg aria-hidden="true"><g>${ikon(k)}</g></svg><span></span>`; b.lastChild.textContent = k.namn; b.onclick = () => visa(k.ny()); d.append(b); });
       g.append(h, d); d.querySelectorAll('svg').forEach(s => { const r = s.querySelector('g').getBBox(); s.setAttribute('viewBox', [r.x - 8, r.y - 8, r.width + 16, r.height + 16].join(' ')); });
     });
   }
-  function visa(a) { A = a; bak = []; fram = []; lage = null; underNu = ''; $('valj').hidden = true; $('rita').hidden = false; document.body.classList.add('ritar'); scrollTo(0, 0); rita(); }
-  function hem() { stang(); A = null; lage = null; $('rita').hidden = true; $('valj').hidden = false; document.body.classList.remove('ritar'); galleri(); }
-  $('tillbaka').onclick = hem; $('senaste').onclick = () => { try { visa(rensaA(sparat.A)); } catch { sparat.A = null; galleri(); } };
+  function minaKort(g) {
+    const h = document.createElement('h2'), d = document.createElement('div'); h.textContent = 'Mina figurer'; d.className = 'kort'; g.append(h, d);
+    sparat.mina.forEach(m => {
+      let bild; try { const ny = rensaD(m.D); bild = bilden(ny).s; } catch { return; }   /* en trasig figur visas inte, men ligger kvar */
+      const l = document.createElement('div'), b = document.createElement('button'), x = document.createElement('button'), t = document.createElement('span'); l.className = 'min'; bild.removeAttribute('style'); bild.removeAttribute('width'); bild.removeAttribute('height'); bild.setAttribute('aria-hidden', 'true'); t.textContent = m.namn; b.type = x.type = 'button'; b.append(bild, t); b.onclick = () => visa(rensaD(m.D));
+      x.className = 'bort'; x.textContent = 'Ta bort'; x.setAttribute('aria-label', 'Ta bort ' + m.namn); let sakert = false; x.onclick = () => { if (!sakert) { sakert = true; x.textContent = 'Säker?'; setTimeout(() => { sakert = false; x.textContent = 'Ta bort'; }, 3000); return; } sparat.mina = sparat.mina.filter(y => y !== m); spara(); galleri(); }; l.append(b, x); d.append(l);
+    });
+  }
+  function visaGalleri() { $('rita').hidden = true; $('valj').hidden = false; document.body.classList.remove('ritar'); galleri(); scrollTo(0, 0); }
+  const visaRitytan = () => { lagger = false; underNu = ''; $('valj').hidden = true; $('rita').hidden = false; document.body.classList.add('ritar'); scrollTo(0, 0); };
+  /* Börjar på en ny bild, eller lägger till figurerna i den som är öppen */
+  function visa(d) {
+    d = d.figs ? d : { figs: [d], akt: 0, lika: true, namn: false }; if (lagger) { visaRitytan(); andra(() => laggIn(d.figs)); return; }
+    D = d; A = D.figs[D.akt]; bak = []; fram = []; lage = null; visaRitytan(); rita();
+  }
+  function hem() { stang(); A = D = null; K = 1; lagger = false; lage = null; visaGalleri(); }
+  $('tillbaka').onclick = hem; $('senaste').onclick = () => { try { visa(rensaD(sparat.D)); } catch { delete sparat.D; galleri(); } };
+  $('avbryt').onclick = () => { visaRitytan(); rita(); };
 
   /* ---------- Uppgiftsbanken öppnar sidan med ?embed=1 och får figuren tillbaka ---------- */
-  function skicka() { try { parent.postMessage({ type: 'ub-figur', svg: svgkod(), kalla: { verktyg: 'matematikfigurer', v: 1, tillstand: { A, U } } }, '*'); svara('Skickad', 'Använd i uppgiftsbanken'); } catch (x) { $('tips').textContent = x.message; } }
+  function skicka() { try { parent.postMessage({ type: 'ub-figur', svg: svgkod(), kalla: { verktyg: 'matematikfigurer', v: 2, tillstand: { D, U } } }, '*'); svara('Skickad', 'Använd i uppgiftsbanken'); } catch (x) { $('tips').textContent = x.message; } }
   if (INBADDAD) {
     document.body.classList.add('inbaddad'); $('kopiera').textContent = 'Använd i uppgiftsbanken';
-    addEventListener('message', e => { const m = e.data; if (e.source !== parent || m?.type !== 'ub-ladda' || m.kalla?.verktyg !== 'matematikfigurer') return; try { const a = rensaA(m.kalla.tillstand.A); U = rensaU(m.kalla.tillstand.U || {}); visa(a); } catch { $('filfel').textContent = 'Figuren gick inte att öppna.'; } });
+    addEventListener('message', e => { const m = e.data; if (e.source !== parent || m?.type !== 'ub-ladda' || m.kalla?.verktyg !== 'matematikfigurer') return; try { const a = rensaD(m.kalla.tillstand.D || m.kalla.tillstand.A); U = rensaU(m.kalla.tillstand.U || {}); visa(a); } catch { $('filfel').textContent = 'Figuren gick inte att öppna.'; } });
     parent.postMessage({ type: 'ub-redo', verktyg: 'matematikfigurer', v: 1 }, '*');
   }
-  galleri(); document.fonts?.ready.then(() => { if (!A) galleri(); else if (pop.hidden) rita(); });
+  galleri(); document.fonts?.ready.then(() => { if (!$('valj').hidden) galleri(); else if (pop.hidden) rita(); });
 })();

@@ -14,7 +14,7 @@ const Bild = (() => {
     }
     c.save();
     const alfa = c.globalAlpha * (a('opacity') ?? 1); c.globalAlpha = alfa;
-    const flytt = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(a('transform') || ''); if (flytt) c.translate(+flytt[1], +flytt[2]);
+    const flytt = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(a('transform') || ''); if (flytt) c.translate(+flytt[1], +flytt[2]); const skala = /scale\(([-\d.]+)\)/.exec(a('transform') || ''); if (skala) c.scale(+skala[1], +skala[1]);
     const klipp = /#([\w-]+)/.exec(a('clip-path') || ''); if (klipp) { const r = rot.querySelector('#' + klipp[1]).firstElementChild; c.beginPath(); c.rect(...['x', 'y', 'width', 'height'].map(k => +r.getAttribute(k))); c.clip(); }
     if (el.tagName === 'g') [...el.children].forEach(b => mala(c, b));
     else if (el.tagName === 'text') {
