@@ -14,6 +14,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
+| `trippmatare/` | Trippmätare för tavlan: positionssystemet och · och ÷ med 10, 100 och 1 000, utan inställningar. `tal.js` räknar, `trippmatare.js` sköter sidan |
 | `figurer/` | Matematikfigurer: rita plana figurer, egna former, kroppar, nät, bråk och diagram till prov och bildspel, även flera i samma bild |
 | `kluringar/` | Kluringen: en klurig uppgift på tavlan med ledtrådar en i taget, 30 färdiga och plats för egna |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
