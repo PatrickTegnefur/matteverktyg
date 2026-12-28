@@ -10,9 +10,13 @@ const Metodvy = (() => {
     const [a, b] = tal[sort], [ga, gb] = Metoder.GRANS[sort];
     lista = Metoder.alla(sort, a, b); n = lista.map(m => losta && m.steg ? m.steg.length - 1 : -1);
     document.querySelectorAll('[data-sort]').forEach(k => k.setAttribute('aria-current', k.dataset.sort === sort));
-    const falt = (id, v, g, namn) => `<input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${namn}" value="${v}" size="4">`;
-    const x = falt('met-a', a, ga, sort === 'div' ? 'Täljare' : 'Första talet'), y = falt('met-b', b, gb, sort === 'div' ? 'Nämnare' : 'Andra talet');
-    $('met-tal').className = sort === 'div' ? 'ar-brak' : ''; $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
+    // Rutorna byggs bara om när räknesättet byts, så att markören är kvar när man skriver det andra talet
+    if ($('met-tal').dataset.for !== sort) {
+      const falt = (id, v, g, namn) => `<input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="${namn}" value="${v}" size="4">`;
+      const x = falt('met-a', a, ga, sort === 'div' ? 'Täljare' : 'Första talet'), y = falt('met-b', b, gb, sort === 'div' ? 'Nämnare' : 'Andra talet');
+      $('met-tal').className = sort === 'div' ? 'ar-brak' : ''; $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
+      $('met-tal').dataset.for = sort;
+    } else { $('met-a').value = a; $('met-b').value = b; }
     $('met-fel').textContent = '';
     $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
     $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod" data-m="${i}">
