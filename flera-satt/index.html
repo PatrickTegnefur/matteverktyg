@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="../uppstallningar/fokus.css?v=2">
   <link rel="stylesheet" href="../uppstallningar/utskrift.css?v=4">
   <link rel="stylesheet" href="metoder.css?v=1">
-  <link rel="stylesheet" href="flerasatt.css?v=1">
+  <link rel="stylesheet" href="flerasatt.css?v=2">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -33,12 +33,12 @@
     </div>
   </header>
 
-  <!-- Metoderna: samma uppgift med olika metoder. Räkningen finns i metoder.js och decimaler.js. -->
+  <!-- Metoderna: samma uppgift med olika metoder. Räkningen finns i metoder.js, decimaler.js och negativa.js. -->
   <main class="pt-main" id="metoder" hidden>
     <div class="metodtopp">
       <p class="ingress">Samma uppgift, olika metoder. Vilken skulle du välja för de här talen?</p>
       <div class="valen2">
-        <div class="pt-pillar" role="group" aria-label="Vilka tal?"><button class="pt-pill" type="button" data-omr="hel">Heltal</button><button class="pt-pill" type="button" data-omr="dec">Decimaltal</button></div>
+        <div class="pt-pillar" role="group" aria-label="Vilka tal?"><button class="pt-pill" type="button" data-omr="hel">Heltal</button><button class="pt-pill" type="button" data-omr="dec">Decimaltal</button><button class="pt-pill" type="button" data-omr="neg">Negativa tal</button></div>
         <div class="pt-pillar" role="group" aria-label="Räknesätt"><button class="pt-pill" type="button" data-sort="add">Addition</button><button class="pt-pill" type="button" data-sort="sub">Subtraktion</button><button class="pt-pill" type="button" data-sort="mul">Multiplikation</button><button class="pt-pill" type="button" data-sort="div">Division</button></div>
       </div>
       <form id="met-form">
@@ -66,7 +66,7 @@
       </div>
       <p class="pt-muted" id="ut-sidor" role="status"></p>
       <h3>Tal och räknesätt</h3>
-      <div class="pt-pillar" role="group" aria-label="Vilka tal?"><button class="pt-pill" type="button" data-omr="hel">Heltal</button><button class="pt-pill" type="button" data-omr="dec">Decimaltal</button></div>
+      <div class="pt-pillar" role="group" aria-label="Vilka tal?"><button class="pt-pill" type="button" data-omr="hel">Heltal</button><button class="pt-pill" type="button" data-omr="dec">Decimaltal</button><button class="pt-pill" type="button" data-omr="neg">Negativa tal</button></div>
       <div class="pt-pillar" role="group" aria-label="Räknesätt"><button class="pt-pill" type="button" data-sort="add">Addition</button><button class="pt-pill" type="button" data-sort="sub">Subtraktion</button><button class="pt-pill" type="button" data-sort="mul">Multiplikation</button><button class="pt-pill" type="button" data-sort="div">Division</button></div>
       <h3 id="ut-met">Metoder</h3>
       <div class="pt-pillar" role="group" aria-labelledby="ut-met" id="utmetoder"></div>
@@ -87,8 +87,9 @@
 <script src="../uppstallningar/uppstallning.js?v=7"></script>
 <script src="metoder.js?v=1"></script>
 <script src="decimaler.js?v=1"></script>
-<script src="talomraden.js?v=1"></script>
-<script src="blad.js?v=1"></script>
-<script src="flerasatt.js?v=1"></script>
+<script src="negativa.js?v=1"></script>
+<script src="talomraden.js?v=2"></script>
+<script src="blad.js?v=2"></script>
+<script src="flerasatt.js?v=2"></script>
 </body>
 </html>

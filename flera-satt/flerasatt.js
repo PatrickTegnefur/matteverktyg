@@ -21,12 +21,12 @@
     // Rutorna byggs bara om när uppgiften byter form, så att markören är kvar när man skriver det andra talet
     const form = omr + sort;
     if ($('met-tal').dataset.for !== form) {
-      const falt = (id, namn) => `<input id="${id}" inputmode="${omr === 'dec' ? 'decimal' : 'numeric'}" maxlength="6" autocomplete="off" aria-label="${namn}" size="4">`;
-      const x = falt('met-a', sort === 'div' ? 'Täljare' : 'Första talet'), y = falt('met-b', sort === 'div' ? 'Nämnare' : 'Andra talet');
-      $('met-tal').className = sort === 'div' ? 'ar-brak' : ''; $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
+      const falt = (id, namn) => `<input id="${id}" inputmode="${TANGENTER[omr]}" maxlength="7" autocomplete="off" aria-label="${namn}" size="4">`, vand = (id, namn) => omr === 'neg' ? `<button type="button" class="vand" data-vand="${id}" aria-label="Byt tecken på ${namn}" title="Byt tecken">±</button>` : '';
+      const x = falt('met-a', sort === 'div' ? 'Täljare' : 'Första talet') + vand('met-a', 'det första talet'), y = falt('met-b', sort === 'div' ? 'Nämnare' : 'Andra talet') + vand('met-b', 'det andra talet');
+      $('met-tal').className = (sort === 'div' ? 'ar-brak' : '') + (omr === 'neg' ? ' har-vand' : ''); $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
       $('met-tal').dataset.for = form;
     }
-    $('met-a').value = String(a).replace('.', ','); $('met-b').value = String(b).replace('.', ',');
+    $('met-a').value = rutTal(a); $('met-b').value = rutTal(b);
     $('met-fel').textContent = '';
     $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
     $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod" data-m="${i}">
@@ -79,6 +79,7 @@
   }
   $('met-form').onsubmit = e => { e.preventDefault(); byt(); };
   $('met-form').onchange = byt;
+  $('met-tal').onclick = e => { const id = e.target.closest('[data-vand]')?.dataset.vand; if (id) { $(id).value = rutTal(-lasTal($(id).value) || 0); byt(); } };
   $('met-nya').onclick = () => { tal[omr][sort] = Omraden[omr].slump(sort); rita(); };
   $('met-lank').onclick = async () => {
     const lank = `${location.href.split('#')[0]}#${omr}-${sort}?fav=${favoriter().join(',')}`;
