@@ -1,9 +1,7 @@
 /* Flera sätt att räkna: uppgiften överst och ett kort per metod. Allt i bilderna mäts i em, så att de går att förstora. */
 @property --ruta { syntax: "<length>"; inherits: true; initial-value: 48px; }      /* räknas om till px på papperet, så att små siffror inte ändrar rutans storlek */
 .metodtopp { display: grid; gap: 16px; margin-bottom: 24px; }
-.pt .metodtopp h2 { margin: 0; }
 .pt .metodtopp p { margin: 0; }
-.pt .metodtopp .pt-pill[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .metodtopp .pt-pill { min-height: 44px; text-decoration: none; }
 #met-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
 #met-tal { display: flex; align-items: center; gap: 12px; font: var(--fw-bold) 1.8rem var(--font-body); }
@@ -25,7 +23,6 @@
 .metod__sager > span { margin-right: 6px; color: var(--muted); font-weight: 300; }
 .metod__knappar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
 .metod__knappar .pt-knapp { flex: 1; justify-content: center; min-height: 48px; padding-inline: 8px; }
-.pt .metod .metod__inte { flex: 1; margin: 18px 0; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface2); }
 .metod__passar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 12px; border-top: 1.5px solid var(--border); font-size: .95rem; }
 .metod__passar p { flex: 1 1 200px; }
 .metod__passar .pt-pill { min-height: 44px; }

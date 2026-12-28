@@ -5,7 +5,7 @@
      html   hela bilden. data-i="2" syns från och med steg 2, data-ring="2" bara i steg 2 och data-s="2" stryks i steg 2.
      inte   finns i stället för steg och html när metoden inte går att använda på talen */
 const Metoder = (() => {
-  const U = typeof Uppstallning !== 'undefined' ? Uppstallning : require('./uppstallning.js');
+  const U = typeof Uppstallning !== 'undefined' ? Uppstallning : require('../uppstallningar/uppstallning.js');
   const f = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
   const brak = (a, b) => `<span class="pt-brak"><span>${f(a)}</span><span>${f(b)}</span></span>`;
   const summa = l => l.reduce((x, y) => x + y, 0);

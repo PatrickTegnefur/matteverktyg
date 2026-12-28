@@ -1,7 +1,7 @@
 /* Flera sätt att räkna med decimaltal. Samma form som metoder.js: varje metod ger steg och bild, men vet inget om sidan.
    Talen är vanliga tal, men allt räknas med heltal (siffrorna och antalet decimaler), så att 0,1 · 3 blir 0,3 och inte 0,30000000000000004. */
 const Decimaler = (() => {
-  const Hel = typeof Metoder !== 'undefined' ? Metoder : require('../uppstallningar/metoder.js');
+  const Hel = typeof Metoder !== 'undefined' ? Metoder : require('./metoder.js');
   // 2,45 blir { n: 245, d: 2 }
   const bit = x => { const [h, d = ''] = String(x).split('.'); return { n: +(h + d), d: d.length }; };
   const tal = (n, d) => n / 10 ** d;

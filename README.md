@@ -10,6 +10,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
+| `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal och decimaltal |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
@@ -83,8 +84,8 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - `ser` i varje steg säger vilka siffror som ringas in medan steget räknas. På egen hand syns ringen bara vid en ledtråd.
 - En uppgift är felfri om eleven löst den utan fel och ledtråd. Den som har sett lösningen med Visa mig får ingen prick för den uppgiften.
 - `fokus.css` är övningens fokusläge, som fyller fönstret utan banner och sidfot, på samma sätt som i ADlas. `storlek` i `uppstallningar.js` gör papperet så stort som ytan tillåter.
-- `utskrift.js` och `utskrift.css` gör arbetsblad i A4 av samma uppgifter: rutor att fylla i, färdigt uppställt eller bara talen med rutat papper bredvid. Lösta exempel och facit kommer ur stegen i `uppstallning.js`. Rutorna är 8, 10 eller 12 mm. Den andra sortens blad samlar flera metoder med löst exempel och plats att prova. Adressen är `#utskrift`, eller `#utskrift-mul` för metodbladet. Talen på metodbladet tas ur listan `FORSLAG` i `metoder.js`, och läraren kan skriva egna.
-- `metoder.js` räknar samma uppgift med flera metoder per räknesätt och ger steg och bild. Listan `FAVORITER` är lärarens favoriter från början och är tom just nu. De ändras med stjärnan på sidan och sparas i webbläsaren, och länken `#metoder-mul?fav=...` för över dem till eleverna. `metodvy.js` och `metoder.css` visar dem bredvid varandra. Adressen är `#metoder`, eller `#metoder-sub` för ett räknesätt.
+- `utskrift.js` och `utskrift.css` gör arbetsblad i A4 av samma uppgifter: rutor att fylla i, färdigt uppställt eller bara talen med rutat papper bredvid. Lösta exempel och facit kommer ur stegen i `uppstallning.js`. Rutorna är 8, 10 eller 12 mm.
+- Andra metoder för samma uppgift finns i `flera-satt/`. Gamla länkar (`#metoder-mul`, `#utskrift-mul`) leder vidare dit.
 - `delaupp.js` och `delaupp.css` är övningen Dela upp täljaren, där eleven bryter ut delar som nämnaren går jämnt i (91 = 70 + 21 när nämnaren är 7). Alla uppdelningar som går jämnt ut godkänns. Adressen är `#delaupp`, eller `#delaupp-91-7` för egna tal. `#delaupp-mul` och `#delaupp-14x7` är samma övning för multiplikation.
 - `startvy.js` och `startvy.css` är startsidan, med samma upplägg som ADlas. Papperet i toppdelen räknar med samma kod som övningarna.
 - Utan `#` i adressen visas startsidan. `#sub4` öppnar ett steg (id i `steg.js`) och `#sub4-egen` väljer även läge. Lägena heter `visa`, `steg` och `egen`.
@@ -92,8 +93,8 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 
 ## Flera sätt att räkna
 
-- Provversion i `flera-satt/`. Sidan jämför metoder för samma uppgift. Uppställningar har kvar sin egen metodsida tills vidare.
-- `talomraden.js` är listan med talområden (heltal, decimaltal). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. Heltalen räknas av `../uppstallningar/metoder.js`.
+- Sidan jämför metoder för samma uppgift, steg för steg. Metodbladet har ett löst exempel och plats att prova, och läraren kan skriva egna tal.
+- `talomraden.js` är listan med talområden (heltal, decimaltal). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. `metoder.js` räknar heltalen, och uppställningarna i den kommer från `../uppstallningar/uppstallning.js`.
 - `decimaler.js` räknar med siffrorna och antalet decimaler i heltal, aldrig med decimaltal direkt, så att svaren blir exakta.
 - `flerasatt.js` är sidan och `blad.js` metodbladet för utskrift. Adresser: `#dec-mul`, `#hel-sub`, `#blad-dec-div`. `?fav=` för över lärarens favoriter.
 - Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
