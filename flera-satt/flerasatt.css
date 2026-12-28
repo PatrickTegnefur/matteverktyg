@@ -29,6 +29,47 @@
 .ark .ar-tomt .ar-uppgift { display: none; }
 .pt .metod .metod__sager > .pt-brak { margin-right: 0; color: inherit; font-weight: inherit; }
 
+/* Negativa tal */
+.pt .vand { min-width: 44px; min-height: 44px; border: 1.5px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text); font: 500 1.2rem var(--font-body); cursor: pointer; }
+#met-tal.ar-brak.har-vand { grid-template-columns: auto 44px; column-gap: 8px; } #met-tal.har-vand hr { grid-column: 1; } #met-tal.har-vand hr + input { grid-column: 1; }
+@media (max-width: 480px) { #met-tal.har-vand:not(.ar-brak) { gap: 5px; font-size: 1.35rem; } .pt #met-tal.har-vand:not(.ar-brak) input { width: 3.7em; padding: 4px; } }
+.tallinje .figur path, .tallinje .figur circle { fill: var(--gul); stroke: #100E28; stroke-width: 1.5; } .tallinje .blick path { fill: var(--gul); stroke: #100E28; stroke-width: 1.5; stroke-linejoin: round; } .tallinje .blick circle { fill: #100E28; }
+.tallinje .tunn { stroke-width: 1.5; }
+.brickor { display: block; width: calc(var(--b) * .0625em); margin: 0 auto; }
+.bricka circle { stroke: #100E28; stroke-width: 1.5; } .bricka path { fill: none; stroke: #100E28; stroke-width: 2.5; stroke-linecap: round; }
+.bricka.ar-plus circle { fill: var(--gul); } .bricka.ar-minus circle { fill: var(--bla-ljus); }
+.par2 { fill: none; stroke: var(--nytt); stroke-width: 2.5; } .kryss { stroke: var(--wrong); stroke-width: 4; stroke-linecap: round; }
+.monster { display: grid; grid-template-columns: auto auto 3em; justify-content: center; align-items: center; gap: .15em .8em; font-size: 1.25em; }
+.monster > span { text-align: right; } .monster b { font-weight: 500; } .monster .ar-svar { font-weight: var(--fw-bold); }
+.monster i { transform: translateY(.85em); color: var(--nytt); font-size: .8em; font-style: normal; font-weight: 500; }
+.lucka { display: flex; align-items: center; justify-content: center; gap: .4em; margin-top: 1.1em; font-size: 1.35em; font-weight: 500; }
+.ruta2 { display: inline-grid; place-items: center; min-width: 2.6em; min-height: 1.6em; padding: 0 .3em; border: 1.5px dashed var(--kant); border-radius: .3em; }
+
+/* Bråk */
+.brakfalt { display: inline-grid; gap: 4px; } .brakfalt i { border-top: 3px solid var(--text); }
+.pt #met-tal .brakfalt input { width: 3em; min-height: 44px; padding: 2px 4px; font-size: 1.5rem; }
+#met-tal.ar-brak.har-brakfalt { justify-items: center; gap: 10px; } #met-tal.har-brakfalt hr { width: 130%; border-top-width: 5px; } #met-tal.ar-brak.har-brakfalt { padding: 0 14px; }
+.brakled { display: grid; justify-items: center; gap: .55em; font-size: 1.35em; font-weight: 500; }
+.brakled > div { display: flex; align-items: center; justify-content: center; gap: .45em; white-space: nowrap; }
+.metod__in .brakled .pt-brak { margin: 0 .12em; } .metod__in .brakled .pt-brak > :first-child { padding: 0 .28em .08em; } .metod__in .brakled .pt-brak > :last-child { padding: .08em .28em 0; }
+.metod__in .brakled .pt-brak:has(.pt-brak) > :first-child { padding: 0 .35em .22em; } .metod__in .brakled .pt-brak:has(.pt-brak) > :last-child { padding: .22em .35em 0; }
+.brakled .ar-nytt { color: var(--nytt); } .metod__in .pt-brak > :first-child { border-bottom-width: .09em; } .metod__in .pt-brak:has(.pt-brak) > :first-child { border-bottom-width: .13em; }
+.blandad { white-space: nowrap; word-spacing: -.2em; } .blandad .pt-brak { margin: 0; font-size: .9em; } .pt .metod .metod__sager > .blandad { margin-right: 0; color: inherit; font-weight: inherit; }
+.metod__in:has(.brakled) { width: max-content; }
+:is(.stavar, .kakor) { display: block; margin: 0 auto .8em; } .stavar { width: 20.6em; } .kakor { width: calc(var(--b) * .058em); }
+:is(.stavar, .kakor) .ar-a { fill: var(--bla-ljus); } :is(.stavar, .kakor) .ar-b { fill: var(--gul); } .kakor .ar-ab { fill: var(--gul); }
+/* Bilderna är vita även i mörkt tema, så att strecken syns på de färgade delarna */
+:is(.stavar, .kakor) .papper { fill: #fff; }
+:is(.stavar, .kakor) .hel { fill: none; stroke: #100E28; stroke-width: 2.5; } :is(.stavar, .kakor) .grov { fill: none; stroke: #100E28; stroke-width: 1.5; }
+.stavar .fin { fill: none; stroke: #100E28; stroke-width: 1; stroke-dasharray: 3 3; } .stavar text { fill: var(--text); font: 500 14px var(--font-body); text-anchor: middle; }
+.stavar .skillnad { fill: none; stroke: #1D4F91; stroke-width: 4; } .stavar .hjalp { fill: none; stroke: var(--nytt); stroke-width: 1.5; stroke-dasharray: 4 3; } .stavar .hopp2 { fill: none; stroke: var(--nytt); stroke-width: 2.5; }
+:is(.stavar, .kakor) .inuti text { fill: #100E28; } .kakor text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; } .stavar .matt { fill: none; stroke: var(--text); stroke-width: 1.5; }
+#tolkning { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; } #tolkning[hidden] { display: none; } #tolkning p { font-weight: 500; }
+/* Strecken trycks på elevens blad, så att bara färgen är kvar att fylla i */
+.ar-tomt :is(.stavar, .kakor) .grov { visibility: visible; }
+.ar-tomt .brakled { display: none; }
+.pt .uttalen .brakfalt input { min-height: 40px; }
+
 /* ---------- Metodbladet. Arken själva finns i ../uppstallningar/utskrift.css ---------- */
 .uttalen { display: grid; gap: 8px; }
 .uttalen > div { display: grid; grid-template-columns: 5em minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
