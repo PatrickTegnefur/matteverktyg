@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="startvy.css?v=2">
   <link rel="stylesheet" href="fokus.css?v=1">
   <link rel="stylesheet" href="utskrift.css?v=1">
+  <link rel="stylesheet" href="metoder.css?v=1">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -41,6 +42,7 @@
     <main class="pt-main">
       <div class="genvagar">
         <a id="fortsatt" hidden></a>
+        <a class="skrivut" href="#metoder"><span><b>Flera sätt att räkna</b>Jämför metoder på samma uppgift.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <a class="skrivut" href="#utskrift"><span><b>Skriv ut uppgifter</b>Lös på papper, med lösta exempel och facit.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
       <h3>Öva direkt</h3>
@@ -67,6 +69,7 @@
             <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
             <button class="pt-ikonknapp" type="button" data-pt-tema></button>
             <button class="pt-pill" type="button" id="helskarm" hidden>Helskärm</button>
+            <a class="pt-pill" id="andrasatt" href="#metoder">Andra metoder</a>
             <a class="pt-pill" href="#utskrift">Skriv ut</a>
             <button class="pt-pill" type="button" id="hur">Så fungerar det</button>
           </div>
@@ -99,6 +102,26 @@
       <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
       <button class="pt-knapp pt-knapp--diskret" type="button" id="nastasteg">Nästa steg</button>
     </div>
+  </main>
+
+  <!-- Flera sätt att räkna: samma uppgift med olika metoder (metoder.js och metodvy.js) -->
+  <main class="pt-main" id="metoder" hidden>
+    <div class="metodtopp">
+      <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla räknesätt</a>
+      <h2>Flera sätt att räkna</h2>
+      <p>Samma uppgift, olika metoder. Vilken skulle du välja för de här talen?</p>
+      <nav class="pt-pillar" aria-label="Räknesätt">
+        <a class="pt-pill" data-sort="add" href="#metoder-add">Addition</a><a class="pt-pill" data-sort="sub" href="#metoder-sub">Subtraktion</a><a class="pt-pill" data-sort="mul" href="#metoder-mul">Multiplikation</a><a class="pt-pill" data-sort="div" href="#metoder-div">Division</a>
+      </nav>
+      <form id="met-form">
+        <div id="met-tal"></div>
+        <button class="pt-knapp" type="button" id="met-nya">Nya tal</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="met-los">Göm lösningarna</button>
+        <button class="pt-dold" tabindex="-1">Använd talen</button>
+        <p id="met-fel" role="alert"></p>
+      </form>
+    </div>
+    <div class="metoderna" id="metoderna"></div>
   </main>
 
   <!-- Utskrift: inställningar till vänster och arken till höger. Bara arken skrivs ut (utskrift.css). -->
@@ -163,10 +186,12 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../gemensamt/demo.js?v=2"></script>
-<script src="uppstallning.js?v=5"></script>
+<script src="uppstallning.js?v=6"></script>
 <script src="steg.js?v=4"></script>
+<script src="metoder.js?v=1"></script>
+<script src="metodvy.js?v=1"></script>
 <script src="startvy.js?v=2"></script>
 <script src="utskrift.js?v=1"></script>
-<script src="uppstallningar.js?v=6"></script>
+<script src="uppstallningar.js?v=7"></script>
 </body>
 </html>

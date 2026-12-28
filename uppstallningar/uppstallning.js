@@ -167,6 +167,8 @@ const Uppstallning = (() => {
     const f = fel[0], s = stegen.get(nyckel(f)), t = skrivet(nyckel(f));
     return { ratt: false, fel, text: !s ? 'Det har blivit en siffra för mycket.' : t ? s.fel(+t) : 'Det saknas en siffra i svaret.' };
   }
-  return { add, sub, mul, div, ratta };
+  /* Konturen runt en siffra och resten snett ovanför: en stor båge runt siffran och en mindre runt resten. Måtten är andelar av en ruta. */
+  const KONTUR = 'M0.951 0.179A0.44 0.44 0 1 1 0.273 0.726L-0.133 0.050A0.33 0.33 0 0 1 0.376 -0.361Z';
+  return { add, sub, mul, div, ratta, KONTUR };
 })();
 if (typeof module !== 'undefined') module.exports = Uppstallning;
