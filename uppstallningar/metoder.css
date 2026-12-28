@@ -23,7 +23,7 @@
 .metod__in { font-size: 16px; font-variant-numeric: tabular-nums; }
 .pt .metod .metod__sager { min-height: 3.1em; font-weight: 500; }
 .metod__sager > span { margin-right: 6px; color: var(--muted); font-weight: 300; }
-.metod__knappar { display: flex; gap: 8px; margin: 10px 0 14px; }
+.metod__knappar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
 .metod__knappar .pt-knapp { flex: 1; justify-content: center; min-height: 48px; padding-inline: 8px; }
 .pt .metod .metod__inte { flex: 1; margin: 18px 0; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--surface2); }
 .metod__passar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 12px; border-top: 1.5px solid var(--border); font-size: .95rem; }

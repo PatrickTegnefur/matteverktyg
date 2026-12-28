@@ -85,6 +85,7 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - `fokus.css` är övningens fokusläge, som fyller fönstret utan banner och sidfot, på samma sätt som i ADlas. `storlek` i `uppstallningar.js` gör papperet så stort som ytan tillåter.
 - `utskrift.js` och `utskrift.css` gör arbetsblad i A4 av samma uppgifter: rutor att fylla i, färdigt uppställt eller bara talen med rutat papper bredvid. Lösta exempel och facit kommer ur stegen i `uppstallning.js`. Adressen är `#utskrift`.
 - `metoder.js` räknar samma uppgift med fyra metoder per räknesätt och ger steg och bild. `metodvy.js` och `metoder.css` visar dem bredvid varandra. Adressen är `#metoder`, eller `#metoder-sub` för ett räknesätt.
+- `delaupp.js` och `delaupp.css` är övningen Dela upp täljaren, där eleven bryter ut delar som nämnaren går jämnt i (91 = 70 + 21 när nämnaren är 7). Alla uppdelningar som går jämnt ut godkänns. Adressen är `#delaupp`, eller `#delaupp-91-7` för egna tal.
 - `startvy.js` och `startvy.css` är startsidan, med samma upplägg som ADlas. Papperet i toppdelen räknar med samma kod som övningarna.
 - Utan `#` i adressen visas startsidan. `#sub4` öppnar ett steg (id i `steg.js`) och `#sub4-egen` väljer även läge. Lägena heter `visa`, `steg` och `egen`.
 - Bara valt steg, läge och antal felfria sparas, i webbläsaren (`pm-uppstallningar`).

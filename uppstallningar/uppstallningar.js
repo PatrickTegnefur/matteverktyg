@@ -235,11 +235,12 @@
   function visaVy() {
     const [, id, lage] = location.hash.match(/^#([a-z]+\d*)(?:-(visa|steg|egen|add|sub|mul|div))?$/) || [], i = STEG.findIndex(s => s.id === id);
     document.documentElement.dataset.vy = i < 0 ? 'start' : 'ova';
-    const skriv = id === 'utskrift', metod = id === 'metoder';
+    const skriv = id === 'utskrift', metod = id === 'metoder', dela = location.hash.match(/^#delaupp(?:-(\d+)-(\d+))?$/);
     if (skriv) document.documentElement.dataset.vy = 'utskrift';
     if (metod) document.documentElement.dataset.vy = 'metoder'; else Metodvy.stang();
-    $('start').hidden = i >= 0 || skriv || metod; $('metoder').hidden = !metod; $('ovning').hidden = i < 0; $('utskrift').hidden = !skriv; scrollTo(0, 0);
+    $('start').hidden = i >= 0 || skriv || metod || !!dela; $('metoder').hidden = !metod; $('delaupp').hidden = !dela; $('ovning').hidden = i < 0; $('utskrift').hidden = !skriv; scrollTo(0, 0);
     if (skriv) { Startvy.stanna(); document.title = 'Skriv ut uppgifter – Uppställningar'; return Utskrift.visa(val, spara); }
+    if (dela) { document.documentElement.dataset.vy = 'dela'; Startvy.stanna(); document.title = 'Dela upp täljaren – Uppställningar'; return DelaUpp.visa(dela[1] && [+dela[1], +dela[2]]); }
     if (metod) { Startvy.stanna(); document.title = 'Flera sätt att räkna – Uppställningar'; return Metodvy.visa(lage); }
     if (i < 0) { document.title = 'Uppställningar'; return Startvy.rita(val); }
     Startvy.stanna(); $('meny').open = false;

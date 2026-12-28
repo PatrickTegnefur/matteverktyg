@@ -1,6 +1,6 @@
 /* Fokusläget: övningen fyller hela fönstret, utan banner och sidfot, på samma sätt som i ADlas.
    Stående skärm: raden, plattan, papperet och knapparna uppifrån och ner. Liggande skärm: papperet till höger, resten i en spalt till vänster. */
-:root[data-vy="ova"] :is(.pt-banner, .pt-sidfot, .pt-bubblor, .demorad) { display: none; }
+:root:is([data-vy="ova"], [data-vy="dela"]) :is(.pt-banner, .pt-sidfot, .pt-bubblor, .demorad) { display: none; }
 .fokus { --luft: 8px; box-sizing: border-box; display: grid; gap: 10px; height: 100vh; height: 100dvh; padding: max(var(--luft), env(safe-area-inset-top)) max(var(--luft), env(safe-area-inset-right)) max(var(--luft), env(safe-area-inset-bottom)) max(var(--luft), env(safe-area-inset-left));
   grid-template: "rad" auto "platta" auto "plan" minmax(180px, 1fr) "knappar" auto "fot" auto / minmax(0, 1fr); }
 .fokusrad { grid-area: rad; } .platta { grid-area: platta; } .plan { grid-area: plan; } .knappar { grid-area: knappar; } .fot { grid-area: fot; }

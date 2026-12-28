@@ -16,9 +16,10 @@
   <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=8">
   <link rel="stylesheet" href="uppstallningar.css?v=6">
   <link rel="stylesheet" href="startvy.css?v=2">
-  <link rel="stylesheet" href="fokus.css?v=1">
+  <link rel="stylesheet" href="fokus.css?v=2">
   <link rel="stylesheet" href="utskrift.css?v=1">
   <link rel="stylesheet" href="metoder.css?v=1">
+  <link rel="stylesheet" href="delaupp.css?v=1">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -101,6 +102,37 @@
       <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
       <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
       <button class="pt-knapp pt-knapp--diskret" type="button" id="nastasteg">Nästa steg</button>
+    </div>
+  </main>
+
+  <!-- Dela upp täljaren: eleven bryter ut delar som nämnaren går jämnt i (delaupp.js), i samma fokusläge som övningen -->
+  <main class="fokus" id="delaupp" hidden>
+    <div class="fokusrad">
+      <a class="rundknapp" href="#" title="Avsluta" aria-label="Avsluta och gå till alla räknesätt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <div class="lagen" role="group" aria-label="Hur stora ska talen vara?">
+        <button type="button" data-niva="0">Till 100</button>
+        <button type="button" data-niva="1">Till 300</button>
+        <button type="button" data-niva="2">Till 1&nbsp;000</button>
+      </div>
+      <a class="rundknapp" href="#metoder-div" title="Andra metoder" aria-label="Andra metoder för division"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg></a>
+    </div>
+    <div class="platta" id="du-platta">
+      <div class="platta__topp"><h2>Dela upp täljaren</h2></div>
+      <p class="sager" id="du-sager" role="status"></p>
+    </div>
+    <div class="plan" id="du-plan"><div class="du-bild" id="du-bild"></div></div>
+    <div class="knappar">
+      <div class="siffror" id="du-siffror" role="group" aria-label="Siffror">
+        <button type="button" data-tal="1">1</button><button type="button" data-tal="2">2</button><button type="button" data-tal="3">3</button><button type="button" data-tal="4">4</button><button type="button" data-tal="5">5</button>
+        <button type="button" data-tal="6">6</button><button type="button" data-tal="7">7</button><button type="button" data-tal="8">8</button><button type="button" data-tal="9">9</button><button type="button" data-tal="0">0</button>
+      </div>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="du-sudda">Sudda</button>
+      <button class="pt-knapp" type="button" id="du-svara">Bryt ut</button>
+    </div>
+    <div class="fot">
+      <button class="pt-knapp" type="button" id="du-ny">Ny uppgift</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="du-ledtrad">Ledtråd</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="du-rakna">Räkna delarna</button>
     </div>
   </main>
 
@@ -190,7 +222,8 @@
 <script src="steg.js?v=4"></script>
 <script src="metoder.js?v=1"></script>
 <script src="metodvy.js?v=1"></script>
-<script src="startvy.js?v=2"></script>
+<script src="delaupp.js?v=1"></script>
+<script src="startvy.js?v=3"></script>
 <script src="utskrift.js?v=1"></script>
 <script src="uppstallningar.js?v=7"></script>
 </body>

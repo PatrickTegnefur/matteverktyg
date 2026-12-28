@@ -155,7 +155,7 @@ const Metoder = (() => {
   }
   function delaUpp(a, d) {
     const q = delar(Math.floor(a / d)), t = q.map(x => x * d), rest = a % d, i = t.length, svar = f(Math.floor(a / d)) + (rest ? ` rest ${rest}` : '');
-    return { steg: [`Dela upp ${f(a)} i delar som ${d} går jämnt i: ${plus(rest ? [...t, rest] : t)} = ${f(a)}.${rest ? ` ${rest} blir över.` : ''}`, ...t.map((x, j) => `${d} går ${f(q[j])} gånger i ${f(x)}.`), i > 1 ? `Lägg ihop: ${plus(q)} = ${f(Math.floor(a / d))}.${rest ? ` Svaret är ${svar}.` : ''}` : `Svaret är ${svar}.`],
+    return { steg: [`Bryt ut tal som ${d} går jämnt i: ${plus(rest ? [...t, rest] : t)} = ${f(a)}.${rest ? ` ${rest} blir över.` : ''}`, ...t.map((x, j) => `${d} går ${f(q[j])} gånger i ${f(x)}.`), i > 1 ? `Lägg ihop: ${plus(q)} = ${f(Math.floor(a / d))}.${rest ? ` Svaret är ${svar}.` : ''}` : `Svaret är ${svar}.`],
       html: `<div class="uppdelad"><div class="mrad ar-mitt">${brak(a, d)}</div><div class="delarna">${t.map((x, j) => `${j ? '<span data-i="0">+</span>' : ''}<div><span data-i="0">${brak(x, d)}</span><b data-i="${j + 1}">${f(q[j])}</b></div>`).join('')}</div>${rad(i + 1, `= <b>${svar}</b>`, 'ar-mitt')}</div>` };
   }
   function forenkla(a, d) {
@@ -187,8 +187,8 @@ const Metoder = (() => {
       M('Gitter', 'Skriv varje produkt i en ruta och addera längs diagonalerna.', 'När du vill slippa minnessiffror medan du multiplicerar.', [347, 28], gitter)],
     div: [
       M('Kort division', 'Dela en siffra i taget och skriv resten vid nästa siffra.', 'När nämnaren har en siffra.', [936, 4], (a, d) => uppstalld(U.div(a, d, { fraga: false, medRest: a % d > 0 }))),
+      M('Dela upp täljaren', 'Bryt ut delar ur täljaren som nämnaren går jämnt i.', 'När du känner igen tal som nämnaren går jämnt i.', [91, 7], (a, d) => ({ ...delaUpp(a, d), prova: a % d || a < 11 * d ? '#delaupp' : `#delaupp-${a}-${d}` })),
       M('Liggande stolen', 'Skriv ut varje multiplikation och subtraktion.', 'När du vill se alla mellanled.', [7392, 6], stolen),
-      M('Dela upp täljaren', 'Dela upp täljaren i delar som är lätta att dela.', 'När du känner igen delar ur multiplikationstabellen.', [648, 6], delaUpp),
       M('Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', 'När nämnaren är 4, 5, 6, 8 eller 9 och det går jämnt ut.', [435, 5], forenkla)]
   };
   /* Talen som får användas: [minsta, största] för vardera talet */

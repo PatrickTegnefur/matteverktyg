@@ -19,7 +19,7 @@ const Metodvy = (() => {
       <div class="metod__topp"><h3>${m.namn}</h3>${m.inte ? '' : '<button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>'}</div>
       <p class="metod__ide">${m.ide}</p>
       ${m.inte ? `<p class="metod__inte">${m.inte}</p>` : `<div class="metod__bild"><div class="metod__in">${m.html}</div></div><p class="metod__sager" role="status"></p>
-      <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button></div>`}
+      <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button>${m.prova ? `<a class="pt-knapp pt-knapp--sekundar" href="${m.prova}">Öva själv</a>` : ''}</div>`}
       <div class="metod__passar"><p>${m.passar.replace(/^När/, '<b>Passar bra</b> när')}</p><button type="button" class="pt-pill" data-passar>Prova ${exempel(m.tal)}</button></div></article>`).join('');
     lista.forEach((m, i) => m.steg && steg(i));
   }
