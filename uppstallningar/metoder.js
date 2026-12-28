@@ -33,18 +33,28 @@ const Metoder = (() => {
   }
   const uppstalld = u => ({ steg: u.steg.map(s => s.visa), html: papper(u) });
 
+  /* Uttrycket överst i bilden. Svaret kommer i steg i. */
+  const uttryck = (a, tecken, b, i, svar) => `<div class="uttryck">${f(a)} ${tecken} ${f(b)}${i >= 0 ? `<span data-i="${i}"> = ${f(svar)}</span>` : ''}</div>`;
+
+  /* En fylld pilspets i (x, y) som pekar åt hållet (dx, dy) */
+  function spets(x, y, dx, dy, l = 11) {
+    const n = Math.hypot(dx, dy), u = dx / n, v = dy / n, p = (a, b) => `${(x - u * a - v * b).toFixed(1)} ${(y - v * a + u * b).toFixed(1)}`;
+    return `<path class="spets" d="M${p(0, 0)}L${p(l, l * .48)}L${p(l * .78, 0)}L${p(l, -l * .48)}z"/>`;
+  }
   /* Hopp på en tallinje. Långa hopp ritas längre, men ett kort hopp får alltid plats med sin text. */
   function tallinje(start, hopp) {
-    const B = 340, KANT = 26, bak = hopp[0] < 0, tot = summa(hopp.map(Math.abs)), minst = 62, fritt = B - 2 * KANT - minst * hopp.length;
+    const B = 340, KANT = 26, Y = 96, bak = hopp[0] < 0, tot = summa(hopp.map(Math.abs)), minst = 62, fritt = B - 2 * KANT - minst * hopp.length;
     let x = bak ? B - KANT : KANT, n = start;
-    const punkt = (x, n, i) => `<g${i >= 0 ? ` data-i="${i}"` : ''}><path class="l" d="M${x} 92v12"/><text x="${x}" y="124">${f(n)}</text></g>`;
-    let ut = `<path class="l" d="M4 98H${B - 4}"/>` + punkt(x, n, -1);
+    const punkt = (x, n, i) => `<g${i >= 0 ? ` data-i="${i}"` : ''}><circle cx="${x}" cy="${Y}" r="4.5"/><text x="${x}" y="122">${f(n)}</text></g>`;
+    let ut = `<path class="l" d="M6 ${Y}H${B - 6}"/>`, punkter = punkt(x, n, -1);
     hopp.forEach((h, i) => {
-      const x1 = x, b = minst + fritt * Math.abs(h) / tot; x += bak ? -b : b; n += h;
-      const m = (x1 + x) / 2, s = bak ? 1 : -1;
-      ut += `<g class="hopp" data-i="${i}"><path d="M${x1} 90Q${m} 20 ${x} 88"/><path d="M${x + s * 11} 80L${x} 89L${x + s * 1} 75"/><text x="${m}" y="42">${bak ? '−' : '+'}${f(Math.abs(h))}</text></g>` + punkt(x, n, i);
+      const x1 = x, b = minst + fritt * Math.abs(h) / tot, s = bak ? -1 : 1; x += s * b; n += h;
+      // Bågen går brant upp och ner, så att spetsen landar mitt på punkten
+      const k = b * .22, slut = Y - 7, topp = 28, l = Math.hypot(k, slut - topp), u = s * k / l, v = (slut - topp) / l;
+      ut += `<g class="hopp" data-i="${i}"><path d="M${x1} ${slut}C${x1 + s * k} ${topp} ${x - s * k} ${topp} ${(x - u * 8).toFixed(1)} ${(slut - v * 8).toFixed(1)}"/>${spets(x, slut, u, v)}<text x="${(x1 + x) / 2}" y="34">${bak ? '−' : '+'}${f(Math.abs(h))}</text></g>`;
+      punkter += punkt(x, n, i);
     });
-    return `<svg class="tallinje" viewBox="0 0 ${B} 134" role="img" aria-label="Hopp på en tallinje från ${start} till ${n}">${ut}</svg>`;
+    return `<svg class="tallinje" viewBox="0 14 ${B} 114" role="img" aria-label="Hopp på en tallinje från ${start} till ${n}">${ut}${punkter}</svg>`;
   }
 
   /* ---------- Addition ---------- */
@@ -56,7 +66,7 @@ const Metoder = (() => {
   }
   function hoppa(a, b) {
     const d = delar(b); let n = a;
-    return { steg: d.map((h, i) => `${i ? 'Hoppa' : `Börja på ${f(a)}. Hoppa`} ${f(h)}: ${f(n)} + ${f(h)} = ${f(n += h)}.`), html: tallinje(a, d) };
+    return { steg: d.map((h, i) => `${i ? 'Hoppa' : `Börja på ${f(a)}. Hoppa`} ${f(h)}: ${f(n)} + ${f(h)} = ${f(n += h)}.`), html: uttryck(a, '+', b, d.length - 1, a + b) + tallinje(a, d) };
   }
   function flytta(a, b) {
     // Det tal som är närmast ett helt tiotal fylls på. Slutar båda på noll fylls det ena på till ett hundratal.
@@ -77,18 +87,18 @@ const Metoder = (() => {
     n = b;
     const steg = h.map((x, i) => `${i ? 'Hoppa' : `Börja på ${f(b)}. Hoppa`} ${f(x)}: ${f(n)} + ${f(x)} = ${f(n += x)}.`);
     steg.push(h.length > 1 ? `Lägg ihop hoppen: ${plus(h)} = ${f(a - b)}.` : `Hoppet är skillnaden: ${f(a - b)}.`);
-    return { steg, html: tallinje(b, h) + rad(h.length, `${h.length > 1 ? `${plus(h)} = ` : ''}<b>${f(a - b)}</b>`, 'ar-mitt') };
+    return { steg, html: uttryck(a, '−', b) + tallinje(b, h) + rad(h.length, `${h.length > 1 ? `${plus(h)} = ` : ''}<b>${f(a - b)}</b>`, 'ar-mitt') };
   }
   function likaTillagg(a, b) {
     const k100 = (100 - b % 100) % 100, k = k100 <= 20 && b >= 80 ? k100 : (10 - b % 10) % 10;
     if (!k) return { inte: `${f(b)} slutar redan på noll, så du kan räkna direkt: ${f(a)} − ${f(b)} = ${f(a - b)}.` };
     const stapel = (y, x, p, q) => `<rect class="stapel" x="${x}" y="${y}" width="226" height="26" rx="6"/><text class="i" x="${x + 113}" y="${y + 18}">skillnaden</text><text x="${x}" y="${y + 46}">${f(p)}</text><text x="${x + 226}" y="${y + 46}">${f(q)}</text>`;
     return { steg: [`Lägg till ${k} på båda talen. Skillnaden är densamma.`, `${f(a)} + ${k} = ${f(a + k)} och ${f(b)} + ${k} = ${f(b + k)}.`, `Nu är det lättare: ${f(a + k)} − ${f(b + k)} = ${f(a - b)}.`],
-      html: `<svg class="tallinje" viewBox="0 0 340 132" aria-hidden="true">${stapel(4, 34, b, a)}<g data-i="1">${stapel(78, 78, b + k, a + k)}</g><g class="hopp" data-i="0"><text x="312" y="70">+${k}</text><path d="M34 58l40 14M63 63l11 9l-14 0"/></g></svg>` + rad(2, `${f(a + k)} − ${f(b + k)} = <b>${f(a - b)}</b>`, 'ar-mitt') };
+      html: uttryck(a, '−', b) + `<svg class="tallinje" viewBox="0 0 340 132" aria-hidden="true">${stapel(4, 34, b, a)}<g data-i="1">${stapel(78, 78, b + k, a + k)}</g><g class="hopp" data-i="0">${[0, 226].map(x => `<path d="M${x + 54} 52L${x + 71} 68"/>${spets(x + 76, 73, 17, 16)}<text x="${x + 44}" y="74">+${k}</text>`).join('')}</g></svg>` + rad(2, `${f(a + k)} − ${f(b + k)} = <b>${f(a - b)}</b>`, 'ar-mitt') };
   }
   function bakat(a, b) {
     const d = delar(b); let n = a;
-    return { steg: d.map((h, i) => `${i ? 'Hoppa bakåt' : `Börja på ${f(a)}. Hoppa bakåt`} ${f(h)}: ${f(n)} − ${f(h)} = ${f(n -= h)}.`), html: tallinje(a, d.map(h => -h)) };
+    return { steg: d.map((h, i) => `${i ? 'Hoppa bakåt' : `Börja på ${f(a)}. Hoppa bakåt`} ${f(h)}: ${f(n)} − ${f(h)} = ${f(n -= h)}.`), html: uttryck(a, '−', b, d.length - 1, a - b) + tallinje(a, d.map(h => -h)) };
   }
 
   /* ---------- Multiplikation ---------- */
@@ -96,7 +106,7 @@ const Metoder = (() => {
     const k = delar(a), r = delar(b), p = r.flatMap(y => k.map(x => x * y));
     const s = p.length > 1 ? `Lägg ihop allt: ${plus(p)} = ${f(a * b)}.` : `Svaret är ${f(a * b)}.`;
     return { steg: [...r.flatMap(y => k.map(x => `${f(x)} · ${f(y)} = ${f(x * y)}.`)), s],
-      html: `<div class="rutnat" style="grid-template-columns:auto repeat(${k.length}, minmax(0, 1fr))"><span>·</span>${k.map(x => `<span>${f(x)}</span>`).join('')}${r.map((y, i) => `<span>${f(y)}</span>${k.map((x, j) => `<b><i data-i="${i * k.length + j}">${f(x * y)}</i></b>`).join('')}`).join('')}</div>` + rad(p.length, `Summa = <b>${f(a * b)}</b>`, 'ar-mitt') };
+      html: uttryck(a, '·', b) + `<div class="rutnat" style="grid-template-columns:auto repeat(${k.length}, minmax(0, 1fr))"><span>·</span>${k.map(x => `<span>${f(x)}</span>`).join('')}${r.map((y, i) => `<span>${f(y)}</span>${k.map((x, j) => `<b><i data-i="${i * k.length + j}">${f(x * y)}</i></b>`).join('')}`).join('')}</div>` + rad(p.length, `Summa = <b>${f(a * b)}</b>`, 'ar-mitt') };
   }
   function justera(a, b) {
     const v = [[a, b], [b, a]].map(([x, y]) => ({ x, y, R: Math.round(x / 10) * 10 })).filter(v => v.R >= 10 && v.R !== v.x).sort((p, q) => Math.abs(p.R - p.x) - Math.abs(q.R - q.x))[0];
@@ -126,7 +136,7 @@ const Metoder = (() => {
       minne = Math.floor(t / 10);
     });
     steg[steg.length - 1] += ` Läs nerför vänsterkanten och sedan åt höger: ${f(a * b)}.`;
-    return { steg, html: `<svg class="gitter" style="--b:${x0 + n * R + 36}" viewBox="0 0 ${x0 + n * R + 36} ${y0 + m * R + 34}" role="img" aria-label="Gitter för ${a} gånger ${b}">${ut}</svg>` };
+    return { steg, html: uttryck(a, '·', b, steg.length - 1, a * b) + `<svg class="gitter" style="--b:${x0 + n * R + 36}" viewBox="0 0 ${x0 + n * R + 36} ${y0 + m * R + 34}" role="img" aria-label="Gitter för ${a} gånger ${b}">${ut}</svg>` };
   }
 
   /* ---------- Division ---------- */

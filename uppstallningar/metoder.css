@@ -43,7 +43,10 @@
 .metod .ruta.ar-namnare { justify-self: start; min-width: 1.5em; height: 100%; border-left: 3px solid var(--text); }
 .metod .ruta.ar-nytt { background: var(--bla-ljus); color: #100E28 !important; border-radius: 6px; }
 
-.rader { display: grid; gap: .35em; width: 18.5em; max-width: 100%; font-size: 1.1em; }
+.metod__in { width: max-content; white-space: nowrap; }
+.uttryck { margin-bottom: .5em; font-size: 1.3em; font-weight: var(--fw-bold); text-align: center; }
+.uttryck .ar-nytt { color: var(--nytt); }
+.rader { display: grid; gap: .35em; min-width: 17em; font-size: 1.1em; }
 .mrad.ar-tre { display: grid; grid-template-columns: 5.6em 1fr auto; align-items: baseline; gap: .5em; }
 .mrad.ar-tva { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: .5em; }
 .mrad small { color: var(--muted); font-size: .85em; }
@@ -59,21 +62,23 @@
 .par i { font-size: .7em; font-style: normal; color: var(--nytt); }
 .par .ar-nytt { color: var(--nytt); }
 
-.tallinje { display: block; width: 21em; max-width: 100%; }
+.tallinje { display: block; width: 21em; margin: 0 auto; }
+.tallinje circle { fill: var(--text); }
+.hopp .spets { fill: var(--nytt); stroke: none; }
 .tallinje text, .gitter text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; font-variant-numeric: tabular-nums; }
 .tallinje .l { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
-.hopp path { fill: none; stroke: var(--nytt); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.hopp path { fill: none; stroke: var(--nytt); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .tallinje .hopp text { fill: var(--nytt); font-size: 16px; }
 .stapel { fill: var(--bla-ljus); stroke: var(--text); stroke-width: 2; }
 .tallinje .i { fill: #100E28; font-size: 14px; }
 
-.rutnat { display: grid; gap: .25em; width: 19em; max-width: 100%; margin: 0 auto; font-size: 1.1em; text-align: center; }
+.rutnat { display: grid; gap: .25em; min-width: 17em; margin: 0 auto; font-size: 1.1em; text-align: center; }
 .rutnat > * { display: grid; place-items: center; min-height: 2.5em; padding: 0 .4em; }
 .rutnat > span { color: var(--muted); font-weight: 500; }
 .rutnat > b { border: 1.5px solid var(--kant); border-radius: .4em; background: var(--surface); font-weight: var(--fw-bold); }
 .rutnat i { font-style: normal; } .rutnat .ar-nytt { color: var(--nytt); }
 
-.gitter { display: block; width: calc(var(--b) * .0625em); max-width: 100%; }
+.gitter { display: block; width: calc(var(--b) * .0625em); margin: 0 auto; }
 .gitter rect { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
 .gitter .diagonal { stroke: var(--kant); stroke-width: 1.5; }
 .gitter .stor { font-size: 21px; } .gitter .svar { fill: var(--nytt); }
@@ -83,7 +88,7 @@
 .delarna { display: flex; justify-content: center; gap: .3em; margin-top: 1em; line-height: 2.6; }
 .delarna > div { display: grid; justify-items: center; }
 .delarna .ar-nytt { color: var(--nytt); }
-.kedja { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em; font-size: 1.35em; }
+.kedja { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.35em; }
 .kedja .ar-nytt { color: var(--nytt); }
 
 /* En metod i taget, över hela fönstret */
@@ -94,7 +99,6 @@
 .pt .ar-stor .metod__sager { width: 100%; max-width: 900px; margin: 0 auto; font-size: clamp(1.1rem, 2.2vw, 1.7rem); text-align: center; }
 .ar-stor .metod__knappar { width: 100%; max-width: 460px; margin: 10px auto 0; }
 @media (max-width: 760px) { .pt .ar-stor .metod__sager { min-height: 4.6em; } .metoderna { grid-template-columns: minmax(0, 1fr); } .metod { padding: 14px; } .metod__bild { min-height: 0; } }
-@media (max-width: 420px) { .metod__in { font-size: 14px; } }
 /* Låg skärm, till exempel en liggande telefon: text och knappar till vänster, bilden till höger */
 @media (max-height: 500px) and (min-aspect-ratio: 5/4) {
   .metod.ar-stor { display: grid; grid-template: "topp bild" auto "ide bild" auto "sager bild" 1fr "knappar bild" auto / 300px minmax(0, 1fr); gap: 4px 14px; }

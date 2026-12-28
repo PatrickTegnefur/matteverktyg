@@ -22,6 +22,7 @@ const Metodvy = (() => {
       <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button>${m.prova ? `<a class="pt-knapp pt-knapp--sekundar" href="${m.prova}">Öva själv</a>` : ''}</div>`}
       <div class="metod__passar"><p>${m.passar.replace(/^När/, '<b>Passar bra</b> när')}</p><button type="button" class="pt-pill" data-passar>Prova ${exempel(m.tal)}</button></div></article>`).join('');
     lista.forEach((m, i) => m.steg && steg(i));
+    passa();
   }
   const exempel = ([a, b]) => sort === 'div' ? Metoder.brak(a, b) : `${Metoder.f(a)} ${TECKEN[sort]} ${Metoder.f(b)}`;
 
@@ -46,13 +47,17 @@ const Metodvy = (() => {
     const b = k.querySelector('[data-stor]'); b.setAttribute('aria-label', 'Stäng'); b.title = 'Stäng'; b.querySelector('path').setAttribute('d', 'M6 6l12 12M18 6L6 18');
     n[i] = -1; steg(i); passa();
   }
+  /* Bilderna bryts aldrig: är en för bred för sitt kort blir den mindre. Den som visas stort växer tills den fyller ytan. */
   function passa() {
-    if (stor < 0) return;
-    const yta = $('metoderna').children[stor].querySelector('.metod__bild'), inne = yta.firstElementChild; inne.style.fontSize = '16px';
-    const s = Math.min((yta.clientWidth - 8) / inne.offsetWidth, (yta.clientHeight - 8) / inne.offsetHeight, 3.6); inne.style.fontSize = Math.max(8, Math.floor(16 * s)) + 'px';
+    [...$('metoderna').children].forEach((k, i) => {
+      const yta = k.querySelector('.metod__bild'); if (!yta || !yta.clientWidth) return;
+      const inne = yta.firstElementChild; inne.style.fontSize = '16px';
+      const bredd = yta.clientWidth / inne.offsetWidth, s = i === stor ? Math.min(bredd * .97, yta.clientHeight * .97 / inne.offsetHeight, 3.6) : Math.min(1, bredd);
+      inne.style.fontSize = Math.max(8, Math.floor(32 * s) / 2) + 'px';
+    });
   }
   function stang() { document.documentElement.classList.remove('har-stor'); if (stor < 0) return; stor = -1; rita(); }
-  addEventListener('resize', passa);
+  addEventListener('resize', passa); document.fonts.ready.then(passa);
 
   function byt() {
     const a = parseInt($('met-a').value.replace(/\s/g, ''), 10), b = parseInt($('met-b').value.replace(/\s/g, ''), 10), fel = Metoder.fel(sort, a, b);
