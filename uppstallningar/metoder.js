@@ -285,8 +285,8 @@ const Metoder = (() => {
       M('div-stol', 'Liggande stolen', 'Skriv ut varje multiplikation och subtraktion.', 'När du vill se alla mellanled.', [7392, 6], stolen, true),
       M('div-forenkla', 'Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', 'När nämnaren är 4, 5, 6, 8 eller 9 och det går jämnt ut.', [435, 5], forenkla)]
   };
-  /* Lärarens favoriter från början. Varje lärare kan ändra dem på sidan eller med en länk. */
-  const FAVORITER = ['mul-trad', 'mul-halvera', 'mul-pinnar', 'div-delaupp'];
+  /* Lärarens favoriter från början, inga just nu. Skriv id här för att ge alla samma. Varje lärare kan ändra dem på sidan eller med en länk. */
+  const FAVORITER = [];
   /* Talen som får användas: [minsta, största] för vardera talet */
   const GRANS = { add: [[10, 9999], [10, 9999]], sub: [[10, 9999], [2, 9998]], mul: [[10, 999], [2, 99]], div: [[10, 9999], [2, 9]] };
   const START = { add: [478, 356], sub: [432, 198], mul: [23, 14], div: [156, 4] };
