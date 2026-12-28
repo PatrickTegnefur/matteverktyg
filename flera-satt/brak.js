@@ -15,6 +15,7 @@ const Brakmetoder = (() => {
   function kedja(start) {
     const steg = [], rader = [[[-1, start]]];
     const K = { steg, ny: t => { steg.push(t); return K; }, led: h => { rader.at(-1).push([steg.length - 1, `= ${h}`]); return K; }, rad: () => { rader.push([]); return K; },
+      borja: h => { rader.push([[steg.length - 1, h]]); return K; },      // en egen uträkning på en ny rad, utan likhetstecken före
       // Förkortar och skriver i blandad form om det går, som egna steg
       slut: (t, n) => {
         const g = sgd(t, n), x = t / g, y = n / g;
@@ -114,15 +115,20 @@ const Brakmetoder = (() => {
 
   /* ---------- Multiplikation ---------- */
   const gg = (a, b) => `${f(a)} · ${f(b)}`;
+  // Ett heltal skrivs alltid om till ett bråk med nämnaren 1, i ett eget led, innan något räknas
+  function somBrak(K, a, b) {
+    const h = [a, b].find(v => las(v)[1] === 1); if (h) K.ny(`Skriv ${h} som ett bråk med nämnaren 1: ${h} = ${S(h, 1)}.`).led(`${S(...las(a))} · ${S(...las(b))}`).rad();
+    return K;
+  }
   function rakt(a, b) {
-    const [t1, n1] = las(a), [t2, n2] = las(b), K = kedja(gg(a, b)), hel = [t1, t2][[n1, n2].indexOf(1)];
-    K.ny(`${hel === undefined ? '' : `Skriv ${hel} som ${S(hel, 1)}. `}Skriv allt på samma bråkstreck.`).led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
+    const [t1, n1] = las(a), [t2, n2] = las(b), K = somBrak(kedja(gg(a, b)), a, b);
+    K.ny('Skriv allt på samma bråkstreck: täljare gånger täljare och nämnare gånger nämnare.').led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
     return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(B(t1 * t2, n1 * n2)).slut(t1 * t2, n1 * n2).klar();
   }
   function forkortaForst(a, b) {
     const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1), e1 = sgd(t1, n1), e2 = sgd(t2, n2);
     if (g === 1 && h === 1 || e1 > 1 || e2 > 1) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
-    const K = kedja(gg(a, b)), par = [[t1, n2, g], [t2, n1, h]].filter(q => q[2] > 1), t = t1 / g * t2 / h, n = n1 / h * n2 / g;
+    const K = somBrak(kedja(gg(a, b)), a, b), par = [[t1, n2, g], [t2, n1, h]].filter(q => q[2] > 1), t = t1 / g * t2 / h, n = n1 / h * n2 / g;
     K.ny('Skriv allt på samma bråkstreck, men räkna inte ut något än.').led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
     K.ny(`Förkorta först: ${par.map(([x, y, d]) => x === y ? `${x} finns både uppe och nere` : `${x} och ${y} kan delas med ${d}`).join(', och ')}.`).led(S(`${t1 / g} · ${t2 / h}`, `${n1 / h} · ${n2 / g}`));
     return K.ny('Multiplicera de små talen som är kvar.').led(B(t, n)).slut(t, n).klar();
@@ -155,10 +161,12 @@ const Brakmetoder = (() => {
   function andelAvHelhet(a, b) {
     if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som ${S(3, 4)} · 12.` };
     const byt = las(a)[1] === 1, [t, n] = las(byt ? b : a), [h] = las(byt ? a : b), g = sgd(h, n), x = h / g, y = n / g, hela = Math.ceil(t / n), K = kedja(gg(a, b));
-    K.ny(`${byt ? BYT : ''}Läs det som ${S(t, n)} av ${h}. Helheten är ${h}.`);
-    K.ny(`Dela ${h} i ${n} lika stora delar. En del är ${S(h, n)}${g > 1 ? ` = ${B(x, y)}` : ''}.`);
-    if (t > 1) { K.led(`${t} · ${S(h, n)}`); if (g > 1) K.led(`${t} · ${B(x, y)}`); K.ny(`Ta ${t} sådana delar: ${t} · ${B(x, y)} = ${B(t * x, y)}.`).rad(); } else if (g > 1) K.led(S(h, n));
-    K.led(B(t * x, y)).slut(t * x, y);
+    K.ny(`${byt ? BYT : ''}Läs det som ${S(t, n)} av ${h}. Helheten är ${h}.`).led(`${S(t, n)} av ${h}`);
+    K.ny(`${t > 1 ? 'Räkna först ut en del. ' : ''}Dela ${h} i ${n} lika stora delar: ${S(1, n)} av ${h} är ${B(x, y)}.`);
+    if (t > 1) K.borja(`${S(1, n)} av ${h}`); else K.rad();
+    K.led(S(h, n)); if (g > 1) K.led(B(x, y));
+    if (t > 1) K.ny(`${S(t, n)} är ${t} sådana delar: ${t} · ${B(x, y)} = ${B(t * x, y)}.`).borja(`${S(t, n)} av ${h}`).led(`${t} · (${S(1, n)} av ${h})`).rad().led(`${t} · ${B(x, y)}`).led(B(t * x, y));
+    K.slut(t * x, y);
     if (hela > 2 || n > 12) return K.klar();
     const L = 320 / hela, m = L / n;
     const bild = `<g transform="translate(0 22)">${stav(3, hela, L, n, n, [[0, t, 'ar-a', t > 1 ? 2 : 1]], 0)}</g>` + Array.from({ length: hela }, (_, i) => `<text x="${5 + (i + .5) * L}" y="17">${h}</text><path class="matt" d="M${8 + i * L} 12H${(5 + (i + .5) * L - 14)}M${5 + (i + .5) * L + 14} 12H${2 + (i + 1) * L}"/>`).join('')
@@ -201,7 +209,8 @@ const Brakmetoder = (() => {
   }
   function invertera(a, b) {
     const [t1, n1] = las(a), [t2, n2] = las(b), K = kedja(brak(a, b));
-    K.ny(`Vänd på nämnaren: ${n2 === 1 ? `${t2} = ${S(t2, 1)}` : f(b)} blir ${S(n2, t2)}. Multiplicera i stället för att dividera.`).led(`${f(a)} · ${S(n2, t2)}`);
+    if (n1 === 1 || n2 === 1) K.ny(`Skriv ${n1 === 1 ? t1 : t2} som ett bråk med nämnaren 1.`).led(S(S(t1, n1), S(t2, n2)));
+    K.ny(`Vänd på nämnaren: ${S(t2, n2)} blir ${S(n2, t2)}. Multiplicera i stället för att dividera.`).led(`${S(t1, n1)} · ${S(n2, t2)}`);
     return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(B(t1 * n2, n1 * t2)).rad().slut(t1 * n2, n1 * t2).klar();
   }
   function delaRakt(a, b) {
