@@ -17,17 +17,20 @@ const Uppstallning = (() => {
   const ringa = (r, c, r2 = r, c2 = c) => ({ r, c, r2, c2 });
   const ruta = (r, c, extra) => ({ r, c, ...extra });
 
-  /* Adderar två tal kolumn för kolumn. Används både i addition och sist i multiplikation. */
-  function addera(A, B, C, rMinne, rSvar, steg) {
-    const w = Math.max(A.length, B.length); let m = 0, minnen = 0;
+  // Två siffror som blir tio tillsammans, om det finns några
+  const tiokompisar = l => { for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (l[i] + l[j] === 10) return [l[i], l[j]]; };
+
+  /* Adderar talen kolumn för kolumn. talen är en lista med siffror per tal. Med tre tal kan minnessiffran bli 2. Används både i addition och sist i multiplikation. */
+  function addera(talen, C, rMinne, rSvar, steg) {
+    const w = Math.max(...talen.map(t => t.length)); let m = 0, minnen = 0;
     for (let p = 0; p < w; p++) {
-      const termer = [A[p], B[p]].filter(t => t !== undefined), fore = m;
+      const termer = talen.map(t => t[p]).filter(t => t !== undefined), fore = m;
       const summa = termer.reduce((a, b) => a + b, 0) + m, d = summa % 10, n = Math.floor(summa / 10);
-      const tal = [...termer, ...(m ? [m] : [])].join(' + '), ensam = termer.length === 1 && !m;
-      const ser = [ringa(rMinne + (m ? 0 : 1), C(p), rMinne + 2)];
+      const tal = [...termer, ...(m ? [m] : [])].join(' + '), tio = termer.length > 2 && tiokompisar([...termer, m]), ensam = termer.length === 1 && !m;
+      const ser = [ringa(rMinne + (m ? 0 : 1), C(p), rMinne + talen.length)];
       steg.push(ruta(rSvar, C(p), {
         v: d, ser, fraga: ensam ? `${stor(PLATS[p])}en: där står bara ${tal}. Vad skriver du under strecket?` : `${stor(PLATS[p])}en: ${tal}. Vilken siffra skriver du under strecket?`,
-        tips: ensam ? 'Finns det inget att addera blir siffran likadan.' : `${tal} = ${summa}. ${n ? 'Bara den sista siffran får plats under strecket.' : ''}`,
+        tips: ensam ? 'Finns det inget att addera blir siffran likadan.' : tio ? `Börja med ${tio.join(' + ')}, det blir 10. ${tal} = ${summa}.` : `${tal} = ${summa}. ${n ? 'Bara den sista siffran får plats under strecket.' : ''}`,
         visa: ensam ? `${stor(PLATS[p])}en: ${tal} flyttas ner.` : `${stor(PLATS[p])}en: ${tal} = ${summa}. Skriv ${d} under strecket.`,
         fel: v => fore && v === (summa - fore) % 10 ? 'Kom ihåg att räkna med minnessiffran.'
           : n && v === n ? 'Summan har två siffror. Den sista ska stå här, den första är minnessiffra.' : `Inte riktigt. Räkna ${tal} en gång till.`
@@ -40,12 +43,13 @@ const Uppstallning = (() => {
     return minnen;
   }
 
-  function add(a, b) {
-    const A = siffror(a), B = siffror(b), w = Math.max(A.length, B.length), C = p => w - p, steg = [];
-    const antal = addera(A, B, C, 0, 3, steg);
-    return { sort: 'add', tal: [a, b], kol: w + 1, rader: 4, steg, antal, facit: a + b, kontroll: `${a + b} − ${b} = ${a}`,
-      fast: [...skriv(a, 1, C), ...skriv(b, 2, C), { r: 2, c: 0, t: '+' }], streck: [{ r: 3, c: 0, antal: w + 1 }],
-      minne: rad(0, 1, w - 1, C), svar: rad(3, 0, w, C) };
+  // Två eller tre termer
+  function add(...tal) {
+    const w = Math.max(...tal.map(t => siffror(t).length)), n = tal.length, C = p => w - p, steg = [], summa = tal.reduce((a, b) => a + b);
+    const antal = addera(tal.map(siffror), C, 0, n + 1, steg);
+    return { sort: 'add', tal, kol: w + 1, rader: n + 2, steg, antal, facit: summa, kontroll: `${[summa, ...tal.slice(1).reverse()].join(' − ')} = ${tal[0]}`,
+      fast: [...tal.flatMap((t, i) => skriv(t, i + 1, C)), { r: n, c: 0, t: '+' }], streck: [{ r: n + 1, c: 0, antal: w + 1 }],
+      minne: rad(0, 1, w - 1, C), svar: rad(n + 1, 0, w, C) };
   }
   // Rutorna på en rad, från plats till plats
   const rad = (r, fran, till, C) => Array.from({ length: till - fran + 1 }, (_, i) => ({ r, c: C(fran + i) }));
@@ -116,7 +120,7 @@ const Uppstallning = (() => {
     steg.push(ruta(4, C(0), { v: 0, ser: [ringa(1, C(1))], fraga: `Nu är det ${tio} tiotal, alltså ${tio * 10}. Vilken siffra ska stå längst till höger?`,
       tips: `Allt som multipliceras med ${tio * 10} slutar på samma siffra.`, visa: `Nu är det ${tio} tiotal, alltså ${tio * 10}. Börja med en nolla längst till höger.`, fel: () => `Du multiplicerar med ${tio * 10}, inte med ${tio}. Vad slutar svaret på då?` }));
     ganger(A, tio, 1, C, w + 2, 4, steg);
-    addera(siffror(a * B[0]), siffror(a * tio * 10), C, 2, 5, steg);
+    addera([siffror(a * B[0]), siffror(a * tio * 10)], C, 2, 5, steg);
     return { ...bas, kol: w + 3, rader: 6, fast: [...skriv(a, 0, C), ...skriv(b, 1, C), { r: 1, c: C(l), t: '·' }, { r: 4, c: 0, t: '+' }],
       streck: [{ r: 2, c: C(l), antal: l + 1 }, { r: 5, c: 0, antal: w + 1 }],
       minne: [...hoger(2 * (l - 1), w + 2), ...rad(2, 1, w - 1, C)], svar: [...rad(3, 0, l, C), ...rad(4, 0, l + 1, C), ...rad(5, 0, w - 1, C)] };
@@ -167,6 +171,8 @@ const Uppstallning = (() => {
     const f = fel[0], s = stegen.get(nyckel(f)), t = skrivet(nyckel(f));
     return { ratt: false, fel, text: !s ? 'Det har blivit en siffra för mycket.' : t ? s.fel(+t) : 'Det saknas en siffra i svaret.' };
   }
-  return { add, sub, mul, div, ratta };
+  /* Konturen runt en siffra och resten snett ovanför: en stor båge runt siffran och en mindre runt resten. Måtten är andelar av en ruta. */
+  const KONTUR = 'M0.951 0.179A0.44 0.44 0 1 1 0.273 0.726L-0.133 0.050A0.33 0.33 0 0 1 0.376 -0.361Z';
+  return { add, sub, mul, div, ratta, KONTUR };
 })();
 if (typeof module !== 'undefined') module.exports = Uppstallning;

@@ -16,8 +16,10 @@
   <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=8">
   <link rel="stylesheet" href="uppstallningar.css?v=6">
   <link rel="stylesheet" href="startvy.css?v=2">
-  <link rel="stylesheet" href="fokus.css?v=1">
-  <link rel="stylesheet" href="utskrift.css?v=1">
+  <link rel="stylesheet" href="fokus.css?v=2">
+  <link rel="stylesheet" href="utskrift.css?v=3">
+  <link rel="stylesheet" href="metoder.css?v=1">
+  <link rel="stylesheet" href="delaupp.css?v=1">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -41,7 +43,8 @@
     <main class="pt-main">
       <div class="genvagar">
         <a id="fortsatt" hidden></a>
-        <a class="skrivut" href="#utskrift"><span><b>Skriv ut uppgifter</b>Lös på papper, med lösta exempel och facit.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <a class="skrivut" href="#metoder"><span><b>Flera sätt att räkna</b>Jämför metoder på samma uppgift.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <a class="skrivut" href="#utskrift"><span><b>Skriv ut uppgifter</b>Öva på papper eller samla metoderna på ett blad.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
       <h3>Öva direkt</h3>
       <div class="direkt" id="direkt"></div>
@@ -67,6 +70,7 @@
             <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
             <button class="pt-ikonknapp" type="button" data-pt-tema></button>
             <button class="pt-pill" type="button" id="helskarm" hidden>Helskärm</button>
+            <a class="pt-pill" id="andrasatt" href="#metoder">Andra metoder</a>
             <a class="pt-pill" href="#utskrift">Skriv ut</a>
             <button class="pt-pill" type="button" id="hur">Så fungerar det</button>
           </div>
@@ -101,6 +105,59 @@
     </div>
   </main>
 
+  <!-- Dela upp täljaren: eleven bryter ut delar som nämnaren går jämnt i (delaupp.js), i samma fokusläge som övningen -->
+  <main class="fokus" id="delaupp" hidden>
+    <div class="fokusrad">
+      <a class="rundknapp" href="#" title="Avsluta" aria-label="Avsluta och gå till alla räknesätt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <div class="lagen" role="group" aria-label="Hur stora ska talen vara?">
+        <button type="button" data-niva="0">Till 100</button>
+        <button type="button" data-niva="1">Till 300</button>
+        <button type="button" data-niva="2">Till 1&nbsp;000</button>
+      </div>
+      <a class="rundknapp" id="du-metoder" href="#metoder-div" title="Andra metoder" aria-label="Andra metoder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/></svg></a>
+    </div>
+    <div class="platta" id="du-platta">
+      <div class="platta__topp"><h2 id="du-namn">Dela upp täljaren</h2></div>
+      <p class="sager" id="du-sager" role="status"></p>
+    </div>
+    <div class="plan" id="du-plan"><div class="du-bild" id="du-bild"></div></div>
+    <div class="knappar">
+      <div class="siffror" id="du-siffror" role="group" aria-label="Siffror">
+        <button type="button" data-tal="1">1</button><button type="button" data-tal="2">2</button><button type="button" data-tal="3">3</button><button type="button" data-tal="4">4</button><button type="button" data-tal="5">5</button>
+        <button type="button" data-tal="6">6</button><button type="button" data-tal="7">7</button><button type="button" data-tal="8">8</button><button type="button" data-tal="9">9</button><button type="button" data-tal="0">0</button>
+      </div>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="du-sudda">Sudda</button>
+      <button class="pt-knapp" type="button" id="du-svara">Bryt ut</button>
+    </div>
+    <div class="fot">
+      <button class="pt-knapp" type="button" id="du-ny">Ny uppgift</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="du-ledtrad">Ledtråd</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="du-rakna">Räkna delarna</button>
+    </div>
+  </main>
+
+  <!-- Flera sätt att räkna: samma uppgift med olika metoder (metoder.js och metodvy.js) -->
+  <main class="pt-main" id="metoder" hidden>
+    <div class="metodtopp">
+      <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla räknesätt</a>
+      <h2>Flera sätt att räkna</h2>
+      <p>Samma uppgift, olika metoder. Vilken skulle du välja för de här talen? Tryck på stjärnan för att märka lärarens favoriter.</p>
+      <nav class="pt-pillar" aria-label="Räknesätt">
+        <a class="pt-pill" data-sort="add" href="#metoder-add">Addition</a><a class="pt-pill" data-sort="sub" href="#metoder-sub">Subtraktion</a><a class="pt-pill" data-sort="mul" href="#metoder-mul">Multiplikation</a><a class="pt-pill" data-sort="div" href="#metoder-div">Division</a>
+      </nav>
+      <form id="met-form">
+        <div id="met-tal"></div>
+        <button class="pt-knapp" type="button" id="met-nya">Nya tal</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="met-los">Göm lösningarna</button>
+        <a class="pt-knapp pt-knapp--sekundar" id="met-skriv" href="#utskrift">Skriv ut</a>
+        <button class="pt-knapp pt-knapp--diskret" type="button" id="met-lank">Kopiera länk till eleverna</button>
+        <button class="pt-dold" tabindex="-1">Använd talen</button>
+        <p id="met-fel" role="alert"></p>
+      </form>
+    </div>
+    <div class="metoderna" id="metoderna"></div>
+  </main>
+
   <!-- Utskrift: inställningar till vänster och arken till höger. Bara arken skrivs ut (utskrift.css). -->
   <main class="pt-main utskrift" id="utskrift" hidden>
     <section class="pt-kort val-ut">
@@ -111,6 +168,23 @@
         <button class="pt-knapp pt-knapp--sekundar" type="button" id="ut-nya">Nya tal</button>
       </div>
       <p class="pt-muted" id="ut-sidor" role="status"></p>
+      <h3 id="ut-typ">Vad ska vara på bladet?</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="ut-typ" data-ut="typ">
+        <button class="pt-pill" type="button" data-v="ova">Uppgifter att öva</button><button class="pt-pill" type="button" data-v="metoder">Metoder att jämföra</button>
+      </div>
+      <div data-vid="metoder" hidden>
+      <h3 id="ut-sort">Räknesätt</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="ut-sort" data-ut="sort">
+        <button class="pt-pill" type="button" data-v="add">Addition</button><button class="pt-pill" type="button" data-v="sub">Subtraktion</button><button class="pt-pill" type="button" data-v="mul">Multiplikation</button><button class="pt-pill" type="button" data-v="div">Division</button>
+      </div>
+      <h3 id="ut-met">Metoder</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="ut-met" id="utmetoder"></div>
+      <h3>Talen på bladet</h3>
+      <div class="uttalen" id="uttalen"></div>
+      <p class="pt-muted" id="uttal-fel" role="status"></p>
+      <div class="kryssen"><label><input type="checkbox" id="ut-prova"> Plats att prova själv</label></div>
+      </div>
+      <div data-vid="ova">
       <h3 id="ut-steg">Vad ska övas?</h3>
       <div id="utstegen" role="group" aria-labelledby="ut-steg"></div>
       <h3 id="ut-antal">Uppgifter per steg</h3>
@@ -121,9 +195,14 @@
       <div class="pt-pillar" role="group" aria-labelledby="ut-stod" data-ut="stod">
         <button class="pt-pill" type="button" data-v="rutor">Rutor att fylla i</button><button class="pt-pill" type="button" data-v="stalld">Färdigt uppställt</button><button class="pt-pill" type="button" data-v="tomt">Eleven ställer upp</button>
       </div>
+      <h3 id="ut-ruta">Rutornas storlek</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="ut-ruta" data-ut="ruta">
+        <button class="pt-pill" type="button" data-v="8">8 mm</button><button class="pt-pill" type="button" data-v="10">10 mm</button><button class="pt-pill" type="button" data-v="12">12 mm</button>
+      </div>
       <div class="kryssen">
         <label><input type="checkbox" id="ut-exempel"> Löst exempel först</label>
         <label><input type="checkbox" id="ut-facit"> Facit på egen sida</label>
+      </div>
       </div>
     </section>
     <div class="arken" id="arken"></div>
@@ -136,7 +215,7 @@
     <p>Det som räknas just nu är inringat i gult.</p>
     <div class="pt-ruta pt-ruta--definition">
       <div class="pt-ruta__rubrik">Addition</div>
-      <p>Börja med entalen. Får bara en siffra plats blir den andra en minnessiffra över nästa kolumn.</p>
+      <p>Börja med entalen. Får bara en siffra plats blir den andra en minnessiffra över nästa kolumn. Med tre termer kan minnessiffran bli 2.</p>
     </div>
     <div class="pt-ruta pt-ruta--definition">
       <div class="pt-ruta__rubrik">Multiplikation</div>
@@ -163,10 +242,13 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../gemensamt/demo.js?v=2"></script>
-<script src="uppstallning.js?v=5"></script>
-<script src="steg.js?v=4"></script>
-<script src="startvy.js?v=2"></script>
-<script src="utskrift.js?v=1"></script>
-<script src="uppstallningar.js?v=6"></script>
+<script src="uppstallning.js?v=7"></script>
+<script src="steg.js?v=5"></script>
+<script src="metoder.js?v=1"></script>
+<script src="metodvy.js?v=1"></script>
+<script src="delaupp.js?v=1"></script>
+<script src="startvy.js?v=3"></script>
+<script src="utskrift.js?v=3"></script>
+<script src="uppstallningar.js?v=7"></script>
 </body>
 </html>

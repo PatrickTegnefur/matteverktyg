@@ -1,0 +1,24 @@
+/* Dela upp täljaren. Layouten är fokusläget (fokus.css), här finns bara bilden. Allt mäts i em, och storleken sätts i delaupp.js. */
+.du-bild { width: max-content; text-align: center; font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.du-hel { font-size: 1.5em; }
+.du-delar { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: .7em .45em; max-width: 17em; margin-inline: auto; margin-top: .9em; font-size: 1.25em; }
+.du-delar > i, .du-summa { font-style: normal; }
+.du-delar > i { margin-top: .75em; line-height: 1.15; }
+.du-del { display: grid; justify-items: center; gap: .35em; }
+.du-del > b { color: var(--bla-djup); line-height: 1.5; } .du-summa b { color: var(--correct); }
+:root[data-theme="dark"] .du-del > b { color: var(--bla); }
+.du-ruta { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 2.3em; height: 1.5em; padding: 0 .3em; border: 1.5px dashed var(--kant); border-radius: .3em; background: var(--surface); line-height: 1; }
+.du-ruta.ar-nu { border: 3px solid var(--mark); }
+.du-ruta.ar-fel { border-color: var(--wrong-line); background: var(--wrong-soft); color: var(--wrong); }
+.du-summa { display: flex; align-items: center; justify-content: center; gap: .4em; margin-top: .8em; font-size: 1.25em; }
+.du-tabell { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 1em; }
+.du-tabell button { min-width: 52px; min-height: 44px; padding: 0 6px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 1.05rem var(--font-body); cursor: pointer; }
+.du-tabell button:disabled { opacity: .35; cursor: default; }
+
+/* Multiplikation: ett träd med en gren till varje del */
+.du-bild { position: relative; }
+.ar-mul .du-delar { margin-top: 1.9em; gap: .7em; }
+.ar-mul .du-delar > i { margin-top: 0; line-height: 1.5; }
+.du-rad { display: inline-flex; align-items: center; gap: .3em; line-height: 1.5; white-space: nowrap; }
+.du-gren { position: absolute; left: 0; top: 0; pointer-events: none; }
+.du-gren path { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
