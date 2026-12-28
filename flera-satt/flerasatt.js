@@ -21,12 +21,12 @@
     // Rutorna byggs bara om när uppgiften byter form, så att markören är kvar när man skriver det andra talet
     const form = omr + sort;
     if ($('met-tal').dataset.for !== form) {
-      const falt = (id, namn) => `<input id="${id}" inputmode="${TANGENTER[omr]}" maxlength="7" autocomplete="off" aria-label="${namn}" size="4">`, vand = (id, namn) => omr === 'neg' ? `<button type="button" class="vand" data-vand="${id}" aria-label="Byt tecken på ${namn}" title="Byt tecken">±</button>` : '';
+      const falt = (id, namn) => talfalt(omr, `id="${id}"`, namn), vand = (id, namn) => omr === 'neg' ? `<button type="button" class="vand" data-vand="${id}" aria-label="Byt tecken på ${namn}" title="Byt tecken">±</button>` : '';
       const x = falt('met-a', sort === 'div' ? 'Täljare' : 'Första talet') + vand('met-a', 'det första talet'), y = falt('met-b', sort === 'div' ? 'Nämnare' : 'Andra talet') + vand('met-b', 'det andra talet');
-      $('met-tal').className = (sort === 'div' ? 'ar-brak' : '') + (omr === 'neg' ? ' har-vand' : ''); $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
+      $('met-tal').className = (sort === 'div' ? 'ar-brak' : '') + (omr === 'neg' ? ' har-vand' : omr === 'brak' ? ' har-brakfalt' : ''); $('met-tal').innerHTML = sort === 'div' ? x + '<hr>' + y : `${x}<span>${TECKEN[sort]}</span>${y}`;
       $('met-tal').dataset.for = form;
     }
-    $('met-a').value = rutTal(a); $('met-b').value = rutTal(b);
+    skrivFalt($('met-a'), a); skrivFalt($('met-b'), b);
     $('met-fel').textContent = '';
     $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
     $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod" data-m="${i}">
@@ -73,7 +73,7 @@
   addEventListener('resize', passa); document.fonts.ready.then(passa);
 
   function byt() {
-    const t = [lasTal($('met-a').value), lasTal($('met-b').value)], fel = Omraden[omr].fel(sort, ...t);
+    const t = [lasFalt($('met-a')), lasFalt($('met-b'))], fel = Omraden[omr].fel(sort, ...t);
     if (fel) return $('met-fel').textContent = fel;
     if (t.join() !== tal[omr][sort].join()) { tal[omr][sort] = t; rita(); }
   }

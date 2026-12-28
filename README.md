@@ -10,7 +10,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
-| `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal och negativa tal |
+| `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
@@ -94,9 +94,10 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 ## Flera sätt att räkna
 
 - Sidan jämför metoder för samma uppgift, steg för steg. Metodbladet har ett löst exempel och plats att prova, och läraren kan skriva egna tal.
-- `talomraden.js` är listan med talområden (heltal, decimaltal, negativa tal). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. `metoder.js` räknar heltalen, och uppställningarna i den kommer från `../uppstallningar/uppstallning.js`.
+- `talomraden.js` är listan med talområden (heltal, decimaltal, negativa tal, bråk). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. `metoder.js` räknar heltalen, och uppställningarna i den kommer från `../uppstallningar/uppstallning.js`.
 - `decimaler.js` räknar med siffrorna och antalet decimaler i heltal, aldrig med decimaltal direkt, så att svaren blir exakta.
 - `negativa.js` har de negativa talen, även negativa decimaltal. Figuren på tallinjen tittar åt höger vid plus och vänster vid minus, och talets tecken avgör om den går framåt eller bakåt.
+- `brak.js` räknar med täljare och nämnare som heltal. Talen är text, `3/4`, eller `2` för ett helt tal. Division visas alltid som stående bråk.
 - `flerasatt.js` är sidan och `blad.js` metodbladet för utskrift. Adresser: `#dec-mul`, `#hel-sub`, `#blad-dec-div`. `?fav=` för över lärarens favoriter.
 - Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
 

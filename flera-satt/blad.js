@@ -30,8 +30,9 @@ const Blad = (() => {
   function rita() {
     const lista = metoder(), prova = inst().prova; $('arken').innerHTML = '';
     par.a ||= gemensamma(lista); par.b ||= gemensamma(lista, par.a);
-    const falt = (id, v) => `<input data-tal="${id}" inputmode="${TANGENTER[omr]}" maxlength="7" autocomplete="off" value="${rutTal(v)}" aria-label="${id[0] === 'a' ? 'Exempel' : 'Din tur'}, ${id[1] === '0' ? 'första' : 'andra'} talet">`;
-    $('uttalen').innerHTML = [['a', 'Exempel'], ['b', 'Din tur']].filter(([k]) => k === 'a' || prova).map(([k, n]) => `<div><span>${n}</span>${falt(k + 0, par[k][0])}<b>${TECKEN[sort] || 'delat med'}</b>${falt(k + 1, par[k][1])}</div>`).join('');
+    const falt = id => talfalt(omr, `data-tal="${id}"`, `${id[0] === 'a' ? 'Exempel' : 'Din tur'}, ${id[1] === '0' ? 'första' : 'andra'} talet`);
+    $('uttalen').innerHTML = [['a', 'Exempel'], ['b', 'Din tur']].filter(([k]) => k === 'a' || prova).map(([k, n]) => `<div><span>${n}</span>${falt(k + 0)}<b>${TECKEN[sort] || 'delat med'}</b>${falt(k + 1)}</div>`).join('');
+    $('uttalen').querySelectorAll('[data-tal]').forEach(e => skrivFalt(e, par[e.dataset.tal[0]][e.dataset.tal[1]]));
     const egna = lista.filter(m => !O.gar(m, par.a) || prova && !O.gar(m, par.b)).map(m => m.namn);
     $('uttal-fel').textContent = egna.length ? `${egna.join(', ').replace(/, ([^,]*)$/, ' och $1')} passar inte för alla talen och får egna tal på bladet.` : '';
 
@@ -39,11 +40,11 @@ const Blad = (() => {
     const delar = lista.map(m => {
       const a = O.gar(m, par.a) ? par.a : m.tal, b = O.gar(m, par.b) ? par.b : gemensamma([m], a), r = m.gor(...a);
       // Korta metoder får stegen i ord. De som visar varje led i bilden behöver dem inte.
-      const ord = r.steg.length < 5 && !/ar-rader|skala|valj|delarna|ar-tva|monster/.test(r.html) ? `<ol>${r.steg.map(s => `<li>${s}</li>`).join('')}</ol>` : '';
+      const ord = r.steg.length < 5 && !/ar-rader|skala|valj|delarna|ar-tva|monster|brakled/.test(r.html) ? `<ol>${r.steg.map(s => `<li>${s}</li>`).join('')}</ol>` : '';
       return `<div class="mblad"><div><h3>${m.namn}${fav.includes(m.id) ? ' <small>Lärarens favorit</small>' : ''}</h3><p>${m.ide}</p>${bild(m, a)}${ord}</div>${prova ? `<div><p class="mblad__tur"><b>Din tur</b> ${O.text(sort, b)}</p>${bild(m, b, true)}</div>` : ''}</div>`;
     });
     if (prova && lista.length > 1) delar.push('<div class="mblad__fraga"><p>Vilken metod passar bäst för de här talen, tycker du? Varför?</p><i></i><i></i></div>');
-    const vad = `${RAKNESATT[sort]}${{ dec: ' med decimaltal', neg: ' med negativa tal' }[omr] || ''}`, rubrik = lista.length > 1 ? vad[0].toUpperCase() + vad.slice(1) : lista[0].namn;
+    const vad = `${RAKNESATT[sort]}${{ dec: ' med decimaltal', neg: ' med negativa tal', brak: ' med bråk' }[omr] || ''}`, rubrik = lista.length > 1 ? vad[0].toUpperCase() + vad.slice(1) : lista[0].namn;
     let yta = ark(rubrik, true);
     delar.forEach(html => {
       yta.insertAdjacentHTML('beforeend', html); const del = yta.lastElementChild; passa(del);
@@ -73,10 +74,10 @@ const Blad = (() => {
     if (kvar.length) { inst().metoder[omr + sort] = kvar; andra(); }      // minst en metod måste vara vald
   };
   $('uttalen').onchange = () => {
-    const las = k => [0, 1].map(i => { const e = $('uttalen').querySelector(`[data-tal="${k}${i}"]`); return e ? lasTal(e.value) : par[k][i]; }), a = las('a'), b = las('b'), fel = O.fel(sort, ...a) || O.fel(sort, ...b);
+    const las = k => [0, 1].map(i => { const e = $('uttalen').querySelector(`[data-tal="${k}${i}"]`); return e ? lasFalt(e) : par[k][i]; }), a = las('a'), b = las('b'), fel = O.fel(sort, ...a) || O.fel(sort, ...b);
     if (fel) return $('uttal-fel').textContent = fel;
     // Rutorna ritas om, så kom ihåg var markören var
-    setTimeout(() => { const nu = document.activeElement.dataset?.tal; par = { a, b, egna: true }; rita(); if (nu) $('uttalen').querySelector(`[data-tal="${nu}"]`)?.select(); });
+    setTimeout(() => { const alla = () => [...$('uttalen').querySelectorAll('input')], nu = alla().indexOf(document.activeElement); par = { a, b, egna: true }; rita(); alla()[nu]?.select(); });
   };
   $('ut-prova').onchange = e => { inst().prova = e.target.checked; spara(); rita(); };
   $('ut-nya').onclick = () => { const l = metoder(), a = gemensamma(l, par.a); par = { a, b: gemensamma(l, a) }; rita(); };
