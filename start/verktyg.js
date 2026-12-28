@@ -16,7 +16,7 @@ const GRUPPER = [
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
     { namn: 'Miniräknare', ikon: 'raknare', lank: SIDOR.larare + 'miniraknare/', kort: 'Stor för tavlan' },
-    { namn: 'Trippmätaren', kortnamn: 'Tripp\u00ADmätaren', ikon: 'matare', lank: SIDOR.larare + 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
+    { namn: 'Trippmätaren', kortnamn: 'Tripp\u00ADmätaren', ikon: 'matare', lank: 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
     { namn: 'Tiobasmaterial', kortnamn: 'Tiobas\u00ADmaterial', ikon: 'tiobas', lank: 'tiobas/', kort: 'Bygg tal med block, växla tio mot en' },
     { namn: 'Bråktavlan', ikon: 'braktavla', lank: 'braktavla/', kort: 'Se vilka bråk som är lika stora' },
     { namn: 'Bråkbrickor', ikon: 'brickor', lank: 'brakbrickor/', kort: 'Bygg, jämför och addera bråk med brickor' }
