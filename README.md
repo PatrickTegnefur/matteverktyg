@@ -25,6 +25,8 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 
 Verktygen på startsidan står i listan i `start/verktyg.js`. Där ligger också adresserna till andra repon och ikonerna.
 
+Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor och ligger i `brand/hemskarm.js` och `brand/hemskarm.css` i repot PatrickTegnefur.github.io. Dockan sparas i webbläsaren.
+
 ## Planering
 
 - `planering/schema.js` räknar ut återkomsterna och vet inget om sidan. `start.js` är målen och planen som finns första gången. `planering.js` ritar och sparar.
