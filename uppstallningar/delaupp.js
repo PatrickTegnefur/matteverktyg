@@ -3,7 +3,7 @@
    Alla uppdelningar som går jämnt ut godkänns. uppstallningar.js anropar DelaUpp.visa(tal, multiplikation) när adressen är
    #delaupp eller #delaupp-91-7 (division), #delaupp-mul eller #delaupp-14x7 (multiplikation). */
 const DelaUpp = (() => {
-  const $ = id => document.getElementById(id), { brak, f } = Metoder;
+  const $ = id => document.getElementById(id), f = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), brak = (a, b) => `<span class="pt-brak"><span>${f(a)}</span><span>${f(b)}</span></span>`;
   /* Nivåerna: största täljare, hur stort svaret får vara och vilka nämnare som finns med */
   const NIVA = [{ max: 99, q: [11, 40], d: [3, 4, 5, 6, 7, 8, 9] }, { max: 300, q: [12, 90], d: [3, 4, 5, 6, 7, 8, 9, 11, 12, 15] }, { max: 999, q: [21, 300], d: [3, 4, 5, 6, 7, 8, 9, 11, 12, 15, 25] }];
   const FAKTOR = [[12, 19], [21, 99], [101, 999]], NAMN = [['Till 100', 'Till 300', 'Till 1\u00a0000'], ['Till 20', 'Till 100', 'Till 1\u00a0000']];
@@ -117,7 +117,7 @@ const DelaUpp = (() => {
   /* tal: [täljare, nämnare] från en annan sida. Bara divisioner som går jämnt ut och har något att dela upp. */
   return { visa(tal, m) {
     mul = !!m; niva = 0; NAMN[+mul].forEach((t, i) => document.querySelector(`[data-niva="${i}"]`).textContent = t);
-    $('du-namn').textContent = mul ? 'Dela upp en faktor' : 'Dela upp täljaren'; $('du-metoder').href = mul ? '#metoder-mul' : '#metoder-div';
+    $('du-namn').textContent = mul ? 'Dela upp en faktor' : 'Dela upp täljaren'; $('du-metoder').href = `../flera-satt/#hel-${mul ? 'mul' : 'div'}`;
     if (mul) return ny(tal && tal[0] > 10 && tal[0] < 1000 && tal[1] > 1 && tal[1] < 10 ? tal : null);
     ny(tal && tal[0] <= 9999 && tal[1] > 1 && tal[1] < 100 && tal[0] % tal[1] === 0 && tal[0] >= 2 * tal[1] ? tal : null);
   } };

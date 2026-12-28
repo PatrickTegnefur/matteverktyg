@@ -15,11 +15,6 @@
 .kryssen input { width: 22px; height: 22px; accent-color: var(--accent); }
 .arken { display: grid; gap: 20px; justify-content: center; min-width: 0; overflow: hidden; }
 
-.uttalen { display: grid; gap: 8px; }
-.uttalen > div { display: grid; grid-template-columns: 5em minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
-.uttalen b { font-weight: 500; }
-.pt .uttalen input { box-sizing: border-box; width: 100%; min-height: 44px; padding: 4px; border: 1.5px solid var(--kant); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 1.15rem var(--font-body); text-align: center; }
-
 /* Ett ark är alltid vitt med bläck, även i mörkt tema */
 .ark { --surface: #fff; --text: #100E28; --muted: #4A4757; --kant: #8A869A; --rutlinje: #D3D1DA; zoom: var(--skala, 1);
   box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 210mm; height: 297mm; padding: 12mm 13mm 8mm; background: #fff; color: #100E28; box-shadow: 0 2px 12px rgba(16,14,40,.2); font-size: 11pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -55,26 +50,6 @@
 .exempel ol.ar-lang { columns: 2; column-gap: 7mm; font-size: 9.5pt; }
 .exempel li { padding: 0 0 .6mm; break-inside: avoid; }
 
-/* Metoder att jämföra: exemplet till vänster, elevens plats till höger */
-.ark .metod__in { --nytt: #1D4F91; font-size: 3.9mm; }
-.mblad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6mm; margin-bottom: 4mm; padding: 3.5mm 4mm; border: .4mm solid #100E28; border-radius: 2.5mm; }
-.mblad > div { display: flex; flex-direction: column; min-width: 0; }
-.mblad > div:only-child { grid-column: 1 / -1; }
-.pt .mblad h3 { margin: 0; font-size: 12.5pt; }
-.mblad h3 small { margin-left: 1mm; padding: .3mm 2mm; border: .25mm solid #100E28; border-radius: 3mm; font: 500 7.5pt var(--font-body); vertical-align: .4mm; }
-.pt .mblad p { margin: 0 0 2mm; font-size: 10pt; }
-.mblad__bild { display: grid; place-items: center; flex: 1; }
-.pt .mblad .mblad__tur { display: flex; align-items: center; gap: 3mm; min-height: 8mm; font-size: 13pt; font-weight: 500; }
-.mblad__tur b { padding: .5mm 2.5mm; border-radius: 3mm; background: #100E28; color: #fff; font: 500 9pt var(--font-body); }
-.mblad__bild.ar-tomt { min-height: 56mm; }
-/* Metoder utan mall: rutat papper att skriva fritt på, 7 mm */
-.mblad__bild.ar-rutat { border: .25mm solid #8A869A; border-radius: 1.5mm; background: linear-gradient(#D3D1DA .2mm, transparent .2mm) 0 0 / 7mm 7mm, linear-gradient(90deg, #D3D1DA .2mm, transparent .2mm) 0 0 / 7mm 7mm; }
-.ar-tomt .uttryck { display: none; }
-.ar-tomt .rutnat + .mrad { visibility: visible; } .ar-tomt .rutnat + .mrad b { visibility: hidden; }
-.mblad ol { margin: 2mm 0 0; padding-left: 5mm; font-size: 9.5pt; line-height: 1.4; } .mblad li { padding: 0; }
-.mblad__fraga p { margin: 0; font-weight: 500; }
-.mblad__fraga i { display: block; height: 9mm; border-bottom: .25mm solid #8A869A; }
-
 @media (max-width: 900px) { .utskrift { grid-template-columns: minmax(0, 1fr); } }
 @page { size: A4; margin: 0; }
 @media print {
@@ -85,4 +60,3 @@
   .ark { zoom: 1; box-shadow: none; break-after: page; break-inside: avoid; }
   .ark:last-child { break-after: auto; }
 }
-.ark .omskriv.ar-rader { gap: .1em; line-height: 1.45; } .ark .nyval { margin-top: .3em; padding-top: .4em; gap: .3em; }
