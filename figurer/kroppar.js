@@ -20,6 +20,7 @@ const UF={mm:.001,cm:.01,dm:.1,m:1,km:1000},cvu=(v,a,b)=>{const x=UF[String(a).t
 const mk=(t,c,o)=>({t,...DEF[t],c:c||PAL[S.length%4],lab:'',lh:'',hole:{t:0,r:1,dp:''},...o});
 const ht=p=>p.t=='hemi'?p.r:p.t=='sph'?2*p.r:p.h;
 const PS={'Cylinder på rätblock':()=>[mk('box',PAL[0],{w:6,d:4,h:3}),mk('cyl',PAL[1],{r:1.5,h:3})],'Halvklot på cylinder':()=>[mk('cyl',PAL[0],{r:2,h:4}),mk('hemi',PAL[1],{r:2})],'Kon på cylinder':()=>[mk('cyl',PAL[0],{r:2,h:3}),mk('cone',PAL[1],{r:2,h:3})],'Glasstrut':()=>[mk('icone',PAL[1],{r:2,h:4}),mk('hemi',PAL[2],{r:2})],'Pyramid på kub':()=>[mk('box',PAL[0],{w:4,d:4,h:4}),mk('pyr',PAL[1],{w:4,d:4,h:3})],'Kub med hål':()=>[mk('box',PAL[0],{w:5,d:5,h:5,hole:{t:1,r:1.2,dp:'3'}})],'Rätblock':()=>[mk('box',PAL[0])]};
+let SK=0;
 function fig(o){const Z=[];let z=0;S.forEach(p=>{Z.push(z);z+=ht(p)});const pts=[];
 S.forEach((p,i)=>{const a=Z[i],b=a+ht(p);
 if(POLY.includes(p.t)){const w=p.w/2,d=p.d/2;[[-w,-d],[w,-d],[w,d],[-w,d]].forEach(([x,y])=>{pts.push([x+y*KC,a+y*KS]);if(p.t!='pyr')pts.push([x+y*KC,b+y*KS])});if(p.t=='pyr')pts.push([0,b])}
@@ -27,7 +28,7 @@ else if(p.t=='sph')pts.push([-p.r,a+p.r],[p.r,a+p.r],[0,a],[0,b]);
 else if(p.t=='icone')pts.push([-p.r,b],[p.r,b],[0,b+RY*p.r],[0,a]);
 else{pts.push([-p.r,a],[p.r,a],[0,a-RY*p.r]);if(p.t=='cyl')pts.push([-p.r,b],[p.r,b],[0,b+RY*p.r]);else pts.push([0,b])}});
 const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),minz=Math.min(...zs),maxz=Math.max(...zs),
-s=Math.min((W-230)/((maxx-minx)||1),(H-110)/((maxz-minz)||1)),ox=W/2-s*(minx+maxx)/2,oy=H/2+s*(minz+maxz)/2,P3=(x,y,zz)=>[ox+s*(x+y*KC),oy-s*(zz+y*KS)];
+s=SK=Math.min((W-230)/((maxx-minx)||1),(H-110)/((maxz-minz)||1)),ox=W/2-s*(minx+maxx)/2,oy=H/2+s*(minz+maxz)/2,P3=(x,y,zz)=>[ox+s*(x+y*KC),oy-s*(zz+y*KS)];
 const sw=`stroke="${o.s}" stroke-width="${o.w}"`,dsh=' stroke-dasharray="6 5"',u=o.unit?' '+o.unit:'',fc=p=>{const c=mix(p.c,o.lj);return o.bw?gr(c):c};
 const lab=(v,own,nu)=>labU(o,v,own,nu);
 const T=(x,y,t,a)=>Text.rita(NK,x,y,t,{fs:o.fs,s:o.s,a});
@@ -65,6 +66,6 @@ const ym=oy-s*(Z[i]+ht(p)/2);ln.forEach((t,k)=>{NK=t[1]+i;const q=T(xr,ym+(k-(ln
 return out}
 /* eslint-enable */
   return { TY, POLY, FLAT, DEF, IC, PS, mix, gra: gr, ny(t, o) { S = []; return mk(t, null, o); }, start(n) { S = []; return PS[n](); },
-    rita(delar, o) { S = delar; return { kod: fig(o) }; } };
+    rita(delar, o) { S = delar; return { kod: fig(o), skala: SK }; } };
 })();
 if (typeof module !== 'undefined') module.exports = Kropp;

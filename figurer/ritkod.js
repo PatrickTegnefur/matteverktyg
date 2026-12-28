@@ -7,8 +7,8 @@
      Ritkod.skala(pa)              ritar alla figurer i samma skala */
 const Ritkod = (() => {
 /* eslint-disable */
-let HND=[],HON=false,GS={},LOCK=null,FIX=null,LASTB=0,TI=0,UM=0,UN='',KLIPP='k',nrKlipp=0,MSG={};
-const hnd=(f,ux,uy,fn)=>{if(HON)HND.push({p:f([ux,uy]),q:f,fn})},$=()=>MSG,sc=a=>{LASTB=a;return FIX||a},esc2=Text.esc;
+let HND=[],HON=false,GS={},LOCK=null,FIX=null,LASTB=0,SK=0,RQ=null,TI=0,UM=0,UN='',KLIPP='k',nrKlipp=0,MSG={};
+const hnd=(f,ux,uy,fn)=>{if(HON){const g=GS;HND.push({p:f([ux,uy]),q:f,fn:(...a)=>{GS=g;fn(...a)}})}},$=()=>MSG,sc=a=>{LASTB=a;return SK=FIX||a},esc2=Text.esc;
 const hSv=x=>Math.max(.5,Math.round(x*2)/2),hSa=a=>{a=Math.round(a);for(const m of [30,45,60,90,120,135,150])if(Math.abs(a-m)<=3)return m;return Math.min(175,Math.max(5,a))},hSg=a=>((Math.round(a/5)*5)%360+360)%360;
 let NAMN={};const nyckel=i=>NAMN[i];
 
@@ -57,8 +57,8 @@ const gr=c=>{if(!c||c=='none')return c;const n=parseInt(c.slice(1),16),y=.3*(n>>
 const uo=q=>String(q==null?'':q).replace(/^\s*[-+\u2212]?[\d.,]+\s*/,'').trim(),fu=(val,raw)=>{const own=uo(raw);return fmt(val)+(own?' '+own:(UM==0&&UN?' '+UN:''))};
 const L=(x1,y1,x2,y2,c,w,x='')=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${w}" ${x}/>`;
 const ah=(x,y,dx,dy,o,z=10)=>{const px=-dy,py=dx;return`<path d="M${x} ${y} L${x-dx*z+px*z*.42} ${y-dy*z+py*z*.42} L${x-dx*z-px*z*.42} ${y-dy*z-py*z*.42}Z" fill="${o.s}"/>`};
-function fit(p,pad){if(LOCK&&LOCK.q)return LOCK.q;const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;
-const s=sc(Math.min((W-2*pad)/w,(H-2*pad)/h)),ox=(W-w*s)/2-x0*s,oy=(H+h*s)/2+y0*s;const q=z=>[ox+z[0]*s,oy-z[1]*s];q.s=s;q.inv=(px,py)=>[(px-ox)/s,(oy-py)/s];return q}
+function fit(p,pad){if(LOCK&&LOCK.q)return RQ=LOCK.q;const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0;
+const s=sc(Math.min((W-2*pad)/w,(H-2*pad)/h)),ox=(W-w*s)/2-x0*s,oy=(H+h*s)/2+y0*s;const q=z=>[ox+z[0]*s,oy-z[1]*s];q.s=s;q.inv=(px,py)=>[(px-ox)/s,(oy-py)/s];return RQ=q}
 function tk(p,q,n,o){let r='';if(!n)return r;const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,m=[(p[0]+q[0])/2,(p[1]+q[1])/2],h=o.ms*.4;
 for(let i=0;i<n;i++){const k=(i-(n-1)/2)*8,cx=m[0]+ux*k,cy=m[1]+uy*k;r+=L(cx+uy*h,cy-ux*h,cx-uy*h,cy+ux*h,o.s,o.w)}return r}
 function grid(v,o){const x0=num(v.xmin),x1=num(v.xmax),y0=num(v.ymin),y1=num(v.ymax),p=num(v.step)||1,ar=+v.arr;
@@ -89,7 +89,7 @@ if(HON){const sx=w/(x1-x0),sy=h/(y1-y0),mg=z=>[X(z[0]),Y(z[1])];mg.s=1;mg.inv=(q
 P.forEach((p,i)=>{if(p.x<x0||p.x>x1||p.y<y0||p.y>y1)return;hnd(mg,p.x,p.y,(x,y)=>{P[i].x=Math.round(Math.max(x0,Math.min(x1,x))*2)/2;P[i].y=Math.round(Math.max(y0,Math.min(y1,y))*2)/2;GS.grid.gpts=P.map(q=>(q.n||'')+'('+(+q.x.toFixed(2))+','+(+q.y.toFixed(2))+')').join(' ')},'move')})}
 return r}
 function circF(v,o){const R0=num(v.r);if(!(R0>0))throw'Radien måste vara större än 0.';
-const s=LOCK&&LOCK.s?LOCK.s:sc(Math.min((W-230)/(2*R0),(H-170)/(2*R0))),R=R0*s,cx=W/2,cy=H/2,O=[cx,cy],D=Math.PI/180;
+const s=LOCK&&LOCK.s?LOCK.s:sc(Math.min((W-230)/(2*R0),(H-170)/(2*R0))),R=R0*s,cx=W/2,cy=H/2,O=[cx,cy],D=Math.PI/180;RQ=z=>[cx+z[0]*s,cy-z[1]*s];RQ.s=s;
 const P=(a,k)=>{const t=num(a)*D,q=k||R;return[cx+q*Math.cos(t),cy-q*Math.sin(t)]},ln=(a,b,d)=>L(a[0],a[1],b[0],b[1],o.s,o.w,d||''),dot=p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${o.s}"/>`;
 const a1=num(v.s1)||0,a2=num(v.s2)||0,dl=(((a2-a1)%360)+360)%360,lg=dl>180?1:0;
 const cm=+v.cs;let r=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${o.fill}" ${cm==2?'stroke="none"':`stroke="${o.s}" stroke-width="${o.w}"${cm==1?' stroke-dasharray="6 5"':''}`}/>`;
@@ -109,7 +109,7 @@ if(v.corn)r+=T(cx-14,cy+14,'O',o);
 hnd(f2,...at(v.ra),(x,y)=>{GS.circ.r=hSv(Math.hypot(x,y));GS.circ.ra=ang(x,y)},'move');
 if(v.ch){pa([v.c1,'c1']);pa([v.c2,'c2'])}if(v.tg)pa([v.ta,'ta']);if(v.sc||v.bg){pa([v.s1,'s1']);pa([v.s2,'s2'])}}
 return r}
-function fitN(pts,pad){if(LOCK&&LOCK.q)return LOCK.q;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=sc(Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1))),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s,f=p=>[ox+p[0]*s,oy+p[1]*s];f.s=s;f.inv=(px,py)=>[(px-ox)/s,(py-oy)/s];return f}
+function fitN(pts,pad){if(LOCK&&LOCK.q)return RQ=LOCK.q;const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=sc(Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1))),ox=(W-(x1-x0)*s)/2-x0*s,oy=(H-(y1-y0)*s)/2-y0*s,f=p=>[ox+p[0]*s,oy+p[1]*s];f.s=s;f.inv=(px,py)=>[(px-ox)/s,(py-oy)/s];return RQ=f}
 const spts=(f,pts)=>pts.map(p=>f(p).map(z=>z.toFixed(1)).join(',')).join(' ');
 function netDraw(f,o,v,faces,outline,folds){let r=faces.map(([p,t])=>`<polygon points="${spts(f,p)}" fill="${t=='b'?o.base:o.side}"/>`).join('');
 r+=`<polygon points="${spts(f,outline)}" fill="none" stroke="${o.s}" stroke-width="${o.w}" stroke-linejoin="round"/>`;
@@ -372,9 +372,69 @@ if(lab.includes(k+1))r+=mk(V,dir(d1),dir(d2),o,1,xs.includes(k+1)?'x':fmt([th,18
 if(v.nr){const m=(d1+d2)/2*Math.PI/180,t=o.ms*1.6+10;r+=T(V[0]+Math.cos(m)*t,V[1]-Math.sin(m)*t,String(k+1),{...o,fs:o.fs*.75})}}
 if(v.corn)r+=T(Q[2][0]-14,Q[2][1],'m',o)+T(Q[0][0]-14,Q[0][1],'n',o)+T(Q[5][0]+12,Q[5][1]-8,'t',o);return r}
 /* eslint-enable */
+  /* ---------- Diagram och bråkfigurer. De har ingen skala i längdenheter ---------- */
+  /* 'Röd: 3' på varje rad blir [['Röd', 3], …] */
+  function rader(t) {
+    const ut = String(t).split('\n').map(z => z.trim()).filter(Boolean).map(z => { const m = /^(.*?)\s*[:=]\s*(\d+(?:[.,]\d+)?)$/.exec(z); if (!m) throw 'Skriv ett namn, kolon och ett tal på varje rad, till exempel Röd: 3.'; return [m[1], num(m[2])]; });
+    if (!ut.length || ut.length > 12) throw 'Skriv mellan 1 och 12 rader.'; return ut;
+  }
+  const lagomSteg = max => { const t = 10 ** Math.floor(Math.log10(max / 5)); return [1, 2, 5, 10].map(k => k * t).find(k => max / k <= 6); };
+  const streck = (a, b, c, d, o, w = o.w, x = '') => L(a, b, c, d, o.s, w, 'stroke-linecap="round" ' + x);
+  function stapel(v, o) {
+    const d = rader(v.data), storst = Math.max(...d.map(z => z[1])), steg = v.ys === '' ? lagomSteg(storst || 5) : num(v.ys), max = v.ym === '' ? Math.max(steg, Math.ceil(storst / steg - 1e-9) * steg) : num(v.ym);
+    if (!(steg > 0 && max > 0 && max / steg <= 50)) throw 'Kontrollera talen för y-axeln.'; if (max < storst) throw 'y-axeln slutar under det största värdet.';
+    const x0 = 80, B = 440, y0 = 330, H0 = 270, kb = B / d.length, Y = y => y0 - y / max * H0, X = i => x0 + kb * (i + .5), sm = { ...o, fs: o.fs * .85 }, namn = { ...o, fs: Math.min(o.fs * .85, o.fs * .85 * kb * .94 / Math.max(1, ...d.map(z => Text.langd(z[0], o.fs * .85)))) }; let r = '';
+    for (let y = 0; y <= max + 1e-9; y += steg) r += (v.gl && y ? L(x0, Y(y), x0 + B, Y(y), o.s, 1, 'opacity=".3"') : L(x0 - 5, Y(y), x0, Y(y), o.s, 1)) + T(x0 - 12, Y(y), fmt(y), sm, 'end');
+    if (+v.ty) r += d.slice(1).map((z, i) => streck(X(i), Y(d[i][1]), X(i + 1), Y(z[1]), o)).join('') + d.map((z, i) => `<circle cx="${X(i)}" cy="${Y(z[1])}" r="5" fill="${o.s}"/>`).join('');
+    else d.forEach((z, i) => r += `<rect x="${X(i) - kb * .3}" y="${Y(z[1])}" width="${kb * .6}" height="${y0 - Y(z[1])}" fill="${o.base}" stroke="${o.s}" stroke-width="${o.w}"/>`);
+    d.forEach((z, i) => r += T(X(i), y0 + o.fs * .85, z[0], namn) + (v.vn ? T(X(i), Y(z[1]) - o.fs * .8, fmt(z[1]), sm) : ''));
+    return r + streck(x0, y0, x0 + B, y0, o) + streck(x0, y0, x0, y0 - H0 - 12, o) + T(x0, y0 - H0 - 12 - o.fs * .9, v.yn, o) + T(x0 + B / 2, y0 + o.fs * 2.1, v.xn, o);
+  }
+  /* En tårtbit från vinkeln a till b, medurs från klockan tolv */
+  const bit = (cx, cy, R, a, b) => { const p = w => [(cx + R * Math.sin(w)).toFixed(2), (cy - R * Math.cos(w)).toFixed(2)]; return `M${cx} ${cy}L${p(a).join(' ')}A${R} ${R} 0 ${b - a > Math.PI ? 1 : 0} 1 ${p(b).join(' ')}Z`; };
+  function sektor(v, o) {
+    const d = rader(v.data), tot = d.reduce((s, z) => s + z[1], 0), cx = W / 2, cy = H / 2, R = 140; if (!(tot > 0)) throw 'Minst ett tal måste vara större än 0.';
+    let a = 0, r = '', t = '';
+    d.forEach(([n, x], i) => {
+      const b = a + x / tot * 2 * Math.PI, m = (a + b) / 2, farg = o.farger[i % o.farger.length], hel = x === tot; if (x > 0) r += hel ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${farg}" stroke="${o.s}" stroke-width="${o.w}"/>` : `<path d="${bit(cx, cy, R, a, b)}" fill="${farg}" stroke="${o.s}" stroke-width="${o.w}" stroke-linejoin="round"/>`;
+      const inne = ['', fmt(Math.round(x / tot * 1000) / 10) + ' %', fmt(x), fmt(Math.round(x / tot * 3600) / 10) + '°', fmt(x) + '/' + fmt(tot)][+v.vi], q = hel ? 0 : R * .64;
+      if (x > 0) t += T(cx + q * Math.sin(m), cy - q * Math.cos(m), inne, { ...o, fs: o.fs * .9 });
+      if (+v.nm === 0 && x > 0) { const k = R + 12 + o.fs * .4 * Math.abs(Math.cos(m)), s = Math.sin(m); t += T(cx + k * s, cy - k * Math.cos(m), n, o, Math.abs(s) < .2 ? 'middle' : s > 0 ? 'start' : 'end'); }
+      if (+v.nm === 1) { const y = cy + (i - (d.length - 1) / 2) * o.fs * 1.7, x1 = cx + R + 40; r += `<rect x="${x1}" y="${y - o.fs * .45}" width="${o.fs * .9}" height="${o.fs * .9}" fill="${farg}" stroke="${o.s}" stroke-width="${Math.max(1.5, o.w * .7)}"/>`; t += T(x1 + o.fs * 1.4, y, n, o, 'start'); }
+      a = b;
+    });
+    return r + t;
+  }
+  function lada(v, o) {
+    let q = [v.mi, v.q1, v.me, v.q3, v.ma].map(num);
+    if (String(v.da).trim()) {   /* kvartilerna är medianerna i den undre och den övre halvan, utan medianen själv */
+      const d = String(v.da).split(/[;\s]+|,\s+/).filter(Boolean).map(num).sort((a, b) => a - b), med = z => (z[Math.floor((z.length - 1) / 2)] + z[Math.ceil((z.length - 1) / 2)]) / 2, h = Math.floor(d.length / 2);
+      if (d.length < 4 || d.some(z => !Number.isFinite(z))) throw 'Skriv minst fyra tal med mellanslag emellan.'; q = [d[0], med(d.slice(0, h)), med(d), med(d.slice(-h)), d.at(-1)];
+    }
+    const [a, b] = [num(v.fr), num(v.ti)], st = num(v.st); if (q.some((z, i) => !Number.isFinite(z) || i && z < q[i - 1])) throw 'Talen måste komma i storleksordning.'; if (!(b > a && st > 0 && (b - a) / st <= 60)) throw 'Kontrollera talen för axeln.'; if (q[0] < a || q[4] > b) throw 'Axeln räcker inte till alla tal.';
+    const X = x => 40 + (x - a) / (b - a) * 480, y = 170, h = 45, y1 = y + h + 45, sm = { ...o, fs: o.fs * .85 };
+    let r = `<rect x="${X(q[1])}" y="${y - h}" width="${X(q[3]) - X(q[1])}" height="${2 * h}" fill="${o.base}" stroke="${o.s}" stroke-width="${o.w}"/>` + streck(X(q[0]), y, X(q[1]), y, o) + streck(X(q[3]), y, X(q[4]), y, o) + streck(X(q[2]), y - h, X(q[2]), y + h, o, o.w * 1.4) + [q[0], q[4]].map(z => streck(X(z), y - 20, X(z), y + 20, o)).join('') + streck(40, y1, 520, y1, o);
+    for (let x = a; x <= b + 1e-9; x += st) r += streck(X(x), y1 - 6, X(x), y1 + 6, o) + T(X(x), y1 + 10 + o.fs * .6, fmt(x), sm);
+    if (v.vn) q.forEach((z, i) => r += T(X(z), y - (i % 4 ? h : 20) - o.fs * .6, fmt(z), sm)); return r + T(280, y1 + o.fs * 2.4, v.xn, o);
+  }
+  /* Varje del har data-bit med sitt nummer, så att sidan kan färga den man trycker på */
+  function brak(v, o) {
+    const n = num(v.n), ra = num(v.ra), rund = +v.fo === 0, fylld = new Set(String(v.mk).split(',').map(num)); if (!Number.isInteger(n) || n < 1 || n > (rund ? 36 : 100)) throw `Antalet delar ska vara ett heltal mellan 1 och ${rund ? 36 : 100}.`;
+    if (!rund && (!Number.isInteger(ra) || ra < 1 || n % ra)) throw 'Antalet delar måste gå att dela upp jämnt på raderna.';
+    const ko = rund ? 0 : n / ra, sida = Math.min(420 / ko, 260 / ra), b = rund ? 0 : Math.min(420 / ko, sida * (ra === 1 ? 6 : 1)), h = ra === 1 ? Math.min(110, sida * 6) : sida, x0 = (W - ko * b) / 2, y0 = 30, x = o.base === 'none' ? '#D0CED8' : o.base; let r = '';
+    for (let i = 0; i < n; i++) { const s = `data-bit="${i + 1}" fill="${fylld.has(i + 1) ? x : '#ffffff'}" stroke="${o.s}" stroke-width="${o.w}" stroke-linejoin="round"`; r += !rund ? `<rect x="${x0 + i % ko * b}" y="${y0 + Math.floor(i / ko) * h}" width="${b}" height="${h}" ${s}/>` : n === 1 ? `<circle cx="280" cy="170" r="140" ${s}/>` : `<path d="${bit(280, 170, 140, i / n * 2 * Math.PI, (i + 1) / n * 2 * Math.PI)}" ${s}/>`; }
+    return r + (v.tx ? T(280, (rund ? 310 : y0 + ra * h) + o.fs * 1.9, [...fylld].filter(k => k >= 1 && k <= n).length + '/' + n, { ...o, fs: o.fs * 1.2 }) : '');
+  }
+  Object.assign(F, {
+    stapel: { n: 'Stapeldiagram', f: [['data', 'En stapel per rad', 'area', 'Röd: 3\nBlå: 5\nGrön: 2'], ['ty', 'Sort', 'sel', ['Staplar', 'Linje'], 0], ['yn', 'Namn på y-axeln', 'text', 'Antal'], ['xn', 'Namn på x-axeln', 'text', ''], ['ys', 'Steg på y-axeln', 'text', ''], ['ym', 'y-axeln slutar på', 'text', ''], ['gl', 'Stödlinjer', 'chk', 1], ['vn', 'Visa värden', 'chk', 0]], d: stapel },
+    sektor: { n: 'Cirkeldiagram', f: [['data', 'En del per rad', 'area', 'Röd: 5\nBlå: 3\nGrön: 2'], ['vi', 'I delarna står', 'sel', ['Inget', 'Procent', 'Antal', 'Gradtal', 'Bråk'], 1], ['nm', 'Namnen står', 'sel', ['Vid delarna', 'Bredvid', 'Inte alls'], 0]], d: sektor },
+    lada: { n: 'Lådagram', f: [['mi', 'Minsta värdet', 2], ['q1', 'Undre kvartilen', 4], ['me', 'Medianen', 6], ['q3', 'Övre kvartilen', 9], ['ma', 'Största värdet', 12], ['da', 'Eller räkna ut från de här talen', 'text', ''], ['fr', 'Axeln från', 0], ['ti', 'Axeln till', 14], ['st', 'Steg', 2], ['xn', 'Namn på axeln', 'text', ''], ['vn', 'Visa värden', 'chk', 0]], d: lada },
+    brak: { n: 'Bråkfigur', f: [['fo', 'Form', 'sel', ['Cirkel', 'Rektangel'], 0], ['n', 'Antal delar', 4], ['ra', 'Antal rader', 1], ['mk', 'Färgade delar', 'text', '1'], ['tx', 'Visa bråket', 'chk', 0]], d: brak }
+  });
+
   function rita(typ, v, o, namn, handtag) {
-    TI = 0; UN = v.unit || ''; UM = o.um; KLIPP = 'rk' + ++nrKlipp; HND = []; HON = !!handtag; GS = { [typ]: handtag || v }; MSG = {}; NAMN = namn || {};
-    try { const kod = F[typ].d(v, o); return { kod, handtag: HND, varning: MSG.varning }; }
+    TI = 0; UN = v.unit || ''; UM = o.um; KLIPP = 'rk' + ++nrKlipp; HND = []; HON = !!handtag; GS = { [typ]: handtag || v }; MSG = {}; NAMN = namn || {}; SK = LOCK && LOCK.s || 0; RQ = null;
+    try { const kod = F[typ].d(v, o); return { kod, handtag: HND, varning: MSG.varning, skala: SK, nat: RQ }; }
     catch (e) { return { kod: '', handtag: [], fel: typeof e === 'string' ? e : 'Figuren går inte att rita med de här värdena.' }; }
     finally { HON = false; }
   }

@@ -22,14 +22,14 @@ body.ritar { height: 100vh; height: 100dvh; min-height: 540px; }
 
 /* Det man kan trycka på i figuren */
 #yta [data-tryck] { cursor: pointer; }
-#figur * { pointer-events: none; } #figur [data-i] *, #figur [data-del] * { pointer-events: auto; }
+#figur * { pointer-events: none; } #figur [data-i] *, #figur [data-del] *, #figur [data-bit] { pointer-events: auto; }
 #yta .traff { fill: transparent; }
 #yta .traff.vald { fill: #E0ECFA; stroke: #1D68BF; stroke-width: 1.5; }
 @media (hover: hover) { #yta .traff:hover { fill: #E0ECFA; } #yta [data-del]:hover { filter: brightness(.95); } }
 #yta [data-text] text { pointer-events: none; }
 #yta .dold { opacity: .28; }
-#yta .hand { fill: #fff; stroke: #1D68BF; stroke-width: 2.5; cursor: grab; }
-#yta .plus { fill: #E0ECFA; stroke: #1D68BF; stroke-width: 1.5; cursor: copy; }
+#yta .hand { fill: #fff; stroke: #1D68BF; stroke-width: calc(2.5px / var(--k, 1)); cursor: grab; }
+#yta .plus { fill: #E0ECFA; stroke: #1D68BF; stroke-width: calc(1.5px / var(--k, 1)); cursor: copy; }
 
 .ruta { position: fixed; z-index: 200; width: min(330px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow: auto; padding: 14px 16px 16px; border: 1.5px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); box-shadow: 0 8px 40px rgba(16,14,40,.25); }
 .ruta h3 { margin: 0 0 10px; }
@@ -59,11 +59,20 @@ body.ritar .pt-sidfot { display: none; }
 .pt .ruta > .pt-knapp { margin: 2px 6px 2px 0; }
 .ruta .par input[type=checkbox] { width: 22px; justify-self: end; }
 .val.brytbar { flex-wrap: wrap; }
-#yta .kant { stroke: transparent; stroke-width: 16; fill: none; cursor: pointer; }
+#yta .kant { stroke: transparent; stroke-width: calc(16px / var(--k, 1)); fill: none; cursor: pointer; }
 #yta .kant.vald { stroke: rgba(29, 104, 191, .3); }
 #yta .kropp { fill: transparent; cursor: move; }
 #yta [data-tryck]:focus-visible { outline: none; } #yta [data-tryck]:focus-visible .traff { stroke: #1D68BF; stroke-width: 2.5; }
 #yta .hand.forst { fill: #1D68BF; }
+/* De andra figurerna i samma bild. Man trycker på en för att ändra den */
+#andra [data-fig] > g { pointer-events: none; }
+#andra .byt { fill: transparent; }
+#andra [data-fig]:focus-visible .byt { stroke: #1D68BF; stroke-width: 2.5; }
+@media (hover: hover) { #andra .byt:hover { fill: rgba(29, 104, 191, .08); } #figur [data-bit]:hover { filter: brightness(.93); } }
+#figur [data-bit]:focus-visible { stroke: #1D68BF; stroke-width: 5; }
+#valjtext { margin: 0 0 16px; }
+.min { display: grid; align-content: start; gap: 2px; }
+.pt .kort .min .bort { justify-self: center; padding: 8px 14px; border-color: transparent; background: none; color: var(--wrong); font-size: .85rem; }
 /* Inställningar öppnas bredvid figuren på dator, så att allt syns */
 @media (min-width: 1000px) { .ark.delad #yta { width: calc(100% - 350px); } .ark.delad .tips { right: 366px; } }
 /* Inne i Uppgiftsbanken */
