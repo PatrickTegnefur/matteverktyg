@@ -1,0 +1,53 @@
+/* Kluringen: uppgiften fyller tavlan. All text i .tavla mäts i em, och kluringar.js väljer så stor text som får plats. */
+body.pt { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden auto; }
+.topp { position: relative; z-index: 5; display: flex; align-items: center; gap: 4px; padding: 6px 12px; }
+.topp a { margin-right: auto; }
+.pt .ikon { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: 500 1rem var(--font-body); cursor: pointer; }
+.pt a.ikon { padding: 0; }
+.ikon svg { flex: none; width: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ikon .pt-logga { width: 36px; height: 36px; }
+.pt .ikon[aria-pressed="true"], .pt .ikon[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
+.pt .ikon:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .pt .ikon:not([aria-pressed="true"], [aria-expanded="true"], :disabled):hover { background: var(--surface); } }
+@media (max-width: 560px) { .topp .text { font-size: .85rem; } .pt .ikon { padding: 0 8px; gap: 5px; } #helskarm { display: none; } }
+
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1700px; margin: 0 auto; padding: 4px 24px 8px; box-sizing: border-box; }
+.pt .tavla { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: .8em 1.1em; font-size: 2rem; }
+.pt .tavla p, .pt .tavla li { max-width: none; margin: 0; font-size: 1em; line-height: 1.45; }
+.pt .tavla h2 { margin: .1em 0 .35em; font-size: 1.25em; line-height: 1.2; }
+.pt .tavla .niva { display: flex; align-items: center; gap: .5em; color: var(--muted); font-size: max(16px, .55em); }
+.prickar { display: inline-flex; gap: .25em; }
+.prickar i { width: .7em; height: .7em; border: 1.5px solid var(--text); border-radius: 50%; }
+.prickar .fylld { background: var(--gul); }
+.uppgift { display: flex; align-items: flex-start; gap: 1.2em; }
+.uppgift p { flex: 1; min-width: 0; }
+#figur:empty { display: none; }
+#figur svg { display: block; width: 6.5em; fill: var(--fig-yta); stroke: var(--fig-linje); stroke-width: 2.5; }
+#ledtradar { display: grid; gap: .4em; margin: .8em 0 0; padding: 0; list-style: none; }
+#ledtradar:empty { display: none; }
+#ledtradar li { padding: .4em .7em; border: 1.5px solid var(--gul-djup); border-radius: var(--radius-sm); background: var(--ak8-soft); font-size: .82em; animation: fram .35s both var(--studs); }
+#ledtradar b { margin-right: .5em; }
+.svar { margin-top: .8em; padding: .5em .8em; border: 1.5px solid var(--correct-line); border-radius: var(--radius-sm); background: var(--correct-soft); animation: fram .35s both var(--studs); }
+.svar b { font-size: 1.15em; }
+.svar .losning { margin-top: .3em; font-size: .8em; }
+@keyframes fram { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { #ledtradar li, .svar { animation: none; } }
+.knappar { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.knappar .pt-knapp { min-height: 56px; padding-inline: 28px; font-size: 1.15rem; }
+.fot { flex: none; padding: 0 0 8px; text-align: center; color: var(--muted); font-size: .8rem; }
+@media (max-width: 560px) { main { padding-inline: 12px; } .uppgift { flex-direction: column; } .knappar .pt-knapp { flex: 1; min-height: 48px; padding-inline: 10px; font-size: 1rem; } }
+
+dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 24px; border: 1.5px solid var(--kant); border-radius: var(--radius-lg); background: var(--surface); color: var(--text); }
+dialog::backdrop { background: rgba(16, 14, 40, .5); }
+.huvud { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.huvud h2 { margin: 0; }
+#filter .pt-pill { min-height: 44px; }
+#kvar { margin: 12px 0 0; }
+#rader { margin: 12px 0 20px; padding: 0; list-style: none; }
+#rader li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+#rader .valj { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 4px; border: 0; background: none; color: var(--text); font: 300 1rem var(--font-body); text-align: left; cursor: pointer; }
+#rader .valj[aria-current="true"] { font-weight: 500; }
+#rader .valj:hover { background: var(--surface2); }
+#rader .visad { margin-left: auto; color: var(--muted); font-size: .9rem; }
+form label { display: grid; gap: 4px; margin-bottom: 14px; font-weight: 500; }
+textarea.falt { line-height: 1.5; resize: vertical; }

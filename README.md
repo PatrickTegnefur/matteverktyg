@@ -15,6 +15,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
 | `figurer/` | Matematikfigurer: rita plana figurer, egna former, kroppar, nät, bråk och diagram till prov och bildspel, även flera i samma bild |
+| `kluringar/` | Kluringen: en klurig uppgift på tavlan med ledtrådar en i taget, 30 färdiga och plats för egna |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -145,3 +146,10 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `hel` säger vilket block som är en hel. Det styr kolumnernas namn och var decimaltecknet står, men ändrar aldrig blocken.
 - Växling sker ett steg i taget: dra till kolumnen bredvid, eller använd knapparna. Talet är alltid detsamma före och efter.
 - Den senaste brädan sparas i webbläsaren (`pm-tiobas`). Inga elevuppgifter sparas.
+
+## Kluringen
+
+- `samling.js` är de färdiga kluringarna. En ny är ett nytt block med ett eget id. `kluringar.js` visar och sparar.
+- En kluring slumpas bland dem som inte är visade än, i den svårighet som är vald. Den ligger kvar när sidan öppnas igen, med ledtrådarna dolda.
+- Svaret och ledtrådarna läggs på sidan först när läraren trycker fram dem.
+- Egna kluringar och vilka som är visade sparas i webbläsaren (`pm-kluringar`). Inga elevuppgifter sparas.
