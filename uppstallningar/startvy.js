@@ -28,7 +28,7 @@ const Startvy = (() => {
     return `<article class="tema in" style="--i:${i + 2}">
       <a class="tema__bild" href="#${stegen[0].id}" tabindex="-1" aria-hidden="true">${falt(i)}<svg class="figur" viewBox="0 0 320 170"><rect class="blad" x="62" y="14" width="196" height="190" rx="8"/>${BILD[grupp]}</svg></a>
       <div class="tema__text"><h4>${grupp}</h4>${klara ? `<p class="pt-muted">${klara} av ${stegen.length} steg klara</p>` : ''}
-        <div class="val">${stegen.map(s => { const klar = (val.felfria[s.id] || 0) >= MAL; return `<a href="#${s.id}"${klar ? ' class="ar-klart"' : ''}>${klar ? '<span aria-hidden="true">✓</span><span class="pt-dold">Klart: </span>' : ''}${s.namn}</a>`; }).join('')}${grupp === 'Division' ? '<a href="#delaupp">Dela upp täljaren</a>' : ''}</div></div></article>`;
+        <div class="val">${stegen.map(s => { const klar = (val.felfria[s.id] || 0) >= MAL; return `<a href="#${s.id}"${klar ? ' class="ar-klart"' : ''}>${klar ? '<span aria-hidden="true">✓</span><span class="pt-dold">Klart: </span>' : ''}${s.namn}</a>`; }).join('')}${{ Division: '<a href="#delaupp">Dela upp täljaren</a>', Multiplikation: '<a href="#delaupp-mul">Dela upp en faktor</a>' }[grupp] || ''}</div></div></article>`;
   }
 
   /* ---------- Papperet i toppdelen räknar en uppgift, en siffra i taget, och stannar sedan ---------- */

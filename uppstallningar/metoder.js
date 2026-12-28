@@ -115,6 +115,64 @@ const Metoder = (() => {
     return { steg: [`${f(x)} är nära ${f(R)}. Räkna med ${f(R)} i stället.`, `${f(R)} · ${f(y)} = ${f(R * y)}.`, `Det är ${e} · ${f(y)} = ${f(e * y)} för ${for_ ? 'mycket' : 'lite'}.`, `${for_ ? 'Ta bort' : 'Lägg till'} det: ${f(R * y)} ${t} ${f(e * y)} = ${f(a * b)}.`],
       html: rader([rad(-1, `${f(a)} · ${f(b)}`, 'ar-start'), rad(1, `<span>${f(R)} · ${f(y)}</span><b>= ${f(R * y)}</b>`, 'ar-tva'), rad(2, `<span>${e} · ${f(y)} <small>för ${for_ ? 'mycket' : 'lite'}</small></span><b>= ${f(e * y)}</b>`, 'ar-tva'), rad(3, `<span>${f(R * y)} ${t} ${f(e * y)}</span><b>= ${f(a * b)}</b>`, 'ar-tva ar-summa')]) };
   }
+  /* Dela upp som ett träd: faktorerna förgrenas till delar som är lätta att multiplicera. Har båda talen flera siffror blir det två våningar. */
+  function trad(a, b) {
+    let [x, y] = delar(a).length > 1 ? [a, b] : [b, a]; const vand = x !== a;
+    const p = delar(x), q = delar(y), tva = q.length > 1 && p.length > 1, uttr = (m, n) => vand ? `${f(n)} · ${f(m)}` : `${f(m)} · ${f(n)}`;
+    if (p.length < 2) return { inte: 'Talen har bara en siffra som inte är noll, så det finns inget att dela upp.' };
+    const blad = p.flatMap(m => tva ? q.map(n => [m, n]) : [[m, y]]), LB = 92, B = blad.length * LB, V = 62, mitt = i => (i + .5) * LB, i0 = tva ? 2 : 1;
+    const text = (x, y, s, k = '') => `<text x="${x}" y="${y}"${k}>${s}</text>`, gren = (x1, y1, x2, y2) => `<path class="l" d="M${x1} ${y1 + 9}L${x2} ${y2 - 21}"/>`;
+    const steg = [`Dela upp ${f(x)}: ${plus(p)} = ${f(x)}.`]; let ut = text(B / 2, 22, uttr(x, y), ' class="stor"');
+    const bas = tva ? 22 + 2 * V : 22 + V;
+    if (tva) {
+      steg.push(`Dela upp ${f(y)} på samma sätt: ${plus(q)} = ${f(y)}.`);
+      p.forEach((m, i) => { const c = (i + .5) * q.length * LB; ut += `<g data-i="0">${gren(B / 2, 22, c, 22 + V)}${text(c, 22 + V, uttr(m, y))}</g><g data-i="1">${q.map((_, j) => gren(c, 22 + V, mitt(i * q.length + j), bas)).join('')}</g>`; });
+    }
+    blad.forEach(([m, n], i) => {
+      ut += `<g data-i="${i0 - 1}">${tva ? '' : gren(B / 2, 22, mitt(i), bas)}${text(mitt(i), bas, uttr(m, n))}</g><g data-i="${i0 + i}" class="svar">${text(mitt(i), bas + 34, f(m * n), ' class="stor"')}</g>${i ? `<g data-i="${i0 + blad.length}">${text(i * LB, bas + 33, '+')}</g>` : ''}`;
+      steg.push(`${uttr(m, n)} = ${f(m * n)}.`);
+    });
+    steg.push(`Lägg ihop: ${plus(blad.map(([m, n]) => m * n))} = ${f(a * b)}.`);
+    return { steg, html: `<svg class="trad" style="--b:${B}" viewBox="0 0 ${B} ${bas + 46}" role="img" aria-label="${a} gånger ${b} uppdelat som ett träd">${ut}</svg>` + rad(steg.length - 1, `= <b>${f(a * b)}</b>`, 'ar-mitt') };
+  }
+  /* Pinnar: varje siffra är en bunt pinnar. Buntarna korsar varandra, och korsningarna rakt ovanför varandra har samma talsort. */
+  function pinnar(a, b) {
+    const A = [...String(a)].map(Number), B = [...String(b)].map(Number), n = A.length, m = B.length, D = 9, H = .72, max = l => Math.max(1, ...l), G = D * (max(A) + max(B) - 2) + 34;
+    const ut = D * 2.4 + 12, omr = n + m - 1, h = (l, d) => Array.from({ length: Math.max(1, d) }, (_, i) => l * G + (i - (Math.max(1, d) - 1) / 2) * D);
+    // Pinnarna har fast p (första talet) eller q (andra talet). På skärmen är x = p + q och y = p − q, så samma talsort hamnar i samma lodräta område.
+    const halv = l => (max(l) - 1) / 2 * D, p1 = -halv(A) - ut, p2 = (n - 1) * G + halv(A) + ut, q1 = -halv(B) - ut, q2 = (m - 1) * G + halv(B) + ut;
+    const X = (p, q) => p + q, Y = (p, q) => (p - q) * H, x0 = p1 + q1 - 16, x1 = p2 + q2 + 16, y0 = Y(p1, q2) - 14, y1 = Y(p2, q1) + 14, r = v => v.toFixed(1);
+    
+    // Stora siffror ger många pinnar och en mindre bild. Då blir texten större i samma mån (T), så att den alltid går att läsa.
+    const T = Math.max(1, Math.max(x1 - x0, omr * G) / 340), fot = 58 * T;
+    const linje = (p, q, r1, s, noll) => `<path class="pinne${noll ? ' ar-noll' : ''}" d="M${r(X(p, q))} ${r(Y(p, q))}L${r(X(r1, s))} ${r(Y(r1, s))}"/>`;
+    const siffra = (p, q, t) => `<text class="stor" x="${r(X(p, q))}" y="${r(Y(p, q) + 7 * T)}">${t}</text>`;
+    let bild = Array.from({ length: omr }, (_, k) => `<rect class="omrade${k % 2 ? ' ar-udda' : ''}" x="${r((k - .5) * G)}" y="${r(y0)}" width="${G}" height="${r(y1 - y0 + fot)}"/>`).join('');
+    bild += `<g data-i="0" class="forsta">${A.map((d, i) => h(i, d).map(p => linje(p, q1, p, q2, !d)).join('') + siffra(i * G, q1 - 13 * T, d)).join('')}</g>`;
+    bild += `<g data-i="1" class="andra">${B.map((d, j) => h(j, d).map(q => linje(p1, q, p2, q, !d)).join('') + siffra(p1 - 13 * T, j * G, d)).join('')}</g>`;
+    const bunt = l => l.map((d, i) => `${d} för ${SORT[10 ** (l.length - 1 - i)].toLowerCase()}`).join(', ').replace(/, ([^,]*)$/, ' och $1');
+    const steg = [`Rita ${f(a)} som pinnar: ${bunt(A)}.${A.includes(0) ? ' Nollan är en streckad linje.' : ''}`, `Rita ${f(b)} åt andra hållet: ${bunt(B)}.${B.includes(0) ? ' Nollan är en streckad linje.' : ''}`];
+    let minne = 0;
+    for (let k = omr - 1; k >= 0; k--) {
+      const s = steg.length, l = []; let prickar = '';
+      A.forEach((da, i) => { const j = k - i, db = B[j]; if (j < 0 || j >= m || !da || !db) return; l.push(da * db); h(i, da).forEach(p => h(j, db).forEach(q => prickar += `<circle cx="${r(X(p, q))}" cy="${r(Y(p, q))}" r="3.6"/>`)); });
+      const antal = summa(l), t = antal + minne, led = [...(l.length ? l : [0]), ...(minne ? [minne] : [])], sist = k === 0;
+      bild += `<g data-i="${s}" class="prickar">${prickar}<text x="${k * G}" y="${r(y1 + 16 * T)}">${antal}${minne ? ` + ${minne}` : ''}</text><text class="stor svar" x="${k * G}" y="${r(y1 + 44 * T)}">${sist ? t : t % 10}</text></g>`;
+      steg.push(`${s === 2 ? 'Räkna korsningarna i området längst till höger' : 'Nästa område'}: ${led.length > 1 ? `${led.join(' + ')} = ${t}` : t}. ${t > 9 && !sist ? `Skriv ${t % 10} och ta med ${Math.floor(t / 10)} till nästa.` : `Skriv ${t}.`}`);
+      minne = Math.floor(t / 10);
+    }
+    steg[steg.length - 1] += ` Svaret är ${f(a * b)}.`;
+    const vx = Math.min(x0 - 12 * T, -G / 2), bredd = Math.max(x1, (omr - .5) * G) - vx;
+    return { steg, html: uttryck(a, '·', b, steg.length - 1, a * b) + `<svg class="pinnar" style="--t:${T.toFixed(2)}" viewBox="${r(vx)} ${r(y0)} ${r(bredd)} ${r(y1 - y0 + fot)}" role="img" aria-label="${a} gånger ${b} med pinnar">${bild}</svg>` };
+  }
+  function halvera(a, b) {
+    let [x, y] = b % 2 === 0 && a % 10 === 5 ? [a, b] : a % 2 === 0 && b % 10 === 5 ? [b, a] : [0, 0];
+    if (!x) return { inte: 'Metoden passar när det ena talet slutar på 5 och det andra är jämnt.' };
+    const steg = [], led = [`${f(a)} · ${f(b)}`];
+    do { steg.push(`Dubbla ${f(x)} och halvera ${f(y)}. Produkten är densamma: ${f(x * 2)} · ${f(y / 2)} = ${f(a * b)}.`.replace(/: .*/, '.')); x *= 2; y /= 2; led.push(`${f(x)} · ${f(y)}`); } while (y % 2 === 0 && y > 2 && x % 100);
+    steg.push(`Nu är det lättare: ${f(x)} · ${f(y)} = ${f(a * b)}.`);
+    return { steg, html: `<div class="kedja ar-rader">${led.map((l, i) => `<span${i ? ` data-i="${i - 1}"` : ''}>${i ? '= ' : ''}${l}</span>`).join('')}<span data-i="${led.length - 1}">= <b>${f(a * b)}</b></span></div>` };
+  }
   /* Gitter: tiotalet över diagonalen, entalet under. Diagonalerna adderas från höger. */
   function gitter(a, b) {
     const A = [...String(a)].map(Number), B = [...String(b)].map(Number), n = A.length, m = B.length, R = 62, x0 = 44, y0 = 32, steg = [], diag = Array.from({ length: n + m }, () => []);
@@ -178,32 +236,39 @@ const Metoder = (() => {
     return { steg, html: `<div class="kedja">${led.join('')}</div>` };
   }
 
-  const M = (namn, ide, passar, tal, gor) => ({ namn, ide, passar, tal, gor });
+  /* id sparas i favoriterna, så ändra det inte. mall: med allt uträknat dolt blir bilden något att fylla i på papper. */
+  const M = (id, namn, ide, passar, tal, gor, mall = false) => ({ id, namn, ide, passar, tal, gor, mall });
+  const ALLTID = 'Fungerar alltid, även när talen är stora.';
   const LISTA = {
     add: [
-      M('Uppställning', 'Skriv talen under varandra och börja med entalen.', 'Fungerar alltid, även när talen är stora.', [2867, 1958], (a, b) => uppstalld(U.add(a, b))),
-      M('Talsorterna var för sig', 'Addera hundratal, tiotal och ental var för sig.', 'När du vill se vad varje siffra är värd.', [342, 256], sortvis),
-      M('Hoppa på tallinjen', 'Börja på det ena talet och hoppa fram det andra i delar.', 'När det ena talet har få siffror som inte är noll.', [645, 230], hoppa),
-      M('Flytta över', 'Flytta lite från det ena talet till det andra.', 'När ett tal ligger nära ett tiotal eller hundratal.', [398, 247], flytta)],
+      M('add-upp', 'Uppställning', 'Skriv talen under varandra och börja med entalen.', ALLTID, [2867, 1958], (a, b) => uppstalld(U.add(a, b)), true),
+      M('add-sort', 'Talsorterna var för sig', 'Addera hundratal, tiotal och ental var för sig.', 'När du vill se vad varje siffra är värd.', [342, 256], sortvis),
+      M('add-hopp', 'Hoppa på tallinjen', 'Börja på det ena talet och hoppa fram det andra i delar.', 'När det ena talet har få siffror som inte är noll.', [645, 230], hoppa, true),
+      M('add-flytta', 'Flytta över', 'Flytta lite från det ena talet till det andra.', 'När ett tal ligger nära ett tiotal eller hundratal.', [398, 247], flytta)],
     sub: [
-      M('Uppställning med växling', 'Skriv talen under varandra och växla när siffran inte räcker.', 'Fungerar alltid, även när talen är stora.', [725, 348], (a, b) => uppstalld(U.sub(a, b, { fraga: false }))),
-      M('Räkna uppåt', 'Börja på det minsta talet och hoppa fram till det största.', 'När talen ligger nära varandra.', [503, 497], uppat),
-      M('Lika tillägg', 'Lägg till lika mycket på båda talen.', 'När talet du tar bort ligger nära ett tiotal eller hundratal.', [642, 398], likaTillagg),
-      M('Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', 'När talet du tar bort är lätt att dela upp.', [785, 230], bakat)],
+      M('sub-upp', 'Uppställning med växling', 'Skriv talen under varandra och växla när siffran inte räcker.', ALLTID, [725, 348], (a, b) => uppstalld(U.sub(a, b, { fraga: false })), true),
+      M('sub-uppat', 'Räkna uppåt', 'Börja på det minsta talet och hoppa fram till det största.', 'När talen ligger nära varandra.', [503, 497], uppat, true),
+      M('sub-lika', 'Lika tillägg', 'Lägg till lika mycket på båda talen.', 'När talet du tar bort ligger nära ett tiotal eller hundratal.', [642, 398], likaTillagg),
+      M('sub-delar', 'Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', 'När talet du tar bort är lätt att dela upp.', [785, 230], bakat, true)],
     mul: [
-      M('Uppställning', 'Skriv talen under varandra och multiplicera en siffra i taget.', 'Fungerar alltid, även när talen är stora.', [467, 45], (a, b) => uppstalld(U.mul(a, b))),
-      M('Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', 'När du vill se alla delar. Samma idé används i algebra.', [43, 26], rutnat),
-      M('Runda av och justera', 'Räkna med ett enklare tal och rätta till efteråt.', 'När ett tal ligger nära ett tiotal eller hundratal.', [199, 6], justera),
-      M('Gitter', 'Skriv varje produkt i en ruta och addera längs diagonalerna.', 'När du vill slippa minnessiffror medan du multiplicerar.', [347, 28], gitter)],
+      M('mul-trad', 'Dela upp', 'Dela upp en faktor i delar som är lätta att multiplicera.', 'När du räknar i huvudet. 14 blir 10 och 4.', [14, 7], (a, b) => ({ ...trad(a, b), prova: b < 10 && a > 10 ? `#delaupp-${a}x${b}` : '#delaupp-mul' })),
+      M('mul-upp', 'Uppställning', 'Skriv talen under varandra och multiplicera en siffra i taget.', ALLTID, [467, 45], (a, b) => uppstalld(U.mul(a, b)), true),
+      M('mul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', 'När du vill se alla delar. Samma idé används i algebra.', [43, 26], rutnat, true),
+      M('mul-pinnar', 'Pinnar', 'Rita siffrorna som pinnar och räkna var de korsar varandra.', 'När siffrorna är små. Kallas ofta kinesisk multiplikation.', [21, 13], pinnar),
+      M('mul-gitter', 'Gitter', 'Skriv varje produkt i en ruta och addera längs diagonalerna.', 'När du vill slippa minnessiffror medan du multiplicerar.', [347, 28], gitter, true),
+      M('mul-runda', 'Runda av och justera', 'Räkna med ett enklare tal och rätta till efteråt.', 'När ett tal ligger nära ett tiotal eller hundratal.', [199, 6], justera),
+      M('mul-halvera', 'Dubbla och halvera', 'Dubbla det ena talet och halvera det andra.', 'När ett tal slutar på 5 och det andra är jämnt.', [35, 16], halvera)],
     div: [
-      M('Kort division', 'Dela en siffra i taget och skriv resten vid nästa siffra.', 'När nämnaren har en siffra.', [936, 4], (a, d) => uppstalld(U.div(a, d, { fraga: false, medRest: a % d > 0 }))),
-      M('Dela upp täljaren', 'Bryt ut delar ur täljaren som nämnaren går jämnt i.', 'När du känner igen tal som nämnaren går jämnt i.', [91, 7], (a, d) => ({ ...delaUpp(a, d), prova: a % d || a < 11 * d ? '#delaupp' : `#delaupp-${a}-${d}` })),
-      M('Liggande stolen', 'Skriv ut varje multiplikation och subtraktion.', 'När du vill se alla mellanled.', [7392, 6], stolen),
-      M('Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', 'När nämnaren är 4, 5, 6, 8 eller 9 och det går jämnt ut.', [435, 5], forenkla)]
+      M('div-delaupp', 'Dela upp täljaren', 'Bryt ut delar ur täljaren som nämnaren går jämnt i.', 'När du känner igen tal som nämnaren går jämnt i.', [91, 7], (a, d) => ({ ...delaUpp(a, d), prova: a % d || a < 11 * d ? '#delaupp' : `#delaupp-${a}-${d}` })),
+      M('div-kort', 'Kort division', 'Dela en siffra i taget och skriv resten vid nästa siffra.', 'När nämnaren har en siffra.', [936, 4], (a, d) => uppstalld(U.div(a, d, { fraga: false, medRest: a % d > 0 })), true),
+      M('div-stol', 'Liggande stolen', 'Skriv ut varje multiplikation och subtraktion.', 'När du vill se alla mellanled.', [7392, 6], stolen, true),
+      M('div-forenkla', 'Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', 'När nämnaren är 4, 5, 6, 8 eller 9 och det går jämnt ut.', [435, 5], forenkla)]
   };
+  /* Lärarens favoriter från början. Varje lärare kan ändra dem på sidan eller med en länk. */
+  const FAVORITER = ['mul-trad', 'mul-pinnar', 'div-delaupp'];
   /* Talen som får användas: [minsta, största] för vardera talet */
   const GRANS = { add: [[10, 9999], [10, 9999]], sub: [[10, 9999], [2, 9998]], mul: [[10, 999], [2, 99]], div: [[10, 9999], [2, 9]] };
-  const START = { add: [478, 356], sub: [432, 198], mul: [48, 26], div: [936, 4] };
+  const START = { add: [478, 356], sub: [432, 198], mul: [23, 14], div: [936, 4] };
   function fel(sort, a, b) {
     const [[a1, a2], [b1, b2]] = GRANS[sort], ej = (n, x, y) => !Number.isInteger(n) || n < x || n > y;
     if (ej(a, a1, a2)) return `Det första talet ska vara mellan ${f(a1)} och ${f(a2)}.`;
@@ -211,6 +276,6 @@ const Metoder = (() => {
     return sort === 'sub' && a <= b ? 'Det första talet ska vara störst.' : '';
   }
   const alla = (sort, a, b) => LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) }));
-  return { alla, fel, GRANS, START, brak, f };
+  return { alla, fel, GRANS, START, FAVORITER, LISTA, brak, f };
 })();
 if (typeof module !== 'undefined') module.exports = Metoder;

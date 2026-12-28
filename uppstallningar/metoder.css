@@ -33,15 +33,15 @@
 
 /* Det som inte har räknats än tar plats men syns inte. Det nyaste är blått. */
 .ar-kommer { visibility: hidden; }
-.metod { --nytt: var(--bla-djup); }
-:root[data-theme="dark"] .metod { --nytt: var(--bla); }
-.metod .papper { --ruta: 1.9em; box-sizing: border-box; padding: calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: 1em; }
-.metod .papper--div { padding: calc(var(--ruta) * 1.2) calc(var(--ruta) / 2) calc(var(--ruta) * .6); }
-.metod .ruta { font-size: 1.15em; }
-.metod .ruta.ar-minne { font-size: .8em; padding-bottom: 0; }
-.metod .ruta.ar-ord { font-size: .8em; }
-.metod .ruta.ar-namnare { justify-self: start; min-width: 1.5em; height: 100%; border-left: 3px solid var(--text); }
-.metod .ruta.ar-nytt { background: var(--bla-ljus); color: #100E28 !important; border-radius: 6px; }
+.metod, .metod__in { --nytt: var(--bla-djup); }
+:root[data-theme="dark"] :is(.metod, .metod .metod__in) { --nytt: var(--bla); }
+.metod__in .papper { --ruta: 1.9em; box-sizing: border-box; padding: calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: 1em; }
+.metod__in .papper--div { padding: calc(var(--ruta) * 1.2) calc(var(--ruta) / 2) calc(var(--ruta) * .6); }
+.metod__in .ruta { font-size: 1.15em; }
+.metod__in .ruta.ar-minne { font-size: .8em; padding-bottom: 0; }
+.metod__in .ruta.ar-ord { font-size: .8em; }
+.metod__in .ruta.ar-namnare { justify-self: start; min-width: 1.5em; height: 100%; border-left: 3px solid var(--text); }
+.metod__in .ruta.ar-nytt { background: var(--bla-ljus); color: #100E28 !important; border-radius: 6px; }
 
 .metod__in { width: max-content; white-space: nowrap; }
 .uttryck { margin-bottom: .5em; font-size: 1.3em; font-weight: var(--fw-bold); text-align: center; }
@@ -90,6 +90,31 @@
 .delarna .ar-nytt { color: var(--nytt); }
 .kedja { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.35em; }
 .kedja .ar-nytt { color: var(--nytt); }
+
+/* Dela upp som ett träd */
+.trad, .pinnar { display: block; margin: 0 auto; }
+.trad { width: calc(var(--b) * .0625em); }
+.trad text, .pinnar text { fill: var(--text); font: 500 17px var(--font-body); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.trad .stor { font-size: 21px; } .trad .l { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
+.trad .svar text, .trad .ar-nytt text { fill: var(--nytt); } .trad .ar-nytt .l { stroke: var(--nytt); }
+.kedja.ar-rader { display: grid; justify-items: start; gap: .3em; }
+
+/* Pinnar: första talet är blått, det andra rosa. Varannat område har en ton, så att man ser vad som hör ihop. */
+.pinnar { width: 20em; max-height: 19em; }
+.pinnar .omrade { fill: transparent; } .pinnar .omrade.ar-udda { fill: var(--surface2); }
+.pinne { stroke-width: 3; stroke-linecap: round; } .pinne.ar-noll { stroke-dasharray: 2 8; }
+.forsta .pinne { stroke: var(--bla); } .andra .pinne { stroke: var(--rosa); }
+.prickar circle { fill: var(--text); } .prickar.ar-nytt circle { fill: var(--gul); stroke: #100E28; stroke-width: 1.5; }
+.pinnar .stor { font-size: calc(21px * var(--t)); } .pinnar .svar { fill: var(--nytt); font-weight: 700; } .pinnar .prickar > text:not(.stor) { font-size: calc(14px * var(--t)); }
+
+/* Lärarens favoriter */
+.metod__topp h3 { flex: 1; }
+.pt .stjarna { border-color: transparent; background: none; }
+.stjarna svg { stroke-width: 2; stroke-linejoin: round; }
+.stjarna[aria-pressed="true"] svg { fill: var(--gul); stroke: var(--text); }
+:root[data-theme="dark"] .stjarna[aria-pressed="true"] svg { stroke: var(--gul); }
+.pt .metod .favorit { width: max-content; margin-bottom: 4px; padding: 2px 10px; border-radius: 999px; background: var(--gul); color: #100E28; font-size: .85rem; font-weight: 500; }
+.ar-stor .favorit, .ar-stor .stjarna { display: none; }
 
 /* En metod i taget, över hela fönstret */
 .har-stor { overflow: hidden; }

@@ -233,15 +233,15 @@
   /* ---------- Startsidan eller övningen ----------
      Adressen bestämmer: utan # visas startsidan, #sub4 öppnar ett steg och #sub4-egen väljer även läge. */
   function visaVy() {
-    const [, id, lage] = location.hash.match(/^#([a-z]+\d*)(?:-(visa|steg|egen|add|sub|mul|div))?$/) || [], i = STEG.findIndex(s => s.id === id);
+    const [, id, lage] = location.hash.match(/^#([a-z]+\d*)(?:-(visa|steg|egen|add|sub|mul|div))?(?:\?.*)?$/) || [], i = STEG.findIndex(s => s.id === id);
     document.documentElement.dataset.vy = i < 0 ? 'start' : 'ova';
-    const skriv = id === 'utskrift', metod = id === 'metoder', dela = location.hash.match(/^#delaupp(?:-(\d+)-(\d+))?$/);
+    const skriv = id === 'utskrift', metod = id === 'metoder', dela = location.hash.match(/^#delaupp(?:-(\d+)([-x])(\d+)|-(mul))?$/);
     if (skriv) document.documentElement.dataset.vy = 'utskrift';
     if (metod) document.documentElement.dataset.vy = 'metoder'; else Metodvy.stang();
     $('start').hidden = i >= 0 || skriv || metod || !!dela; $('metoder').hidden = !metod; $('delaupp').hidden = !dela; $('ovning').hidden = i < 0; $('utskrift').hidden = !skriv; scrollTo(0, 0);
-    if (skriv) { Startvy.stanna(); document.title = 'Skriv ut uppgifter – Uppställningar'; return Utskrift.visa(val, spara); }
-    if (dela) { document.documentElement.dataset.vy = 'dela'; Startvy.stanna(); document.title = 'Dela upp täljaren – Uppställningar'; return DelaUpp.visa(dela[1] && [+dela[1], +dela[2]]); }
-    if (metod) { Startvy.stanna(); document.title = 'Flera sätt att räkna – Uppställningar'; return Metodvy.visa(lage); }
+    if (skriv) { Startvy.stanna(); document.title = 'Skriv ut uppgifter – Uppställningar'; return Utskrift.visa(val, spara, lage); }
+    if (dela) { document.documentElement.dataset.vy = 'dela'; Startvy.stanna(); document.title = 'Dela upp täljaren – Uppställningar'; return DelaUpp.visa(dela[1] && [+dela[1], +dela[3]], !!dela[4] || dela[2] === 'x'); }
+    if (metod) { Startvy.stanna(); document.title = 'Flera sätt att räkna – Uppställningar'; return Metodvy.visa(lage, val, spara); }
     if (i < 0) { document.title = 'Uppställningar'; return Startvy.rita(val); }
     Startvy.stanna(); $('meny').open = false;
     val.steg = i; val.senast = id; if (lage) val.lage = lage;

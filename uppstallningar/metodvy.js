@@ -1,14 +1,23 @@
 /* Sidan Flera sätt att räkna: samma uppgift med alla metoder bredvid varandra. Metoderna räknas ut i metoder.js.
-   uppstallningar.js anropar Metodvy.visa(sort) när adressen är #metoder eller till exempel #metoder-sub. */
+   uppstallningar.js anropar Metodvy.visa(sort, val, spara) när adressen är #metoder eller till exempel #metoder-sub. */
 const Metodvy = (() => {
   const $ = id => document.getElementById(id), TECKEN = { add: '+', sub: '−', mul: '·' };
   const tal = structuredClone(Metoder.START);      // talen är kvar när man byter räknesätt
-  let sort = 'add', lista = [], n = [], losta = true, stor = -1;
+  let val = {}, spara = () => {}, sort = 'add', lista = [], n = [], losta = true, stor = -1;
 
-  function visa(s) { sort = tal[s] ? s : sort; stang(); rita(); }
+  function visa(s, v, sp) {
+    val = v; spara = sp; sort = tal[s] ? s : sort; stang();
+    // En länk från läraren har favoriterna med sig: #metoder-mul?fav=mul-trad,mul-pinnar
+    const fav = location.hash.match(/\?fav=([a-z,-]*)/);
+    if (fav) { val.favoriter = fav[1].split(',').filter(id => Object.values(Metoder.LISTA).flat().some(m => m.id === id)); spara(); history.replaceState(null, '', `#metoder-${sort}`); }
+    rita();
+  }
+  const favoriter = () => val.favoriter || Metoder.FAVORITER;
+  const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
   function rita() {
     const [a, b] = tal[sort], [ga, gb] = Metoder.GRANS[sort];
-    lista = Metoder.alla(sort, a, b); n = lista.map(m => losta && m.steg ? m.steg.length - 1 : -1);
+    const fav = favoriter(); $('met-skriv').href = `#utskrift-${sort}`;
+    lista = Metoder.alla(sort, a, b).sort((x, y) => fav.includes(y.id) - fav.includes(x.id)); n = lista.map(m => losta && m.steg ? m.steg.length - 1 : -1);
     document.querySelectorAll('[data-sort]').forEach(k => k.setAttribute('aria-current', k.dataset.sort === sort));
     // Rutorna byggs bara om när räknesättet byts, så att markören är kvar när man skriver det andra talet
     if ($('met-tal').dataset.for !== sort) {
@@ -20,8 +29,8 @@ const Metodvy = (() => {
     $('met-fel').textContent = '';
     $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
     $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod" data-m="${i}">
-      <div class="metod__topp"><h3>${m.namn}</h3>${m.inte ? '' : '<button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>'}</div>
-      <p class="metod__ide">${m.ide}</p>
+      <div class="metod__topp"><h3>${m.namn}</h3><button type="button" class="rundknapp stjarna" data-fav="${m.id}" aria-pressed="${fav.includes(m.id)}" aria-label="Lärarens favorit" title="Lärarens favorit">${STJARNA}</button>${m.inte ? '' : '<button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>'}</div>
+      ${fav.includes(m.id) ? '<p class="favorit">Lärarens favorit</p>' : ''}<p class="metod__ide">${m.ide}</p>
       ${m.inte ? `<p class="metod__inte">${m.inte}</p>` : `<div class="metod__bild"><div class="metod__in">${m.html}</div></div><p class="metod__sager" role="status"></p>
       <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button>${m.prova ? `<a class="pt-knapp pt-knapp--sekundar" href="${m.prova}">Öva själv</a>` : ''}</div>`}
       <div class="metod__passar"><p>${m.passar.replace(/^När/, '<b>Passar bra</b> när')}</p><button type="button" class="pt-pill" data-passar>Prova ${exempel(m.tal)}</button></div></article>`).join('');
@@ -75,9 +84,18 @@ const Metodvy = (() => {
     tal[sort] = { add: () => [s(120, 980), s(120, 980)], sub: () => { const b = s(110, 780); return [s(b + 20, 990), b]; }, mul: () => [s(12, 99), s(12, 99)], div: () => { const d = s(2, 9); return [d * s(Math.ceil(110 / d), Math.floor(990 / d)), d]; } }[sort]();
     rita();
   };
+  $('met-lank').onclick = async () => {
+    const lank = `${location.href.split('#')[0]}#metoder-${sort}?fav=${favoriter().join(',')}`;
+    try { await navigator.clipboard.writeText(lank); $('met-lank').textContent = 'Länken är kopierad'; setTimeout(() => $('met-lank').textContent = 'Kopiera länk till eleverna', 2500); }
+    catch (e) { prompt('Kopiera länken:', lank); }
+  };
   $('met-los').onclick = () => { losta = !losta; rita(); };
   $('metoderna').onclick = e => {
     const k = e.target.closest('button'), i = +e.target.closest('[data-m]')?.dataset.m; if (!k) return;
+    if (k.dataset.fav) {
+      const id = k.dataset.fav, f = favoriter(); val.favoriter = f.includes(id) ? f.filter(x => x !== id) : [...f, id]; spara();
+      rita(); return $('metoderna').querySelector(`[data-fav="${id}"]`).focus({ preventScroll: true });
+    }
     if (k.dataset.hopp) hoppa(i, +k.dataset.hopp);
     else if ('stor' in k.dataset) { if (stor < 0) forstora(i); else stang(); $('metoderna').children[i].querySelector('[data-stor]').focus({ preventScroll: true }); }
     else { tal[sort] = [...lista[i].tal]; rita(); $('metoderna').children[i].scrollIntoView({ block: 'nearest' }); }
@@ -86,5 +104,5 @@ const Metodvy = (() => {
     if (stor < 0) return;
     if (e.key === 'Escape') stang(); else if (e.key === 'ArrowRight' && n[stor] < lista[stor].steg.length - 1) hoppa(stor, 1); else if (e.key === 'ArrowLeft') hoppa(stor, -1);
   });
-  return { visa, stang };
+  return { visa, stang, tal, favoriter: v => v.favoriter || Metoder.FAVORITER };
 })();

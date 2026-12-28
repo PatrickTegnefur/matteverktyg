@@ -14,3 +14,11 @@
 .du-tabell { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 1em; }
 .du-tabell button { min-width: 52px; min-height: 44px; padding: 0 6px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 1.05rem var(--font-body); cursor: pointer; }
 .du-tabell button:disabled { opacity: .35; cursor: default; }
+
+/* Multiplikation: ett träd med en gren till varje del */
+.du-bild { position: relative; }
+.ar-mul .du-delar { margin-top: 1.9em; gap: .7em; }
+.ar-mul .du-delar > i { margin-top: 0; line-height: 1.5; }
+.du-rad { display: inline-flex; align-items: center; gap: .3em; line-height: 1.5; white-space: nowrap; }
+.du-gren { position: absolute; left: 0; top: 0; pointer-events: none; }
+.du-gren path { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
