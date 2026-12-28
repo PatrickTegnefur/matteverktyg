@@ -97,7 +97,7 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - `talomraden.js` är listan med talområden (heltal, decimaltal, negativa tal, bråk). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. `metoder.js` räknar heltalen, och uppställningarna i den kommer från `../uppstallningar/uppstallning.js`.
 - `decimaler.js` räknar med siffrorna och antalet decimaler i heltal, aldrig med decimaltal direkt, så att svaren blir exakta.
 - `negativa.js` har de negativa talen, även negativa decimaltal. Figuren på tallinjen tittar åt höger vid plus och vänster vid minus, och talets tecken avgör om den går framåt eller bakåt.
-- `brak.js` räknar med täljare och nämnare som heltal. Talen är text, `3/4`, eller `2` för ett helt tal. Division visas alltid som stående bråk.
+- `brak.js` räknar med täljare och nämnare som heltal. Talen är text, `3/4`, eller `2` för ett helt tal. Division visas alltid som stående bråk. Multiplikation läses på tre sätt: andel av en andel (bråk · bråk), andel av en helhet (bråk · heltal) och ett antal bråk (heltal · bråk).
 - `flerasatt.js` är sidan och `blad.js` metodbladet för utskrift. Adresser: `#dec-mul`, `#hel-sub`, `#blad-dec-div`. `?fav=` för över lärarens favoriter.
 - Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
 

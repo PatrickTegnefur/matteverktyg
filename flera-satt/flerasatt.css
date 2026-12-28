@@ -51,6 +51,8 @@
 #met-tal.ar-brak.har-brakfalt { justify-items: center; gap: 10px; } #met-tal.har-brakfalt hr { width: 130%; border-top-width: 5px; } #met-tal.ar-brak.har-brakfalt { padding: 0 14px; }
 .brakled { display: grid; justify-items: center; gap: .55em; font-size: 1.35em; font-weight: 500; }
 .brakled > div { display: flex; align-items: center; justify-content: center; gap: .45em; white-space: nowrap; }
+.metod__in .brakled .pt-brak { margin: 0 .12em; } .metod__in .brakled .pt-brak > :first-child { padding: 0 .28em .08em; } .metod__in .brakled .pt-brak > :last-child { padding: .08em .28em 0; }
+.metod__in .brakled .pt-brak:has(.pt-brak) > :first-child { padding: 0 .35em .22em; } .metod__in .brakled .pt-brak:has(.pt-brak) > :last-child { padding: .22em .35em 0; }
 .brakled .ar-nytt { color: var(--nytt); } .metod__in .pt-brak > :first-child { border-bottom-width: .09em; } .metod__in .pt-brak:has(.pt-brak) > :first-child { border-bottom-width: .13em; }
 .blandad { white-space: nowrap; word-spacing: -.2em; } .blandad .pt-brak { margin: 0; font-size: .9em; } .pt .metod .metod__sager > .blandad { margin-right: 0; color: inherit; font-weight: inherit; }
 .metod__in:has(.brakled) { width: max-content; }
@@ -61,6 +63,10 @@
 :is(.stavar, .kakor) .hel { fill: none; stroke: #100E28; stroke-width: 2.5; } :is(.stavar, .kakor) .grov { fill: none; stroke: #100E28; stroke-width: 1.5; }
 .stavar .fin { fill: none; stroke: #100E28; stroke-width: 1; stroke-dasharray: 3 3; } .stavar text { fill: var(--text); font: 500 14px var(--font-body); text-anchor: middle; }
 .stavar .skillnad { fill: none; stroke: #1D4F91; stroke-width: 4; } .stavar .hjalp { fill: none; stroke: var(--nytt); stroke-width: 1.5; stroke-dasharray: 4 3; } .stavar .hopp2 { fill: none; stroke: var(--nytt); stroke-width: 2.5; }
+:is(.stavar, .kakor) .inuti text { fill: #100E28; } .kakor text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; } .stavar .matt { fill: none; stroke: var(--text); stroke-width: 1.5; }
+#tolkning { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; } #tolkning[hidden] { display: none; } #tolkning p { font-weight: 500; }
+/* Strecken trycks på elevens blad, så att bara färgen är kvar att fylla i */
+.ar-tomt :is(.stavar, .kakor) .grov { visibility: visible; }
 .ar-tomt .brakled { display: none; }
 .pt .uttalen .brakfalt input { min-height: 40px; }
 

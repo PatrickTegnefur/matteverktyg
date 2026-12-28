@@ -28,6 +28,8 @@
     }
     skrivFalt($('met-a'), a); skrivFalt($('met-b'), b);
     $('met-fel').textContent = '';
+    const F = O.FORMER?.[sort]; $('tolkning').hidden = !F;
+    if (F) $('tolkning').innerHTML = `<div class="pt-pillar" role="group" aria-label="Vilka tal">${F.map(([id, namn]) => `<button type="button" class="pt-pill" data-form="${id}" aria-pressed="${O.form(sort, [a, b]) === id}">${namn}</button>`).join('')}</div><p role="status">${helt(O.tolkning(sort, [a, b]))}</p>`;
     $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
     $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod" data-m="${i}">
       <div class="metod__topp"><h3>${m.namn}</h3><button type="button" class="rundknapp stjarna" data-fav="${m.id}" aria-pressed="${fav.includes(m.id)}" aria-label="Lärarens favorit" title="Lärarens favorit">${STJARNA}</button><button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
@@ -80,12 +82,13 @@
   $('met-form').onsubmit = e => { e.preventDefault(); byt(); };
   $('met-form').onchange = byt;
   $('met-tal').onclick = e => { const id = e.target.closest('[data-vand]')?.dataset.vand; if (id) { $(id).value = rutTal(-lasTal($(id).value) || 0); byt(); } };
-  $('met-nya').onclick = () => { tal[omr][sort] = Omraden[omr].slump(sort); rita(); };
+  $('met-nya').onclick = () => { tal[omr][sort] = Omraden[omr].slump(sort, tal[omr][sort]); rita(); };
   $('met-lank').onclick = async () => {
     const lank = `${location.href.split('#')[0]}#${omr}-${sort}?fav=${favoriter().join(',')}`;
     try { await navigator.clipboard.writeText(lank); $('met-lank').textContent = 'Länken är kopierad'; setTimeout(() => $('met-lank').textContent = 'Kopiera länk till eleverna', 2500); }
     catch (e) { prompt('Kopiera länken:', lank); }
   };
+  $('tolkning').onclick = e => { const id = e.target.closest('[data-form]')?.dataset.form; if (id) { tal[omr][sort] = [...Omraden[omr].FORMER[sort].find(f => f[0] === id)[2]]; rita(); $('tolkning').querySelector(`[data-form="${id}"]`).focus(); } };
   $('met-los').onclick = () => { losta = !losta; rita(); };
   $('metoder').addEventListener('click', e => {
     const k = e.target.closest('button'), i = +e.target.closest('[data-m]')?.dataset.m; if (!k) return;

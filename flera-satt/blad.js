@@ -2,15 +2,15 @@
    flerasatt.js anropar Blad.visa(område, räknesätt, talen, val, spara, favoriter). */
 const Blad = (() => {
   const $ = id => document.getElementById(id);
-  let O = null, omr = '', sort = '', val = {}, spara = () => {}, fav = [], par = {};      // par: exemplet (a) och elevens tal (b). egna = läraren har skrivit dem.
+  let O = null, omr = '', sort = '', nyckel = '', form = '', ordning = [], val = {}, spara = () => {}, fav = [], par = {};      // par: exemplet (a) och elevens tal (b). egna = läraren har skrivit dem.
   const inst = () => val.blad ||= { prova: true, metoder: {} };
-  const metoder = () => { const v = inst().metoder[omr + sort]; return O.LISTA[sort].filter(m => v.includes(m.id)).sort((x, y) => fav.includes(y.id) - fav.includes(x.id)); };
+  const metoder = () => { const v = inst().metoder[nyckel]; return O.LISTA[sort].filter(m => v.includes(m.id)).sort((x, y) => fav.includes(y.id) - fav.includes(x.id) || ordning.indexOf(x.id) - ordning.indexOf(y.id)); };
 
   /* Tal som så många av metoderna som möjligt klarar: först ur de genomtänkta i FORSLAG, sedan slumpade */
   function gemensamma(lista, ej) {
-    const poang = t => lista.filter(m => O.gar(m, t)).length, kan = O.FORSLAG[sort].filter(t => t.join() !== ej?.join());
-    for (let i = 0; i < 200; i++) { const t = O.slump(sort); if (t.join() !== ej?.join() && !O.fel(sort, ...t)) kan.push(t); }
-    const bast = Math.max(...kan.map(poang)), ur = l => l.filter(t => poang(t) === bast), val = ur(kan.slice(0, O.FORSLAG[sort].length - 1)), l = val.length ? val : ur(kan);
+    const poang = t => lista.filter(m => O.gar(m, t)).length, forslag = O.FORSLAG[sort].filter(t => !form || O.form(sort, t) === form), kan = forslag.filter(t => t.join() !== ej?.join());
+    for (let i = 0; i < 200; i++) { const t = O.slump(sort, form && forslag[0]); if (t.join() !== ej?.join() && !O.fel(sort, ...t)) kan.push(t); }
+    const bast = Math.max(...kan.map(poang)), ur = l => l.filter(t => poang(t) === bast), val = ur(kan.slice(0, forslag.length - 1)), l = val.length ? val : ur(kan);
     return l[Math.floor(Math.random() * l.length)];
   }
 
@@ -36,7 +36,10 @@ const Blad = (() => {
     const egna = lista.filter(m => !O.gar(m, par.a) || prova && !O.gar(m, par.b)).map(m => m.namn);
     $('uttal-fel').textContent = egna.length ? `${egna.join(', ').replace(/, ([^,]*)$/, ' och $1')} passar inte för alla talen och får egna tal på bladet.` : '';
 
-    const bild = (m, t, tom) => `<div class="mblad__bild${tom ? ` ar-tomt${m.mall ? '' : ' ar-rutat'}` : ''}"><div class="metod__in">${tom && !m.mall ? '' : m.gor(...t).html}</div></div>`;
+    const bild = (m, t, tom) => {
+      const html = m.gor(...t).html, rutat = tom && (!m.mall || /brakled/.test(html) && !/<svg/.test(html));      // rutat papper när metoden inte har någon bild att fylla i
+      return `<div class="mblad__bild${tom ? ` ar-tomt${rutat ? ' ar-rutat' : ''}` : ''}"><div class="metod__in">${rutat ? '' : html}</div></div>`;
+    };
     const delar = lista.map(m => {
       const a = O.gar(m, par.a) ? par.a : m.tal, b = O.gar(m, par.b) ? par.b : gemensamma([m], a), r = m.gor(...a);
       // Korta metoder får stegen i ord. De som visar varje led i bilden behöver dem inte.
@@ -63,15 +66,15 @@ const Blad = (() => {
   addEventListener('resize', skala);
 
   function knappar() {
-    $('utmetoder').innerHTML = O.LISTA[sort].map(m => `<button class="pt-pill" type="button" data-metod="${m.id}" aria-pressed="${inst().metoder[omr + sort].includes(m.id)}">${fav.includes(m.id) ? '★ ' : ''}${m.namn}</button>`).join('');
+    $('utmetoder').innerHTML = O.LISTA[sort].map(m => `<button class="pt-pill" type="button" data-metod="${m.id}" aria-pressed="${inst().metoder[nyckel].includes(m.id)}">${fav.includes(m.id) ? '★ ' : ''}${m.namn}</button>`).join('');
     $('ut-prova').checked = inst().prova;
   }
   // Egna tal är kvar när metoderna ändras. Annars väljs nya som passar.
   function andra() { spara(); if (!par.egna) par = {}; knappar(); rita(); }
   $('utmetoder').onclick = e => {
     const id = e.target.closest('[data-metod]')?.dataset.metod; if (!id) return;
-    const v = inst().metoder[omr + sort], kvar = v.includes(id) ? v.filter(x => x !== id) : [...v, id];
-    if (kvar.length) { inst().metoder[omr + sort] = kvar; andra(); }      // minst en metod måste vara vald
+    const v = inst().metoder[nyckel], kvar = v.includes(id) ? v.filter(x => x !== id) : [...v, id];
+    if (kvar.length) { inst().metoder[nyckel] = kvar; andra(); }      // minst en metod måste vara vald
   };
   $('uttalen').onchange = () => {
     const las = k => [0, 1].map(i => { const e = $('uttalen').querySelector(`[data-tal="${k}${i}"]`); return e ? lasFalt(e) : par[k][i]; }), a = las('a'), b = las('b'), fel = O.fel(sort, ...a) || O.fel(sort, ...b);
@@ -85,9 +88,11 @@ const Blad = (() => {
 
   async function visa(o, s, t, v, sp, f) {
     omr = o; sort = s; O = Omraden[o]; val = v; spara = sp; fav = f;
-    // Förvalda metoder: lärarens favoriter, påfyllt till tre med de första i listan
-    const id = O.LISTA[s].map(m => m.id), m = inst().metoder, valda = (m[o + s] || []).filter(x => id.includes(x));
-    m[o + s] = valda.length ? valda : [...id.filter(x => f.includes(x)), ...id.filter(x => !f.includes(x))].slice(0, 3);
+    form = O.form?.(s, t) || ''; nyckel = o + s + form;      // bråk · heltal har andra metoder än bråk · bråk
+    // Förvalda metoder: lärarens favoriter, påfyllt till tre med de första i listan som passar talen
+    const id = O.alla(s, ...t).sort((x, y) => !!x.inte - !!y.inte).map(m => m.id), m = inst().metoder, valda = (m[nyckel] || []).filter(x => id.includes(x));
+    ordning = O.alla(s, ...t).map(m => m.id);
+    m[nyckel] = valda.length ? valda : [...id.filter(x => f.includes(x)), ...id.filter(x => !f.includes(x))].slice(0, 3);
     par = metoder().every(x => O.gar(x, t)) ? { a: t } : {};      // sidans tal blir exemplet om alla valda metoder klarar dem
     knappar(); rita();
     await document.fonts.ready; if (!$('blad').hidden) rita();      // rätt höjder när typsnitten har laddats
