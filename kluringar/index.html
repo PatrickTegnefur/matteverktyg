@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kluringen</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="kluringar.css?v=1">
+</head>
+<body class="pt">
+  <header class="topp">
+    <a class="ikon" href="../"><span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span></a>
+    <h1 class="pt-dold">Kluringen</h1>
+    <button class="ikon" type="button" id="oppna" title="Välj en kluring eller skriv en egen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="text">Alla kluringar</span></button>
+    <button class="ikon" type="button" id="ny" title="Slumpa en ny kluring"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3c5 0 5 8 10 8h3M4 16h3c5 0 5-8 10-8h3M17 5l3 3-3 3M17 13l3 3-3 3"/></svg><span class="text">Ny kluring</span></button>
+    <button class="ikon" type="button" id="helskarm" aria-label="Helskärm" title="Helskärm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </header>
+
+  <main>
+    <article class="tavla pt-kort" id="tavla">
+      <p class="niva"><span class="prickar" id="prickar" aria-hidden="true"></span><span id="niva"></span></p>
+      <h2 id="namn"></h2>
+      <div class="uppgift"><p id="text"></p><div id="figur"></div></div>
+      <ol id="ledtradar" aria-live="polite"></ol>
+      <div class="svar" id="svar" aria-live="polite" hidden></div>
+    </article>
+    <div class="knappar">
+      <button class="pt-knapp" type="button" id="ledtrad"></button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="visasvar"></button>
+    </div>
+  </main>
+
+  <dialog id="lista" aria-labelledby="listrubrik">
+    <div class="huvud"><h2 id="listrubrik">Alla kluringar</h2><button class="pt-knapp" type="button" id="stang">Stäng</button></div>
+    <div class="pt-pillar" id="filter" role="group" aria-label="Vilka ska synas och slumpas?"></div>
+    <p class="pt-muted" id="kvar"></p>
+    <ul id="rader"></ul>
+    <div class="pt-knapprad"><button class="pt-knapp pt-knapp--sekundar" type="button" id="egen">Skriv en egen</button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="glom">Glöm vilka som är visade</button></div>
+  </dialog>
+
+  <dialog id="ruta" aria-labelledby="rutrubrik">
+    <form id="form">
+      <h2 id="rutrubrik"></h2>
+      <label>Rubrik<input class="falt" id="f-namn" maxlength="40" autocomplete="off" required></label>
+      <label>Uppgift<textarea class="falt" id="f-t" rows="4" maxlength="600" required></textarea></label>
+      <label>Svårighet<select class="falt" id="f-niva"></select></label>
+      <label>Ledtråd 1<input class="falt" id="f-l0" maxlength="200" autocomplete="off"></label>
+      <label>Ledtråd 2<input class="falt" id="f-l1" maxlength="200" autocomplete="off"></label>
+      <label>Ledtråd 3<input class="falt" id="f-l2" maxlength="200" autocomplete="off"></label>
+      <label>Svar<input class="falt" id="f-s" maxlength="100" autocomplete="off" required></label>
+      <label>Lösning<textarea class="falt" id="f-f" rows="3" maxlength="600"></textarea></label>
+      <p class="pt-muted">Skriver du 3/4 blir det ett stående bråk, och 2^5 blir en exponent. Kluringen sparas i den här webbläsaren.</p>
+      <div class="pt-knapprad"><button class="pt-knapp" type="submit">Spara</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="avbryt">Avbryt</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="bort">Ta bort</button></div>
+    </form>
+  </dialog>
+  <footer class="fot">© Patrick Tegnefur</footer>
+<script src="../gemensamt/demo.js?v=2"></script>
+<script src="../gemensamt/matte.js?v=1"></script>
+<script src="samling.js?v=1"></script>
+<script src="kluringar.js?v=1"></script>
+</body>
+</html>

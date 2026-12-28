@@ -13,6 +13,7 @@ const GRUPPER = [
     { namn: 'Matematikfigurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
+    { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
     { namn: 'Miniräknare', ikon: 'raknare', lank: SIDOR.larare + 'miniraknare/', kort: 'Stor för tavlan' },
     { namn: 'Trippmätaren', ikon: 'matare', lank: SIDOR.larare + 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
     { namn: 'Tiobasmaterial', ikon: 'tiobas', lank: 'tiobas/', kort: 'Bygg tal med block, växla tio mot en' },
@@ -29,6 +30,7 @@ const GRUPPER = [
    Delen med klassen r rör sig när man pekar på raden, och --till säger hur. */
 const IKONER = {
   start: '<rect class="y" x="5" y="8" width="38" height="28" rx="4"/><path d="M24 8v28M5 22h38"/><path class="r" style="--till: scale(1.25)" d="M12 15h5M31 15h5M12 29h5M31 29h5"/><path d="M18 42h12"/>',
+  kluring: '<path class="y" d="M24 5a13 13 0 0 0-7 24c1 1 2 3 2 5h10c0-2 1-4 2-5a13 13 0 0 0-7-24z"/><path d="M19 39h10M21 44h6"/><path class="r" style="--till: scale(1.2)" d="M20 15a4 4 0 1 1 5 4c-1 .4-1 1-1 2.5M24 26v.5"/>',
   exit: '<path class="y" d="M8 6h22v36H8z"/><path d="M14 15h10M14 23h6"/><path class="r" style="--till: translateX(5px)" d="M24 32h17M35 26l6 6-6 6"/>',
   blad: '<path class="y" d="M10 5h20l8 8v30H10z"/><path d="M30 5v8h8M16 14h7"/><path class="r" style="--till: translateX(3px)" d="M16 23h15M16 30h15M16 37h9"/>',
   vag: '<path d="M24 8v32M15 40h18M8 14h32"/><path class="y" d="M2 27l6-13 6 13a6 6 0 0 1-12 0zM34 27l6-13 6 13a6 6 0 0 1-12 0z"/>',
