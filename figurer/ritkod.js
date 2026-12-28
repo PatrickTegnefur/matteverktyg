@@ -303,7 +303,8 @@ r+=cone?`<path d="M${cx-RR} ${by} A${RR} ${ry} 0 0 0 ${cx+RR} ${by} L${cx} ${ty}
 :`<path d="M${cx-RR} ${ty} V${by} A${RR} ${ry} 0 0 0 ${cx+RR} ${by} V${ty} Z" fill="${o.side}" fill-opacity="${op}"/>`+ln(cx-RR,ty,cx-RR,by)+ln(cx+RR,ty,cx+RR,by)+fr;
 if(see)r+=`<path d="M${cx-RR} ${by} A${RR} ${ry} 0 0 1 ${cx+RR} ${by}" fill="none" stroke="${o.s}" stroke-width="${o.w*.75}"${dash} opacity=".75"/>`;
 if(!cone)r+=`<ellipse cx="${cx}" cy="${ty}" rx="${RR}" ry="${ry}" fill="${o.top}" fill-opacity="${op}" ${sw}/>`;
-if(v.rad){const y0=cone?by:ty;r+=L(cx,y0,cx+RR,y0,o.s,o.w)+`<circle cx="${cx}" cy="${y0}" r="3" fill="${o.s}"/>`+T(cx+RR/2,y0-o.fs*.5-3,v.lr||fu(R,v.r),o)}
+if(v.rad){const y0=cone||see?by:ty;   /* nedre basytan, utom när ytorna är täckande så att den inte syns */
+r+=L(cx,y0,cx+RR,y0,o.s,o.w)+`<circle cx="${cx}" cy="${y0}" r="3" fill="${o.s}"/>`+T(cx+RR/2,y0-o.fs*.5-3,v.lr||fu(R,v.r),o)}
 const hl=v.lh||fu(h,v.h),hm=+v.hm;
 if(hm==1)r+=L(cx,ty,cx,by,o.s,o.w,dash)+T(cx+8,(ty+by)/2+(v.rad?10:0),hl,o,'start');
 if(hm==2)r+=dimv(cx-RR-46,ty,by,cone?cx:cx-RR,cx-RR,hl,o);{const k=cone?'cone':'cyl',fz=z=>[cx+z[0]*s,by-z[1]*s];fz.s=s;fz.inv=(px,py)=>[(px-cx)/s,(by-py)/s];fz.lk={by};hnd(fz,R,0,x=>{GS[k].r=hSv(x)},'ew-resize');hnd(fz,0,h,(x,y)=>{GS[k].h=hSv(y)},'ns-resize');if(!cone)hnd(fz,R,h,(x,y)=>{GS[k].r=hSv(x);GS[k].h=hSv(y)},'nesw-resize')}
