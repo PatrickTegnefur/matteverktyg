@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matematikfigurer</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="figurer.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="../"><span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span></a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Matematikfigurer</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <!-- Vy 1: välj figur -->
+  <main class="pt-main" id="valj">
+    <div class="rad">
+      <div class="pt-pillar" id="filter" role="group" aria-label="Visa sorter"></div>
+      <span class="luft"></span>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="senaste" hidden>Fortsätt med senaste</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="oppna">Öppna sparad figur</button>
+      <input type="file" id="fil" accept=".json,application/json" hidden>
+    </div>
+    <p id="filfel" role="alert"></p>
+    <div id="galleri"></div>
+  </main>
+
+  <!-- Vy 2: rita -->
+  <main id="rita" hidden>
+    <div class="rad">
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="tillbaka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Figurer</button>
+      <h2 id="namn"></h2>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="angra" aria-label="Ångra" title="Ångra (Ctrl + Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4"/></svg></button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="gorom" aria-label="Gör om" title="Gör om (Ctrl + Y)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h4"/></svg></button>
+      <button class="pt-knapp" type="button" id="kopiera">Kopiera bild</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="spara">Spara</button>
+    </div>
+    <div class="ark" id="ark"><svg id="yta" role="group" aria-label="Figuren"></svg><p class="tips" id="tips" role="status"></p></div>
+    <div class="rad under" id="under"></div>
+  </main>
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+
+  <div class="ruta" id="pop" role="dialog" hidden></div>
+<script src="../gemensamt/demo.js?v=1"></script>
+<script src="text.js?v=1"></script>
+<script src="ritkod.js?v=1"></script>
+<script src="form.js?v=1"></script>
+<script src="kroppar.js?v=1"></script>
+<script src="bild.js?v=1"></script>
+<script src="figurer.js?v=1"></script>
+</body>
+</html>

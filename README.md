@@ -14,6 +14,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
+| `figurer/` | Matematikfigurer: rita plana figurer, egna former, kroppar, nät och diagram till prov och bildspel |
 | `gemensamt/` | Kod och stil som alla verktyg använder |
 
 - Varje verktyg är en vanlig HTML-sida. Inget behöver byggas eller installeras.
@@ -121,6 +122,18 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `brakbrickor/rad.js` är reglerna för en rad med brickor. Alla brickor är stambråk och ligger kant i kant från 0, så bråket tre fjärdedelar är tre brickor med samma `g`.
 - Byt brickor behåller varje bråk på raden om det går, annars byts hela längden. Blir det inte ett helt antal brickor händer inget.
 - Det senaste läget i Bråkbrickor sparas i webbläsaren (`pm-brakbrickor`). Inga elevuppgifter sparas.
+
+## Matematikfigurer
+
+- Ersätter tre äldre verktyg i PPTools (`ritafigurer/`): Matematikfigurer, Sammansatta figurer och Sammansatta kroppar. Filer som är sparade i de två sista går att öppna här.
+- `ritkod.js` ritar de färdiga figurerna, `form.js` egna former på ett rutnät och `kroppar.js` delar som står på varandra. De vet inget om sidan. `figurer.js` sköter galleriet, tryck och drag, rutorna med val, spara och öppna.
+- All text i en figur går genom `text.js`. Därför går varje text att flytta, byta, dölja och ersätta med en bokstav, och bråk som 3/4 blir alltid stående.
+- En text som hamnar på en linje knuffas åt sidan (`knuffa` i `figurer.js`), men inte om man själv har dragit den till en plats.
+- `bild.js` gör bilden (png) genom att måla svg-elementen på en canvas. Används ett nytt slags element i figurerna måste det läggas till där.
+- En ny färdig figur: lägg till den i `F` i `ritkod.js` och i `GRUPPER` i `figurer.js`.
+- `uppgifter/figurer.js` har en egen, äldre kopia av ritkoden. Ändringar här följer inte med dit.
+- Den senaste figuren och utseendet sparas i webbläsaren (`pm-figurer`). Inga elevuppgifter sparas.
+- Med `?embed=1` i en ram skickas figuren till sidan runt om i stället för till urklipp (`skicka` i `figurer.js`).
 
 ## Tiobasmaterial
 
