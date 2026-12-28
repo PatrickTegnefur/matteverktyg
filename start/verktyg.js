@@ -1,5 +1,6 @@
 /* Alla verktyg på startsidan. Ett nytt verktyg = ett nytt block i listan.
-   Adresser till andra repon står på ETT ställe, så att ett byte av domän bara ändras här. */
+   Adresser till andra repon står på ETT ställe, så att ett byte av domän bara ändras här.
+   kortnamn (får utelämnas) står under ikonen när namnet är för långt. \u00AD är ett osynligt ställe där ordet får delas. */
 const SIDOR = { larare: 'https://patricktegnefur.github.io/lararverktyg/' };
 
 const GRUPPER = [
@@ -7,27 +8,27 @@ const GRUPPER = [
     { namn: 'Startuppgift', ikon: 'start', lank: 'uppgifter/#start', kort: 'Fyra uppgifter till tavlan eller bildspelet' },
     { namn: 'Exit-ticket', ikon: 'exit', lank: 'uppgifter/#exit', kort: 'Tre frågor som visar vad eleverna fick med sig' },
     { namn: 'Arbetsblad', ikon: 'blad', lank: 'arbetsblad/', kort: 'Träna ett eller flera mål, eller blandat inför prov' },
-    { namn: 'Uppställningar', ikon: 'uppstallning', lank: 'uppstallningar/', kort: 'De fyra räknesätten, en siffra i taget' },
+    { namn: 'Uppställningar', kortnamn: 'Uppställ\u00ADningar', ikon: 'uppstallning', lank: 'uppstallningar/', kort: 'De fyra räknesätten, en siffra i taget' },
     { namn: 'Räkneregler', ikon: 'regler', lank: 'rakneregler/', kort: 'Välj vad som ska räknas först, även med x' },
-    { namn: 'Balansmetoden', ikon: 'vag', lank: 'balansmetoden/', kort: 'Lös ekvationer, samma sak i båda led' },
-    { namn: 'Matematikfigurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
+    { namn: 'Balansmetoden', kortnamn: 'Balans\u00ADmetoden', ikon: 'vag', lank: 'balansmetoden/', kort: 'Lös ekvationer, samma sak i båda led' },
+    { namn: 'Matematikfigurer', kortnamn: 'Figurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
     { namn: 'Miniräknare', ikon: 'raknare', lank: SIDOR.larare + 'miniraknare/', kort: 'Stor för tavlan' },
-    { namn: 'Trippmätaren', ikon: 'matare', lank: SIDOR.larare + 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
-    { namn: 'Tiobasmaterial', ikon: 'tiobas', lank: 'tiobas/', kort: 'Bygg tal med block, växla tio mot en' },
+    { namn: 'Trippmätaren', kortnamn: 'Tripp\u00ADmätaren', ikon: 'matare', lank: SIDOR.larare + 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
+    { namn: 'Tiobasmaterial', kortnamn: 'Tiobas\u00ADmaterial', ikon: 'tiobas', lank: 'tiobas/', kort: 'Bygg tal med block, växla tio mot en' },
     { namn: 'Bråktavlan', ikon: 'braktavla', lank: 'braktavla/', kort: 'Se vilka bråk som är lika stora' },
     { namn: 'Bråkbrickor', ikon: 'brickor', lank: 'brakbrickor/', kort: 'Bygg, jämför och addera bråk med brickor' }
   ] },
   { id: 'planering', namn: 'Planering', farg: 'orange', verktyg: [
-    { namn: 'Grovplanering', ikon: 'kalender', lank: 'kalender/', kort: 'Arbetsområden på klassernas lektioner' },
-    { namn: 'Mål och återkomster', ikon: 'trappa', lank: 'planering/', kort: 'När målen ska plockas fram igen' }
+    { namn: 'Grovplanering', kortnamn: 'Grov\u00ADplanering', ikon: 'kalender', lank: 'kalender/', kort: 'Arbetsområden på klassernas lektioner' },
+    { namn: 'Mål och återkomster', kortnamn: 'Åter\u00ADkomster', ikon: 'trappa', lank: 'planering/', kort: 'När målen ska plockas fram igen' }
   ] }
 ];
 
-/* Ikonerna följer figurreglerna: bläcklinjer och en ljus fyllning (klassen y).
-   Delen med klassen r rör sig när man pekar på raden, och --till säger hur. */
+/* Ikonerna följer figurreglerna: bläcklinjer och en vit fyllning (klassen y).
+   Delen med klassen r rör sig när man pekar på ikonen, och --till säger hur. */
 const IKONER = {
   start: '<rect class="y" x="5" y="8" width="38" height="28" rx="4"/><path d="M24 8v28M5 22h38"/><path class="r" style="--till: scale(1.25)" d="M12 15h5M31 15h5M12 29h5M31 29h5"/><path d="M18 42h12"/>',
   kluring: '<path class="y" d="M24 5a13 13 0 0 0-7 24c1 1 2 3 2 5h10c0-2 1-4 2-5a13 13 0 0 0-7-24z"/><path d="M19 39h10M21 44h6"/><path class="r" style="--till: scale(1.2)" d="M20 15a4 4 0 1 1 5 4c-1 .4-1 1-1 2.5M24 26v.5"/>',
