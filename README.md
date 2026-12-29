@@ -102,6 +102,7 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - `startvy.js` är startsidan: räknesätt först, sedan vilka tal. Utseendet delas med Uppställningar (`../uppstallningar/startvy.css`). Den visas utan `#` i adressen.
 - `flerasatt.js` är sidan och `blad.js` metodbladet för utskrift. Adresser: `#dec-mul`, `#hel-sub`, `#blad-dec-div`. `?fav=` för över lärarens favoriter.
 - `traning.js` gör uppgifterna till arbetsbladen: tre nivåer för varje räknesätt och talområde, med exakta svar. `arbetsblad.js` är sidan. Adresser: `#trana`, `#trana-div` (ett räknesätt, alla tal), `#trana-dec` (en sorts tal, alla räknesätt), `#trana-div-brak`.
+- Lösningarna är dolda från början: ett stängt kort visar bara namn, idé och knappen Börja. Visa alla lösningar öppnar alla, och nya tal stänger dem igen.
 - Välj metod först: eleven väljer metod innan någon lösning syns, räknar och jämför sedan. `&valj` sist i länken till eleverna startar läget. Valet sparas inte.
 - Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
 
