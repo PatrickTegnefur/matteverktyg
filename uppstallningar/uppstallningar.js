@@ -87,9 +87,10 @@
   function storlek() {
     const div = u.sort === 'div', l = u.siffror, yta = $('plan');
     const bredd = div ? l * .7 + (l - 1) * .3 + 1 + Math.max(l, 3) + 1 : u.kol + 1, hojd = div ? u.rader + 1.8 : u.rader + 1;
-    $('papper').style.setProperty('--ruta', Math.max(24, Math.min(92, Math.floor(Math.min((yta.clientWidth - 4) / bredd, (yta.clientHeight - 4) / hojd)))) + 'px');
+    const ruta = Math.max(24, Math.min(92, Math.floor(Math.min((Plan.ledig(yta) - 4) / bredd, (yta.clientHeight - 4) / hojd))));
+    $('papper').style.setProperty('--ruta', ruta + 'px'); Plan.satt(yta, ruta * bredd + 4);
   }
-  new ResizeObserver(() => { if (u && !$('ovning').hidden) storlek(); }).observe($('plan'));
+  const vakt = new ResizeObserver(() => { if (u && !$('ovning').hidden) storlek(); }); vakt.observe($('ovning')); vakt.observe($('plan'));
 
   /* ---------- Visa mig ---------- */
   function visaNasta(hopp) {
