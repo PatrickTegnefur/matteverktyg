@@ -15,5 +15,10 @@ const Matte = (() => {
     if (tal !== u.s && !/^[a-z] = /.test(rad) && / [=≈] /.test(rad) && (rad.endsWith(' = ' + tal) || rad.endsWith(' ≈ ' + tal))) return html(u.l.slice(0, -tal.length)) + svar;
     return html(u.l) + '<br>' + svar;
   }
-  return { rent, html, medLosning };
+  /* Blad som ska skrivas ut, ett nytt papper för varje. Loggan hamnar nere till vänster på alla papper, och den tomma tabellfoten
+     håller platsen fri även när ett blad är längre än en sida. visa() väntar tills typsnitt och logga finns och skriver sedan ut. */
+  const LOGGA = 'https://patricktegnefur.github.io/brand/logos/pt-logo.svg';
+  const sidor = blad => `<img class="papperslogga" src="${LOGGA}" alt="Patrick Tegnefur">${blad.map(b => `<table class="sida" role="presentation"><tbody><tr><td>${b}</td></tr></tbody><tfoot><tr><td></td></tr></tfoot></table>`).join('')}`;
+  async function skrivUt(yta, innehall) { yta.innerHTML = innehall; await document.fonts.ready; await yta.querySelector('.papperslogga')?.decode().catch(() => {}); window.print(); }
+  return { rent, html, medLosning, sidor, skrivUt };
 })();
