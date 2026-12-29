@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Slumplabbet</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="slumplabbet.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="../">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Slumplabbet</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="pt-pillar labbval" role="group" aria-label="Välj försök">
+      <button class="pt-pill" type="button" data-labb="kasta">Kasta många</button>
+      <button class="pt-pill" type="button" data-labb="hjul">Lyckohjulet</button>
+      <button class="pt-pill" type="button" data-labb="pase">Kulpåsen</button>
+    </div>
+
+    <div class="labb">
+      <section class="pt-kort forsoket" aria-labelledby="fraga">
+        <h2 id="fraga"></h2>
+        <div class="bild" id="bild"></div>
+        <p class="besked" id="besked" role="status"></p>
+        <div class="korknappar" id="korknappar"></div>
+        <div class="installning" id="installning"></div>
+      </section>
+
+      <section class="pt-kort resultatet" aria-label="Resultat">
+        <h3>Vilka utfall är gynnsamma?</h3>
+        <div class="utfall" id="utfall"></div>
+
+        <div class="gissa">
+          <label for="gissning">Gissa sannolikheten</label>
+          <input type="range" id="gissning" min="0" max="100" step="1" value="50">
+          <output id="gissat" for="gissning"></output>
+        </div>
+
+        <div class="huvudrad">
+          <h3>Relativ frekvens</h3>
+          <button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" id="borjaom">Börja om</button>
+        </div>
+        <p class="frekvens" id="frekvens"></p>
+        <div class="diagram" id="diagram"></div>
+
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="visa" aria-expanded="false" aria-controls="berakning">Visa beräkningen</button>
+        <div class="berakning" id="berakning" hidden></div>
+      </section>
+    </div>
+
+    <div class="pt-ruta pt-ruta--tips prata"><div class="pt-ruta__rubrik">Prata om det</div><p id="prata"></p></div>
+    <div class="dela"><button class="pt-knapp pt-knapp--diskret" type="button" id="kopiera">Kopiera länk till det här försöket</button><p id="kopierat" role="status"></p></div>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="slump.js?v=1"></script>
+<script src="bilder.js?v=1"></script>
+<script src="slumplabbet.js?v=1"></script>
+</body>
+</html>
