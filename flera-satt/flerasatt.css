@@ -67,6 +67,8 @@
 .fk { position: relative; display: inline-block; padding-top: .72em; line-height: 1.15; } .fk > span { position: relative; display: inline-block; padding: 0 .12em; }
 .brakled .fk b { position: absolute; top: .05em; left: 0; right: 0; font-size: .64em; font-weight: var(--fw-bold); text-align: center; }
 .fk i { position: absolute; inset: 0; background: linear-gradient(to top left, transparent calc(50% - .055em), var(--fk) calc(50% - .055em), var(--fk) calc(50% + .055em), transparent calc(50% + .055em)); }
+.brakled .ar-nytt:has(> .pt-brak :is(.fk-1, .fk-2):not(.fk)) { color: inherit; }      /* bara täljarna har färg när de byter plats */
+.brakled :is(.fk-1, .fk-2):not(.fk) { color: var(--fk); font-weight: var(--fw-bold); }
 .fk-1 { --fk: var(--nytt); } .fk-2 { --fk: var(--par); } .fk-2 i { transform: scaleX(-1); } .brakled .fk b, .brakled .fk b.ar-nytt { color: var(--fk); }
 /* Bilderna är vita även i mörkt tema, så att strecken syns på de färgade delarna */
 :is(.stavar, .kakor) .papper { fill: #fff; }

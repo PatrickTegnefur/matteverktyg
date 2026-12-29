@@ -136,6 +136,18 @@ const Brakmetoder = (() => {
     K.ny('Multiplicera talen som är kvar.').led(S(`${t1 / g} · ${t2 / h}`, `${n1 / h} · ${n2 / g}`)).led(B(t, n));
     return K.slut(t, n).klar();
   }
+  // Visar varför man får förkorta korsvis: täljarna byter plats, och sedan delas bråket upp igen. 2/14 · 7/8 = 7/14 · 2/8
+  function bytPlats(a, b) {
+    const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1);
+    if (g === 1 && h === 1 || t1 === t2) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
+    const K = somBrak(kedja(gg(a, b)), a, b), x = `<span class="fk-1">${t1}</span>`, y = `<span class="fk-2">${t2}</span>`;      // täljarna har var sin färg, så att bytet syns
+    K.ny('Skriv allt på samma bråkstreck.').led(S(`${x} · ${y}`, `${n1} · ${n2}`)).rad();
+    K.ny('Faktorerna i täljaren får byta plats. Produkten är densamma.').led(S(`${y} · ${x}`, `${n1} · ${n2}`));
+    K.ny('Dela upp i två bråk igen. Nu står talen som går att förkorta över varandra.').led(`${S(y, n1)} · ${S(x, n2)}`).rad();
+    K.ny(`Förkorta: ${[[t2, n1, h], [t1, n2, g]].filter(q => q[2] > 1).map(([t, n, d]) => `${S(t, n)} = ${S(t / d, n / d)}`).join(' och ')}.`).led(`${S(t2 / h, n1 / h)} · ${S(t1 / g, n2 / g)}`);
+    const t = t1 / g * t2 / h, n = n1 / h * n2 / g;
+    return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(S(`${t2 / h} · ${t1 / g}`, `${n1 / h} · ${n2 / g}`)).rad().led(B(t, n)).slut(t, n).klar();
+  }
   // 2/3 · 3/4 = 2 · 1/3 · 3/4: ta reda på en del först, och sedan hur mycket flera delar är
   function delAv(a, b) {
     const [t1, n1] = las(a), [t2, n2] = las(b);
@@ -244,6 +256,7 @@ const Brakmetoder = (() => {
       M('bramul-antal', 'Ett antal bråk', 'Heltalet säger hur många bråk du har.', antalBrak, true),
       M('bramul-rakt', 'Täljare gånger täljare', 'Multiplicera täljarna för sig och nämnarna för sig.', rakt),
       M('bramul-forst', 'Förkorta först', 'Gör talen mindre innan du multiplicerar.', forkortaForst),
+      M('bramul-byt', 'Byt plats och förkorta', 'Byt plats på täljarna och dela upp i två bråk igen.', bytPlats),
       M('bramul-delav', 'Tänk del av', 'Ta reda på en del först, och sedan flera.', delAv)],
     div: [
       M('bradiv-ryms', 'Hur många ryms?', 'Mät hur många gånger nämnaren får plats i täljaren.', ryms, true),

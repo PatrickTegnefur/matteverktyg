@@ -69,6 +69,7 @@ const EXEMPEL = {
   'bramul-antal': ['När heltalet är litet, så att bråken går att lägga efter varandra.', ['3', '2/7'], ['4', '1/6'], ['4', '2/9'], ['2', '3/8']],
   'bramul-rakt': ['När det inte finns något att förkorta.', ['2/3', '4/5'], ['3/5', '2/7'], ['2/7', '3'], ['3/4', '5/7']],
   'bramul-forst': ['När en täljare och den andra nämnaren har en gemensam faktor.', ['7/12', '9/14'], ['5/8', '4/15'], ['15/16', '8/9'], ['5/6', '24']],
+  'bramul-byt': ['När du vill se varför det går att förkorta korsvis.', ['2/14', '7/8'], ['4/9', '3/8'], ['5/12', '4/15'], ['3/14', '7/9']],
   'bramul-delav': ['När den andra täljaren går att dela med den första nämnaren.', ['2/3', '3/4'], ['3/4', '4/5'], ['2/5', '5/6'], ['2/3', '6/7']],
   'bradiv-ryms': ['När nämnaren ryms ett helt antal gånger i täljaren.', ['3/4', '1/8'], ['2/3', '1/6'], ['2', '1/4'], ['4/5', '1/10']],
   'bradiv-samma': ['När nämnarna är lika, eller lätta att göra lika.', ['6/7', '2/7'], ['3/4', '3/8'], ['2/3', '5/6'], ['5/9', '2/9']],
