@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="../uppstallningar/fokus.css?v=2">
   <link rel="stylesheet" href="../uppstallningar/utskrift.css?v=4">
   <link rel="stylesheet" href="metoder.css?v=1">
-  <link rel="stylesheet" href="flerasatt.css?v=5">
+  <link rel="stylesheet" href="flerasatt.css?v=6">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -46,6 +46,7 @@
       <div class="genvagar">
         <a id="fortsatt" hidden></a>
         <a class="skrivut" id="start-ova" href="../uppstallningar/"><span><b>Öva själv</b>Räkna steg för steg i Uppställningar.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <a class="skrivut" id="start-trana" href="#trana"><span><b>Skriv ut arbetsblad</b>Många uppgifter, med de räknesätt och tal du väljer.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <a class="skrivut" id="start-skriv" href="#blad-hel-mul"><span><b>Skriv ut metodblad</b>Lösta exempel och plats att prova.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
     </main>
@@ -62,13 +63,16 @@
       <form id="met-form">
         <div id="met-tal"></div>
         <button class="pt-knapp" type="button" id="met-nya">Nya tal</button>
-        <button class="pt-knapp pt-knapp--sekundar" type="button" id="met-los">Göm lösningarna</button>
-        <a class="pt-knapp pt-knapp--sekundar" id="met-skriv" href="#blad">Skriv ut</a>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="met-valj">Välj metod först</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="met-los">Visa alla lösningar</button>
+        <a class="pt-knapp pt-knapp--sekundar" id="met-skriv" href="#blad">Metodblad</a>
+        <a class="pt-knapp pt-knapp--sekundar" id="met-trana" href="#trana">Arbetsblad</a>
         <button class="pt-knapp pt-knapp--diskret" type="button" id="met-lank">Kopiera länk till eleverna</button>
         <button class="pt-dold" tabindex="-1">Använd talen</button>
         <p id="met-fel" role="alert"></p>
       </form>
       <div id="tolkning" hidden></div>
+      <div class="valjruta" id="valjruta" role="status" hidden></div>
     </div>
     <div class="metoderna" id="metoderna"></div>
     <div id="passarinte" hidden><h2>Passar inte för de här talen</h2><div class="passarinte" id="inte"></div></div>
@@ -97,6 +101,39 @@
     <div class="arken" id="arken"></div>
   </main>
 
+  <!-- Arbetsbladen: många uppgifter att räkna (arbetsblad.js), från valda räknesätt och tal -->
+  <main class="pt-main utskrift" id="trana" hidden>
+    <section class="pt-kort val-ut">
+      <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Alla räknesätt</a>
+      <h2>Skriv ut arbetsblad</h2>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" type="button" id="tr-skriv">Skriv ut</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="tr-nya">Nya uppgifter</button>
+      </div>
+      <p class="pt-muted" id="tr-sidor" role="status"></p>
+      <h3 id="tr-sort-r">Räknesätt</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-sort-r" id="tr-sort"></div>
+      <h3 id="tr-omr-r">Tal</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-omr-r" id="tr-omr"></div>
+      <h3 id="tr-niva-r">Svårighet</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-niva-r" id="tr-niva"></div>
+      <h3 id="tr-antal-r">Uppgifter av varje sort</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-antal-r" id="tr-antal"></div>
+      <h3 id="tr-ordning-r">Ordning</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-ordning-r" id="tr-ordning"></div>
+      <h3 id="tr-plats-r">Plats att räkna</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-plats-r" id="tr-plats"></div>
+      <div class="kryssen">
+        <label><input type="checkbox" id="tr-ex"> Löst exempel först</label>
+        <label><input type="checkbox" id="tr-facit"> Facit på egen sida</label>
+      </div>
+      <p class="pt-muted" id="tr-not" role="status"></p>
+      <h3><label for="tr-namn">Rubrik</label></h3>
+      <input class="tr-namn" id="tr-namn" maxlength="60" autocomplete="off">
+    </section>
+    <div class="arken" id="tr-arken"></div>
+  </main>
+
   <footer class="pt-sidfot">
     <span>© Patrick Tegnefur</span>
     <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
@@ -104,14 +141,16 @@
   </footer>
 <script src="../gemensamt/demo.js?v=2"></script>
 <script src="../uppstallningar/uppstallning.js?v=7"></script>
-<script src="metoder.js?v=2"></script>
-<script src="decimaler.js?v=2"></script>
+<script src="metoder.js?v=3"></script>
+<script src="decimaler.js?v=3"></script>
 <script src="negativa.js?v=2"></script>
 <script src="brak.js?v=2"></script>
-<script src="exempel.js?v=1"></script>
+<script src="exempel.js?v=2"></script>
 <script src="talomraden.js?v=4"></script>
 <script src="blad.js?v=3"></script>
-<script src="startvy.js?v=1"></script>
-<script src="flerasatt.js?v=5"></script>
+<script src="startvy.js?v=2"></script>
+<script src="traning.js?v=1"></script>
+<script src="arbetsblad.js?v=1"></script>
+<script src="flerasatt.js?v=6"></script>
 </body>
 </html>

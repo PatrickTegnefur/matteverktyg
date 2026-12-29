@@ -95,12 +95,15 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 
 - Sidan jämför metoder för samma uppgift, steg för steg. Metodbladet har ett löst exempel och plats att prova, och läraren kan skriva egna tal.
 - `talomraden.js` är listan med talområden (heltal, decimaltal, negativa tal, bråk). Ett nytt område får en egen fil med samma form som `decimaler.js` och en rad i listan. `metoder.js` räknar heltalen, och uppställningarna i den kommer från `../uppstallningar/uppstallning.js`.
-- `decimaler.js` räknar med siffrorna och antalet decimaler i heltal, aldrig med decimaltal direkt, så att svaren blir exakta.
+- `decimaler.js` räknar med siffrorna och antalet decimaler i heltal, aldrig med decimaltal direkt, så att svaren blir exakta. Uppställningarna räknas som hela tal av `uppstallning.js`, och sedan sätts decimaltecken och nollor ut.
 - `negativa.js` har de negativa talen, även negativa decimaltal. Figuren på tallinjen tittar åt höger vid plus och vänster vid minus, och talets tecken avgör om den går framåt eller bakåt.
 - `brak.js` räknar med täljare och nämnare som heltal. Talen är text, `3/4`, eller `2` för ett helt tal. Division visas alltid som stående bråk. Multiplikation läses på tre sätt: andel av en andel (bråk · bråk), andel av en helhet (bråk · heltal) och ett antal bråk (heltal · bråk).
 - `exempel.js` har texten om när varje metod passar bäst, och uppgifter som visar det. Knappen Bra exempel visar dem bara i metodens eget kort, så att de andra korten har kvar den gemensamma uppgiften.
 - `startvy.js` är startsidan: räknesätt först, sedan vilka tal. Utseendet delas med Uppställningar (`../uppstallningar/startvy.css`). Den visas utan `#` i adressen.
 - `flerasatt.js` är sidan och `blad.js` metodbladet för utskrift. Adresser: `#dec-mul`, `#hel-sub`, `#blad-dec-div`. `?fav=` för över lärarens favoriter.
+- `traning.js` gör uppgifterna till arbetsbladen: tre nivåer för varje räknesätt och talområde, med exakta svar. `arbetsblad.js` är sidan. Adresser: `#trana`, `#trana-div` (ett räknesätt, alla tal), `#trana-dec` (en sorts tal, alla räknesätt), `#trana-div-brak`.
+- Lösningarna är dolda från början: ett stängt kort visar bara namn, idé och knappen Börja. Visa alla lösningar öppnar alla, och nya tal stänger dem igen.
+- Välj metod först: eleven väljer metod innan någon lösning syns, räknar och jämför sedan. `&valj` sist i länken till eleverna startar läget. Valet sparas inte.
 - Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
 
 ## Räkneregler

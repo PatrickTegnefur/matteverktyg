@@ -25,7 +25,7 @@ const Metoder = (() => {
     const cell = (s, t, i, klass = '') => { const n = stryks[`${s.r},${s.c}`]; ut.push(`<span class="ruta${klass}${s.hog ? ' ar-hog' : ''}"${i >= 0 ? ` data-i="${i}"` : ''}${n >= 0 ? ` data-s="${n}"` : ''} style="${plats(s.r, s.c, s.bredd, s.hog)}">${t}</span>`); };
     u.steg.forEach((s, i) => (s.ser || []).forEach(g => ut.push(g.hog ? `<svg class="kontur" data-ring="${i}" viewBox="0 0 1 1" style="${plats(g.r, g.c, 1, true)}"><path d="${U.KONTUR}"/></svg>`
       : `<span class="ring${g.r === 1 && u.sort === 'div' ? ' ar-namnare' : ''}" data-ring="${i}" style="grid-area:${g.r + 1}/${g.c + 1}/${g.r2 + 2}/${g.c2 + 2}"></span>`)));
-    u.fast.forEach(s => cell(s, s.t, -1, s.ord ? ' ar-ord' : ''));
+    u.fast.forEach(s => cell(s, s.t, s.i ?? -1, `${s.ord ? ' ar-ord' : ''}${s.klass ? ` ${s.klass}` : ''}`));      // i och klass används av decimaltalen
     u.streck.forEach(s => ut.push(`<span class="linje" style="${plats(s.r, s.c, s.antal)}"></span>`));
     u.steg.forEach((s, i) => { if (!s.val) cell(s, s.v, i, ' ar-skriven' + (s.minne || u.sort === 'sub' && s.r === 1 ? ' ar-minne' : '')); if (s.ny) cell(s.ny, s.ny.t, i, ' ar-skriven ar-minne'); });
     const kol = u.sort === 'div' ? Array.from({ length: u.kol }, (_, i) => i >= 2 * u.siffror - 1 ? 'var(--ruta)' : `calc(var(--ruta) * ${i % 2 ? .3 : .7})`).join(' ') : `repeat(${u.kol}, var(--ruta))`;
@@ -41,20 +41,20 @@ const Metoder = (() => {
     const n = Math.hypot(dx, dy), u = dx / n, v = dy / n, p = (a, b) => `${(x - u * a - v * b).toFixed(1)} ${(y - v * a + u * b).toFixed(1)}`;
     return `<path class="spets" d="M${p(0, 0)}L${p(l, l * .48)}L${p(l * .78, 0)}L${p(l, -l * .48)}z"/>`;
   }
-  /* Hopp på en tallinje. Långa hopp ritas längre, men ett kort hopp får alltid plats med sin text. */
-  function tallinje(start, hopp) {
+  /* Hopp på en tallinje. Långa hopp ritas längre, men ett kort hopp får alltid plats med sin text. f skriver talen, så att även decimaltal går bra. */
+  function tallinje(start, hopp, skriv = f) {
     const B = 340, KANT = 26, Y = 96, bak = hopp[0] < 0, tot = summa(hopp.map(Math.abs)), minst = 62, fritt = B - 2 * KANT - minst * hopp.length;
     let x = bak ? B - KANT : KANT, n = start;
-    const punkt = (x, n, i) => `<g${i >= 0 ? ` data-i="${i}"` : ''}><circle cx="${x}" cy="${Y}" r="4.5"/><text x="${x}" y="122">${f(n)}</text></g>`;
+    const punkt = (x, n, i) => `<g${i >= 0 ? ` data-i="${i}"` : ''}><circle cx="${x}" cy="${Y}" r="4.5"/><text x="${x}" y="122">${skriv(n)}</text></g>`;
     let ut = `<path class="l" d="M6 ${Y}H${B - 6}"/>`, punkter = punkt(x, n, -1);
     hopp.forEach((h, i) => {
       const x1 = x, b = minst + fritt * Math.abs(h) / tot, s = bak ? -1 : 1; x += s * b; n += h;
       // Bågen går brant upp och ner, så att spetsen landar mitt på punkten
       const k = b * .22, slut = Y - 7, topp = 28, l = Math.hypot(k, slut - topp), u = s * k / l, v = (slut - topp) / l;
-      ut += `<g class="hopp" data-i="${i}"><path d="M${x1} ${slut}C${x1 + s * k} ${topp} ${x - s * k} ${topp} ${(x - u * 8).toFixed(1)} ${(slut - v * 8).toFixed(1)}"/>${spets(x, slut, u, v)}<text x="${(x1 + x) / 2}" y="34">${bak ? '−' : '+'}${f(Math.abs(h))}</text></g>`;
+      ut += `<g class="hopp" data-i="${i}"><path d="M${x1} ${slut}C${x1 + s * k} ${topp} ${x - s * k} ${topp} ${(x - u * 8).toFixed(1)} ${(slut - v * 8).toFixed(1)}"/>${spets(x, slut, u, v)}<text x="${(x1 + x) / 2}" y="34">${bak ? '−' : '+'}${skriv(Math.abs(h))}</text></g>`;
       punkter += punkt(x, n, i);
     });
-    return `<svg class="tallinje" viewBox="0 14 ${B} 114" role="img" aria-label="Hopp på en tallinje från ${start} till ${n}">${ut}${punkter}</svg>`;
+    return `<svg class="tallinje" viewBox="0 14 ${B} 114" role="img" aria-label="Hopp på en tallinje från ${skriv(start)} till ${skriv(n)}">${ut}${punkter}</svg>`;
   }
 
   /* ---------- Addition ---------- */
@@ -303,6 +303,6 @@ const Metoder = (() => {
     return sort === 'sub' && a <= b ? 'Det första talet ska vara störst.' : '';
   }
   const alla = (sort, a, b) => LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) }));
-  return { alla, fel, GRANS, START, FAVORITER, FORSLAG, LISTA, brak, f };
+  return { alla, fel, GRANS, START, FAVORITER, FORSLAG, LISTA, brak, f, tallinje, uppstalld };
 })();
 if (typeof module !== 'undefined') module.exports = Metoder;
