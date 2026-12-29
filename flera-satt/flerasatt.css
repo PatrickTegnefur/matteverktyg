@@ -101,9 +101,22 @@
 @media (max-width: 760px) { .ar-start [data-hopp="-1"] { display: none; } }
 .pt .ar-start [data-hopp="1"] { background: var(--surface2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
 
-/* Mörkt tema: de viktigaste knapparna är ljusgula. I den gula rutan är de mörka, så att de syns där. */
-:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { background: #FCE4AE; border-color: #FCE4AE; color: #100E28; box-shadow: none; }
-:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret):hover { background: #FFEEC6; filter: none; }
+/* Mörkt tema: neutralt grått med en klar färg på det som går att trycka på eller är valt.
+   Byt färg genom att ändra --klar och --klar-ljus (den ljusare visas när muspekaren är över).
+   Gult och blått är kvar åt bilderna, där de betyder något (plus och minus, första och andra talet). */
+:root[data-theme="dark"] {
+  --klar: #FF5C9E; --klar-ljus: #FF8ABA;
+  --bg: #232323; --surface: #2E2E2E; --surface2: #3D3D3D; --border: #4A4A4A; --kant: #8A8792;
+  --text: #F2F1ED; --muted: #BDBBB6; --accent: var(--klar); --on-accent: #100E28; --accent-ink: #F2F1ED;
+  --bla: #5CC8FF; --bla-ljus: #5CC8FF;
+}
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { background: var(--klar); border-color: var(--klar); color: #100E28; box-shadow: none; }
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret):hover { background: var(--klar-ljus); filter: none; }
+:root[data-theme="dark"] .pt .pt-knapp--sekundar { background: var(--surface2); border-color: transparent; }
+:root[data-theme="dark"] .pt .metod:not(.ar-start) { border: 2px solid var(--klar); }
+:root[data-theme="dark"] .metod__passar b { color: #4FE3B5; }
+:root[data-theme="dark"] .metod__sager > span:first-child:not(.pt-brak, .blandad) { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--bla); color: #100E28; font-weight: 500; }
+:root[data-theme="dark"] .pt .metod .metod__bild { background: #262626; border-radius: 12px; margin-bottom: 14px; }
 :root[data-theme="dark"] .pt .valjruta .pt-knapp, :root[data-theme="dark"] .pt .valjruta .pt-knapp:hover { background: #100E28; border-color: #100E28; color: #fff; }
 
 /* Välj metod först: korten visar bara namnet och idén tills eleven har valt */
