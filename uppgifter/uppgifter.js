@@ -267,7 +267,7 @@
   }
 
   /* ---------- Utskrift ---------- */
-  async function skrivUt(innehall) { $('papper').innerHTML = innehall; await document.fonts.ready; window.print(); }
+  const skrivUt = innehall => Matte.skrivUt($('papper'), innehall);
   function lappar() {
     minns(); const k = kod();
     const p = lista(), lapp = `<div class="lapp"><p class="lapp__namn">Namn: _______________________</p>${p.map((x, i) => `<div><p><b>${i + 1}.</b> ${html(x.upp.gor)} ${html(x.upp.t)}</p>${Figur.html(x.upp.fig)}${x.upp.alt ? `<ol>${x.upp.alt.map(a => `<li>${html(a.t)}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`;
@@ -306,7 +306,7 @@
     bladmal: () => valj(bladmal().id, v => { data.blad.mal = v; nyttBlad(); rita(); }, true),
     byt: i => { slumpa(pass(), i); spara(); rita(); }, en: i => kopiera(i),
     andra: i => { const p = lista()[i]; redigera({ rubrik: 'Ändra uppgiften', upp: p.upp, mal: malAv(p.steg), sparaval: true, klar: (u, mal, egen) => { p.upp = { ...u, fig: p.upp.fig }; p.k = undefined; p.visaSvar = false; p.visade = 0; if (egen) data.egna.push({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s, fig: p.upp.fig }); spara(); ritaPass(); } }); },
-    nyttblad: () => { nyttBlad(); ritaBlad(); }, skrivblad: () => { minns(); skrivUt(`<div class="sida">${bladHtml(false)}</div><div class="sida">${bladHtml(true)}</div>`); },
+    nyttblad: () => { nyttBlad(); ritaBlad(); }, skrivblad: () => { minns(); skrivUt(Matte.sidor([bladHtml(false), bladHtml(true)])); },
     nyegen: () => redigera({ rubrik: 'Skriv en uppgift', upp: { gor: 'Beräkna.', t: '', s: '' }, mal: 'a8-ekv', klar: (u, mal) => { data.egna.unshift({ id: nyttId(), mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaEgna(); } }),
     andraegen: (_, id) => { const e = data.egna.find(x => x.id === id); redigera({ rubrik: 'Ändra uppgiften', upp: e, mal: e.mal, klar: (u, mal) => { Object.assign(e, { mal, gor: u.gor, t: u.t, s: u.s }); spara(); ritaEgna(); } }); },
     tabort: (_, id) => { data.egna = data.egna.filter(x => x.id !== id); spara(); ritaEgna(); },

@@ -160,7 +160,7 @@
   const GOR = {
     valj: valjMal,
     nya: () => { data.fro = Kod.nyttFro(); spara(); ritaBlad(); },
-    skriv: async () => { $('papper').innerHTML = `<div class="sida">${bladHtml(false)}</div><div class="sida">${bladHtml(true)}</div>`; await document.fonts.ready; window.print(); },
+    skriv: () => Matte.skrivUt($('papper'), Matte.sidor([bladHtml(false), bladHtml(true)])),
     lank: async () => { try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#kod=${kod().replace(/ /g, '')}`); saga('Länken är kopierad. Den visar samma blad, med facit.'); } catch { saga('Webbläsaren lät inte sidan kopiera länken. Använd koden i stället.'); } }
   };
   vy.onclick = e => {
