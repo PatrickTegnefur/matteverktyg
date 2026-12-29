@@ -16,6 +16,7 @@
   const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
   // Alla kort räknar samma uppgift, utom de som visar ett eget bra exempel. Då finns talen i lokal, med metodens id som nyckel.
   let lokal = {};
+  const oppet = new Set();      // metoderna som eleven har öppnat. Ett öppet kort visar först bara uppgiften, och första steget kommer vid nästa tryck.
   /* Välj metod först: 'valj' visar bara namnen, 'rakna' den valda metoden, 'jamfor' alla. Tomt = som vanligt. */
   let lage = '', vald = '';
   const nytt = t => { lokal = {}; losta = false; tal[omr][sort] = t; if (lage) { lage = 'valj'; vald = ''; } };      // ny uppgift för alla
@@ -25,6 +26,8 @@
   const passar = m => `<div class="metod__passar"><p>${helt(m.passar).replace(/^När/, '<b>Passar bra</b> när')}</p>${lokal[m.id] ? `<div>${pill('prova', m.id, 'Nästa exempel')}${pill('alla', m.id, 'Räkna med alla metoder')}${pill('ater', m.id, `Tillbaka till ${uppgift(tal[omr][sort])}`)}</div>` : pill('prova', m.id, `Bra exempel: ${uppgift(nasta(m))}`)}</div>`;
   /* behall: korten som visar samma uppgift som förut stannar på sitt steg */
   function rita(behall) {
+    if (!behall) oppet.clear();
+    const fore = stor < 0 && !$('metoder').hidden && Mjukt.fore(lista, $('metoderna'));
     const forut = behall ? Object.fromEntries(lista.map((m, i) => [m.id + m.t, n[i]])) : {};
     const O = Omraden[omr], [a, b] = tal[omr][sort], fav = favoriter(), alla = O.alla(sort, a, b).map(m => { const t = lokal[m.id] || [a, b]; return { ...m, ...(lokal[m.id] && { inte: '', ...m.gor(...t) }), t: t.join() }; }).sort((x, y) => (y.id === vald) - (x.id === vald) || fav.includes(y.id) - fav.includes(x.id));
     lista = alla.filter(m => !m.inte); n = lista.map(m => forut[m.id + m.t] ?? (losta ? m.steg.length - 1 : -1));
@@ -44,8 +47,8 @@
     if (F) $('tolkning').innerHTML = `<div class="pt-pillar" role="group" aria-label="Vilka tal">${F.map(([id, namn]) => `<button type="button" class="pt-pill" data-form="${id}" aria-pressed="${O.form(sort, [a, b]) === id}">${namn}</button>`).join('')}</div><p role="status">${helt(O.tolkning(sort, [a, b]))}</p>`;
     $('met-los').textContent = losta ? 'Göm alla lösningar' : 'Visa alla lösningar';
     $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod${lokal[m.id] ? ' ar-lokal' : ''}${m.id === vald ? ' ar-vald' : ''}" data-m="${i}">
-      <div class="metod__topp"><h3>${m.namn}</h3><button type="button" class="rundknapp stjarna" data-fav="${m.id}" aria-pressed="${fav.includes(m.id)}" aria-label="Lärarens favorit" title="Lärarens favorit">${STJARNA}</button><button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
-      ${m.id === vald ? '<p class="ditt-val">Ditt val</p>' : ''}${fav.includes(m.id) ? '<p class="favorit">Lärarens favorit</p>' : ''}<p class="metod__ide">${m.ide}</p>${lokal[m.id] ? `<p class="lokalt" role="status"><b>Bra exempel</b> ${helt(uppgift(lokal[m.id]))}</p>` : ''}
+      <div class="metod__om"><div class="metod__topp"><h3>${m.namn}</h3><button type="button" class="rundknapp stjarna" data-fav="${m.id}" aria-pressed="${fav.includes(m.id)}" aria-label="Lärarens favorit" title="Lärarens favorit">${STJARNA}</button><button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
+      ${m.id === vald ? '<p class="ditt-val">Ditt val</p>' : ''}${fav.includes(m.id) ? '<p class="favorit">Lärarens favorit</p>' : ''}<p class="metod__ide">${m.ide}</p>${lokal[m.id] ? `<p class="lokalt" role="status"><b>Bra exempel</b> ${helt(uppgift(lokal[m.id]))}</p>` : ''}</div>
       <div class="metod__bild"><div class="metod__in">${m.html}</div></div><p class="metod__sager" role="status"></p>
       <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button>${m.prova ? `<a class="pt-knapp pt-knapp--sekundar" href="../uppstallningar/${m.prova}">Öva själv</a>` : ''}</div>
       ${lage === 'valj' ? `<button type="button" class="pt-knapp pt-knapp--sekundar valj" data-valj="${m.id}" aria-label="Jag väljer den här: ${m.namn}">Jag väljer den här</button>` : ''}${passar(m)}</article>`).join('');
@@ -54,6 +57,7 @@
     $('inte').innerHTML = inte.map(m => `<article class="pt-kort"><h3>${m.namn}</h3><p>${m.inte}</p>${pill('prova', m.id, `Bra exempel: ${uppgift(nasta(m))}`)}</article>`).join('');
     lista.forEach((m, i) => steg(i));
     passa();
+    if (fore) Mjukt.efter(fore, lista, $('metoderna'));
   }
 
   function ritaVal(uppg) {
@@ -73,20 +77,25 @@
     k.querySelectorAll('[data-ring]').forEach(e => e.classList.toggle('ar-kommer', +e.dataset.ring !== nu || sist));
     k.querySelectorAll('[data-s]').forEach(e => e.classList.toggle('ar-struken', +e.dataset.s <= nu));
     k.querySelector('.metod__sager').innerHTML = nu < 0 ? 'Hur skulle du börja?' : `<span>${nu + 1} av ${m.steg.length}</span> ${helt(m.steg[nu])}`;
-    k.querySelector('[data-hopp="-1"]').disabled = nu < 0;
-    k.classList.toggle('ar-start', nu < 0 && i !== stor && lage !== 'rakna');      // bara namn, idé och Börja tills eleven öppnar metoden
-    k.querySelector('[data-hopp="1"]').textContent = sist ? 'Från början' : nu < 0 ? 'Börja' : 'Nästa';
+    k.querySelector('[data-hopp="-1"]').disabled = nu < 0 && (i === stor || lage === 'rakna');
+    k.classList.toggle('ar-start', nu < 0 && i !== stor && lage !== 'rakna' && !oppet.has(m.id));      // bara namn, idé och Börja tills eleven öppnar metoden
+    k.querySelector('[data-hopp="1"]').textContent = sist ? 'Från början' : nu < 0 && !(oppet.has(m.id) && i !== stor) ? 'Börja' : 'Nästa';
+    k.querySelector('[data-hopp="-1"]').textContent = nu < 0 && oppet.has(m.id) && i !== stor && lage !== 'rakna' ? 'Stäng' : 'Bakåt';
   }
-  function hoppa(i, h) { const m = lista[i]; n[i] = h > 0 && n[i] === m.steg.length - 1 ? -1 : Math.max(-1, Math.min(m.steg.length - 1, n[i] + h));
-    // Kortet växer när det öppnas. Sidan flyttas lika mycket, så att knappen är kvar under fingret.
-    const knapp = $('metoderna').children[i].querySelector('[data-hopp="1"]'), y = knapp.getBoundingClientRect().top; steg(i); passa(); if (stor < 0) scrollBy({ top: knapp.getBoundingClientRect().top - y, behavior: 'instant' });
+  function hoppa(i, h) {
+    const m = lista[i], k = $('metoderna').children[i], varStangt = k.classList.contains('ar-start');
+    if (h < 0 && n[i] < 0) oppet.delete(m.id);                             // tillbaka från bara uppgiften: stäng kortet
+    else { oppet.add(m.id); if (!varStangt) n[i] = h > 0 && n[i] === m.steg.length - 1 ? -1 : Math.max(-1, n[i] + h); }
+    const y = Mjukt.knapp(k); Mjukt.klar(k); steg(i); passa();
+    const arStangt = k.classList.contains('ar-start'); if (stor < 0 && varStangt !== arStangt) Mjukt.vik(k, !arStangt, y);
+    if (arStangt || k.querySelector(':focus:disabled')) k.querySelector('[data-hopp="1"]').focus({ preventScroll: true });
   }
 
   /* En metod i taget över hela fönstret, för tavlan. Bilden förstoras så mycket som får plats. */
   function forstora(i) {
-    stor = i; const k = $('metoderna').children[i]; k.classList.add('ar-stor'); document.documentElement.classList.add('har-stor');
+    const k = $('metoderna').children[i]; Mjukt.klar(k); const ruta = k.getBoundingClientRect(); stor = i; k.classList.add('ar-stor'); document.documentElement.classList.add('har-stor');
     const b = k.querySelector('[data-stor]'); b.setAttribute('aria-label', 'Stäng'); b.title = 'Stäng'; b.querySelector('path').setAttribute('d', 'M6 6l12 12M18 6L6 18');
-    n[i] = -1; steg(i); passa();
+    n[i] = -1; steg(i); passa(); Mjukt.oppnaStort(k, ruta);
   }
   /* Bilderna bryts aldrig: är en för bred för sitt kort blir den mindre. Den som visas stort växer tills den fyller ytan. */
   function passa() {
@@ -97,7 +106,7 @@
       inne.style.fontSize = Math.max(7, Math.floor(32 * s) / 2) + 'px';
     });
   }
-  function stang() { document.documentElement.classList.remove('har-stor'); if (stor < 0) return; stor = -1; rita(true); }
+  function stang() { document.documentElement.classList.remove('har-stor'); if (stor < 0) return; const i = stor; stor = -1; $('metoderna').innerHTML = ''; rita(true); Mjukt.tona($('metoderna').children[i]); }
   addEventListener('resize', passa); document.fonts.ready.then(passa);
 
   function byt() {
@@ -175,7 +184,7 @@
     const bytte = $('metoder').hidden; if (blad) document.documentElement.dataset.vy = 'utskrift';
     $('metoder').hidden = !!blad; $('blad').hidden = !blad; stang();
     document.title = `${blad ? 'Metodblad' : `${Omraden[omr].namn}: ${RAKNESATT[sort]}`} – Flera sätt att räkna`;
-    if (blad) { $('ut-bak').href = `#${omr}-${sort}`; scrollTo(0, 0); Blad.visa(omr, sort, tal[omr][sort], val, spara, favoriter()); } else { rita(); if (bytte) scrollTo(0, 0); }
+    if (blad) { $('ut-bak').href = `#${omr}-${sort}`; scrollTo(0, 0); Blad.visa(omr, sort, tal[omr][sort], val, spara, favoriter()); } else { $('metoderna').innerHTML = ''; rita(); if (bytte) scrollTo(0, 0); Mjukt.in([...(bytte ? [document.querySelector('.metodtopp')] : []), ...$('metoderna').children]); }
   }
   addEventListener('hashchange', visaVy); visaVy();
 })();

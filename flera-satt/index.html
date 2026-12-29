@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="../uppstallningar/uppstallningar.css?v=6">
   <link rel="stylesheet" href="../uppstallningar/startvy.css?v=2">
   <link rel="stylesheet" href="../uppstallningar/fokus.css?v=2">
-  <link rel="stylesheet" href="../uppstallningar/utskrift.css?v=4">
-  <link rel="stylesheet" href="metoder.css?v=1">
-  <link rel="stylesheet" href="flerasatt.css?v=6">
+  <link rel="stylesheet" href="../uppstallningar/utskrift.css?v=5">
+  <link rel="stylesheet" href="metoder.css?v=2">
+  <link rel="stylesheet" href="flerasatt.css?v=7">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -109,6 +109,7 @@
       <div class="pt-knapprad">
         <button class="pt-knapp" type="button" id="tr-skriv">Skriv ut</button>
         <button class="pt-knapp pt-knapp--sekundar" type="button" id="tr-nya">Nya uppgifter</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" id="tr-tom">Töm bladet</button>
       </div>
       <p class="pt-muted" id="tr-sidor" role="status"></p>
       <h3 id="tr-sort-r">Räknesätt</h3>
@@ -119,6 +120,8 @@
       <div class="pt-pillar" role="group" aria-labelledby="tr-niva-r" id="tr-niva"></div>
       <h3 id="tr-antal-r">Uppgifter av varje sort</h3>
       <div class="pt-pillar" role="group" aria-labelledby="tr-antal-r" id="tr-antal"></div>
+      <h3 id="tr-text-r">Textuppgifter av varje sort</h3>
+      <div class="pt-pillar" role="group" aria-labelledby="tr-text-r" id="tr-text"></div>
       <h3 id="tr-ordning-r">Ordning</h3>
       <div class="pt-pillar" role="group" aria-labelledby="tr-ordning-r" id="tr-ordning"></div>
       <h3 id="tr-plats-r">Plats att räkna</h3>
@@ -130,6 +133,7 @@
       <p class="pt-muted" id="tr-not" role="status"></p>
       <h3><label for="tr-namn">Rubrik</label></h3>
       <input class="tr-namn" id="tr-namn" maxlength="60" autocomplete="off">
+      <p class="tr-mal">Vill du hellre utgå från lärandemålen? <a id="tr-mal" href="../arbetsblad/">Öppna Arbetsblad</a></p>
     </section>
     <div class="arken" id="tr-arken"></div>
   </main>
@@ -147,10 +151,18 @@
 <script src="brak.js?v=2"></script>
 <script src="exempel.js?v=2"></script>
 <script src="talomraden.js?v=4"></script>
-<script src="blad.js?v=3"></script>
+<script src="blad.js?v=4"></script>
 <script src="startvy.js?v=2"></script>
 <script src="traning.js?v=1"></script>
-<script src="arbetsblad.js?v=1"></script>
-<script src="flerasatt.js?v=6"></script>
+<script src="../gemensamt/matte.js?v=2"></script>
+<script src="../gemensamt/malmetoder.js?v=1"></script>
+<script src="../uppgifter/motor.js?v=4"></script>
+<script src="../arbetsblad/innehall.js?v=3"></script>
+<script src="../arbetsblad/innehall-brak.js?v=2"></script>
+<script src="../arbetsblad/innehall-tal.js?v=2"></script>
+<script src="textuppgifter.js?v=1"></script>
+<script src="arbetsblad.js?v=2"></script>
+<script src="mjukt.js?v=1"></script>
+<script src="flerasatt.js?v=7"></script>
 </body>
 </html>

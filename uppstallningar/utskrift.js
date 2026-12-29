@@ -38,7 +38,7 @@ const Utskrift = (() => {
      Raderna läggs på ett ark tills det är fullt, sedan börjar ett nytt. */
   function ark(rubrik, namnrad) {
     const a = document.createElement('section'); a.className = 'ark';
-    a.innerHTML = `<header><h2>${rubrik}</h2>${namnrad ? '<p>Namn<span></span></p>' : ''}</header><div class="ark__in"></div><footer>© Patrick Tegnefur</footer>`;
+    a.innerHTML = `<header><h2>${rubrik}</h2>${namnrad ? '<p>Namn<span></span></p>' : ''}</header><div class="ark__in"></div><footer><img src="https://patricktegnefur.github.io/brand/logos/pt-logo.svg" width="32" height="32" alt="Patrick Tegnefur"></footer>`;
     $('arken').append(a); return a.querySelector('.ark__in');
   }
   function lagg(delar, rubrik, namnrad, efter = () => {}) {

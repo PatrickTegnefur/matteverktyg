@@ -45,3 +45,8 @@
 .ark .malen th, .ark .malen td { padding: 5px 10px 5px 0; border-bottom: 1px solid #D5D3DC; color: #100E28; text-align: left; vertical-align: top; }
 .ark .malen td:last-child { white-space: nowrap; }
 .ark .tal .figur { max-height: 44mm; }
+
+/* Länkarna till Flera sätt att räkna */
+.metodlankar { margin: 0 0 16px; padding: 10px 16px; border-radius: var(--radius-sm); background: var(--gul-ljus); color: #100E28; }
+.pt .metodlankar p { max-width: none; margin: 0; }
+.pt .metodlankar a { display: inline-block; margin-right: 14px; padding: 6px 0; color: #100E28; }

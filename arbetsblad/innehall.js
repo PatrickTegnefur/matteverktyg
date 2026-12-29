@@ -7,7 +7,7 @@
    utan      delmål som inte ska vara med på bladet.   start  antal uppgifter från början, om det inte ska vara 6.
    brett     delmål med längre text, som skrivs i en kolumn.
    ovning    egna rutinuppgifter till ett delmål, när de i uppgifter/ har för mycket text.
-   text      textproblem. kraver är delmålet som eleven behöver ha tränat på: problemet kommer bara med om det finns på bladet. */
+   text      textproblem. r är räknesättet, för arbetsbladen i flera-satt/. kraver är delmålet som eleven behöver ha tränat på: problemet kommer bara med om det finns på bladet. */
 const Innehall = {
   'a7-prio': {
     gor: 'Skriv ett uttryck och räkna ut det.',

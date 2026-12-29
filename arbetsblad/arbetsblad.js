@@ -85,6 +85,13 @@
     }).join('')}</div>`;
   }
   const antalUppgifter = () => { const n = $('bladyta').querySelectorAll('.tal > div').length; return n === 1 ? '1 uppgift' : `${n} uppgifter`; };
+  /* Mål om räknesätten har metoder och ren mängdträning i flera-satt/ */
+  const SATT = { add: 'Addition', sub: 'Subtraktion', mul: 'Multiplikation', div: 'Division' };
+  function metoder() {
+    const med = data.malen.filter(id => MALMETODER[id]), lank = (h, t) => `<a href="../flera-satt/${location.search}#${h}">${t}</a>`; if (!med.length) return '';
+    return `<div class="metodlankar"><p><b>Metoder att visa eleverna, och blad med mer mängdträning</b></p>${med.map(id => { const [o, ...s] = MALMETODER[id];
+      return `<p>${med.length > 1 ? `${rent(hitta(id).namn)}: ` : ''}${s.map(x => lank(`${o}-${x}`, SATT[x])).join(' ')} ${lank(`trana-${s.join('-')}-${o}`, 'Mängdträning')}</p>`; }).join('')}</div>`;
+  }
   function rita() {
     const val = (id, v, alt) => `<select class="falt" id="${id}">${alt.map(([x, t]) => `<option value="${x}"${x === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     const kryss = (id, text) => `<label class="kryss"><input type="checkbox" id="${id}"${data[id] ? ' checked' : ''}> ${text}</label>`;
@@ -100,6 +107,7 @@
         <div><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" id="valj">Lägg till fler mål</button></div></div>`
       : `<p class="pt-etikett">Mål på bladet</p><ol class="valda">${malen().map(m => `<li><span>Åk ${m.ak}: ${rent(m.namn)}</span><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" data-bort="${m.id}" aria-label="Ta bort ${rent(m.namn)}">Ta bort</button></li>`).join('')}</ol>
         <p><button class="pt-knapp pt-knapp--sekundar pt-knapp--liten" type="button" id="valj">Ändra mål</button></p>`}
+      ${metoder()}
       ${enkelt() ? `<p class="pt-etikett">Antal uppgifter. Skriv 0 för att hoppa över en del.</p>${rader(malen()[0])}<div class="valrad">${kolumner}${plats}</div>`
       : `<div class="valrad">${smalt('Rubrik', `<input class="falt" id="rubrik" maxlength="60" value="${rent(data.rubrik)}">`, 320)}${smalt('Uppgifter per delmål', val('persteg', per().steg, siffror(1, hogst)))}${smalt('Textproblem per mål', val('pertext', per().text, siffror(0, 4)))}${kolumner}${plats}</div>
         <details class="losning finjustera"${nu ? ' open' : ''}><summary>Välj antal för varje del</summary><p class="pt-etikett">Skriv 0 för att hoppa över en del.</p>${malen().map(m => `<h3>${rent(m.namn)}</h3>${rader(m)}`).join('')}</details>`}
@@ -141,7 +149,12 @@
     }
     spara(); rita(); saga('Bladet från koden.');
   }
-  function franLank() { const k = location.hash.match(/^#kod=([^&]+)/); if (!k) return; history.replaceState(null, '', location.pathname + location.search); oppnaKod(decodeURIComponent(k[1])); }
+  /* #kod= öppnar ett sparat blad, #mal=t7-dec,t8-decmul väljer mål */
+  function franLank() {
+    const m = location.hash.match(/^#mal=([a-z0-9,-]+)$/), valda = m ? m[1].split(',').filter(hitta).slice(0, FLEST) : [];
+    if (valda.length) { data.malen = valda; data.sort = 'trana'; history.replaceState(null, '', location.pathname + location.search); spara(); return rita(); }
+    const k = location.hash.match(/^#kod=([^&]+)/); if (!k) return; history.replaceState(null, '', location.pathname + location.search); oppnaKod(decodeURIComponent(k[1]));
+  }
 
   /* ---------- Knappar och fält ---------- */
   const GOR = {

@@ -97,17 +97,21 @@
 .pt .uttalen .brakfalt input { min-height: 40px; }
 
 /* Metoder som inte är öppnade: inga tomma bilder, bara namn, idé och knappen Börja */
-.metod.ar-start > :is(.metod__bild, .metod__sager), .ar-start [data-hopp="-1"] { display: none; }
-.ar-start .metod__knappar { margin-top: auto; padding-top: 14px; }
+.metod.ar-start > :is(.metod__bild, .metod__sager) { display: none; } .ar-start [data-hopp="-1"] { visibility: hidden; }
+@media (max-width: 760px) { .ar-start [data-hopp="-1"] { display: none; } }
 .pt .ar-start [data-hopp="1"] { background: var(--surface2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
-.metoderna:has(> .metod:not(.ar-start)) > .ar-start { align-self: start; }      /* ett stängt kort blir inte högt för att grannen är öppen */
+
+/* Mörkt tema: de viktigaste knapparna är ljusgula. I den gula rutan är de mörka, så att de syns där. */
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { background: #FCE4AE; border-color: #FCE4AE; color: #100E28; box-shadow: none; }
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret):hover { background: #FFEEC6; filter: none; }
+:root[data-theme="dark"] .pt .valjruta .pt-knapp, :root[data-theme="dark"] .pt .valjruta .pt-knapp:hover { background: #100E28; border-color: #100E28; color: #fff; }
 
 /* Välj metod först: korten visar bara namnet och idén tills eleven har valt */
 .valjruta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--gul); color: #100E28; } .valjruta p { flex: 1 1 260px; } .valjruta .pt-brak { margin: 0 .2em; vertical-align: middle; }
-[data-lage="valj"] .metod > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar, .favorit), [data-lage="rakna"] .metod:not(.ar-vald) > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar, .favorit) { display: none; }
+[data-lage="valj"] .metod > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar), [data-lage="valj"] .favorit, [data-lage="rakna"] .metod:not(.ar-vald) > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar), [data-lage="rakna"] .metod:not(.ar-vald) .favorit { display: none; }
 [data-lage="rakna"] .ar-vald .metod__passar { display: none; }
 [data-lage="valj"] .rundknapp, [data-lage="rakna"] .metod:not(.ar-vald) .rundknapp, :is([data-lage="valj"], [data-lage="rakna"]) #passarinte { display: none; }
-[data-lage="valj"] .metod__ide { flex: 1; } .metod .valj { align-self: start; min-height: 48px; margin-top: 12px; }
+.metod .valj { align-self: start; min-height: 48px; margin: 12px 0 0; } @media (min-width: 761px) { .metod .valj { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; } }
 [data-lage="rakna"] .metod.ar-vald { grid-column: 1 / -1; }
 .pt .metod.ar-vald { border: 2px solid var(--gul); } .pt .metod .ditt-val { width: max-content; padding: 2px 12px; border-radius: 999px; background: var(--gul); color: #100E28; font-weight: 500; }
 
@@ -125,9 +129,12 @@
 .plats-stor .trupp__rutor { min-height: 45mm; }
 .trupp__byt { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 9mm; height: 9mm; padding: 0; border: 0; border-radius: 50%; background: #F4F4F7; color: #3D3A4B; cursor: pointer; } .trupp__byt svg { width: 5mm; height: 5mm; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .trupp__byt:focus-visible { outline: 3px solid #100E28; }
 .plats-rad .trupp { padding-right: 11mm; } .plats-rad .trupp__byt { top: 2mm; }
+.pt .ar-text .trupp p:first-child { align-items: baseline; padding-right: 11mm; font-size: 12.5pt; line-height: 1.5; } .ar-text .trupp__svar { gap: 3mm; } .ar-text .trupp__svar u { flex: 0 1 70mm; }
 .trfacit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm 5mm; margin-bottom: 1mm; }
 .pt .trex { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } .trex ol { margin: 0; } .trex > div:only-of-type { grid-column: auto; }
-@media print { .trupp__byt { display: none; } .plats-rad .trupp { padding-right: 0; } }
+.trfacit.ar-text { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm 8mm; } .pt .trfacit.ar-text p { align-items: flex-start; font-size: 11.5pt; line-height: 1.6; } .trfacit.ar-text p > b { line-height: 1.75; } .trfacit.ar-text span b { min-width: 0; color: inherit; font-size: inherit; font-weight: 700; }
+.pt .trtomt { max-width: none; margin: 12mm 0; color: #4A4757; font-size: 13pt; text-align: center; }
+@media print { .trupp__byt, .trtomt { display: none; } .plats-rad .trupp { padding-right: 0; } }
 
 /* ---------- Metodbladet. Arken själva finns i ../uppstallningar/utskrift.css ---------- */
 .uttalen { display: grid; gap: 8px; }
