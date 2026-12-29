@@ -129,7 +129,8 @@
 .trfacit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm 5mm; margin-bottom: 1mm; }
 .pt .trex { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } .trex ol { margin: 0; } .trex > div:only-of-type { grid-column: auto; }
 .trfacit.ar-text { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm 8mm; } .pt .trfacit.ar-text p { align-items: flex-start; font-size: 11.5pt; line-height: 1.6; } .trfacit.ar-text p > b { line-height: 1.75; } .trfacit.ar-text span b { min-width: 0; color: inherit; font-size: inherit; font-weight: 700; }
-@media print { .trupp__byt { display: none; } .plats-rad .trupp { padding-right: 0; } }
+.pt .trtomt { max-width: none; margin: 12mm 0; color: #4A4757; font-size: 13pt; text-align: center; }
+@media print { .trupp__byt, .trtomt { display: none; } .plats-rad .trupp { padding-right: 0; } }
 
 /* ---------- Metodbladet. Arken själva finns i ../uppstallningar/utskrift.css ---------- */
 .uttalen { display: grid; gap: 8px; }

@@ -23,7 +23,7 @@
 .pt .ark header p { display: flex; flex: 0 0 62mm; align-items: baseline; gap: 3mm; margin: 0; }
 .ark header p span { flex: 1; border-bottom: .3mm solid #100E28; }
 .pt .ark h3 { margin: 2mm 0; color: inherit; font-size: 12.5pt; }
-.ark footer { padding-top: 2mm; color: #4A4757; font-size: 8pt; text-align: center; }
+.ark footer { padding-top: 2mm; } .ark footer img { display: block; width: 8mm; height: 8mm; }
 .ark__in { min-height: 0; overflow: hidden; }
 .uppgrad { display: grid; grid-template-columns: repeat(var(--n, 3), max-content); gap: 2mm; justify-content: space-between; margin-bottom: 5mm; }
 .uppgrad.ar-facit { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm; margin-bottom: 4mm; }
