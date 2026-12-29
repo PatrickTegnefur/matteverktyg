@@ -50,10 +50,12 @@ const DelaUpp = (() => {
   /* Bilden blir så stor som ytan tillåter */
   function passa() {
     const yta = $('du-plan'), b = $('du-bild'); if (!yta.clientWidth) return;
+    const ledig = Plan.ledig(yta);
     b.style.fontSize = '20px';
-    let px = Math.floor(20 * Math.min((yta.clientWidth - 8) / b.offsetWidth, (yta.clientHeight - 8) / b.offsetHeight, 2.4));
+    let px = Math.floor(20 * Math.min((ledig - 8) / b.offsetWidth, (yta.clientHeight - 8) / b.offsetHeight, 2.4));
     // Delarna kan brytas till en rad till när storleken ändras, så kontrollera att det verkligen ryms
-    do b.style.fontSize = px + 'px'; while ((b.offsetHeight > yta.clientHeight || b.offsetWidth > yta.clientWidth) && --px >= 9);
+    do b.style.fontSize = px + 'px'; while ((b.offsetHeight > yta.clientHeight || b.offsetWidth > ledig) && --px >= 9);
+    Plan.satt(yta, Math.min(ledig, Math.max(560, b.offsetWidth + 8)));      // minst 560, så att panelen står still när de första delarna skrivs
     grenar();
   }
   /* I multiplikation ritas uppdelningen som ett träd, med en gren från uttrycket till varje del */
@@ -63,7 +65,7 @@ const DelaUpp = (() => {
     const r = b.getBoundingClientRect(), h = b.querySelector('.du-hel').getBoundingClientRect(), x = h.left + h.width / 2 - r.left, y = h.bottom - r.top;
     b.insertAdjacentHTML('afterbegin', `<svg class="du-gren" width="${r.width}" height="${r.height}" aria-hidden="true">${delarna.map(e => { const q = e.firstElementChild.getBoundingClientRect(); return `<path d="M${x} ${y + 2}L${q.left + q.width / 2 - r.left} ${q.top - r.top - 5}"/>`; }).join('')}</svg>`);
   }
-  new ResizeObserver(() => passa()).observe($('du-plan'));
+  const vakt = new ResizeObserver(() => passa()); vakt.observe($('delaupp')); vakt.observe($('du-plan'));
 
   function missat(text) { felfri = false; fel = true; rita(); sag(text, 'fel'); skrivet = ''; fel = false; }
   function svara() {
