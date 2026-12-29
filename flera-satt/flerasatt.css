@@ -125,8 +125,10 @@
 .plats-stor .trupp__rutor { min-height: 45mm; }
 .trupp__byt { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 9mm; height: 9mm; padding: 0; border: 0; border-radius: 50%; background: #F4F4F7; color: #3D3A4B; cursor: pointer; } .trupp__byt svg { width: 5mm; height: 5mm; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .trupp__byt:focus-visible { outline: 3px solid #100E28; }
 .plats-rad .trupp { padding-right: 11mm; } .plats-rad .trupp__byt { top: 2mm; }
+.pt .ar-text .trupp p:first-child { align-items: baseline; padding-right: 11mm; font-size: 12.5pt; line-height: 1.5; } .ar-text .trupp__svar { gap: 3mm; } .ar-text .trupp__svar u { flex: 0 1 70mm; }
 .trfacit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm 5mm; margin-bottom: 1mm; }
 .pt .trex { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } .trex ol { margin: 0; } .trex > div:only-of-type { grid-column: auto; }
+.trfacit.ar-text { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm 8mm; } .pt .trfacit.ar-text p { align-items: flex-start; font-size: 11.5pt; line-height: 1.6; } .trfacit.ar-text p > b { line-height: 1.75; } .trfacit.ar-text span b { min-width: 0; color: inherit; font-size: inherit; font-weight: 700; }
 @media print { .trupp__byt { display: none; } .plats-rad .trupp { padding-right: 0; } }
 
 /* ---------- Metodbladet. Arken själva finns i ../uppstallningar/utskrift.css ---------- */

@@ -25,11 +25,11 @@ Object.assign(Innehall, {
         l: '= {dec(c/10,2)} − {dec(a/100,2)} ¦ Skriv talen med lika många decimaler. {dec(c/10,1)} är lika mycket som {dec(c/10,2)}. Då hamnar rätt siffror under varandra.\n= {n(c/10-a/100)} ¦ Subtrahera hundradelar för sig, tiondelar för sig och hela för sig. Växla när det behövs.' }
     },
     text: [
-      { kraver: 't7-dec-1', p: { a: '12..45', b: '12..45' }, v: 'a%10!=0 && b%10!=0', t: 'Du går {n(a/10)} km på förmiddagen och {n(b/10)} km på eftermiddagen. Hur långt går du sammanlagt?', s: '{n((a+b)/10)} km', l: '{n(a/10)} + {n(b/10)} = {n((a+b)/10)} km' },
-      { kraver: 't7-dec-1', p: { a: '372..379', b: '380..396' }, v: 'b%10!=0', t: 'På morgonen har du {n(a/10)} °C i kroppstemperatur. På kvällen är den {n(b/10)} °C. Hur mycket har den stigit?', s: '{n((b-a)/10)} °C', l: '{n(b/10)} − {n(a/10)} = {n((b-a)/10)} °C' },
-      { kraver: 't7-dec-2', p: { a: '15..35', b: '101..399' }, v: 'a%10!=0 && b%10!=0 && a*10>b', t: 'En bräda är {n(a/10)} m lång. Du sågar av {n(b/100)} m. Hur lång är biten som är kvar?', s: '{n(a/10-b/100)} m', l: '{dec(a/10,2)} − {dec(b/100,2)} = {n(a/10-b/100)} m' },
-      { kraver: 't7-dec-2', p: { a: '395..450', b: '11..29' }, v: 'a%10!=0', t: 'I längdhopp hoppar Alva {n(a/100)} m i första hoppet. I andra hoppet kommer Alva {n(b/100)} m längre. Hur långt är andra hoppet?', s: '{n((a+b)/100)} m', l: '{dec(a/100,2)} + {dec(b/100,2)} = {n((a+b)/100)} m' },
-      { kraver: 't7-dec-2', p: { a: '15..45', b: '105..395' }, v: 'a%10!=0 && b%10!=0', t: 'Leo räknar {n(a/10)} + {n(b/100)} och ställer upp talen så att de sista siffrorna hamnar under varandra. Förklara vad som blir fel och räkna ut summan.', s: '{n(a/10+b/100)}', l: 'Decimaltecknen ska stå under varandra.\n{dec(a/10,2)} + {dec(b/100,2)} = {n(a/10+b/100)}' }
+      { kraver: 't7-dec-1', r: 'add', p: { a: '12..45', b: '12..45' }, v: 'a%10!=0 && b%10!=0', t: 'Du går {n(a/10)} km på förmiddagen och {n(b/10)} km på eftermiddagen. Hur långt går du sammanlagt?', s: '{n((a+b)/10)} km', l: '{n(a/10)} + {n(b/10)} = {n((a+b)/10)} km' },
+      { kraver: 't7-dec-1', r: 'sub', p: { a: '372..379', b: '380..396' }, v: 'b%10!=0', t: 'På morgonen har du {n(a/10)} °C i kroppstemperatur. På kvällen är den {n(b/10)} °C. Hur mycket har den stigit?', s: '{n((b-a)/10)} °C', l: '{n(b/10)} − {n(a/10)} = {n((b-a)/10)} °C' },
+      { kraver: 't7-dec-2', r: 'sub', p: { a: '15..35', b: '101..399' }, v: 'a%10!=0 && b%10!=0 && a*10>b', t: 'En bräda är {n(a/10)} m lång. Du sågar av {n(b/100)} m. Hur lång är biten som är kvar?', s: '{n(a/10-b/100)} m', l: '{dec(a/10,2)} − {dec(b/100,2)} = {n(a/10-b/100)} m' },
+      { kraver: 't7-dec-2', r: 'add', p: { a: '395..450', b: '11..29' }, v: 'a%10!=0', t: 'I längdhopp hoppar Alva {n(a/100)} m i första hoppet. I andra hoppet kommer Alva {n(b/100)} m längre. Hur långt är andra hoppet?', s: '{n((a+b)/100)} m', l: '{dec(a/100,2)} + {dec(b/100,2)} = {n((a+b)/100)} m' },
+      { kraver: 't7-dec-2', r: 'add', p: { a: '15..45', b: '105..395' }, v: 'a%10!=0 && b%10!=0', t: 'Leo räknar {n(a/10)} + {n(b/100)} och ställer upp talen så att de sista siffrorna hamnar under varandra. Förklara vad som blir fel och räkna ut summan.', s: '{n(a/10+b/100)}', l: 'Decimaltecknen ska stå under varandra.\n{dec(a/10,2)} + {dec(b/100,2)} = {n(a/10+b/100)}' }
     ]
   },
   't7-tio': {
@@ -88,11 +88,11 @@ Object.assign(Innehall, {
         l: '⟦{q*d}|{d}⟧ = {q} ¦ Dividera först utan tecken.\n−{q} ¦ Tecknen är olika, så svaret blir negativt. Kontroll: {d} · (−{q}) = −{q*d}.' }
     },
     text: [
-      { kraver: 't8-neg-1', p: { a: '2..12', b: '3..15' }, v: 'a!=b', t: 'På morgonen är det −{a} °C. Under dagen stiger temperaturen med {b} grader. Hur varmt blir det?', s: '{n(b-a)} °C', l: '−{a} + {b} = {n(b-a)} °C' },
-      { kraver: 't8-neg-1', p: { a: '2..12', b: '3..15' }, t: 'I Stockholm är det {a} °C och i Kiruna −{b} °C. Hur stor är skillnaden?', s: '{a+b} grader', l: '{a} − (−{b}) = {a} + {b} = {a+b} grader' },
-      { kraver: 't8-neg-2', p: { a: '2..6', b: '3..8' }, t: 'I ett spel får du −{a} poäng för varje fel svar. Du svarar fel på {b} frågor. Hur många poäng ger det?', s: '−{a*b} poäng', l: '{b} · (−{a}) = −{a*b} poäng' },
-      { kraver: 't8-neg-3', p: { q: '2..5', d: '3..8' }, t: 'Temperaturen ändras lika mycket varje timme. På {d} timmar har den ändrats med −{q*d} grader. Hur mycket ändras den på en timme?', s: '−{q} grader', l: '⟦−{q*d}|{d}⟧ = −{q} grader' },
-      { kraver: 't8-neg-1', p: { a: '150,180,210,240,275,320', b: '345,390,425,460,510,580' }, t: 'Du har {a} kr på kontot och en räkning på {b} kr dras. Vad står det på kontot då?', s: '−{b-a} kr', l: '{a} − {b} = −{b-a} kr' }
+      { kraver: 't8-neg-1', r: 'add', p: { a: '2..12', b: '3..15' }, v: 'a!=b', t: 'På morgonen är det −{a} °C. Under dagen stiger temperaturen med {b} grader. Hur varmt blir det?', s: '{n(b-a)} °C', l: '−{a} + {b} = {n(b-a)} °C' },
+      { kraver: 't8-neg-1', r: 'sub', p: { a: '2..12', b: '3..15' }, t: 'I Stockholm är det {a} °C och i Kiruna −{b} °C. Hur stor är skillnaden?', s: '{a+b} grader', l: '{a} − (−{b}) = {a} + {b} = {a+b} grader' },
+      { kraver: 't8-neg-2', r: 'mul', p: { a: '2..6', b: '3..8' }, t: 'I ett spel får du −{a} poäng för varje fel svar. Du svarar fel på {b} frågor. Hur många poäng ger det?', s: '−{a*b} poäng', l: '{b} · (−{a}) = −{a*b} poäng' },
+      { kraver: 't8-neg-3', r: 'div', p: { q: '2..5', d: '3..8' }, t: 'Temperaturen ändras lika mycket varje timme. På {d} timmar har den ändrats med −{q*d} grader. Hur mycket ändras den på en timme?', s: '−{q} grader', l: '⟦−{q*d}|{d}⟧ = −{q} grader' },
+      { kraver: 't8-neg-1', r: 'sub', p: { a: '150,180,210,240,275,320', b: '345,390,425,460,510,580' }, t: 'Du har {a} kr på kontot och en räkning på {b} kr dras. Vad står det på kontot då?', s: '−{b-a} kr', l: '{a} − {b} = −{b-a} kr' }
     ]
   },
   't8-decmul': {
@@ -104,10 +104,10 @@ Object.assign(Innehall, {
         l: '= ⟦{n(q*d/10)} · 10|{n(d/10)} · 10⟧ ¦ Gör om nämnaren till ett heltal. Förläng med 10, alltså multiplicera både täljaren och nämnaren med 10.\n= ⟦{q*d}|{d}⟧ ¦ \n= {q} ¦ ' }
     },
     text: [
-      { kraver: 't8-decmul-1', p: { a: '12..39', b: '3..9' }, v: 'a%10!=0', t: 'Ost kostar {a*5} kr per kilo. Hur mycket kostar {n(b/10)} kg?', s: '{dec(a*b/2,2)} kr', l: '{n(b/10)} · {a*5} = {dec(a*b/2,2)} kr' },
-      { kraver: 't8-decmul-1', p: { a: '12..48', b: '12..29' }, v: 'a%10!=0 && b%10!=0', t: 'Ett rektangulärt bord är {n(a/10)} m långt och {n(b/10)} m brett. Hur stor är arean?', s: '{n(a*b/100)} m²', l: '{n(a/10)} · {n(b/10)} = {n(a*b/100)} m²' },
-      { kraver: 't8-decmul-2', p: { q: '4..15', d: '2..5' }, t: 'Du har {n(q*d/10)} liter saft och häller upp i glas som rymmer {n(d/10)} liter. Hur många glas blir det?', s: '{q} glas', l: '⟦{n(q*d/10)}|{n(d/10)}⟧ = ⟦{q*d}|{d}⟧ = {q} glas' },
-      { kraver: 't8-decmul-2', p: { q: '6..20', d: '4,6,8' }, t: '{n(d/10)} kg godis kostar {n(q*d)} kr. Hur mycket kostar 1 kg?', s: '{q*10} kr', l: '⟦{q*d}|{n(d/10)}⟧ = ⟦{q*d*10}|{d}⟧ = {q*10} kr' }
+      { kraver: 't8-decmul-1', r: 'mul', p: { a: '12..39', b: '3..9' }, v: 'a%10!=0', t: 'Ost kostar {a*5} kr per kilo. Hur mycket kostar {n(b/10)} kg?', s: '{dec(a*b/2,2)} kr', l: '{n(b/10)} · {a*5} = {dec(a*b/2,2)} kr' },
+      { kraver: 't8-decmul-1', r: 'mul', p: { a: '12..48', b: '12..29' }, v: 'a%10!=0 && b%10!=0', t: 'Ett rektangulärt bord är {n(a/10)} m långt och {n(b/10)} m brett. Hur stor är arean?', s: '{n(a*b/100)} m²', l: '{n(a/10)} · {n(b/10)} = {n(a*b/100)} m²' },
+      { kraver: 't8-decmul-2', r: 'div', p: { q: '4..15', d: '2..5' }, t: 'Du har {n(q*d/10)} liter saft och häller upp i glas som rymmer {n(d/10)} liter. Hur många glas blir det?', s: '{q} glas', l: '⟦{n(q*d/10)}|{n(d/10)}⟧ = ⟦{q*d}|{d}⟧ = {q} glas' },
+      { kraver: 't8-decmul-2', r: 'div', p: { q: '6..20', d: '4,6,8' }, t: '{n(d/10)} kg godis kostar {n(q*d)} kr. Hur mycket kostar 1 kg?', s: '{q*10} kr', l: '⟦{q*d}|{n(d/10)}⟧ = ⟦{q*d*10}|{d}⟧ = {q*10} kr' }
     ]
   },
   't9-prefix': {
