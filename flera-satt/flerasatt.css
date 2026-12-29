@@ -30,6 +30,9 @@
 .skala i { font-size: .62em; font-style: normal; line-height: 1.5; text-align: center; color: var(--muted); }
 .skala .svar { color: var(--nytt); } .skala .ar-nytt { color: var(--nytt); }
 
+/* Uppställning med decimaltal: decimaltecknet står på gränsen mellan rutorna, och nollorna som fyller ut är blå */
+.ruta.ar-komma { z-index: 1; justify-self: end; width: .5em; transform: translateX(50%); } .ruta.ar-fylld, .ark .ruta.ar-fylld { color: var(--nytt) !important; }
+
 /* Överslag: samma siffror med decimaltecknet på tre ställen */
 .valj { display: flex; justify-content: center; gap: .6em; margin-top: .9em; font-size: 1.2em; font-weight: 500; }
 .valj > span { position: relative; padding: .3em .7em; border: 1.5px solid var(--border); border-radius: .5em; }

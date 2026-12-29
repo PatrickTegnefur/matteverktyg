@@ -1,7 +1,7 @@
 /* Flera sätt att räkna med decimaltal. Samma form som metoder.js: varje metod ger steg och bild, men vet inget om sidan.
    Talen är vanliga tal, men allt räknas med heltal (siffrorna och antalet decimaler), så att 0,1 · 3 blir 0,3 och inte 0,30000000000000004. */
 const Decimaler = (() => {
-  const Hel = typeof Metoder !== 'undefined' ? Metoder : require('./metoder.js');
+  const Hel = typeof Metoder !== 'undefined' ? Metoder : require('./metoder.js'), U = typeof Uppstallning !== 'undefined' ? Uppstallning : require('../uppstallningar/uppstallning.js');
   // 2,45 blir { n: 245, d: 2 }
   const bit = x => { const [h, d = ''] = String(x).split('.'); return { n: +(h + d), d: d.length }; };
   const tal = (n, d) => n / 10 ** d;
@@ -25,6 +25,92 @@ const Decimaler = (() => {
   const kedja = (led, not) => `<div class="omskriv ar-rader">${led.map((l, i) => `<span${i ? ` data-i="${i - 1}"` : ''}>${i ? '= ' : ''}${l}</span>${i === led.length - 2 && not ? `<small class="omskriv__not" data-i="${i - 1}">${not}</small>` : ''}`).join('')}</div>`;
   // Lägger k steg före stegen i en bild som redan är klar
   const senare = (html, k) => html.replace(/data-(i|ring|s)="(\d+)"/g, (_, s, n) => `data-${s}="${+n + k}"`);
+
+  /* ---------- Addition och subtraktion ----------
+     a och b skrivs med lika många decimaler, d, och räknas som hela tal: 3,9 + 2,45 är 390 + 245 hundradelar. */
+  const lika = (a, b) => { const X = bit(a), Y = bit(b), d = Math.max(X.d, Y.d); return { d, p: 10 ** d, A: X.n * 10 ** (d - X.d), B: Y.n * 10 ** (d - Y.d), t: n => tal(n, d) }; };
+  const summera = (a, b) => { const L = lika(a, b); return L.t(L.A + L.B); }, minska = (a, b) => { const L = lika(a, b); return L.t(L.A - L.B); };
+  const uttr = (a, t, b, i, svar) => `<div class="uttryck">${f(a)} ${t} ${f(b)}<span data-i="${i}"> = ${f(svar)}</span></div>`;
+  const avrundat = x => f(Math.round(x * 1e6) / 1e6);      // bara för talen på tallinjen, som annars kan bli 3,9000000000000004
+  const linje = (start, hopp) => Hel.tallinje(start, hopp, avrundat);
+  const delnamn = (n, d) => n === 1 && d ? ORD[d].slice(0, -2) : ORD[d];
+  const TALSORT = { 1: 'Ental', 10: 'Tiotal', 100: 'Hundratal', 1000: 'Tusental' };
+
+  function sortvis(a, b) {
+    const L = lika(a, b), l = [];
+    for (let k = String(Math.max(L.A, L.B)).length - 1; k >= 0; k--) {
+      const p = 10 ** k, x = Math.floor(L.A / p) % 10 * p, y = Math.floor(L.B / p) % 10 * p, namn = k < L.d ? ORD[L.d - k] : TALSORT[10 ** (k - L.d)];
+      if (x + y) l.push({ namn: namn[0].toUpperCase() + namn.slice(1), x: L.t(x), y: L.t(y), s: L.t(x + y) });
+    }
+    const S = f(summera(a, b)), s = l.map(r => r.s);
+    if (l.length < 2) return { inte: `Här finns bara en talsort, så det går att räkna direkt: ${f(a)} + ${f(b)} = ${S}.` };
+    return { steg: [...l.map(r => `${r.namn}: ${f(r.x)} + ${f(r.y)} = ${f(r.s)}.`), `Lägg ihop delarna: ${plus(s)} = ${S}.`],
+      html: `<div class="rader">${rad(-1, `${f(a)} + ${f(b)}`, 'ar-start')}${l.map((r, i) => rad(i, `<small>${r.namn}</small><span>${f(r.x)} + ${f(r.y)}</span><b>= ${f(r.s)}</b>`, 'ar-tre')).join('')}${rad(l.length, `<small>Summa</small><span></span><b>= ${S}</b>`, 'ar-tre ar-summa')}</div>` };
+  }
+  /* 3,9 + 2,45 är 390 hundradelar + 245 hundradelar */
+  const iDelar = minus => (a, b) => {
+    const L = lika(a, b), T = minus ? '−' : '+', n = minus ? L.A - L.B : L.A + L.B, S = f(L.t(n)), i = x => `${f(x)} ${delnamn(x, L.d)}`;
+    return { steg: [`Skriv båda talen i ${ORD[L.d]}: ${f(a)} är ${i(L.A)} och ${f(b)} är ${i(L.B)}.`, `Räkna med hela tal: ${f(L.A)} ${T} ${f(L.B)} = ${f(n)}.`, `${i(n)} är ${S}.`],
+      html: `${uttr(a, T, b, 2, L.t(n))}<div class="rader">${rad(0, `<span>${f(a)}</span><b>${i(L.A)}</b>`, 'ar-tva')}${rad(0, `<span>${T} ${f(b)}</span><b>${i(L.B)}</b>`, 'ar-tva')}${rad(1, `<span></span><b>${i(n)}</b>`, 'ar-tva ar-summa')}</div>` };
+  };
+  // Hur mycket som saknas upp till nästa hela tal, om det är högst 0,3
+  const nastan = (n, p) => { const k = (p - n % p) % p; return k && k <= .3 * p ? k : 0; };
+  function flytta(a, b) {
+    const L = lika(a, b), v = [[L.A, L.B, 0], [L.B, L.A, 1]].map(([x, y, i]) => ({ i, k: nastan(x, L.p), y })).filter(v => v.k && v.y > v.k).sort((x, y) => x.k - y.k)[0];
+    if (!v) return { inte: 'Metoden passar när ett av talen ligger strax under ett helt tal, som 3,9.' };
+    const k = f(L.t(v.k)), [x, y] = (v.i ? [L.A - v.k, L.B + v.k] : [L.A + v.k, L.B - v.k]).map(L.t), t = [`+${k}`, `−${k}`]; if (v.i) t.reverse();
+    const [till, ny, fran, kvar] = v.i ? [b, y, a, x] : [a, x, b, y], S = f(summera(a, b));
+    return { steg: [`${f(till)} behöver ${k} för att bli ${f(ny)}. Ta ${k} från ${f(fran)}.`, `${f(till)} + ${k} = ${f(ny)} och ${f(fran)} − ${k} = ${f(kvar)}.`, `Summan är densamma: ${f(x)} + ${f(y)} = ${S}.`], html: parbild(a, '+', b, t, x, y, S) };
+  }
+  const parbild = (a, tecken, b, t, x, y, S) => `<div class="par"><span>${f(a)}</span><span>${tecken}</span><span>${f(b)}</span><i data-i="0">${t[0]}</i><i></i><i data-i="0">${t[1]}</i><span data-i="1">${f(x)}</span><span data-i="1">${tecken}</span><span data-i="1">${f(y)}</span><b data-i="2">= ${S}</b></div>`;
+  function likaTillagg(a, b) {
+    const L = lika(a, b), k = nastan(L.B, L.p); if (!k) return { inte: 'Metoden passar när talet du tar bort ligger strax under ett helt tal, som 2,9.' };
+    const x = L.t(L.A + k), y = L.t(L.B + k), K = f(L.t(k)), S = f(minska(a, b));
+    return { steg: [`${f(b)} behöver ${K} för att bli ${f(y)}. Lägg till ${K} på båda talen.`, `${f(a)} + ${K} = ${f(x)} och ${f(b)} + ${K} = ${f(y)}.`, `Skillnaden är densamma: ${f(x)} − ${f(y)} = ${S}.`], html: parbild(a, '−', b, [`+${K}`, `+${K}`], x, y, S) };
+  }
+  function hoppa(a, b) {
+    const d = delar(b); let n = a;
+    return { steg: d.map((h, i) => { const fore = n; n = summera(n, h); return `${i ? 'Hoppa' : `Börja på ${f(a)}. Hoppa`} ${f(h)}: ${f(fore)} + ${f(h)} = ${f(n)}.`; }), html: uttr(a, '+', b, d.length - 1, n) + linje(a, d) };
+  }
+  function bakat(a, b) {
+    const d = delar(b); let n = a;
+    return { steg: d.map((h, i) => { const fore = n; n = minska(n, h); return `${i ? 'Hoppa bakåt' : `Börja på ${f(a)}. Hoppa bakåt`} ${f(h)}: ${f(fore)} − ${f(h)} = ${f(n)}.`; }), html: uttr(a, '−', b, d.length - 1, n) + linje(a, d.map(h => -h)) };
+  }
+  /* Från 1,85 till 5,3: först till 1,9, sedan till 2 och till sist till 5,3 */
+  function uppat(a, b) {
+    const L = lika(a, b), h = [], steg = []; let n = L.B;
+    for (let p = 10; p <= L.p; p *= 10) { const till = Math.ceil(n / p) * p; if (till > n && till <= L.A) { h.push(till - n); n = till; } }
+    if (n < L.A) h.push(L.A - n);
+    n = L.B; h.forEach((x, i) => { steg.push(`${i ? 'Hoppa' : `Börja på ${f(b)}. Hoppa`} ${f(L.t(x))} till ${f(L.t(n += x))}.`); });
+    const S = f(minska(a, b)); steg.push(h.length > 1 ? `Lägg ihop hoppen: ${plus(h.map(L.t))} = ${S}.` : `Hoppet är skillnaden: ${f(a)} − ${f(b)} = ${S}.`);
+    return { steg, html: uttr(a, '−', b, h.length, minska(a, b)) + linje(b, h.map(L.t)) };
+  }
+
+  /* Uppställningen räknas med hela tal. Sedan sätts decimaltecken och nollor ut, och talsorterna i texten får rätt namn. */
+  const PLATSER = ['ental', 'tiotal', 'hundratal', 'tusental', 'tiotusental', 'hundratusental'];
+  const platsnamn = (text, d) => text.replace(/(ett )?\b(hundratusental|tiotusental|tusental|hundratal|tiotal|ental)(en)?\b/gi, (_, ett, ord, en) => {
+    const p = PLATSER.indexOf(ord.toLowerCase()) - d, namn = p >= 0 ? (ett || '') + PLATSER[p] + (en || '') : ett ? `en ${ORD[-p].slice(0, -2)}` : ORD[-p] + (en ? 'na' : '');
+    return !ett && /^[A-ZÅÄÖ]/.test(ord) ? namn[0].toUpperCase() + namn.slice(1) : namn;
+  });
+  const uppst = minus => (a, b) => {
+    const L = lika(a, b), { d } = L, S = f(minus ? minska(a, b) : summera(a, b));
+    if (Math.max(a, b) < 1) return { inte: `Båda talen är mindre än 1. Räkna i ${ORD[d]} i stället.` };
+    if (Math.max(L.A, L.B) > 99999) return { inte: 'Talen har för många siffror för att uppställningen ska få plats här.' };
+    const u = minus ? U.sub(L.A, L.B, { fraga: false }) : U.add(L.A, L.B), w = u.kol - 1, r0 = minus ? 2 : 1, rs = u.rader - 1, sist = u.steg.length - 1, lagg = (r, p, t, klass, i) => u.fast.push({ r, c: w - p, t, klass, i });
+    [[a, L.A], [b, L.B]].forEach(([x, n], i) => {
+      const egna = bit(x).d, r = r0 + i;
+      u.fast.filter(s => s.r === r && s.c >= w - (d - egna) + 1).forEach(s => s.klass = 'ar-fylld');      // nollorna sist
+      for (let p = String(n).length; p <= d; p++) lagg(r, p, 0);
+      lagg(r, d, ',', 'ar-komma');
+    });
+    const plats = u.steg.findIndex(s => s.r === rs && s.c === w - d), i = plats < 0 ? sist : plats, N = minus ? L.A - L.B : L.A + L.B;
+    for (let p = String(N).length; p <= d; p++) lagg(rs, p, 0, 'ar-skriven', sist);
+    lagg(rs, d, ',', 'ar-komma ar-skriven', i);
+    const fyll = bit(a).d !== bit(b).d, r = Hel.uppstalld(u), steg = [`Skriv talen så att decimaltecknen hamnar under varandra.${fyll ? ' Fyll ut med nollor, så att talen har lika många decimaler.' : ''}`, ...r.steg.map(t => platsnamn(t, d))];
+    const helt = f(Math.floor(N / L.p)) + ',' + String(N % L.p).padStart(d, '0');
+    steg[steg.length - 1] += helt === S ? ` Svaret är ${S}.` : ` Svaret är ${helt}, alltså ${S}.`;
+    return { steg, html: senare(r.html, 1) };
+  };
 
   /* ---------- Multiplikation ---------- */
   function heltal(a, b) {
@@ -169,6 +255,18 @@ const Decimaler = (() => {
 
   const M = (id, namn, ide, gor, mall = false) => ({ id, namn, ide, gor, mall });
   const LISTA = {
+    add: [
+      M('decadd-sort', 'Talsorterna var för sig', 'Addera ental, tiondelar och hundradelar var för sig.', sortvis),
+      M('decadd-enhet', 'Samma enhet', 'Skriv båda talen i tiondelar eller hundradelar.', iDelar(false)),
+      M('decadd-flytta', 'Flytta över', 'Flytta lite från det ena talet, så att det andra blir ett helt tal.', flytta),
+      M('decadd-hopp', 'Hoppa på tallinjen', 'Börja på det ena talet och hoppa fram det andra i delar.', hoppa, true),
+      M('decadd-upp', 'Uppställning', 'Skriv decimaltecknen under varandra och börja längst till höger.', uppst(false), true)],
+    sub: [
+      M('decsub-uppat', 'Räkna uppåt', 'Börja på det minsta talet och hoppa fram till det största.', uppat, true),
+      M('decsub-lika', 'Lika tillägg', 'Lägg till lika mycket på båda talen, så att du får ta bort ett helt tal.', likaTillagg),
+      M('decsub-enhet', 'Samma enhet', 'Skriv båda talen i tiondelar eller hundradelar.', iDelar(true)),
+      M('decsub-delar', 'Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', bakat, true),
+      M('decsub-upp', 'Uppställning med växling', 'Skriv decimaltecknen under varandra och växla när siffran inte räcker.', uppst(true), true)],
     mul: [
       M('decmul-heltal', 'Heltal först', 'Räkna utan decimaltecken och gör sedan svaret lika många gånger mindre.', heltal),
       M('decmul-forlang', 'Förläng och förkorta', 'Gör den ena faktorn större och den andra lika många gånger mindre. Svaret blir detsamma.', forlang),
@@ -186,9 +284,11 @@ const Decimaler = (() => {
       M('decdiv-dubbla', 'Dubbla båda', 'Dubbla täljaren och nämnaren tills nämnaren är enkel.', dubbla),
       M('decdiv-kort', 'Kort division', 'Räkna utan decimaltecken och sätt ut det sist.', kort, true)]
   };
-  const START = { mul: [2.4, 1.5], div: [6, .5] };
+  const START = { add: [3.9, 2.45], sub: [5.3, 1.85], mul: [2.4, 1.5], div: [6, .5] };
   /* Genomtänkta tal till metodbladen */
   const FORSLAG = {
+    add: [[3.9, 2.45], [5.8, 1.36], [2.75, 4.9], [6.8, 3.7], [1.95, 3.4], [7.9, 4.6], [2.36, 5.8], [4.85, 2.7], [12.9, 3.65], [8.7, 5.46]],
+    sub: [[5.3, 1.85], [6.4, 2.9], [8.2, 3.75], [7.5, 4.8], [9.1, 2.95], [4.3, 1.7], [12.4, 5.8], [6, 2.75], [8.35, 4.9], [10, 3.85]],
     mul: [[2.4, 1.5], [3.5, 1.2], [1.6, 2.5], [4.5, 1.2], [1.5, 1.8], [2.5, 3.2], [2.3, 1.4], [3.5, 1.6], [.4, .6], [.3, .8], [.25, 12], [.5, 3.8], [.4, 60], [.75, 16], [.2, 4.5]],
     div: [[6, .5], [4.8, .4], [3.6, .3], [7.5, .5], [9.6, .8], [3, .25], [8.4, .7], [9.6, 4], [7.2, 6], [4.5, 1.5], [6.5, .5], [2.4, .2], [5.2, .4], [36, 1.5]]
   };
@@ -198,18 +298,23 @@ const Decimaler = (() => {
       if (bit(x).d > 2) return 'Använd högst två decimaler.';
     }
     if (!bit(a).d && !bit(b).d) return 'Skriv minst ett decimaltal, eller välj Heltal.';
+    if (sort === 'sub' && a <= b) return 'Det första talet ska vara störst.';
     if (sort === 'div' && dela(a, b) === null) return 'Välj tal där svaret får högst tre decimaler.';
     return '';
   }
   function slump(sort) {
     const s = (x, y) => x + Math.floor(Math.random() * (y - x + 1)), udda = (x, y) => { let n; do n = s(x, y); while (n % 10 === 0); return n; };
     if (Math.random() < .4) return FORSLAG[sort][s(0, FORSLAG[sort].length - 1)];
+    if (sort === 'add' || sort === 'sub') {
+      const ett = () => Math.random() < .6 ? udda(11, 98) / 10 : udda(105, 980) / 100; let x, y;
+      do { x = ett(); y = ett(); } while (Math.abs(x - y) < .5); return sort === 'sub' && x < y ? [y, x] : [x, y];
+    }
     if (sort === 'mul') return Math.random() < .7 ? [udda(12, 58) / 10, udda(11, 38) / 10] : [udda(12, 98) / 10, udda(2, 9) / 10];
     const [n, d] = [[5, 1], [2, 1], [4, 1], [25, 2], [6, 1], [3, 1], [8, 1], [15, 1], [4, 0], [5, 0]][s(0, 9)], b = tal(n, d); let a;
     do a = ganger(b, d ? udda(11, 48) : udda(11, 48) / 10); while (!bit(a).d && !d);
     return [a, b];
   }
   const alla = (sort, a, b) => LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) }));
-  return { alla, fel, slump, START, FAVORITER: [], FORSLAG, LISTA, brak, f, dela, ganger };
+  return { alla, fel, slump, START, FAVORITER: [], FORSLAG, LISTA, brak, f, dela, ganger, summera, minska };
 })();
 if (typeof module !== 'undefined') module.exports = Decimaler;
