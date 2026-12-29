@@ -16,7 +16,9 @@
   const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
   // Alla kort räknar samma uppgift, utom de som visar ett eget bra exempel. Då finns talen i lokal, med metodens id som nyckel.
   let lokal = {};
-  const nytt = t => { lokal = {}; tal[omr][sort] = t; };      // ny uppgift för alla
+  /* Välj metod först: 'valj' visar bara namnen, 'rakna' den valda metoden, 'jamfor' alla. Tomt = som vanligt. */
+  let lage = '', vald = '';
+  const nytt = t => { lokal = {}; tal[omr][sort] = t; if (lage) { lage = 'valj'; vald = ''; } };      // ny uppgift för alla
   const metoden = id => Omraden[omr].LISTA[sort].find(m => m.id === id);
   const nasta = m => m.exempel[(m.exempel.findIndex(t => t.join() === (lokal[m.id] || tal[omr][sort]).join()) + 1) % m.exempel.length];
   const uppgift = t => Omraden[omr].text(sort, t), pill = (namn, id, text) => `<button type="button" class="pt-pill" data-${namn}="${id}">${text}</button>`;
@@ -24,9 +26,10 @@
   /* behall: korten som visar samma uppgift som förut stannar på sitt steg */
   function rita(behall) {
     const forut = behall ? Object.fromEntries(lista.map((m, i) => [m.id + m.t, n[i]])) : {};
-    const O = Omraden[omr], [a, b] = tal[omr][sort], fav = favoriter(), alla = O.alla(sort, a, b).map(m => { const t = lokal[m.id] || [a, b]; return { ...m, ...(lokal[m.id] && { inte: '', ...m.gor(...t) }), t: t.join() }; }).sort((x, y) => fav.includes(y.id) - fav.includes(x.id));
-    lista = alla.filter(m => !m.inte); n = lista.map(m => forut[m.id + m.t] ?? (losta ? m.steg.length - 1 : -1));
-    $('met-skriv').href = `#blad-${omr}-${sort}`;
+    const O = Omraden[omr], [a, b] = tal[omr][sort], fav = favoriter(), alla = O.alla(sort, a, b).map(m => { const t = lokal[m.id] || [a, b]; return { ...m, ...(lokal[m.id] && { inte: '', ...m.gor(...t) }), t: t.join() }; }).sort((x, y) => (y.id === vald) - (x.id === vald) || fav.includes(y.id) - fav.includes(x.id));
+    lista = alla.filter(m => !m.inte); n = lista.map(m => forut[m.id + m.t] ?? ((lage ? lage === 'jamfor' : losta) ? m.steg.length - 1 : -1));
+    ritaVal(uppgift([a, b]));
+    $('met-skriv').href = `#blad-${omr}-${sort}`; $('met-trana').href = `#trana-${sort}-${omr}`;
     // Rutorna byggs bara om när uppgiften byter form, så att markören är kvar när man skriver det andra talet
     const form = omr + sort;
     if ($('met-tal').dataset.for !== form) {
@@ -40,17 +43,27 @@
     const F = O.FORMER?.[sort]; $('tolkning').hidden = !F;
     if (F) $('tolkning').innerHTML = `<div class="pt-pillar" role="group" aria-label="Vilka tal">${F.map(([id, namn]) => `<button type="button" class="pt-pill" data-form="${id}" aria-pressed="${O.form(sort, [a, b]) === id}">${namn}</button>`).join('')}</div><p role="status">${helt(O.tolkning(sort, [a, b]))}</p>`;
     $('met-los').textContent = losta ? 'Göm lösningarna' : 'Visa lösningarna';
-    $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod${lokal[m.id] ? ' ar-lokal' : ''}" data-m="${i}">
+    $('metoderna').innerHTML = lista.map((m, i) => `<article class="pt-kort metod${lokal[m.id] ? ' ar-lokal' : ''}${m.id === vald ? ' ar-vald' : ''}" data-m="${i}">
       <div class="metod__topp"><h3>${m.namn}</h3><button type="button" class="rundknapp stjarna" data-fav="${m.id}" aria-pressed="${fav.includes(m.id)}" aria-label="Lärarens favorit" title="Lärarens favorit">${STJARNA}</button><button type="button" class="rundknapp" data-stor aria-label="Visa stort" title="Visa stort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div>
-      ${fav.includes(m.id) ? '<p class="favorit">Lärarens favorit</p>' : ''}<p class="metod__ide">${m.ide}</p>${lokal[m.id] ? `<p class="lokalt" role="status"><b>Bra exempel</b> ${helt(uppgift(lokal[m.id]))}</p>` : ''}
+      ${m.id === vald ? '<p class="ditt-val">Ditt val</p>' : ''}${fav.includes(m.id) ? '<p class="favorit">Lärarens favorit</p>' : ''}<p class="metod__ide">${m.ide}</p>${lokal[m.id] ? `<p class="lokalt" role="status"><b>Bra exempel</b> ${helt(uppgift(lokal[m.id]))}</p>` : ''}
       <div class="metod__bild"><div class="metod__in">${m.html}</div></div><p class="metod__sager" role="status"></p>
       <div class="metod__knappar"><button type="button" class="pt-knapp pt-knapp--sekundar" data-hopp="-1">Bakåt</button><button type="button" class="pt-knapp" data-hopp="1"></button>${m.prova ? `<a class="pt-knapp pt-knapp--sekundar" href="../uppstallningar/${m.prova}">Öva själv</a>` : ''}</div>
-      ${passar(m)}</article>`).join('');
+      ${lage === 'valj' ? `<button type="button" class="pt-knapp pt-knapp--sekundar valj" data-valj="${m.id}" aria-label="Jag väljer den här: ${m.namn}">Jag väljer den här</button>` : ''}${passar(m)}</article>`).join('');
     // Metoderna som inte går att använda på talen ligger sist, med förklaring och ett exempel där de passar
     const inte = alla.filter(m => m.inte); $('passarinte').hidden = !inte.length;
     $('inte').innerHTML = inte.map(m => `<article class="pt-kort"><h3>${m.namn}</h3><p>${m.inte}</p>${pill('prova', m.id, `Bra exempel: ${uppgift(nasta(m))}`)}</article>`).join('');
     lista.forEach((m, i) => steg(i));
     passa();
+  }
+
+  function ritaVal(uppg) {
+    const V = lista.find(m => m.id === vald), knapp = (data, namn) => `<button type="button" class="pt-knapp" data-${data}>${namn}</button>`;
+    $('metoder').dataset.lage = lage; $('met-los').hidden = !!lage; $('valjruta').hidden = !lage;
+    $('met-valj').textContent = lage ? 'Avsluta valet' : 'Välj metod först';
+    $('valjruta').innerHTML = { '': '',
+      valj: `<p><b>Hur skulle du räkna ${uppg}?</b> Välj en metod.</p>`,
+      rakna: `<p><b>Räkna på papper först.</b> Tryck på Nästa om du vill ha hjälp med stegen.</p>${knapp('jamfor', 'Jämför med de andra')}`,
+      jamfor: `<p><b>Var ”${V?.namn}” en bra metod för de här talen?</b> Skulle du välja samma metod med andra tal?</p>${knapp('igen', 'Nya tal, välj igen')}` }[lage];
   }
 
   /* Visar bilden som den ser ut efter steg n[i] */
@@ -93,11 +106,12 @@
   $('met-tal').onclick = e => { const id = e.target.closest('[data-vand]')?.dataset.vand; if (id) { $(id).value = rutTal(-lasTal($(id).value) || 0); byt(); } };
   $('met-nya').onclick = () => { nytt(Omraden[omr].slump(sort, tal[omr][sort])); rita(); };
   $('met-lank').onclick = async () => {
-    const lank = `${location.href.split('#')[0]}#${omr}-${sort}?fav=${favoriter().join(',')}`;
+    const lank = `${location.href.split('#')[0]}#${omr}-${sort}?fav=${favoriter().join(',')}${lage ? '&valj' : ''}`;
     try { await navigator.clipboard.writeText(lank); $('met-lank').textContent = 'Länken är kopierad'; setTimeout(() => $('met-lank').textContent = 'Kopiera länk till eleverna', 2500); }
     catch (e) { prompt('Kopiera länken:', lank); }
   };
   $('tolkning').onclick = e => { const id = e.target.closest('[data-form]')?.dataset.form; if (id) { nytt([...Omraden[omr].FORMER[sort].find(f => f[0] === id)[2]]); rita(); $('tolkning').querySelector(`[data-form="${id}"]`).focus(); } };
+  $('met-valj').onclick = () => { lokal = {}; lage = lage ? '' : 'valj'; vald = ''; rita(); if (lage) $('valjruta').scrollIntoView({ block: 'center' }); };
   $('met-los').onclick = () => { losta = !losta; rita(); };
   $('metoder').addEventListener('click', e => {
     const k = e.target.closest('button'), i = +e.target.closest('[data-m]')?.dataset.m; if (!k) return;
@@ -108,6 +122,12 @@
       const kort = $('metoder').querySelector(`[data-prova="${eget}"]`).closest('article'); kort.querySelector('[data-prova]').focus({ preventScroll: true });
       return kort.scrollIntoView({ block: 'nearest' });
     }
+    if (k.dataset.valj || 'jamfor' in k.dataset) {
+      if (k.dataset.valj) { vald = k.dataset.valj; lage = 'rakna'; } else lage = 'jamfor';
+      rita(); $('valjruta').querySelector('button').focus({ preventScroll: true });
+      return $('valjruta').scrollIntoView({ block: 'center' });
+    }
+    if ('igen' in k.dataset) return $('met-nya').click();
     if (k.dataset.fav) {
       const id = k.dataset.fav, f = favoriter(); val.favoriter = f.includes(id) ? f.filter(x => x !== id) : [...f, id]; spara();
       rita(true); return $('metoderna').querySelector(`[data-fav="${id}"]`).focus({ preventScroll: true });
@@ -129,14 +149,21 @@
     const start = /^#?$/.test(location.hash);
     $('start').hidden = !start; document.documentElement.dataset.vy = start ? 'start' : 'metoder';
     if (start) {
-      $('metoder').hidden = $('blad').hidden = true; stang(); document.title = 'Flera sätt att räkna'; scrollTo(0, 0);
+      lage = ''; $('metoder').hidden = $('blad').hidden = $('trana').hidden = true; stang(); document.title = 'Flera sätt att räkna'; scrollTo(0, 0);
       return Start.rita(Omraden[val.omr]?.LISTA[val.sort] && [val.omr, val.sort]);
     }
-    const [, blad, o, s, fav] = location.hash.match(/^#(blad-)?(?:([a-z]+)-([a-z]+))?(?:\?fav=([a-z,-]*))?$/) || [];
+    // Arbetsbladen: #trana, eller med ett räknesätt och ett talområde, #trana-div, #trana-dec, #trana-div-brak
+    const tr = location.hash.match(/^#trana((?:-[a-z]+)*)$/); $('trana').hidden = !tr;
+    if (tr) {
+      const d = tr[1].split('-'), s = d.filter(x => x in RAKNESATT), o = d.filter(x => x in Omraden);
+      $('metoder').hidden = $('blad').hidden = true; document.documentElement.dataset.vy = 'utskrift'; stang(); document.title = 'Arbetsblad – Flera sätt att räkna'; scrollTo(0, 0);
+      return Arbetsblad.visa(val, spara, favoriter(), s.length && s, o.length && o);
+    }
+    const [, blad, o, s, fav, valj] = location.hash.match(/^#(blad-)?(?:([a-z]+)-([a-z]+))?(?:\?fav=([a-z,-]*)(&valj)?)?$/) || [];
     omr = o in Omraden ? o : val.omr in Omraden ? val.omr : 'hel'; const alla = Omraden[omr].LISTA; sort = s in alla ? s : val.sort in alla ? val.sort : 'mul';
     val.omr = omr; val.sort = sort;
     if (fav !== undefined) val.favoriter = fav.split(',').filter(id => FINNS.includes(id));      // en länk från läraren har favoriterna med sig
-    lokal = {}; spara(); history.replaceState(null, '', `#${blad || ''}${omr}-${sort}`);
+    lokal = {}; vald = ''; lage = valj || lage ? 'valj' : ''; spara(); history.replaceState(null, '', `#${blad || ''}${omr}-${sort}`);
     document.querySelectorAll('[data-omr]').forEach(k => { k.setAttribute('aria-pressed', k.dataset.omr === omr); k.hidden = !blad && !Omraden[k.dataset.omr].LISTA[sort]; });
     document.querySelectorAll('[data-sort]').forEach(k => { k.setAttribute('aria-pressed', k.dataset.sort === sort); k.hidden = !alla[k.dataset.sort]; });
     $('met-rubrik').textContent = RAKNESATT[sort][0].toUpperCase() + RAKNESATT[sort].slice(1);

@@ -93,6 +93,33 @@
 .ar-tomt .brakled { display: none; }
 .pt .uttalen .brakfalt input { min-height: 40px; }
 
+/* Välj metod först: korten visar bara namnet och idén tills eleven har valt */
+.valjruta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--gul); color: #100E28; } .valjruta p { flex: 1 1 260px; } .valjruta .pt-brak { margin: 0 .2em; vertical-align: middle; }
+[data-lage="valj"] .metod > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar, .favorit), [data-lage="rakna"] .metod:not(.ar-vald) > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar, .favorit) { display: none; }
+[data-lage="rakna"] .ar-vald .metod__passar { display: none; }
+[data-lage="valj"] .rundknapp, [data-lage="rakna"] .metod:not(.ar-vald) .rundknapp, :is([data-lage="valj"], [data-lage="rakna"]) #passarinte { display: none; }
+[data-lage="valj"] .metod__ide { flex: 1; } .metod .valj { align-self: start; min-height: 48px; margin-top: 12px; }
+[data-lage="rakna"] .metod.ar-vald { grid-column: 1 / -1; }
+.pt .metod.ar-vald { border: 2px solid var(--gul); } .pt .metod .ditt-val { width: max-content; padding: 2px 12px; border-radius: 999px; background: var(--gul); color: #100E28; font-weight: 500; }
+
+/* Arbetsbladen */
+.pt .tr-namn { box-sizing: border-box; width: 100%; min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--kant); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: inherit; }
+.pt #tr-not:empty { display: none; }
+.pt .ark__in > h3 { margin: 4mm 0 2mm; } .pt .ark__in > h3:first-child { margin-top: 0; }
+.trrad { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 5mm; margin-bottom: 4mm; }
+.trupp { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.pt .trupp p, .pt .trfacit p { display: flex; align-items: center; gap: 2mm; min-height: 9mm; margin: 0; font-size: 13pt; font-variant-numeric: tabular-nums; }
+.trupp b, .trfacit b { min-width: 6.5mm; font-size: 10.5pt; font-weight: 500; color: #4A4757; } .trupp i { font-style: normal; }
+.trupp u { flex: 1; height: 7mm; border-bottom: .25mm solid #8A869A; } .plats-rad .trupp p { min-height: 13mm; }
+:is(.trupp, .trfacit) .pt-brak { margin: 0 .1em; font-size: .92em; }
+.trupp__rutor { flex: 1; min-height: 28mm; margin-top: 1mm; border: .25mm solid #8A869A; border-radius: 1.5mm; background: linear-gradient(#D3D1DA .2mm, transparent .2mm) 0 0 / 5mm 5mm, linear-gradient(90deg, #D3D1DA .2mm, transparent .2mm) 0 0 / 5mm 5mm; }
+.plats-stor .trupp__rutor { min-height: 45mm; }
+.trupp__byt { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 9mm; height: 9mm; padding: 0; border: 0; border-radius: 50%; background: #F4F4F7; color: #3D3A4B; cursor: pointer; } .trupp__byt svg { width: 5mm; height: 5mm; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .trupp__byt:focus-visible { outline: 3px solid #100E28; }
+.plats-rad .trupp { padding-right: 11mm; } .plats-rad .trupp__byt { top: 2mm; }
+.trfacit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2mm 5mm; margin-bottom: 1mm; }
+.pt .trex { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; } .trex ol { margin: 0; } .trex > div:only-of-type { grid-column: auto; }
+@media print { .trupp__byt { display: none; } .plats-rad .trupp { padding-right: 0; } }
+
 /* ---------- Metodbladet. Arken själva finns i ../uppstallningar/utskrift.css ---------- */
 .uttalen { display: grid; gap: 8px; }
 .uttalen > div { display: grid; grid-template-columns: 5em minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
