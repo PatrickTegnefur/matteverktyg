@@ -29,6 +29,10 @@
 .ark .ar-tomt .ar-uppgift { display: none; }
 .pt .metod .metod__sager > .pt-brak { margin-right: 0; color: inherit; font-weight: inherit; }
 
+/* Ett kort som visar metodens eget exempel i stället för uppgiften överst */
+.pt .metod.ar-lokal { border: 2px solid var(--gul); } .pt .metod .lokalt { width: max-content; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: var(--gul); color: #100E28; } .lokalt b { margin-right: 6px; font-weight: 500; }
+.metod__passar > div { display: flex; flex-wrap: wrap; gap: 8px; } .ar-lokal .metod__passar { display: grid; }
+
 /* Negativa tal */
 .pt .vand { min-width: 44px; min-height: 44px; border: 1.5px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text); font: 500 1.2rem var(--font-body); cursor: pointer; }
 #met-tal.ar-brak.har-vand { grid-template-columns: auto 44px; column-gap: 8px; } #met-tal.har-vand hr { grid-column: 1; } #met-tal.har-vand hr + input { grid-column: 1; }
