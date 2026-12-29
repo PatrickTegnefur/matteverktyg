@@ -12,7 +12,19 @@
 #met-fel { flex-basis: 100%; color: var(--wrong); }
 #met-fel:empty { display: none; }
 
-.metoderna { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.metoderna { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.pt .metod__om p { max-width: none; }
+/* På bredare skärmar ligger knapparna alltid till höger om namnet, så att de är kvar på samma ställe när kortet öppnas */
+@media (min-width: 761px) {
+  .metod:not(.ar-stor) { display: grid; grid-template-columns: minmax(0, 1fr) 372px; column-gap: 28px; align-items: start; }
+  .metod:not(.ar-stor) .metod__knappar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-column: 2; grid-row: 1; margin: 0 0 14px; padding: 0; }
+  .metod:not(.ar-stor) :is([data-hopp="-1"], [data-hopp="1"], .metod__knappar > a) { grid-row: 1; }
+  .metod:not(.ar-stor) [data-hopp="-1"] { grid-column: 2; } .metod:not(.ar-stor) [data-hopp="1"] { grid-column: 3; } .metod:not(.ar-stor) .metod__knappar > a { grid-column: 1; }
+  .metod:not(.ar-stor) .metod__om { padding-bottom: 14px; }
+  .metod:not(.ar-stor) .metod__bild { grid-column: 1; grid-row: 2; }
+  .pt .metod:not(.ar-stor) .metod__sager { grid-column: 2; grid-row: 2; align-self: center; font-size: 1.1rem; }
+  .metod:not(.ar-stor) .metod__passar { grid-column: 1 / -1; grid-row: 3; }
+}
 .metod { display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; margin: 0; padding: 18px 20px; }
 .metod__topp { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
 .pt .metod h3 { margin: 0; font-size: 1.3rem; }
@@ -30,6 +42,9 @@
 
 /* Det som inte har räknats än tar plats men syns inte. Det nyaste är blått. */
 .ar-kommer { visibility: hidden; }
+.metod .metod__in [data-i] { transition: opacity .35s; } .metod .metod__in .ar-kommer[data-i] { opacity: 0; transition: none; }      /* nästa steg tonar in */
+.ar-vikning > :is(.metod__bild, .metod__sager) { flex: none; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .metod .metod__in [data-i] { transition: none; } }
 .metod, .metod__in { --nytt: var(--bla-djup); }
 :root[data-theme="dark"] :is(.metod, .metod .metod__in) { --nytt: var(--bla); }
 .metod__in .papper { --ruta: 1.9em; box-sizing: border-box; padding: calc(var(--ruta) / 2); background-position: calc(var(--ruta) / 2) calc(var(--ruta) / 2); font-size: 1em; }
@@ -125,10 +140,10 @@
 .ar-stor .metod__bild { min-height: 0; padding: 0; }
 .pt .ar-stor .metod__sager { width: 100%; max-width: 900px; margin: 0 auto; font-size: clamp(1.1rem, 2.2vw, 1.7rem); text-align: center; }
 .ar-stor .metod__knappar { width: 100%; max-width: 460px; margin: 10px auto 0; }
-@media (max-width: 760px) { .pt .ar-stor .metod__sager { min-height: 4.6em; } .metoderna { grid-template-columns: minmax(0, 1fr); } .metod { padding: 14px; } .metod__bild { min-height: 0; } }
+@media (max-width: 760px) { .pt .ar-stor .metod__sager { min-height: 4.6em; } .metod { padding: 14px; } .metod__bild { min-height: 0; } }
 /* Låg skärm, till exempel en liggande telefon: text och knappar till vänster, bilden till höger */
 @media (max-height: 500px) and (min-aspect-ratio: 5/4) {
-  .metod.ar-stor { display: grid; grid-template: "topp bild" auto "ide bild" auto "sager bild" 1fr "knappar bild" auto / 300px minmax(0, 1fr); gap: 4px 14px; }
-  .ar-stor .metod__topp { grid-area: topp; } .ar-stor .metod__ide { grid-area: ide; } .ar-stor .metod__bild { grid-area: bild; } .ar-stor .metod__sager { grid-area: sager; } .ar-stor .metod__knappar { grid-area: knappar; }
+  .metod.ar-stor { display: grid; grid-template: "om bild" auto "sager bild" 1fr "knappar bild" auto / 300px minmax(0, 1fr); gap: 4px 14px; }
+  .ar-stor .metod__om { grid-area: om; } .ar-stor .metod__bild { grid-area: bild; } .ar-stor .metod__sager { grid-area: sager; } .ar-stor .metod__knappar { grid-area: knappar; }
 }
 .omskriv > span:not(.nyval) { font-weight: 500; }

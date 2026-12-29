@@ -97,17 +97,16 @@
 .pt .uttalen .brakfalt input { min-height: 40px; }
 
 /* Metoder som inte är öppnade: inga tomma bilder, bara namn, idé och knappen Börja */
-.metod.ar-start > :is(.metod__bild, .metod__sager), .ar-start [data-hopp="-1"] { display: none; }
-.ar-start .metod__knappar { margin-top: auto; padding-top: 14px; }
+.metod.ar-start > :is(.metod__bild, .metod__sager) { display: none; } .ar-start [data-hopp="-1"] { visibility: hidden; }
+@media (max-width: 760px) { .ar-start [data-hopp="-1"] { display: none; } }
 .pt .ar-start [data-hopp="1"] { background: var(--surface2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
-.metoderna:has(> .metod:not(.ar-start)) > .ar-start { align-self: start; }      /* ett stängt kort blir inte högt för att grannen är öppen */
 
 /* Välj metod först: korten visar bara namnet och idén tills eleven har valt */
 .valjruta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--gul); color: #100E28; } .valjruta p { flex: 1 1 260px; } .valjruta .pt-brak { margin: 0 .2em; vertical-align: middle; }
-[data-lage="valj"] .metod > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar, .favorit), [data-lage="rakna"] .metod:not(.ar-vald) > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar, .favorit) { display: none; }
+[data-lage="valj"] .metod > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar), [data-lage="valj"] .favorit, [data-lage="rakna"] .metod:not(.ar-vald) > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar), [data-lage="rakna"] .metod:not(.ar-vald) .favorit { display: none; }
 [data-lage="rakna"] .ar-vald .metod__passar { display: none; }
 [data-lage="valj"] .rundknapp, [data-lage="rakna"] .metod:not(.ar-vald) .rundknapp, :is([data-lage="valj"], [data-lage="rakna"]) #passarinte { display: none; }
-[data-lage="valj"] .metod__ide { flex: 1; } .metod .valj { align-self: start; min-height: 48px; margin-top: 12px; }
+.metod .valj { align-self: start; min-height: 48px; margin: 12px 0 0; } @media (min-width: 761px) { .metod .valj { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; } }
 [data-lage="rakna"] .metod.ar-vald { grid-column: 1 / -1; }
 .pt .metod.ar-vald { border: 2px solid var(--gul); } .pt .metod .ditt-val { width: max-content; padding: 2px 12px; border-radius: 999px; background: var(--gul); color: #100E28; font-weight: 500; }
 
