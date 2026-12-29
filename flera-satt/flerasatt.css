@@ -101,6 +101,11 @@
 @media (max-width: 760px) { .ar-start [data-hopp="-1"] { display: none; } }
 .pt .ar-start [data-hopp="1"] { background: var(--surface2); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
 
+/* Mörkt tema: de viktigaste knapparna är ljusgula. I den gula rutan är de mörka, så att de syns där. */
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { background: #FCE4AE; border-color: #FCE4AE; color: #100E28; box-shadow: none; }
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret):hover { background: #FFEEC6; filter: none; }
+:root[data-theme="dark"] .pt .valjruta .pt-knapp, :root[data-theme="dark"] .pt .valjruta .pt-knapp:hover { background: #100E28; border-color: #100E28; color: #fff; }
+
 /* Välj metod först: korten visar bara namnet och idén tills eleven har valt */
 .valjruta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--gul); color: #100E28; } .valjruta p { flex: 1 1 260px; } .valjruta .pt-brak { margin: 0 .2em; vertical-align: middle; }
 [data-lage="valj"] .metod > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar), [data-lage="valj"] .favorit, [data-lage="rakna"] .metod:not(.ar-vald) > :is(.metod__bild, .metod__sager, .metod__knappar, .metod__passar), [data-lage="rakna"] .metod:not(.ar-vald) .favorit { display: none; }
