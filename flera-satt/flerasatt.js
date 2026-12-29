@@ -13,7 +13,9 @@
   // Ett räknetecken hamnar aldrig först på en ny rad. Långa summor får brytas efter plustecknet.
   const helt = t => t.replace(/ ([·−+=]) /g, t.split(' + ').length > 3 ? '\u00a0$1 ' : '\u00a0$1\u00a0');
   const STJARNA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
-  const passar = m => `<div class="metod__passar"><p>${helt(m.passar).replace(/^När/, '<b>Passar bra</b> när')}</p><button type="button" class="pt-pill" data-prova="${m.id}">Prova ${Omraden[omr].text(sort, m.tal)}</button></div>`;
+  // Nästa exempel för metoden, så att knappen Prova bläddrar
+  const nasta = m => m.exempel[(m.exempel.findIndex(t => t.join() === tal[omr][sort].join()) + 1) % m.exempel.length];
+  const passar = m => `<div class="metod__passar"><p>${helt(m.passar).replace(/^När/, '<b>Passar bra</b> när')}</p><button type="button" class="pt-pill" data-prova="${m.id}">Prova ${Omraden[omr].text(sort, nasta(m))}</button></div>`;
   function rita() {
     const O = Omraden[omr], [a, b] = tal[omr][sort], fav = favoriter(), alla = O.alla(sort, a, b).sort((x, y) => fav.includes(y.id) - fav.includes(x.id));
     lista = alla.filter(m => !m.inte); n = lista.map(m => losta ? m.steg.length - 1 : -1);
@@ -39,7 +41,7 @@
       ${passar(m)}</article>`).join('');
     // Metoderna som inte går att använda på talen ligger sist, med förklaring och ett exempel där de passar
     const inte = alla.filter(m => m.inte); $('passarinte').hidden = !inte.length;
-    $('inte').innerHTML = inte.map(m => `<article class="pt-kort"><h3>${m.namn}</h3><p>${m.inte}</p><button type="button" class="pt-pill" data-prova="${m.id}">Prova ${O.text(sort, m.tal)}</button></article>`).join('');
+    $('inte').innerHTML = inte.map(m => `<article class="pt-kort"><h3>${m.namn}</h3><p>${m.inte}</p><button type="button" class="pt-pill" data-prova="${m.id}">Prova ${O.text(sort, nasta(m))}</button></article>`).join('');
     lista.forEach((m, i) => steg(i));
     passa();
   }
@@ -93,7 +95,7 @@
   $('metoder').addEventListener('click', e => {
     const k = e.target.closest('button'), i = +e.target.closest('[data-m]')?.dataset.m; if (!k) return;
     if (k.dataset.prova) {
-      const id = k.dataset.prova; tal[omr][sort] = [...Omraden[omr].LISTA[sort].find(m => m.id === id).tal]; rita();
+      const id = k.dataset.prova; tal[omr][sort] = [...nasta(Omraden[omr].LISTA[sort].find(m => m.id === id))]; rita();
       return $('metoderna').children[lista.findIndex(m => m.id === id)].scrollIntoView({ block: 'center' });
     }
     if (k.dataset.fav) {

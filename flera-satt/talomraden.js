@@ -9,6 +9,8 @@ const Omraden = {
   brak: { ...Brakmetoder, namn: 'Bråk' }
 };
 for (const o of Object.values(Omraden)) {
+  // Texten om när metoden passar, och exemplen, kommer från exempel.js
+  for (const m of Object.values(o.LISTA).flat()) { [m.passar, ...m.exempel] = EXEMPEL[m.id]; m.tal = m.exempel[0]; }
   // Uppgiften som text, med divisionen som stående bråk
   o.text = (sort, [a, b]) => sort === 'div' ? o.brak(a, b) : [a, b].map(o.skriv || o.f).join(` ${TECKEN[sort]} `);
   o.gar = (m, t) => !m.gor(...t).inte;

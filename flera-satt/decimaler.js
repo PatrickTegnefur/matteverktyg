@@ -167,24 +167,24 @@ const Decimaler = (() => {
     return { steg: [...fore, ...r.steg, ...efter], html: `<div class="mrad ar-mitt ar-uppgift">${brak(a, b)}<span data-i="${i}">= <b>${S}</b></span></div>` + senare(r.html, fore.length) };
   }
 
-  const M = (id, namn, ide, passar, tal, gor, mall = false) => ({ id, namn, ide, passar, tal, gor, mall });
+  const M = (id, namn, ide, gor, mall = false) => ({ id, namn, ide, gor, mall });
   const LISTA = {
     mul: [
-      M('decmul-heltal', 'Heltal först', 'Räkna utan decimaltecken och gör sedan svaret lika många gånger mindre.', 'När siffrorna är små, som i 0,4 · 0,6.', [.4, .6], heltal),
-      M('decmul-forlang', 'Förläng och förkorta', 'Gör den ena faktorn större och den andra lika många gånger mindre. Svaret blir detsamma.', 'När en faktor slutar på 5 eller 0.', [2.5, 1.6], forlang),
-      M('decmul-overslag', 'Överslag och siffror', 'Ett överslag visar var decimaltecknet ska stå.', 'När du vill veta att svaret är rimligt.', [4.8, 2.1], overslag),
-      M('decmul-trad', 'Dela upp', 'Dela upp en faktor i heltal och decimaler.', 'När du räknar i huvudet. 2,3 blir 2 och 0,3.', [2.3, 4], trad),
-      M('decmul-del', 'Tänk del av', 'Byt decimaltalet mot ett bråk du känner igen.', 'När en faktor är 0,5 eller 0,25.', [.25, 12], delAv),
-      M('decmul-brak', 'Skriv som bråk', 'Tiondelar och hundradelar visar varför svaret får sina decimaler.', 'När du vill förstå var decimaltecknet hamnar.', [.3, .7], somBrak),
-      M('decmul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', 'När båda talen har flera siffror.', [2.4, 1.3], rutnat, true),
-      M('decmul-upp', 'Uppställning', 'Ställ upp utan decimaltecken och sätt ut det sist.', 'När talen har många siffror och inget annat sätt är enklare.', [4.67, 4.3], uppstalld, true)],
+      M('decmul-heltal', 'Heltal först', 'Räkna utan decimaltecken och gör sedan svaret lika många gånger mindre.', heltal),
+      M('decmul-forlang', 'Förläng och förkorta', 'Gör den ena faktorn större och den andra lika många gånger mindre. Svaret blir detsamma.', forlang),
+      M('decmul-overslag', 'Överslag och siffror', 'Ett överslag visar var decimaltecknet ska stå.', overslag),
+      M('decmul-trad', 'Dela upp', 'Dela upp en faktor i heltal och decimaler.', trad),
+      M('decmul-del', 'Tänk del av', 'Byt decimaltalet mot ett bråk du känner igen.', delAv),
+      M('decmul-brak', 'Skriv som bråk', 'Tiondelar och hundradelar visar varför svaret får sina decimaler.', somBrak),
+      M('decmul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', rutnat, true),
+      M('decmul-upp', 'Uppställning', 'Ställ upp utan decimaltecken och sätt ut det sist.', uppstalld, true)],
     div: [
-      M('decdiv-forlang', 'Förläng till heltal', 'Gör täljaren och nämnaren lika många gånger större, tills nämnaren är ett heltal.', 'När nämnaren är ett decimaltal.', [3.6, .4], forlangBrak),
-      M('decdiv-ryms', 'Hur många ryms?', 'Se efter hur många gånger nämnaren ryms i 1 och sedan i täljaren.', 'När nämnaren är 0,5 eller 0,25.', [3, .25], ryms),
-      M('decdiv-delaupp', 'Dela upp täljaren', 'Bryt ut delar ur täljaren som är lätta att dela.', 'När du känner igen tal i nämnarens multiplikationstabell.', [9.6, 4], delaUpp),
-      M('decdiv-enhet', 'Samma enhet', 'Skriv båda talen i tiondelar eller hundradelar.', 'När båda talen är decimaltal.', [4.8, .6], enhet),
-      M('decdiv-dubbla', 'Dubbla båda', 'Dubbla täljaren och nämnaren tills nämnaren är enkel.', 'När nämnaren slutar på 5.', [7, 2.5], dubbla),
-      M('decdiv-kort', 'Kort division', 'Räkna utan decimaltecken och sätt ut det sist.', 'När täljaren har många siffror.', [74.4, 6], kort, true)]
+      M('decdiv-forlang', 'Förläng till heltal', 'Gör täljaren och nämnaren lika många gånger större, tills nämnaren är ett heltal.', forlangBrak),
+      M('decdiv-ryms', 'Hur många ryms?', 'Se efter hur många gånger nämnaren ryms i 1 och sedan i täljaren.', ryms),
+      M('decdiv-delaupp', 'Dela upp täljaren', 'Bryt ut delar ur täljaren som är lätta att dela.', delaUpp),
+      M('decdiv-enhet', 'Samma enhet', 'Skriv båda talen i tiondelar eller hundradelar.', enhet),
+      M('decdiv-dubbla', 'Dubbla båda', 'Dubbla täljaren och nämnaren tills nämnaren är enkel.', dubbla),
+      M('decdiv-kort', 'Kort division', 'Räkna utan decimaltecken och sätt ut det sist.', kort, true)]
   };
   const START = { mul: [2.4, 1.5], div: [6, .5] };
   /* Genomtänkta tal till metodbladen */

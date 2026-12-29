@@ -175,7 +175,7 @@ const Brakmetoder = (() => {
   }
   // Antal · bråk: 5 · 1/7 är fem stycken sjundedelar
   function antalBrak(a, b) {
-    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som 5 · ${S(1, 7)}.` };
+    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som 3 · ${S(2, 7)}.` };
     const byt = las(a)[1] > 1, [k] = las(byt ? b : a), [t, n] = las(byt ? a : b), hela = Math.ceil(k * t / n), K = kedja(gg(a, b));
     if (k < 2 || k > 12) return { inte: 'Metoden passar när heltalet är litet.' };
     K.ny(`${byt ? BYT : ''}Läs det som ${k} stycken ${S(t, n)}.`); if (k < 6) K.led(Array(k).fill(S(t, n)).join(' + ')); K.rad();
@@ -221,33 +221,33 @@ const Brakmetoder = (() => {
     return K.ny('Skriv svaret.').led(B(t, n)).slut(t, n).klar();
   }
 
-  const M = (id, namn, ide, passar, tal, gor, mall = false) => ({ id, namn, ide, passar, tal, gor, mall });
+  const M = (id, namn, ide, gor, mall = false) => ({ id, namn, ide, gor, mall });
   const LISTA = {
     add: [
-      M('braadd-stavar', 'Stavar', 'Dela in stavarna i lika stora delar och lägg ihop.', 'När du vill se vad gemensam nämnare betyder.', ['1/2', '1/3'], stavar(1), true),
-      M('braadd-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', 'När du vill ha en metod som alltid fungerar.', ['3/4', '1/6'], gemensam(1)),
-      M('braadd-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', 'När nämnarna är små och olika.', ['1/4', '2/3'], choklad(1), true),
-      M('braadd-hel', 'Fyll upp till en hel', 'Flytta över så mycket som fattas till en hel.', 'När summan är lite större än en hel.', ['3/4', '5/8'], tillHel),
-      M('braadd-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', 'När du kan bråken som decimaltal.', ['3/4', '1/5'], decimal(1))],
+      M('braadd-stavar', 'Stavar', 'Dela in stavarna i lika stora delar och lägg ihop.', stavar(1), true),
+      M('braadd-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', gemensam(1)),
+      M('braadd-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', choklad(1), true),
+      M('braadd-hel', 'Fyll upp till en hel', 'Flytta över så mycket som fattas till en hel.', tillHel),
+      M('braadd-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', decimal(1))],
     sub: [
-      M('brasub-stavar', 'Jämför stavar', 'Lägg stavarna under varandra och se skillnaden.', 'När du vill se vad gemensam nämnare betyder.', ['3/4', '1/3'], stavar(-1), true),
-      M('brasub-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', 'När du vill ha en metod som alltid fungerar.', ['5/6', '1/4'], gemensam(-1)),
-      M('brasub-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', 'När nämnarna är små och olika.', ['4/5', '1/2'], choklad(-1), true),
-      M('brasub-upp', 'Räkna uppåt', 'Gå från det mindre talet till en hel, och sedan resten.', 'När det första talet är mer än en hel.', ['5/4', '1/2'], franHel),
-      M('brasub-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', 'När du kan bråken som decimaltal.', ['1/2', '1/5'], decimal(-1))],
+      M('brasub-stavar', 'Jämför stavar', 'Lägg stavarna under varandra och se skillnaden.', stavar(-1), true),
+      M('brasub-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', gemensam(-1)),
+      M('brasub-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', choklad(-1), true),
+      M('brasub-upp', 'Räkna uppåt', 'Gå från det mindre talet till en hel, och sedan resten.', franHel),
+      M('brasub-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', decimal(-1))],
     mul: [
-      M('bramul-andelar', 'Andel av en andel', 'Börja med en hel. Ta en andel, och sedan en andel av den.', 'När du vill se varför svaret blir mindre.', ['1/2', '3/5'], andelAvAndel, true),
-      M('bramul-andel', 'Andel av en helhet', 'Bråket är andelen och heltalet är helheten.', 'När du ska ta ett bråk av ett heltal.', ['3/4', '12'], andelAvHelhet, true),
-      M('bramul-antal', 'Ett antal bråk', 'Heltalet säger hur många bråk du har.', 'När du har flera lika stora bråk.', ['5', '1/7'], antalBrak, true),
-      M('bramul-rakt', 'Täljare gånger täljare', 'Multiplicera täljarna för sig och nämnarna för sig.', 'När du vill ha en metod som alltid fungerar.', ['2/3', '4/5'], rakt),
-      M('bramul-forst', 'Förkorta först', 'Gör talen mindre innan du multiplicerar.', 'När talen är stora.', ['7/12', '9/14'], forkortaForst),
-      M('bramul-delav', 'Tänk del av', 'Ta reda på en del först, och sedan flera.', 'När du vill resonera dig fram.', ['2/3', '3/4'], delAv)],
+      M('bramul-andelar', 'Andel av en andel', 'Börja med en hel. Ta en andel, och sedan en andel av den.', andelAvAndel, true),
+      M('bramul-andel', 'Andel av en helhet', 'Bråket är andelen och heltalet är helheten.', andelAvHelhet, true),
+      M('bramul-antal', 'Ett antal bråk', 'Heltalet säger hur många bråk du har.', antalBrak, true),
+      M('bramul-rakt', 'Täljare gånger täljare', 'Multiplicera täljarna för sig och nämnarna för sig.', rakt),
+      M('bramul-forst', 'Förkorta först', 'Gör talen mindre innan du multiplicerar.', forkortaForst),
+      M('bramul-delav', 'Tänk del av', 'Ta reda på en del först, och sedan flera.', delAv)],
     div: [
-      M('bradiv-ryms', 'Hur många ryms?', 'Mät hur många gånger nämnaren får plats i täljaren.', 'När svaret blir ett heltal.', ['3/4', '1/8'], ryms, true),
-      M('bradiv-samma', 'Samma nämnare', 'Gör delarna lika stora och jämför täljarna.', 'När du vill ha en metod som alltid fungerar.', ['3/4', '2/3'], sammaDelar),
-      M('bradiv-rakt', 'Dela direkt', 'Dela täljarna för sig och nämnarna för sig.', 'När talen går jämnt upp.', ['6/7', '3'], delaRakt),
-      M('bradiv-ett', 'Gör nämnaren till 1', 'Förläng hela bråket så att nämnaren försvinner.', 'När du vill förstå varför man vänder på bråket.', ['2/3', '4/5'], namnareEtt),
-      M('bradiv-invers', 'Vänd och multiplicera', 'Multiplicera med det inverterade talet.', 'När du har förstått varför det fungerar.', ['5/6', '2/3'], invertera)]
+      M('bradiv-ryms', 'Hur många ryms?', 'Mät hur många gånger nämnaren får plats i täljaren.', ryms, true),
+      M('bradiv-samma', 'Samma nämnare', 'Gör delarna lika stora och jämför täljarna.', sammaDelar),
+      M('bradiv-rakt', 'Dela direkt', 'Dela täljarna för sig och nämnarna för sig.', delaRakt),
+      M('bradiv-ett', 'Gör nämnaren till 1', 'Förläng hela bråket så att nämnaren försvinner.', namnareEtt),
+      M('bradiv-invers', 'Vänd och multiplicera', 'Multiplicera med det inverterade talet.', invertera)]
   };
   const START = { add: ['2/3', '3/4'], sub: ['3/4', '1/3'], mul: ['2/3', '3/4'], div: ['3/4', '1/8'] };
   const FORSLAG = {
@@ -255,7 +255,7 @@ const Brakmetoder = (() => {
     sub: [['3/4', '1/3'], ['4/5', '1/2'], ['5/6', '1/4'], ['2/3', '1/2'], ['3/4', '2/5'], ['2/3', '1/4'], ['5/6', '1/2'], ['5/4', '1/2']],
     mul: [['2/3', '3/4'], ['1/2', '4/5'], ['3/4', '4/5'], ['2/5', '5/6'], ['2/3', '3/5'], ['1/3', '3/7'], ['3/4', '4/7'], ['1/2', '3/5'],
       ['3/4', '12'], ['2/3', '9'], ['2/5', '10'], ['3/8', '16'], ['5/6', '12'], ['1/4', '20'],
-      ['5', '1/7'], ['3', '2/5'], ['4', '2/9'], ['2', '3/8'], ['4', '3/5'], ['3', '3/4']],
+      ['3', '2/7'], ['4', '1/6'], ['3', '2/5'], ['4', '2/9'], ['2', '3/8'], ['4', '3/5'], ['3', '3/4']],
     div: [['3/4', '1/8'], ['2/3', '1/6'], ['4/5', '1/10'], ['3/4', '3/8'], ['2/3', '1/9'], ['1/2', '1/8'], ['4/5', '2/5'], ['5/6', '2/3']]
   };
   function fel(sort, a, b) {
@@ -285,7 +285,7 @@ const Brakmetoder = (() => {
   }
   /* Multiplikation läses på tre sätt beroende på vilka tal det är. b är bråk och h är heltal. */
   const form = (sort, [a, b]) => sort === 'mul' ? (las(a)[1] > 1 ? 'b' : 'h') + (las(b)[1] > 1 ? 'b' : 'h') : '';
-  const FORMER = { mul: [['bb', 'Bråk · bråk', ['2/3', '3/4']], ['bh', 'Bråk · heltal', ['3/4', '12']], ['hb', 'Heltal · bråk', ['5', '1/7']]] };
+  const FORMER = { mul: [['bb', 'Bråk · bråk', ['2/3', '3/4']], ['bh', 'Bråk · heltal', ['3/4', '12']], ['hb', 'Heltal · bråk', ['3', '2/7']]] };
   const tolkning = (sort, [a, b]) => ({ bb: `Andel av en andel: ${f(a)} av ${f(b)} av en hel.`, bh: `Andel av en helhet: ${f(a)} av ${f(b)}.`, hb: `Ett antal bråk: ${f(a)} stycken ${f(b)}.` })[form(sort, [a, b])] || '';
   // Tolkningen som hör till talens form står först
   const alla = (sort, a, b) => { const l = LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) })), F = form(sort, [a, b]); return F === 'hb' ? l.sort((x, y) => (y.id === 'bramul-antal') - (x.id === 'bramul-antal')) : l; };
