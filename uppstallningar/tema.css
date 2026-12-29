@@ -1,0 +1,14 @@
+/* Bara Uppställningar. Ligger för sig, eftersom Flera sätt att räkna lånar de andra stilfilerna härifrån men har en egen färg. */
+/* Mörkt tema: neutralt grått med en klar färg på det som går att trycka på eller är valt, och på plattan med frågan.
+   Byt färg genom att ändra --klar och --klar-ljus (den ljusare visas när muspekaren är över).
+   Gult är kvar åt ringen, blått åt det som just skrevs, grönt åt rätt och rött åt fel. */
+:root[data-theme="dark"] {
+  --klar: #FF8059; --klar-ljus: #FFA68A;
+  --bg: #232323; --surface: #2E2E2E; --surface2: #3D3D3D; --border: #4A4A4A; --kant: #8A8792;
+  --text: #F2F1ED; --muted: #BDBBB6; --accent: var(--klar); --on-accent: #100E28; --accent-ink: #F2F1ED;
+  --bla: #5CC8FF; --bla-ljus: #5CC8FF; --mark: #F2F1ED;
+}
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { background: var(--klar); border-color: var(--klar); color: #100E28; box-shadow: none; }
+:root[data-theme="dark"] .pt .pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret):hover { background: var(--klar-ljus); filter: none; }
+:root[data-theme="dark"] .pt .pt-knapp--sekundar { background: var(--surface2); border-color: transparent; }
+:root[data-theme="dark"] .lagen button::after { background: var(--klar); }
