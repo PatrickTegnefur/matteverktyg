@@ -126,12 +126,15 @@ const Brakmetoder = (() => {
     return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(B(t1 * t2, n1 * n2)).slut(t1 * t2, n1 * n2).klar();
   }
   function forkortaForst(a, b) {
-    const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1), e1 = sgd(t1, n1), e2 = sgd(t2, n2);
-    if (g === 1 && h === 1 || e1 > 1 || e2 > 1) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
-    const K = somBrak(kedja(gg(a, b)), a, b), par = [[t1, n2, g], [t2, n1, h]].filter(q => q[2] > 1), t = t1 / g * t2 / h, n = n1 / h * n2 / g;
-    K.ny('Skriv allt på samma bråkstreck, men räkna inte ut något än.').led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
-    K.ny(`Förkorta först: ${par.map(([x, y, d]) => x === y ? `${x} finns både uppe och nere` : `${x} och ${y} kan delas med ${d}`).join(', och ')}.`).led(S(`${t1 / g} · ${t2 / h}`, `${n1 / h} · ${n2 / g}`));
-    return K.ny('Multiplicera de små talen som är kvar.').led(B(t, n)).slut(t, n).klar();
+    const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1);
+    if (g === 1 && h === 1) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
+    const K = somBrak(kedja(gg(a, b)), a, b), par = [[t1, n2, g, 1], [t2, n1, h, 2]].filter(q => q[2] > 1), t = t1 / g * t2 / h, n = n1 / h * n2 / g;
+    // Varje par stryks med egen färg och riktning, och det som blir kvar står som en liten siffra ovanför
+    const forsta = K.steg.length + 1, stryk = (v, d, p) => { const q = par.findIndex(x => x[3] === p); return q < 0 ? String(v) : `<span class="fk fk-${q + 1}"><b data-i="${forsta + q}">${v / d}</b><span>${v}<i data-i="${forsta + q}"></i></span></span>`; };
+    K.ny('Skriv allt på samma bråkstreck, men räkna inte ut något än.').led(S(`${stryk(t1, g, 1)} · ${stryk(t2, h, 2)}`, `${stryk(n1, h, 2)} · ${stryk(n2, g, 1)}`)).rad();
+    for (const [x, y, d] of par) K.ny(x === y ? `${x} finns både uppe och nere. Stryk dem, så blir båda 1.` : `${x} och ${y} kan delas med ${d}. Stryk dem: ${x} blir ${x / d} och ${y} blir ${y / d}.`);
+    K.ny('Multiplicera talen som är kvar.').led(S(`${t1 / g} · ${t2 / h}`, `${n1 / h} · ${n2 / g}`)).led(B(t, n));
+    return K.slut(t, n).klar();
   }
   // 2/3 · 3/4 = 2 · 1/3 · 3/4: ta reda på en del först, och sedan hur mycket flera delar är
   function delAv(a, b) {

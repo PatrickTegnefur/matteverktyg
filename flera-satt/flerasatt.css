@@ -58,6 +58,12 @@
 .metod__in:has(.brakled) { width: max-content; }
 :is(.stavar, .kakor) { display: block; margin: 0 auto .8em; } .stavar { width: 20.6em; } .kakor { width: calc(var(--b) * .058em); }
 :is(.stavar, .kakor) .ar-a { fill: var(--bla-ljus); } :is(.stavar, .kakor) .ar-b { fill: var(--gul); } .kakor .ar-ab { fill: var(--gul); }
+/* Förkorta först: talen stryks parvis, med samma färg och riktning */
+.metod__in { --par: #A2410A; } :root[data-theme="dark"] .metod .metod__in { --par: #FFB27A; }
+.fk { position: relative; display: inline-block; padding-top: .72em; line-height: 1.15; } .fk > span { position: relative; display: inline-block; padding: 0 .12em; }
+.brakled .fk b { position: absolute; top: .05em; left: 0; right: 0; font-size: .64em; font-weight: var(--fw-bold); text-align: center; }
+.fk i { position: absolute; inset: 0; background: linear-gradient(to top left, transparent calc(50% - .055em), var(--fk) calc(50% - .055em), var(--fk) calc(50% + .055em), transparent calc(50% + .055em)); }
+.fk-1 { --fk: var(--nytt); } .fk-2 { --fk: var(--par); } .fk-2 i { transform: scaleX(-1); } .brakled .fk b, .brakled .fk b.ar-nytt { color: var(--fk); }
 /* Bilderna är vita även i mörkt tema, så att strecken syns på de färgade delarna */
 :is(.stavar, .kakor) .papper { fill: #fff; }
 :is(.stavar, .kakor) .hel { fill: none; stroke: #100E28; stroke-width: 2.5; } :is(.stavar, .kakor) .grov { fill: none; stroke: #100E28; stroke-width: 1.5; }
