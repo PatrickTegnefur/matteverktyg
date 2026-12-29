@@ -174,18 +174,20 @@ const Brakmetoder = (() => {
   const BYT = 'Faktorerna får byta plats. ';
   // Andel · helhet: 3/4 av 12
   function andelAvHelhet(a, b) {
-    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som ${S(3, 4)} · 12.` };
+    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som ${S(3, 4)} · 20.` };
     const byt = las(a)[1] === 1, [t, n] = las(byt ? b : a), [h] = las(byt ? a : b), g = sgd(h, n), x = h / g, y = n / g, hela = Math.ceil(t / n), K = kedja(gg(a, b));
     K.ny(`${byt ? BYT : ''}Läs det som ${S(t, n)} av ${h}. Helheten är ${h}.`).led(`${S(t, n)} av ${h}`);
     K.ny(`${t > 1 ? 'Räkna först ut en del. ' : ''}Dela ${h} i ${n} lika stora delar: ${S(1, n)} av ${h} är ${B(x, y)}.`);
     if (t > 1) K.borja(`${S(1, n)} av ${h}`); else K.rad();
-    K.led(S(h, n)); if (g > 1) K.led(B(x, y));
-    if (t > 1) K.ny(`${S(t, n)} är ${t} sådana delar: ${t} · ${B(x, y)} = ${B(t * x, y)}.`).borja(`${S(t, n)} av ${h}`).led(`${t} · (${S(1, n)} av ${h})`).rad().led(`${t} · ${B(x, y)}`).led(B(t * x, y));
+    // Delen har samma färg där den räknas ut och där den används, så att det syns hur raderna hör ihop
+    const del = t > 1 ? `<span class="fk-2">${B(x, y)}</span>` : B(x, y);
+    if (g > 1) K.led(S(h, n)); K.led(del);
+    if (t > 1) K.ny(`${S(t, n)} är ${t} sådana delar: ${t} · ${B(x, y)} = ${B(t * x, y)}.`).borja(`${S(t, n)} av ${h}`).led(`${t} · ${del}`).led(B(t * x, y));
     K.slut(t * x, y);
     if (hela > 2 || n > 12) return K.klar();
     const L = 320 / hela, m = L / n;
     const bild = `<g transform="translate(0 22)">${stav(3, hela, L, n, n, [[0, t, 'ar-a', t > 1 ? 2 : 1]], 0)}</g>` + Array.from({ length: hela }, (_, i) => `<text x="${5 + (i + .5) * L}" y="17">${h}</text><path class="matt" d="M${8 + i * L} 12H${(5 + (i + .5) * L - 14)}M${5 + (i + .5) * L + 14} 12H${2 + (i + 1) * L}"/>`).join('')
-      + (y === 1 ? `<g data-i="1" class="inuti">${Array.from({ length: n * hela }, (_, i) => `<text x="${(5 + (i + .5) * m).toFixed(1)}" y="46">${x}</text>`).join('')}</g>` : '');
+      + (y === 1 ? `<g data-i="1" class="inuti${t > 1 ? ' ar-del' : ''}">${Array.from({ length: n * hela }, (_, i) => `<text x="${(5 + (i + .5) * m).toFixed(1)}" y="46">${x}</text>`).join('')}</g>` : '');
     return K.klar(stavbild(62, bild, `En helhet på ${h} delad i ${n} delar`));
   }
   // Antal · bråk: 5 · 1/7 är fem stycken sjundedelar
@@ -265,13 +267,13 @@ const Brakmetoder = (() => {
       M('bradiv-ett', 'Gör nämnaren till 1', 'Förläng hela bråket så att nämnaren försvinner.', namnareEtt),
       M('bradiv-invers', 'Vänd och multiplicera', 'Multiplicera med det inverterade talet.', invertera)]
   };
-  const START = { add: ['2/3', '3/4'], sub: ['3/4', '1/3'], mul: ['2/3', '3/4'], div: ['3/4', '1/8'] };
+  const START = { add: ['2/3', '3/4'], sub: ['3/4', '1/3'], mul: ['3/4', '2/5'], div: ['3/4', '1/8'] };
   const FORSLAG = {
     add: [['3/4', '2/5'], ['1/2', '4/5'], ['3/4', '4/5'], ['1/2', '1/3'], ['1/4', '2/3'], ['1/2', '2/5'], ['2/3', '1/6'], ['3/4', '1/6'], ['1/3', '2/5'], ['2/3', '3/4'], ['3/4', '5/8']],
     sub: [['3/4', '1/3'], ['4/5', '1/2'], ['5/6', '1/4'], ['2/3', '1/2'], ['3/4', '2/5'], ['2/3', '1/4'], ['5/6', '1/2'], ['5/4', '1/2']],
-    mul: [['2/3', '3/4'], ['1/2', '4/5'], ['3/4', '4/5'], ['2/5', '5/6'], ['2/3', '3/5'], ['1/3', '3/7'], ['3/4', '4/7'], ['1/2', '3/5'],
-      ['3/4', '12'], ['2/3', '9'], ['2/5', '10'], ['3/8', '16'], ['5/6', '12'], ['1/4', '20'],
-      ['3', '2/7'], ['4', '1/6'], ['3', '2/5'], ['4', '2/9'], ['2', '3/8'], ['4', '3/5'], ['3', '3/4']],
+    mul: [['3/4', '2/5'], ['2/3', '4/5'], ['1/2', '4/5'], ['3/8', '4/5'], ['5/6', '3/4'], ['1/3', '2/5'], ['2/3', '6/7'], ['1/2', '3/5'],
+      ['3/4', '20'], ['2/3', '15'], ['2/5', '15'], ['3/8', '16'], ['5/6', '12'], ['1/4', '20'],
+      ['3', '2/7'], ['4', '1/6'], ['3', '2/5'], ['4', '2/9'], ['2', '3/8'], ['4', '3/5'], ['2', '3/4']],
     div: [['3/4', '1/8'], ['2/3', '1/6'], ['4/5', '1/10'], ['3/4', '3/8'], ['2/3', '1/9'], ['1/2', '1/8'], ['4/5', '2/5'], ['5/6', '2/3']]
   };
   function fel(sort, a, b) {
@@ -287,21 +289,24 @@ const Brakmetoder = (() => {
     const s = (x, y) => x + Math.floor(Math.random() * (y - x + 1)), text = (t, n) => { const g = sgd(t, n); return n / g === 1 ? String(t / g) : `${t / g}/${n / g}`; };
     const ett = (...ur) => { const n = ur[s(0, ur.length - 1)]; return text(s(1, n - 1), n); };
     if (sort === 'mul' && nu) {      // nya tal av samma form som de som visas
-      const F = form(sort, nu), n = [2, 3, 4, 5, 6, 8][s(0, 5)], t = s(1, n - 1);
-      if (F === 'bh') return [text(t, n), String(Math.random() < .8 ? n * s(2, Math.min(6, Math.floor(40 / n))) : s(2, 9))];
-      if (F === 'hb') return [String(s(2, 5)), text(t, n)];
+      const F = form(sort, nu);
+      while (F !== 'bb') {      // alla tal ska vara olika, så att det går att följa vad som är vad
+        const [t, n] = las(ett(2, 3, 4, 5, 6, 8)), del = s(2, 7), jamnt = Math.random() < .8, h = F === 'hb' ? s(2, 5) : jamnt ? n * del : s(2, 9);
+        if (h > 48 || [t, n].includes(h) || F === 'bh' && [t, n].includes(h / n)) continue;
+        return F === 'bh' ? [`${t}/${n}`, String(h)] : [String(h), `${t}/${n}`];
+      }
     }
     for (;;) {
       let a = ett(2, 3, 4, 5, 6, 8), b = ett(2, 3, 4, 5, 6, 8);
       if (sort === 'div') { const [t, n] = las(b), v = Math.random(); if (v < .5) { const k = s(2, 8), g = [2, 3, 4, 5, 6, 8, 10, 12][s(0, 7)]; b = text(1, g); a = text(k, g); if (k > 2 * g) continue; } else if (v < .7) b = String(s(2, 4)); }
       if (sort === 'sub' && Math.random() < .25) { const [t, n] = las(a); a = text(t + n, n); }
-      const [t1, n1] = las(a), [t2, n2] = las(b); if (mgn(n1, n2) > 40 || a === b || fel(sort, a, b)) continue;
+      const [t1, n1] = las(a), [t2, n2] = las(b); if (mgn(n1, n2) > 40 || a === b || sort === 'mul' && new Set([t1, n1, t2, n2]).size < 4 || fel(sort, a, b)) continue;
       return [a, b];
     }
   }
   /* Multiplikation läses på tre sätt beroende på vilka tal det är. b är bråk och h är heltal. */
   const form = (sort, [a, b]) => sort === 'mul' ? (las(a)[1] > 1 ? 'b' : 'h') + (las(b)[1] > 1 ? 'b' : 'h') : '';
-  const FORMER = { mul: [['bb', 'Bråk · bråk', ['2/3', '3/4']], ['bh', 'Bråk · heltal', ['3/4', '12']], ['hb', 'Heltal · bråk', ['3', '2/7']]] };
+  const FORMER = { mul: [['bb', 'Bråk · bråk', ['3/4', '2/5']], ['bh', 'Bråk · heltal', ['3/4', '20']], ['hb', 'Heltal · bråk', ['3', '2/7']]] };
   const tolkning = (sort, [a, b]) => ({ bb: `Andel av en andel: ${f(a)} av ${f(b)} av en hel.`, bh: `Andel av en helhet: ${f(a)} av ${f(b)}.`, hb: `Ett antal bråk: ${f(a)} stycken ${f(b)}.` })[form(sort, [a, b])] || '';
   // Tolkningen som hör till talens form står först
   const alla = (sort, a, b) => { const l = LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) })), F = form(sort, [a, b]); return F === 'hb' ? l.sort((x, y) => (y.id === 'bramul-antal') - (x.id === 'bramul-antal')) : l; };

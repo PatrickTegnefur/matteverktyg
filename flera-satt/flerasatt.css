@@ -75,7 +75,7 @@
 :is(.stavar, .kakor) .hel { fill: none; stroke: #100E28; stroke-width: 2.5; } :is(.stavar, .kakor) .grov { fill: none; stroke: #100E28; stroke-width: 1.5; }
 .stavar .fin { fill: none; stroke: #100E28; stroke-width: 1; stroke-dasharray: 3 3; } .stavar text { fill: var(--text); font: 500 14px var(--font-body); text-anchor: middle; }
 .stavar .skillnad { fill: none; stroke: #1D4F91; stroke-width: 4; } .stavar .hjalp { fill: none; stroke: var(--nytt); stroke-width: 1.5; stroke-dasharray: 4 3; } .stavar .hopp2 { fill: none; stroke: var(--nytt); stroke-width: 2.5; }
-:is(.stavar, .kakor) .inuti text { fill: #100E28; } .kakor text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; } .stavar .matt { fill: none; stroke: var(--text); stroke-width: 1.5; }
+:is(.stavar, .kakor) .inuti text { fill: #100E28; } .stavar .inuti.ar-del text { fill: #A2410A; font-weight: 700; } .kakor text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; } .stavar .matt { fill: none; stroke: var(--text); stroke-width: 1.5; }
 #tolkning { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; } #tolkning[hidden] { display: none; } #tolkning p { font-weight: 500; }
 /* Strecken trycks på elevens blad, så att bara färgen är kvar att fylla i */
 .ar-tomt :is(.stavar, .kakor) .grov { visibility: visible; }
