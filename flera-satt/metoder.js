@@ -258,32 +258,31 @@ const Metoder = (() => {
   }
 
   /* id sparas i favoriterna, så ändra det inte. mall: med allt uträknat dolt blir bilden något att fylla i på papper. */
-  const M = (id, namn, ide, passar, tal, gor, mall = false) => ({ id, namn, ide, passar, tal, gor, mall });
-  const ALLTID = 'Fungerar alltid, även när talen är stora.';
+  const M = (id, namn, ide, gor, mall = false) => ({ id, namn, ide, gor, mall });
   const LISTA = {
     add: [
-      M('add-upp', 'Uppställning', 'Skriv talen under varandra och börja med entalen.', ALLTID, [2867, 1958], (a, b) => uppstalld(U.add(a, b)), true),
-      M('add-sort', 'Talsorterna var för sig', 'Addera hundratal, tiotal och ental var för sig.', 'När du vill se vad varje siffra är värd.', [342, 256], sortvis),
-      M('add-hopp', 'Hoppa på tallinjen', 'Börja på det ena talet och hoppa fram det andra i delar.', 'När det ena talet har få siffror som inte är noll.', [645, 230], hoppa, true),
-      M('add-flytta', 'Flytta över', 'Flytta lite från det ena talet till det andra.', 'När ett tal ligger nära ett tiotal eller hundratal.', [398, 247], flytta)],
+      M('add-upp', 'Uppställning', 'Skriv talen under varandra och börja med entalen.', (a, b) => uppstalld(U.add(a, b)), true),
+      M('add-sort', 'Talsorterna var för sig', 'Addera hundratal, tiotal och ental var för sig.', sortvis),
+      M('add-hopp', 'Hoppa på tallinjen', 'Börja på det ena talet och hoppa fram det andra i delar.', hoppa, true),
+      M('add-flytta', 'Flytta över', 'Flytta lite från det ena talet till det andra.', flytta)],
     sub: [
-      M('sub-upp', 'Uppställning med växling', 'Skriv talen under varandra och växla när siffran inte räcker.', ALLTID, [725, 348], (a, b) => uppstalld(U.sub(a, b, { fraga: false })), true),
-      M('sub-uppat', 'Räkna uppåt', 'Börja på det minsta talet och hoppa fram till det största.', 'När talen ligger nära varandra.', [503, 497], uppat, true),
-      M('sub-lika', 'Lika tillägg', 'Lägg till lika mycket på båda talen.', 'När talet du tar bort ligger nära ett tiotal eller hundratal.', [642, 398], likaTillagg),
-      M('sub-delar', 'Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', 'När talet du tar bort är lätt att dela upp.', [785, 230], bakat, true)],
+      M('sub-upp', 'Uppställning med växling', 'Skriv talen under varandra och växla när siffran inte räcker.', (a, b) => uppstalld(U.sub(a, b, { fraga: false })), true),
+      M('sub-uppat', 'Räkna uppåt', 'Börja på det minsta talet och hoppa fram till det största.', uppat, true),
+      M('sub-lika', 'Lika tillägg', 'Lägg till lika mycket på båda talen.', likaTillagg),
+      M('sub-delar', 'Ta bort i delar', 'Börja på det största talet och hoppa bakåt.', bakat, true)],
     mul: [
-      M('mul-trad', 'Dela upp', 'Dela upp en faktor så att du får multiplicera med 10 och med små tal.', 'När du räknar i huvudet. 24 blir 20 och 4.', [24, 4], (a, b) => ({ ...trad(a, b), prova: b < 10 && a > 10 ? `#delaupp-${a}x${b}` : '#delaupp-mul' })),
-      M('mul-halvera', 'Förläng och förkorta', 'Dubbla den ena faktorn och halvera den andra. Svaret blir detsamma, men talen lättare.', 'När en faktor är jämn, som 14 eller 16.', [23, 14], halvera),
-      M('mul-upp', 'Uppställning', 'Skriv talen under varandra och multiplicera en siffra i taget.', ALLTID, [467, 45], (a, b) => uppstalld(U.mul(a, b)), true),
-      M('mul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', 'När du vill se alla delar. Samma idé används i algebra.', [43, 26], rutnat, true),
-      M('mul-pinnar', 'Pinnar', 'Rita siffrorna som pinnar och räkna var de korsar varandra.', 'När siffrorna är små. Kallas ofta kinesisk multiplikation.', [21, 13], pinnar),
-      M('mul-gitter', 'Gitter', 'Skriv varje produkt i en ruta och addera längs diagonalerna.', 'När du vill slippa minnessiffror medan du multiplicerar.', [347, 28], gitter, true),
-      M('mul-runda', 'Runda av och justera', 'Räkna med ett enklare tal och rätta till efteråt.', 'När ett tal ligger nära ett tiotal eller hundratal.', [199, 6], justera)],
+      M('mul-trad', 'Dela upp', 'Dela upp en faktor så att du får multiplicera med 10 och med små tal.', (a, b) => ({ ...trad(a, b), prova: b < 10 && a > 10 ? `#delaupp-${a}x${b}` : '#delaupp-mul' })),
+      M('mul-halvera', 'Förläng och förkorta', 'Dubbla den ena faktorn och halvera den andra. Svaret blir detsamma, men talen lättare.', halvera),
+      M('mul-upp', 'Uppställning', 'Skriv talen under varandra och multiplicera en siffra i taget.', (a, b) => uppstalld(U.mul(a, b)), true),
+      M('mul-rutnat', 'Rutnät', 'Dela upp talen, multiplicera ruta för ruta och lägg ihop.', rutnat, true),
+      M('mul-pinnar', 'Pinnar', 'Rita siffrorna som pinnar och räkna var de korsar varandra.', pinnar),
+      M('mul-gitter', 'Gitter', 'Skriv varje produkt i en ruta och addera längs diagonalerna.', gitter, true),
+      M('mul-runda', 'Runda av och justera', 'Räkna med ett enklare tal och rätta till efteråt.', justera)],
     div: [
-      M('div-delaupp', 'Dela upp täljaren', 'Bryt ut delar ur täljaren som nämnaren går jämnt i.', 'När du känner igen tal som nämnaren går jämnt i.', [91, 7], (a, d) => ({ ...delaUpp(a, d), prova: a % d || a < 11 * d ? '#delaupp' : `#delaupp-${a}-${d}` })),
-      M('div-kort', 'Kort division', 'Dela en siffra i taget och skriv resten vid nästa siffra.', 'När nämnaren har en siffra.', [936, 4], (a, d) => uppstalld(U.div(a, d, { fraga: false, medRest: a % d > 0 })), true),
-      M('div-stol', 'Liggande stolen', 'Skriv ut varje multiplikation och subtraktion.', 'När du vill se alla mellanled.', [7392, 6], stolen, true),
-      M('div-forenkla', 'Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', 'När nämnaren är 4, 5, 6, 8 eller 9 och det går jämnt ut.', [435, 5], forenkla)]
+      M('div-delaupp', 'Dela upp täljaren', 'Bryt ut delar ur täljaren som nämnaren går jämnt i.', (a, d) => ({ ...delaUpp(a, d), prova: a % d || a < 11 * d ? '#delaupp' : `#delaupp-${a}-${d}` })),
+      M('div-kort', 'Kort division', 'Dela en siffra i taget och skriv resten vid nästa siffra.', (a, d) => uppstalld(U.div(a, d, { fraga: false, medRest: a % d > 0 })), true),
+      M('div-stol', 'Liggande stolen', 'Skriv ut varje multiplikation och subtraktion.', stolen, true),
+      M('div-forenkla', 'Förenkla först', 'Ändra täljaren och nämnaren lika mycket, så att talen blir enklare.', forenkla)]
   };
   /* Lärarens favoriter från början, inga just nu. Skriv id här för att ge alla samma. Varje lärare kan ändra dem på sidan eller med en länk. */
   const FAVORITER = [];

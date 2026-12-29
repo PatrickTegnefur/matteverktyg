@@ -123,27 +123,27 @@ const Negativa = (() => {
     return { steg: ['Multiplicera täljaren och nämnaren med −1. Båda byter tecken, och värdet är detsamma.', `Nu är nämnaren positiv: ${brak(-a, -b)} = ${f(S)}.`], html: `<div class="omskriv"><span>${brak(a, b)}</span><span data-i="0">= ${brak(-a, -b)}</span><span data-i="1">= <b>${f(S)}</b></span></div>` };
   }
 
-  const M = (id, namn, ide, passar, tal, gor) => ({ id, namn, ide, passar, tal, gor, mall: false });
+  const M = (id, namn, ide, gor) => ({ id, namn, ide, gor, mall: false });
   const LISTA = {
     add: [
-      M('negadd-linje', 'Gå på tallinjen', 'Räknesättet säger åt vilket håll du tittar. Tecknet säger om du går framåt eller bakåt.', 'När du vill se vad som händer.', [-3, 8], ga(1)),
-      M('negadd-brickor', 'Plus och minus tar ut varandra', 'Lägg brickor och para ihop plus med minus.', 'När talen är små och hela.', [5, -8], brickAdd),
-      M('negadd-om', 'Skriv om', 'Gör om till en uppgift utan parentes.', 'När du har förstått varför det blir samma sak.', [7, -10], omAdd),
-      M('negadd-noll', 'Stanna vid noll', 'Gå till noll först och sedan resten.', 'När svaret hamnar på andra sidan noll.', [-25, 40], noll(1))],
+      M('negadd-linje', 'Gå på tallinjen', 'Räknesättet säger åt vilket håll du tittar. Tecknet säger om du går framåt eller bakåt.', ga(1)),
+      M('negadd-brickor', 'Plus och minus tar ut varandra', 'Lägg brickor och para ihop plus med minus.', brickAdd),
+      M('negadd-om', 'Skriv om', 'Gör om till en uppgift utan parentes.', omAdd),
+      M('negadd-noll', 'Stanna vid noll', 'Gå till noll först och sedan resten.', noll(1))],
     sub: [
-      M('negsub-linje', 'Gå på tallinjen', 'Räknesättet säger åt vilket håll du tittar. Tecknet säger om du går framåt eller bakåt.', 'När du vill se varför två minustecken blir plus.', [3, -5], ga(-1)),
-      M('negsub-avstand', 'Avståndet mellan talen', 'Se efter hur långt det är från det andra talet till det första.', 'När du jämför två tal, till exempel temperaturer.', [4, -6], avstand),
-      M('negsub-om', 'Skriv om till addition', 'Lägg till det motsatta talet i stället för att ta bort.', 'När du drar bort ett negativt tal.', [-2, -6], omSub),
-      M('negsub-brickor', 'Ta bort brickor', 'Lägg brickor och ta bort. Räcker de inte lägger du till par som är noll.', 'När talen är små och hela.', [-7, -3], brickSub),
-      M('negsub-noll', 'Stanna vid noll', 'Gå till noll först och sedan resten.', 'När svaret hamnar på andra sidan noll.', [-15, -40], noll(-1))],
+      M('negsub-linje', 'Gå på tallinjen', 'Räknesättet säger åt vilket håll du tittar. Tecknet säger om du går framåt eller bakåt.', ga(-1)),
+      M('negsub-avstand', 'Avståndet mellan talen', 'Se efter hur långt det är från det andra talet till det första.', avstand),
+      M('negsub-om', 'Skriv om till addition', 'Lägg till det motsatta talet i stället för att ta bort.', omSub),
+      M('negsub-brickor', 'Ta bort brickor', 'Lägg brickor och ta bort. Räcker de inte lägger du till par som är noll.', brickSub),
+      M('negsub-noll', 'Stanna vid noll', 'Gå till noll först och sedan resten.', noll(-1))],
     mul: [
-      M('negmul-tecken', 'Tecknet först', 'Bestäm tecknet och räkna sedan som vanligt.', 'När du vill räkna snabbt, även med decimaltal.', [-0.5, 1.2], teckenMul),
-      M('negmul-monster', 'Följ mönstret', 'Börja med uppgifter du kan och fortsätt förbi noll.', 'När du vill förstå varför minus gånger minus blir plus.', [-3, -5], monster),
-      M('negmul-upprepa', 'Upprepad addition', 'Lägg ihop det negativa talet flera gånger.', 'När en faktor är ett litet positivt heltal.', [4, -3], upprepa)],
+      M('negmul-tecken', 'Tecknet först', 'Bestäm tecknet och räkna sedan som vanligt.', teckenMul),
+      M('negmul-monster', 'Följ mönstret', 'Börja med uppgifter du kan och fortsätt förbi noll.', monster),
+      M('negmul-upprepa', 'Upprepad addition', 'Lägg ihop det negativa talet flera gånger.', upprepa)],
     div: [
-      M('negdiv-tecken', 'Tecknet först', 'Bestäm tecknet och räkna sedan som vanligt.', 'När du vill räkna snabbt, även med decimaltal.', [-3.6, .4], teckenDiv),
-      M('negdiv-vand', 'Vänd på det', 'Tänk division som multiplikation baklänges.', 'När du vill kontrollera tecknet.', [-12, 3], vandPa),
-      M('negdiv-minus', 'Byt tecken på båda', 'Multiplicera täljaren och nämnaren med −1.', 'När nämnaren är negativ.', [18, -6], minusEtt)]
+      M('negdiv-tecken', 'Tecknet först', 'Bestäm tecknet och räkna sedan som vanligt.', teckenDiv),
+      M('negdiv-vand', 'Vänd på det', 'Tänk division som multiplikation baklänges.', vandPa),
+      M('negdiv-minus', 'Byt tecken på båda', 'Multiplicera täljaren och nämnaren med −1.', minusEtt)]
   };
   const START = { add: [5, -8], sub: [3, -5], mul: [-3, 4], div: [-12, -3] };
   const FORSLAG = {

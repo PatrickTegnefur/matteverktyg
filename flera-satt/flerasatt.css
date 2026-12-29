@@ -29,6 +29,10 @@
 .ark .ar-tomt .ar-uppgift { display: none; }
 .pt .metod .metod__sager > .pt-brak { margin-right: 0; color: inherit; font-weight: inherit; }
 
+/* Ett kort som visar metodens eget exempel i stället för uppgiften överst */
+.pt .metod.ar-lokal { border: 2px solid var(--gul); } .pt .metod .lokalt { width: max-content; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: var(--gul); color: #100E28; } .lokalt b { margin-right: 6px; font-weight: 500; }
+.metod__passar > div { display: flex; flex-wrap: wrap; gap: 8px; } .ar-lokal .metod__passar { display: grid; }
+
 /* Negativa tal */
 .pt .vand { min-width: 44px; min-height: 44px; border: 1.5px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text); font: 500 1.2rem var(--font-body); cursor: pointer; }
 #met-tal.ar-brak.har-vand { grid-template-columns: auto 44px; column-gap: 8px; } #met-tal.har-vand hr { grid-column: 1; } #met-tal.har-vand hr + input { grid-column: 1; }
@@ -58,12 +62,20 @@
 .metod__in:has(.brakled) { width: max-content; }
 :is(.stavar, .kakor) { display: block; margin: 0 auto .8em; } .stavar { width: 20.6em; } .kakor { width: calc(var(--b) * .058em); }
 :is(.stavar, .kakor) .ar-a { fill: var(--bla-ljus); } :is(.stavar, .kakor) .ar-b { fill: var(--gul); } .kakor .ar-ab { fill: var(--gul); }
+/* Förkorta först: talen stryks parvis, med samma färg och riktning */
+.metod__in { --par: #A2410A; } :root[data-theme="dark"] .metod .metod__in { --par: #FFB27A; }
+.fk { position: relative; display: inline-block; padding-top: .72em; line-height: 1.15; } .fk > span { position: relative; display: inline-block; padding: 0 .12em; }
+.brakled .fk b { position: absolute; top: .05em; left: 0; right: 0; font-size: .64em; font-weight: var(--fw-bold); text-align: center; }
+.fk i { position: absolute; inset: 0; background: linear-gradient(to top left, transparent calc(50% - .055em), var(--fk) calc(50% - .055em), var(--fk) calc(50% + .055em), transparent calc(50% + .055em)); }
+.brakled .ar-nytt:has(> .pt-brak :is(.fk-1, .fk-2):not(.fk)) { color: inherit; }      /* bara täljarna har färg när de byter plats */
+.brakled :is(.fk-1, .fk-2):not(.fk) { color: var(--fk); font-weight: var(--fw-bold); }
+.fk-1 { --fk: var(--nytt); } .fk-2 { --fk: var(--par); } .fk-2 i { transform: scaleX(-1); } .brakled .fk b, .brakled .fk b.ar-nytt { color: var(--fk); }
 /* Bilderna är vita även i mörkt tema, så att strecken syns på de färgade delarna */
 :is(.stavar, .kakor) .papper { fill: #fff; }
 :is(.stavar, .kakor) .hel { fill: none; stroke: #100E28; stroke-width: 2.5; } :is(.stavar, .kakor) .grov { fill: none; stroke: #100E28; stroke-width: 1.5; }
 .stavar .fin { fill: none; stroke: #100E28; stroke-width: 1; stroke-dasharray: 3 3; } .stavar text { fill: var(--text); font: 500 14px var(--font-body); text-anchor: middle; }
 .stavar .skillnad { fill: none; stroke: #1D4F91; stroke-width: 4; } .stavar .hjalp { fill: none; stroke: var(--nytt); stroke-width: 1.5; stroke-dasharray: 4 3; } .stavar .hopp2 { fill: none; stroke: var(--nytt); stroke-width: 2.5; }
-:is(.stavar, .kakor) .inuti text { fill: #100E28; } .kakor text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; } .stavar .matt { fill: none; stroke: var(--text); stroke-width: 1.5; }
+:is(.stavar, .kakor) .inuti text { fill: #100E28; } .stavar .inuti.ar-del text { fill: #A2410A; font-weight: 700; } .kakor text { fill: var(--text); font: 500 15px var(--font-body); text-anchor: middle; } .stavar .matt { fill: none; stroke: var(--text); stroke-width: 1.5; }
 #tolkning { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; } #tolkning[hidden] { display: none; } #tolkning p { font-weight: 500; }
 /* Strecken trycks på elevens blad, så att bara färgen är kvar att fylla i */
 .ar-tomt :is(.stavar, .kakor) .grov { visibility: visible; }

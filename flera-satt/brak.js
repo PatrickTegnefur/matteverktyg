@@ -15,6 +15,7 @@ const Brakmetoder = (() => {
   function kedja(start) {
     const steg = [], rader = [[[-1, start]]];
     const K = { steg, ny: t => { steg.push(t); return K; }, led: h => { rader.at(-1).push([steg.length - 1, `= ${h}`]); return K; }, rad: () => { rader.push([]); return K; },
+      borja: h => { rader.push([[steg.length - 1, h]]); return K; },      // en egen uträkning på en ny rad, utan likhetstecken före
       // Förkortar och skriver i blandad form om det går, som egna steg
       slut: (t, n) => {
         const g = sgd(t, n), x = t / g, y = n / g;
@@ -114,18 +115,38 @@ const Brakmetoder = (() => {
 
   /* ---------- Multiplikation ---------- */
   const gg = (a, b) => `${f(a)} · ${f(b)}`;
+  // Ett heltal skrivs alltid om till ett bråk med nämnaren 1, i ett eget led, innan något räknas
+  function somBrak(K, a, b) {
+    const h = [a, b].find(v => las(v)[1] === 1); if (h) K.ny(`Skriv ${h} som ett bråk med nämnaren 1: ${h} = ${S(h, 1)}.`).led(`${S(...las(a))} · ${S(...las(b))}`).rad();
+    return K;
+  }
   function rakt(a, b) {
-    const [t1, n1] = las(a), [t2, n2] = las(b), K = kedja(gg(a, b)), hel = [t1, t2][[n1, n2].indexOf(1)];
-    K.ny(`${hel === undefined ? '' : `Skriv ${hel} som ${S(hel, 1)}. `}Skriv allt på samma bråkstreck.`).led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
+    const [t1, n1] = las(a), [t2, n2] = las(b), K = somBrak(kedja(gg(a, b)), a, b);
+    K.ny('Skriv allt på samma bråkstreck: täljare gånger täljare och nämnare gånger nämnare.').led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
     return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(B(t1 * t2, n1 * n2)).slut(t1 * t2, n1 * n2).klar();
   }
   function forkortaForst(a, b) {
-    const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1), e1 = sgd(t1, n1), e2 = sgd(t2, n2);
-    if (g === 1 && h === 1 || e1 > 1 || e2 > 1) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
-    const K = kedja(gg(a, b)), par = [[t1, n2, g], [t2, n1, h]].filter(q => q[2] > 1), t = t1 / g * t2 / h, n = n1 / h * n2 / g;
-    K.ny('Skriv allt på samma bråkstreck, men räkna inte ut något än.').led(S(`${t1} · ${t2}`, `${n1} · ${n2}`)).rad();
-    K.ny(`Förkorta först: ${par.map(([x, y, d]) => x === y ? `${x} finns både uppe och nere` : `${x} och ${y} kan delas med ${d}`).join(', och ')}.`).led(S(`${t1 / g} · ${t2 / h}`, `${n1 / h} · ${n2 / g}`));
-    return K.ny('Multiplicera de små talen som är kvar.').led(B(t, n)).slut(t, n).klar();
+    const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1);
+    if (g === 1 && h === 1) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
+    const K = somBrak(kedja(gg(a, b)), a, b), par = [[t1, n2, g, 1], [t2, n1, h, 2]].filter(q => q[2] > 1), t = t1 / g * t2 / h, n = n1 / h * n2 / g;
+    // Varje par stryks med egen färg och riktning, och det som blir kvar står som en liten siffra ovanför
+    const forsta = K.steg.length + 1, stryk = (v, d, p) => { const q = par.findIndex(x => x[3] === p); return q < 0 ? String(v) : `<span class="fk fk-${q + 1}"><b data-i="${forsta + q}">${v / d}</b><span>${v}<i data-i="${forsta + q}"></i></span></span>`; };
+    K.ny('Skriv allt på samma bråkstreck, men räkna inte ut något än.').led(S(`${stryk(t1, g, 1)} · ${stryk(t2, h, 2)}`, `${stryk(n1, h, 2)} · ${stryk(n2, g, 1)}`)).rad();
+    for (const [x, y, d] of par) K.ny(x === y ? `${x} finns både uppe och nere. Stryk dem, så blir båda 1.` : `${x} och ${y} kan delas med ${d}. Stryk dem: ${x} blir ${x / d} och ${y} blir ${y / d}.`);
+    K.ny('Multiplicera talen som är kvar.').led(S(`${t1 / g} · ${t2 / h}`, `${n1 / h} · ${n2 / g}`)).led(B(t, n));
+    return K.slut(t, n).klar();
+  }
+  // Visar varför man får förkorta korsvis: täljarna byter plats, och sedan delas bråket upp igen. 2/14 · 7/8 = 7/14 · 2/8
+  function bytPlats(a, b) {
+    const [t1, n1] = las(a), [t2, n2] = las(b), g = sgd(t1, n2), h = sgd(t2, n1);
+    if (g === 1 && h === 1 || t1 === t2) return { inte: 'Metoden passar när en täljare och den andra nämnaren har en gemensam faktor.' };
+    const K = somBrak(kedja(gg(a, b)), a, b), x = `<span class="fk-1">${t1}</span>`, y = `<span class="fk-2">${t2}</span>`;      // täljarna har var sin färg, så att bytet syns
+    K.ny('Skriv allt på samma bråkstreck.').led(S(`${x} · ${y}`, `${n1} · ${n2}`)).rad();
+    K.ny('Faktorerna i täljaren får byta plats. Produkten är densamma.').led(S(`${y} · ${x}`, `${n1} · ${n2}`));
+    K.ny('Dela upp i två bråk igen. Nu står talen som går att förkorta över varandra.').led(`${S(y, n1)} · ${S(x, n2)}`).rad();
+    K.ny(`Förkorta: ${[[t2, n1, h], [t1, n2, g]].filter(q => q[2] > 1).map(([t, n, d]) => `${S(t, n)} = ${S(t / d, n / d)}`).join(' och ')}.`).led(`${S(t2 / h, n1 / h)} · ${S(t1 / g, n2 / g)}`);
+    const t = t1 / g * t2 / h, n = n1 / h * n2 / g;
+    return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(S(`${t2 / h} · ${t1 / g}`, `${n1 / h} · ${n2 / g}`)).rad().led(B(t, n)).slut(t, n).klar();
   }
   // 2/3 · 3/4 = 2 · 1/3 · 3/4: ta reda på en del först, och sedan hur mycket flera delar är
   function delAv(a, b) {
@@ -153,21 +174,25 @@ const Brakmetoder = (() => {
   const BYT = 'Faktorerna får byta plats. ';
   // Andel · helhet: 3/4 av 12
   function andelAvHelhet(a, b) {
-    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som ${S(3, 4)} · 12.` };
+    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som ${S(3, 4)} · 20.` };
     const byt = las(a)[1] === 1, [t, n] = las(byt ? b : a), [h] = las(byt ? a : b), g = sgd(h, n), x = h / g, y = n / g, hela = Math.ceil(t / n), K = kedja(gg(a, b));
-    K.ny(`${byt ? BYT : ''}Läs det som ${S(t, n)} av ${h}. Helheten är ${h}.`);
-    K.ny(`Dela ${h} i ${n} lika stora delar. En del är ${S(h, n)}${g > 1 ? ` = ${B(x, y)}` : ''}.`);
-    if (t > 1) { K.led(`${t} · ${S(h, n)}`); if (g > 1) K.led(`${t} · ${B(x, y)}`); K.ny(`Ta ${t} sådana delar: ${t} · ${B(x, y)} = ${B(t * x, y)}.`).rad(); } else if (g > 1) K.led(S(h, n));
-    K.led(B(t * x, y)).slut(t * x, y);
+    K.ny(`${byt ? BYT : ''}Läs det som ${S(t, n)} av ${h}. Helheten är ${h}.`).led(`${S(t, n)} av ${h}`);
+    K.ny(`${t > 1 ? 'Räkna först ut en del. ' : ''}Dela ${h} i ${n} lika stora delar: ${S(1, n)} av ${h} är ${B(x, y)}.`);
+    if (t > 1) K.borja(`${S(1, n)} av ${h}`); else K.rad();
+    // Delen har samma färg där den räknas ut och där den används, så att det syns hur raderna hör ihop
+    const del = t > 1 ? `<span class="fk-2">${B(x, y)}</span>` : B(x, y);
+    if (g > 1) K.led(S(h, n)); K.led(del);
+    if (t > 1) K.ny(`${S(t, n)} är ${t} sådana delar: ${t} · ${B(x, y)} = ${B(t * x, y)}.`).borja(`${S(t, n)} av ${h}`).led(`${t} · ${del}`).led(B(t * x, y));
+    K.slut(t * x, y);
     if (hela > 2 || n > 12) return K.klar();
     const L = 320 / hela, m = L / n;
     const bild = `<g transform="translate(0 22)">${stav(3, hela, L, n, n, [[0, t, 'ar-a', t > 1 ? 2 : 1]], 0)}</g>` + Array.from({ length: hela }, (_, i) => `<text x="${5 + (i + .5) * L}" y="17">${h}</text><path class="matt" d="M${8 + i * L} 12H${(5 + (i + .5) * L - 14)}M${5 + (i + .5) * L + 14} 12H${2 + (i + 1) * L}"/>`).join('')
-      + (y === 1 ? `<g data-i="1" class="inuti">${Array.from({ length: n * hela }, (_, i) => `<text x="${(5 + (i + .5) * m).toFixed(1)}" y="46">${x}</text>`).join('')}</g>` : '');
+      + (y === 1 ? `<g data-i="1" class="inuti${t > 1 ? ' ar-del' : ''}">${Array.from({ length: n * hela }, (_, i) => `<text x="${(5 + (i + .5) * m).toFixed(1)}" y="46">${x}</text>`).join('')}</g>` : '');
     return K.klar(stavbild(62, bild, `En helhet på ${h} delad i ${n} delar`));
   }
   // Antal · bråk: 5 · 1/7 är fem stycken sjundedelar
   function antalBrak(a, b) {
-    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som 5 · ${S(1, 7)}.` };
+    if (las(a)[1] > 1 && las(b)[1] > 1) return { inte: `Metoden passar när den ena faktorn är ett heltal, som 3 · ${S(2, 7)}.` };
     const byt = las(a)[1] > 1, [k] = las(byt ? b : a), [t, n] = las(byt ? a : b), hela = Math.ceil(k * t / n), K = kedja(gg(a, b));
     if (k < 2 || k > 12) return { inte: 'Metoden passar när heltalet är litet.' };
     K.ny(`${byt ? BYT : ''}Läs det som ${k} stycken ${S(t, n)}.`); if (k < 6) K.led(Array(k).fill(S(t, n)).join(' + ')); K.rad();
@@ -201,7 +226,8 @@ const Brakmetoder = (() => {
   }
   function invertera(a, b) {
     const [t1, n1] = las(a), [t2, n2] = las(b), K = kedja(brak(a, b));
-    K.ny(`Vänd på nämnaren: ${n2 === 1 ? `${t2} = ${S(t2, 1)}` : f(b)} blir ${S(n2, t2)}. Multiplicera i stället för att dividera.`).led(`${f(a)} · ${S(n2, t2)}`);
+    if (n1 === 1 || n2 === 1) K.ny(`Skriv ${n1 === 1 ? t1 : t2} som ett bråk med nämnaren 1.`).led(S(S(t1, n1), S(t2, n2)));
+    K.ny(`Vänd på nämnaren: ${S(t2, n2)} blir ${S(n2, t2)}. Multiplicera i stället för att dividera.`).led(`${S(t1, n1)} · ${S(n2, t2)}`);
     return K.ny('Multiplicera täljarna för sig och nämnarna för sig.').led(B(t1 * n2, n1 * t2)).rad().slut(t1 * n2, n1 * t2).klar();
   }
   function delaRakt(a, b) {
@@ -212,41 +238,42 @@ const Brakmetoder = (() => {
     return K.ny('Skriv svaret.').led(B(t, n)).slut(t, n).klar();
   }
 
-  const M = (id, namn, ide, passar, tal, gor, mall = false) => ({ id, namn, ide, passar, tal, gor, mall });
+  const M = (id, namn, ide, gor, mall = false) => ({ id, namn, ide, gor, mall });
   const LISTA = {
     add: [
-      M('braadd-stavar', 'Stavar', 'Dela in stavarna i lika stora delar och lägg ihop.', 'När du vill se vad gemensam nämnare betyder.', ['1/2', '1/3'], stavar(1), true),
-      M('braadd-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', 'När du vill ha en metod som alltid fungerar.', ['3/4', '1/6'], gemensam(1)),
-      M('braadd-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', 'När nämnarna är små och olika.', ['1/4', '2/3'], choklad(1), true),
-      M('braadd-hel', 'Fyll upp till en hel', 'Flytta över så mycket som fattas till en hel.', 'När summan är lite större än en hel.', ['3/4', '5/8'], tillHel),
-      M('braadd-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', 'När du kan bråken som decimaltal.', ['3/4', '1/5'], decimal(1))],
+      M('braadd-stavar', 'Stavar', 'Dela in stavarna i lika stora delar och lägg ihop.', stavar(1), true),
+      M('braadd-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', gemensam(1)),
+      M('braadd-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', choklad(1), true),
+      M('braadd-hel', 'Fyll upp till en hel', 'Flytta över så mycket som fattas till en hel.', tillHel),
+      M('braadd-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', decimal(1))],
     sub: [
-      M('brasub-stavar', 'Jämför stavar', 'Lägg stavarna under varandra och se skillnaden.', 'När du vill se vad gemensam nämnare betyder.', ['3/4', '1/3'], stavar(-1), true),
-      M('brasub-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', 'När du vill ha en metod som alltid fungerar.', ['5/6', '1/4'], gemensam(-1)),
-      M('brasub-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', 'När nämnarna är små och olika.', ['4/5', '1/2'], choklad(-1), true),
-      M('brasub-upp', 'Räkna uppåt', 'Gå från det mindre talet till en hel, och sedan resten.', 'När det första talet är mer än en hel.', ['5/4', '1/2'], franHel),
-      M('brasub-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', 'När du kan bråken som decimaltal.', ['1/2', '1/5'], decimal(-1))],
+      M('brasub-stavar', 'Jämför stavar', 'Lägg stavarna under varandra och se skillnaden.', stavar(-1), true),
+      M('brasub-namnare', 'Gemensam nämnare', 'Förläng så att delarna blir lika stora.', gemensam(-1)),
+      M('brasub-choklad', 'Chokladkakan', 'Rita en kaka där båda bråken blir hela rutor.', choklad(-1), true),
+      M('brasub-upp', 'Räkna uppåt', 'Gå från det mindre talet till en hel, och sedan resten.', franHel),
+      M('brasub-dec', 'Räkna med decimaltal', 'Skriv om bråken till decimaltal.', decimal(-1))],
     mul: [
-      M('bramul-andelar', 'Andel av en andel', 'Börja med en hel. Ta en andel, och sedan en andel av den.', 'När du vill se varför svaret blir mindre.', ['1/2', '3/5'], andelAvAndel, true),
-      M('bramul-andel', 'Andel av en helhet', 'Bråket är andelen och heltalet är helheten.', 'När du ska ta ett bråk av ett heltal.', ['3/4', '12'], andelAvHelhet, true),
-      M('bramul-antal', 'Ett antal bråk', 'Heltalet säger hur många bråk du har.', 'När du har flera lika stora bråk.', ['5', '1/7'], antalBrak, true),
-      M('bramul-rakt', 'Täljare gånger täljare', 'Multiplicera täljarna för sig och nämnarna för sig.', 'När du vill ha en metod som alltid fungerar.', ['2/3', '4/5'], rakt),
-      M('bramul-forst', 'Förkorta först', 'Gör talen mindre innan du multiplicerar.', 'När talen är stora.', ['7/12', '9/14'], forkortaForst),
-      M('bramul-delav', 'Tänk del av', 'Ta reda på en del först, och sedan flera.', 'När du vill resonera dig fram.', ['2/3', '3/4'], delAv)],
+      M('bramul-andelar', 'Andel av en andel', 'Börja med en hel. Ta en andel, och sedan en andel av den.', andelAvAndel, true),
+      M('bramul-andel', 'Andel av en helhet', 'Bråket är andelen och heltalet är helheten.', andelAvHelhet, true),
+      M('bramul-antal', 'Ett antal bråk', 'Heltalet säger hur många bråk du har.', antalBrak, true),
+      M('bramul-rakt', 'Täljare gånger täljare', 'Multiplicera täljarna för sig och nämnarna för sig.', rakt),
+      M('bramul-forst', 'Förkorta först', 'Gör talen mindre innan du multiplicerar.', forkortaForst),
+      M('bramul-byt', 'Byt plats och förkorta', 'Byt plats på täljarna och dela upp i två bråk igen.', bytPlats),
+      M('bramul-delav', 'Tänk del av', 'Ta reda på en del först, och sedan flera.', delAv)],
     div: [
-      M('bradiv-ryms', 'Hur många ryms?', 'Mät hur många gånger nämnaren får plats i täljaren.', 'När svaret blir ett heltal.', ['3/4', '1/8'], ryms, true),
-      M('bradiv-samma', 'Samma nämnare', 'Gör delarna lika stora och jämför täljarna.', 'När du vill ha en metod som alltid fungerar.', ['3/4', '2/3'], sammaDelar),
-      M('bradiv-rakt', 'Dela direkt', 'Dela täljarna för sig och nämnarna för sig.', 'När talen går jämnt upp.', ['6/7', '3'], delaRakt),
-      M('bradiv-ett', 'Gör nämnaren till 1', 'Förläng hela bråket så att nämnaren försvinner.', 'När du vill förstå varför man vänder på bråket.', ['2/3', '4/5'], namnareEtt),
-      M('bradiv-invers', 'Vänd och multiplicera', 'Multiplicera med det inverterade talet.', 'När du har förstått varför det fungerar.', ['5/6', '2/3'], invertera)]
+      M('bradiv-ryms', 'Hur många ryms?', 'Mät hur många gånger nämnaren får plats i täljaren.', ryms, true),
+      M('bradiv-samma', 'Samma nämnare', 'Gör delarna lika stora och jämför täljarna.', sammaDelar),
+      M('bradiv-rakt', 'Dela direkt', 'Dela täljarna för sig och nämnarna för sig.', delaRakt),
+      M('bradiv-ett', 'Gör nämnaren till 1', 'Förläng hela bråket så att nämnaren försvinner.', namnareEtt),
+      M('bradiv-invers', 'Vänd och multiplicera', 'Multiplicera med det inverterade talet.', invertera)]
   };
-  const START = { add: ['2/3', '3/4'], sub: ['3/4', '1/3'], mul: ['2/3', '3/4'], div: ['3/4', '1/8'] };
+  const START = { add: ['2/3', '3/4'], sub: ['3/4', '1/3'], mul: ['3/4', '2/5'], div: ['3/4', '1/8'] };
   const FORSLAG = {
     add: [['3/4', '2/5'], ['1/2', '4/5'], ['3/4', '4/5'], ['1/2', '1/3'], ['1/4', '2/3'], ['1/2', '2/5'], ['2/3', '1/6'], ['3/4', '1/6'], ['1/3', '2/5'], ['2/3', '3/4'], ['3/4', '5/8']],
     sub: [['3/4', '1/3'], ['4/5', '1/2'], ['5/6', '1/4'], ['2/3', '1/2'], ['3/4', '2/5'], ['2/3', '1/4'], ['5/6', '1/2'], ['5/4', '1/2']],
-    mul: [['2/3', '3/4'], ['1/2', '4/5'], ['3/4', '4/5'], ['2/5', '5/6'], ['2/3', '3/5'], ['1/3', '3/7'], ['3/4', '4/7'], ['1/2', '3/5'],
-      ['3/4', '12'], ['2/3', '9'], ['2/5', '10'], ['3/8', '16'], ['5/6', '12'], ['1/4', '20'],
-      ['5', '1/7'], ['3', '2/5'], ['4', '2/9'], ['2', '3/8'], ['4', '3/5'], ['3', '3/4']],
+    mul: [['3/4', '2/5'], ['2/3', '4/5'], ['1/2', '4/5'], ['3/8', '4/5'], ['5/6', '3/4'], ['1/3', '2/5'], ['2/3', '6/7'], ['1/2', '3/5'],
+      ['3/4', '20'], ['2/3', '15'], ['2/5', '15'], ['3/8', '16'], ['5/6', '12'], ['1/4', '20'],
+      ['3', '2/7'], ['4', '1/6'], ['3', '2/5'], ['4', '2/9'], ['2', '3/8'], ['4', '3/5'], ['2', '3/4']],
     div: [['3/4', '1/8'], ['2/3', '1/6'], ['4/5', '1/10'], ['3/4', '3/8'], ['2/3', '1/9'], ['1/2', '1/8'], ['4/5', '2/5'], ['5/6', '2/3']]
   };
   function fel(sort, a, b) {
@@ -262,21 +289,24 @@ const Brakmetoder = (() => {
     const s = (x, y) => x + Math.floor(Math.random() * (y - x + 1)), text = (t, n) => { const g = sgd(t, n); return n / g === 1 ? String(t / g) : `${t / g}/${n / g}`; };
     const ett = (...ur) => { const n = ur[s(0, ur.length - 1)]; return text(s(1, n - 1), n); };
     if (sort === 'mul' && nu) {      // nya tal av samma form som de som visas
-      const F = form(sort, nu), n = [2, 3, 4, 5, 6, 8][s(0, 5)], t = s(1, n - 1);
-      if (F === 'bh') return [text(t, n), String(Math.random() < .8 ? n * s(2, Math.min(6, Math.floor(40 / n))) : s(2, 9))];
-      if (F === 'hb') return [String(s(2, 5)), text(t, n)];
+      const F = form(sort, nu);
+      while (F !== 'bb') {      // alla tal ska vara olika, så att det går att följa vad som är vad
+        const [t, n] = las(ett(2, 3, 4, 5, 6, 8)), del = s(2, 7), jamnt = Math.random() < .8, h = F === 'hb' ? s(2, 5) : jamnt ? n * del : s(2, 9);
+        if (h > 48 || [t, n].includes(h) || F === 'bh' && [t, n].includes(h / n)) continue;
+        return F === 'bh' ? [`${t}/${n}`, String(h)] : [String(h), `${t}/${n}`];
+      }
     }
     for (;;) {
       let a = ett(2, 3, 4, 5, 6, 8), b = ett(2, 3, 4, 5, 6, 8);
       if (sort === 'div') { const [t, n] = las(b), v = Math.random(); if (v < .5) { const k = s(2, 8), g = [2, 3, 4, 5, 6, 8, 10, 12][s(0, 7)]; b = text(1, g); a = text(k, g); if (k > 2 * g) continue; } else if (v < .7) b = String(s(2, 4)); }
       if (sort === 'sub' && Math.random() < .25) { const [t, n] = las(a); a = text(t + n, n); }
-      const [t1, n1] = las(a), [t2, n2] = las(b); if (mgn(n1, n2) > 40 || a === b || fel(sort, a, b)) continue;
+      const [t1, n1] = las(a), [t2, n2] = las(b); if (mgn(n1, n2) > 40 || a === b || sort === 'mul' && new Set([t1, n1, t2, n2]).size < 4 || fel(sort, a, b)) continue;
       return [a, b];
     }
   }
   /* Multiplikation läses på tre sätt beroende på vilka tal det är. b är bråk och h är heltal. */
   const form = (sort, [a, b]) => sort === 'mul' ? (las(a)[1] > 1 ? 'b' : 'h') + (las(b)[1] > 1 ? 'b' : 'h') : '';
-  const FORMER = { mul: [['bb', 'Bråk · bråk', ['2/3', '3/4']], ['bh', 'Bråk · heltal', ['3/4', '12']], ['hb', 'Heltal · bråk', ['5', '1/7']]] };
+  const FORMER = { mul: [['bb', 'Bråk · bråk', ['3/4', '2/5']], ['bh', 'Bråk · heltal', ['3/4', '20']], ['hb', 'Heltal · bråk', ['3', '2/7']]] };
   const tolkning = (sort, [a, b]) => ({ bb: `Andel av en andel: ${f(a)} av ${f(b)} av en hel.`, bh: `Andel av en helhet: ${f(a)} av ${f(b)}.`, hb: `Ett antal bråk: ${f(a)} stycken ${f(b)}.` })[form(sort, [a, b])] || '';
   // Tolkningen som hör till talens form står först
   const alla = (sort, a, b) => { const l = LISTA[sort].map(m => ({ ...m, ...m.gor(a, b) })), F = form(sort, [a, b]); return F === 'hb' ? l.sort((x, y) => (y.id === 'bramul-antal') - (x.id === 'bramul-antal')) : l; };
