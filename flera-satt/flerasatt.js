@@ -1,5 +1,6 @@
 /* Sidan: samma uppgift med alla metoder bredvid varandra.
    Adressen bestämmer vad som visas: #dec-mul är decimaltal och multiplikation, #blad-dec-mul är metodbladet för samma sak.
+   Utan # i adressen visas startsidan (startvy.js).
    Bara favoriter, senaste val och bladets inställningar sparas, i webbläsaren (pm-flerasatt). */
 (() => {
   const $ = id => document.getElementById(id), NYCKEL = 'pm-flerasatt';
@@ -121,21 +122,28 @@
 
   /* ---------- Val av tal och räknesätt, på sidan och på metodbladet ---------- */
   document.querySelectorAll('[data-omr], [data-sort]').forEach(k => k.onclick = () => {
-    let o = k.dataset.omr || omr, s = k.dataset.sort || sort; if (!Omraden[o].LISTA[s]) s = 'mul';
+    let o = k.dataset.omr || omr, s = k.dataset.sort || sort; if (!Omraden[o].LISTA[s]) k.dataset.omr ? s = 'mul' : o = 'hel';
     location.hash = `${$('blad').hidden ? '' : 'blad-'}${o}-${s}`;
   });
   function visaVy() {
+    const start = /^#?$/.test(location.hash);
+    $('start').hidden = !start; document.documentElement.dataset.vy = start ? 'start' : 'metoder';
+    if (start) {
+      $('metoder').hidden = $('blad').hidden = true; stang(); document.title = 'Flera sätt att räkna'; scrollTo(0, 0);
+      return Start.rita(Omraden[val.omr]?.LISTA[val.sort] && [val.omr, val.sort]);
+    }
     const [, blad, o, s, fav] = location.hash.match(/^#(blad-)?(?:([a-z]+)-([a-z]+))?(?:\?fav=([a-z,-]*))?$/) || [];
     omr = o in Omraden ? o : val.omr in Omraden ? val.omr : 'hel'; const alla = Omraden[omr].LISTA; sort = s in alla ? s : val.sort in alla ? val.sort : 'mul';
     val.omr = omr; val.sort = sort;
     if (fav !== undefined) val.favoriter = fav.split(',').filter(id => FINNS.includes(id));      // en länk från läraren har favoriterna med sig
     lokal = {}; spara(); history.replaceState(null, '', `#${blad || ''}${omr}-${sort}`);
-    document.querySelectorAll('[data-omr]').forEach(k => k.setAttribute('aria-pressed', k.dataset.omr === omr));
+    document.querySelectorAll('[data-omr]').forEach(k => { k.setAttribute('aria-pressed', k.dataset.omr === omr); k.hidden = !blad && !Omraden[k.dataset.omr].LISTA[sort]; });
     document.querySelectorAll('[data-sort]').forEach(k => { k.setAttribute('aria-pressed', k.dataset.sort === sort); k.hidden = !alla[k.dataset.sort]; });
-    document.documentElement.dataset.vy = blad ? 'utskrift' : 'metoder';
+    $('met-rubrik').textContent = RAKNESATT[sort][0].toUpperCase() + RAKNESATT[sort].slice(1);
+    const bytte = $('metoder').hidden; if (blad) document.documentElement.dataset.vy = 'utskrift';
     $('metoder').hidden = !!blad; $('blad').hidden = !blad; stang();
     document.title = `${blad ? 'Metodblad' : `${Omraden[omr].namn}: ${RAKNESATT[sort]}`} – Flera sätt att räkna`;
-    if (blad) { $('ut-bak').href = `#${omr}-${sort}`; scrollTo(0, 0); Blad.visa(omr, sort, tal[omr][sort], val, spara, favoriter()); } else rita();
+    if (blad) { $('ut-bak').href = `#${omr}-${sort}`; scrollTo(0, 0); Blad.visa(omr, sort, tal[omr][sort], val, spara, favoriter()); } else { rita(); if (bytte) scrollTo(0, 0); }
   }
   addEventListener('hashchange', visaVy); visaVy();
 })();

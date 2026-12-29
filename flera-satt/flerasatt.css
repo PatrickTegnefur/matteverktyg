@@ -1,5 +1,16 @@
 /* Det som är nytt jämfört med metoder.css, som har korten och bilderna */
 [hidden] { display: none !important; }
+/* Startsidan. Resten kommer från ../uppstallningar/startvy.css */
+#start .genvagar { margin: 24px 0 0; } .pt #start .topp p { max-width: 30rem; }
+#start .topp__papper { display: grid; gap: 6px; justify-items: center; align-content: start; box-sizing: border-box; width: 280px; min-height: 220px; padding: 12px 16px; border: 2.5px solid var(--text); border-radius: var(--radius-sm); background: var(--surface); }
+#start .topp__papper b { font: 700 1.05rem var(--font-head); }
+#start .metod__in > * { margin-top: 0; }
+.metodrubrik { display: grid; gap: 4px; justify-items: start; } .pt .metodrubrik h2 { margin: 0; font-size: 1.8rem; }
+.tillbaka .pil { transform: scaleX(-1); }
+@media (max-width: 760px) { [data-vy="start"] { --topp: 372px; } #start .topp__papper { top: 128px; margin-right: -140px; } }
+/* Titeln är lång, så på små mobiler krymper den i stället för att knapparna hamnar på en egen rad */
+@media (max-width: 389px) { .pt .pt-banner__titel { font-size: min(1.1rem, 4.1vw); } }
+@media (max-width: 340px) { .pt .pt-banner__titel { font-size: .9rem; line-height: 1.15; white-space: normal; } .pt .pt-banner { flex-wrap: nowrap; } }
 .pt .ingress { font-size: 1.1rem; }
 .valen2 { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .valen2 .pt-pillar { margin: 0; }
