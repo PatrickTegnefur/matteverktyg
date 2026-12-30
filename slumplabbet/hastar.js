@@ -58,11 +58,12 @@
     if (!LUGN.matches) document.querySelector(`[data-hast="${n}"] .hopp`).animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0)' }], { duration: 550, easing: 'ease-in-out' });
     $('besked').innerHTML = lopp.vinnare ? vinsttext() : `${a} + ${b} = ${n}. Häst ${n} går ett steg.`;
   }
-  /* Temat spelas under loppet, spänningen när en häst har ett steg kvar och fanfaren när någon vinner */
+  /* Wilhelm Tell spelas under loppet, fortare när en häst har ett steg kvar, och slutackorden när någon vinner */
   function musik(nyss) {
     if (vy !== 'lopp') return Ljud.spela(null);
-    if (lopp.vinnare) return nyss ? Ljud.vinst() : Ljud.spela(null);
-    Ljud.spela(Math.max(...lopp.steg) === STEG - 1 ? 'spanning' : 'tema');
+    if (lopp.vinnare) return nyss ? Ljud.malgang() : Ljud.spela(null);
+    Ljud.fart(Math.max(...lopp.steg) === STEG - 1 ? 1.2 : 1);           // en häst har ett steg kvar: samma musik, men fortare
+    Ljud.spela('galopp');
   }
   let vantar = null;                       // kastet som rullar just nu
   function stoppa() { clearTimeout(tid); tid = null; if (vantar) { const v = vantar; vantar = null; landa(...v); } }

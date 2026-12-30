@@ -77,7 +77,7 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Högst 10 000 försök. Försöken sparas inte.
 - `hastar.html` är Hästkapplöpningen: tolv hästar, två tärningar och 10 steg. `lopp.js` är reglerna och `hastar.js` ritar. Banan vrids ett kvarts varv och blir ett stapeldiagram. `#matris` öppnar de 36 utfallen och `#manga` många lopp i följd. Satsningarna är bara antal, aldrig namn.
 - `muggar.html` är Monty Hall med muggar. `montyhall.js` är reglerna, för 3 eller 100 muggar, och `muggar.js` ritar. `#klassen` summerar gruppernas resultat, `#forklaring` visar alla lägen och `#hundra` är samma spel med 100 muggar. Bara gruppernas siffror sparas, i webbläsaren (`pm-muggar`).
-- I Monty Hall går det att spela med muggar (`#spela`) eller dörrar med sportbil och getter (`#dorrar`). `ljud.js` är musiken till Monty Hall och Hästkapplöpningen. Den spelas av webbläsarens synt, utan ljudfiler, och är av tills någon sätter på den (`pm-musik`).
+- I Monty Hall går det att spela med muggar (`#spela`) eller dörrar med sportbil och getter (`#dorrar`). `ljud.js` är musiken till Monty Hall och Hästkapplöpningen. Den spelas av webbläsarens synt, utan ljudfiler, (i Hästkapplöpningen finalen ur Rossinis uvertyr till Wilhelm Tell, 1829, i eget arrangemang) och är av tills någon sätter på den (`pm-musik`).
 
 ## Balansmetoden
 

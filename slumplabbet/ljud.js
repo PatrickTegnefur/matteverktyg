@@ -1,13 +1,15 @@
 /* Spelshowsmusik i 90-talsstil. Allt spelas av webbläsarens egna synt (Web Audio), så det finns inga ljudfiler.
-   Musiken är skriven för de här sidorna. Den är avstängd tills någon trycker på knappen, och valet sparas (pm-musik).
+   Temat i Monty Hall är skrivet för de här sidorna. I Hästkapplöpningen spelas finalen ur Rossinis uvertyr till Wilhelm Tell (1829, fri att använda) i eget arrangemang. Musiken är avstängd tills någon trycker på knappen, och valet sparas (pm-musik).
 
      Ljud.knapp(element)    lägger en musikknapp i elementet
      Ljud.spela('tema')     slinga medan man väljer     Ljud.spela('spanning')  tickande slinga
      Ljud.spela(null)       tyst                        Ljud.virvel(sekunder)   trumvirvel
+     Ljud.spela('galopp')   Wilhelm Tell            Ljud.fart(1.2)         slingan går fortare
+     Ljud.malgang()         slutackorden i galoppen
      Ljud.vinst()           fanfar                      Ljud.forlust()          ledsen trombon              */
 const Ljud = (() => {
   const NYCKEL = 'pm-musik', VOLYM = .5;
-  let pa = false, ctx = null, ut = null, brus = null, slinga = null, onskad = null, knappar = [];
+  let pa = false, ctx = null, ut = null, brus = null, slinga = null, onskad = null, fart = 1, knappar = [];
   try { pa = localStorage.getItem(NYCKEL) === 'pa'; } catch { /* går inte att läsa, då är musiken av */ }
 
   /* ---------- Instrumenten. t = tid, m = tonens nummer (60 är c1), l = längd i sekunder, v = styrka ---------- */
@@ -41,7 +43,35 @@ const Ljud = (() => {
     [[0, 69, 2], [3, 72, 1], [4, 77, 2], [6, 76, 2], [8, 74, 2], [11, 77, 1], [12, 81, 4]], [[2, 81, 1], [3, 79, 1], [4, 77, 2], [6, 74, 2], [8, 72, 4]],
     [[0, 67, 2], [3, 72, 1], [4, 76, 2], [6, 74, 2], [8, 72, 2], [11, 76, 1], [12, 79, 4]], [[0, 79, 2], [2, 76, 2], [4, 73, 2], [6, 76, 2], [8, 81, 6]],
     [[0, 78, 2], [3, 78, 1], [4, 81, 2], [6, 78, 2], [8, 79, 2], [10, 77, 2], [12, 74, 2], [14, 71, 2]], [[0, 72, 3], [4, 76, 2], [6, 79, 2], [8, 84, 4], [14, 67, 2]]];
+  /* ---------- Wilhelm Tell, finalen: 36 takter i 2/4, E-dur. Varje takt är [ton, längd i sextondelar]; de två sista sextondelarna är ofta upptakt till nästa takt. ---------- */
+  const E = [64, 68, 71], B7 = [63, 66, 69], Cm = [61, 64, 68], F7 = [61, 64, 70];
+  const upp = m => [[m, 2], [m, 1], [m, 1], [m, 2], [m, 1], [m, 1]];                      // galoppen: ta-da-dam
+  const FANFAR = [[[71, 6], [71, 1], [71, 1]], [[71, 6], [71, 1], [71, 1]], [[71, 2], [68, 2], [64, 2], [68, 2]], [[71, 6], [71, 1], [71, 1]]];
+  const GALOPP = [upp(71), [[76, 2], [78, 2], [80, 2], [71, 1], [71, 1]], [[71, 2], [71, 1], [71, 1], [76, 2], [80, 1], [80, 1]], [[78, 2], [75, 2], [71, 2], [71, 1], [71, 1]],
+    upp(71), [[76, 2], [78, 2], [80, 2], [76, 1], [80, 1]], [[83, 5], [81, 1], [80, 1], [78, 1]], [[76, 2], [80, 2], [76, 2], [71, 1], [71, 1]]];
+  const MOLL = [upp(80), [[80, 2], [80, 2], [85, 4]], upp(80), [[76, 2], [75, 2], [73, 2], [80, 1], [80, 1]], upp(80), [[80, 2], [80, 2], [85, 4]], [[82, 2], [80, 2], [78, 2], [76, 2]], [[75, 2], [78, 2], [71, 2], [71, 1], [71, 1]]];
+  const TILLMOLL = [...GALOPP.slice(0, 7), [[76, 2], [80, 2], [76, 2], [80, 1], [80, 1]]];
+  const GA = [E, E, E, B7, E, E, B7, E], GM = [Cm, Cm, Cm, Cm, Cm, Cm, F7, B7];
+  const TELL = [...FANFAR, ...GALOPP, ...TILLMOLL, ...MOLL, ...GALOPP], TELLACKORD = [E, E, E, E, ...GA, ...GA, ...GM, ...GA];
+  const GRUND = new Map([[E, 40], [B7, 35], [Cm, 37], [F7, 42]]);
+  const TELLTONER = TELL.map(takt => { let p = 0; return takt.map(([m, l]) => { const n = [p, m, l]; p += l; return n; }); });
+  const hov = (mal, t, v, f) => { slag(mal, t, .035, v, 'bandpass', f); ton(mal, t, f > 1000 ? 84 : 79, .035, v * .4, { typ: 'triangle', attack: .002 }); };
   const SLINGOR = {
+    galopp: { takt: 60 / 144 / 4, langd: TELL.length * 8, steg(mal, t, i, s) {
+      const takt = i >> 3, x = i % 8, fanfar = takt < 4, stor = takt >= 12 && takt < 20 || takt >= 28, ackord = TELLACKORD[takt], grund = GRUND.get(ackord);
+      TELLTONER[takt].forEach(([p, m, l]) => {
+        if (p !== x) return;
+        const kort = l > 2 ? s * l * .9 : s * l * .72;
+        if (fanfar) return blas(mal, t, [m, m - 12], kort, .075);
+        ton(mal, t, m, kort, .12, { filter: 4200, attack: .006 }); ton(mal, t, m - 12, kort, .06, { typ: 'square', filter: 2000, attack: .006 });
+        if (stor) ton(mal, t, m + 12, kort, .035, { filter: 6000, attack: .006 });
+      });
+      if (fanfar && takt < 2) return;                                 // trumpeterna börjar ensamma
+      if (x === 0 || x === 4) { ton(mal, t, x ? grund + (grund > 39 ? -5 : 7) : grund, s * 1.8, .24, { typ: 'square', filter: 600 }); bas(mal, t, stor ? .5 : .32); }
+      if (x === 2 || x === 6) { blas(mal, t, ackord, s * 1.1, stor ? .034 : .024); if (stor) virveltrumma(mal, t, .13); }
+      if (x % 4 !== 1) hov(mal, t, x % 4 === 0 ? .2 : .12, x % 4 === 0 ? 900 : 1250);
+      if (x === 0 && (takt === 4 || takt === 12 || takt === 28)) cymbal(mal, t, .12);
+    } },
     tema: { takt: 60 / 132 / 4, langd: 128, steg(mal, t, i, s) {
       const takt = i >> 4, x = i % 16, [ackord, grund] = ACKORD[i >> 3];
       if ([0, 6, 8].includes(x)) bas(mal, t, .55);
@@ -87,7 +117,7 @@ const Ljud = (() => {
     const denna = { namn, g, i: 0, t: ctx.currentTime + .08 };
     const fyll = () => {
       if (denna.t < ctx.currentTime) denna.t = ctx.currentTime + .05;       // fliken har sovit: hoppa fram i stället för att spela i kapp
-      while (denna.t < ctx.currentTime + .4) { S.steg(g, denna.t, denna.i % S.langd, S.takt); denna.i++; denna.t += S.takt; }
+      while (denna.t < ctx.currentTime + .4) { S.steg(g, denna.t, denna.i % S.langd, S.takt / fart); denna.i++; denna.t += S.takt / fart; }
     };
     denna.ur = setInterval(fyll, 100); slinga = denna; fyll();
   }
@@ -105,6 +135,12 @@ const Ljud = (() => {
     for (let i = 0; i < 14; i++) ton(ut, t + .95 + i * .07, 84 + [0, 4, 7, 12][i % 4], .09, .05, { typ: 'triangle', filter: 6000 });
     ton(ut, t + .94, 36, 1.3, .25, { typ: 'square', filter: 500 });
   };
+  const malgang = t => {                                               // som uvertyrens slut: dominant och tonika om vartannat
+    [[0, B7, 35], [.2, E, 40], [.4, B7, 35], [.6, E, 40], [.8, E, 40], [1, E, 40], [1.2, E, 40]].forEach(([d, a, g], i) => {
+      const l = i === 6 ? 1.6 : .14; blas(ut, t + d, [...a, a[0] + 12, a[1] + 12], l, .06); ton(ut, t + d, g, l, .22, { typ: 'square', filter: 600 }); bas(ut, t + d, .6); virveltrumma(ut, t + d, .18);
+    });
+    cymbal(ut, t, .2); cymbal(ut, t + 1.2, .3);
+  };
   const forlust = t => { [[0, 62, .34], [.4, 61, .34], [.8, 60, .34]].forEach(([d, m, l]) => ton(ut, t + d, m, l, .2, { filter: 1100, attack: .05, vibrato: 18 })); ton(ut, t + 1.2, 59, 1.3, .22, { filter: 900, attack: .05, till: 57.5, vibrato: 55 }); };
 
   function satt(ny) {
@@ -117,7 +153,7 @@ const Ljud = (() => {
   /* Är fliken dold ska det vara tyst */
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ctx && pa) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
 
-  return { spela, virvel: effekt(virvel), vinst: effekt(vinst), forlust: effekt(forlust), knapp,
+  return { spela, fart: f => { fart = f; }, malgang: effekt(malgang), virvel: effekt(virvel), vinst: effekt(vinst), forlust: effekt(forlust), knapp,
     /* Bara för provet: spelar in ett ljud utan högtalare */
-    async prov(namn, sek) { const o = new OfflineAudioContext(1, 44100 * sek, 44100), S = SLINGOR[namn]; koppla(o); if (S) for (let i = 0; i * S.takt < sek; i++) S.steg(ut, i * S.takt, i % S.langd, S.takt); else ({ virvel, vinst, forlust })[namn](.02); const b = await o.startRendering(); ctx = null; return b.getChannelData(0); } };
+    async prov(namn, sek) { const o = new OfflineAudioContext(1, 44100 * sek, 44100), S = SLINGOR[namn]; koppla(o); if (S) for (let i = 0; i * S.takt < sek; i++) S.steg(ut, i * S.takt, i % S.langd, S.takt); else ({ virvel, vinst, forlust, malgang })[namn](.02); const b = await o.startRendering(); ctx = null; return b.getChannelData(0); } };
 })();
