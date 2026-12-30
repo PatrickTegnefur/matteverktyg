@@ -63,12 +63,16 @@
   }
   const placerat = b => [...b.rader.flat(), ...b.slask].filter(x => x !== null).length;
   const vantar = p => !p.pappers && p.planer.some(b => placerat(b) < p.kast.length);
+  /* På pappersläget är spelplanen lärarens egen. Siffrorna som inte är inskrivna än, i kastens ordning: */
+  const kvar = p => { const k = [...p.kast]; [...p.planer[0].rader.flat(), ...p.planer[0].slask].forEach(x => { if (x !== null) k.splice(k.indexOf(x), 1); }); return k; };
+  const full = p => p.pappers && placerat(p.planer[0]) === S.antalKast(p.regel);
+  const nastaSiffra = p => { const k = kvar(p); return k.includes(p.vald) ? p.vald : k[0]; };
   const slut = p => p.kast.length === S.antalKast(p.regel) && !vantar(p);
 
   function planen(p, b, nr) {
-    const r = p.regel, n = S.siffror(r), visaBasta = p.basta && p.pappers, b2 = visaBasta ? S.basta(r, p.kast) : b, kan = !p.pappers && !upptagen && placerat(b) < p.kast.length, siffra = p.kast[p.kast.length - 1];
+    const r = p.regel, n = S.siffror(r), visaBasta = p.basta && p.pappers && !placerat(b), b2 = visaBasta ? S.basta(r, p.kast) : b, kan = !upptagen && !visaBasta && placerat(b) < p.kast.length, siffra = p.pappers ? nastaSiffra(p) : p.kast[p.kast.length - 1];
     const ruta = (v, var1, k, namn) => { const id = `${nr}-${var1}-${k}`;
-      return v !== null && v !== undefined ? `<div class="ruta${visaBasta ? ' basta ny' : ny === id ? ' ny' : ''}"><span>${v}</span></div>` : kan ? `<button type="button" class="ruta" data-plats="${id}" data-siffra="${siffra}" aria-label="Skriv ${siffra} här: ${namn}"></button>` : '<div class="ruta"></div>'; };
+      return v !== null && v !== undefined && p.pappers && !visaBasta ? `<button type="button" class="ruta skriven${ny === id ? ' ny' : ''}" data-ta="${id}" aria-label="Ta bort ${v}: ${namn}"><span>${v}</span></button>` : v !== null && v !== undefined ? `<div class="ruta${visaBasta ? ' basta ny' : ny === id ? ' ny' : ''}"><span>${v}</span></div>` : kan ? `<button type="button" class="ruta${p.pappers ? ' stilla' : ''}" data-plats="${id}" data-siffra="${siffra}" aria-label="Skriv ${siffra} här: ${namn}"></button>` : '<div class="ruta"></div>'; };
     const ord = k => TALSORT[5 - r.hel + 1 + k]; let s = '<span></span>';
     for (let k = 0; k < n; k++) s += (k === r.hel ? '<span></span>' : '') + `<small>${ord(k)}</small>`;
     for (let i = 0; i < r.tal; i++) { s += `<span class="tecken">${i === r.tal - 1 && r.tal > 1 ? r.tecken : ''}</span>`; for (let k = 0; k < n; k++) s += (k === r.hel ? '<span class="komma">,</span>' : '') + ruta(b2.rader[i][k], i, k, `tal ${i + 1}, ${ord(k)}`); }
@@ -86,30 +90,40 @@
     const p = minne.parti; $('start').hidden = !!p; $('spel').hidden = !p;
     if (!p) { ritaStart(); return; }
     const r = p.regel, tot = S.antalKast(r), klar = slut(p);
-    $('spel').classList.toggle('klar', klar && !p.pappers);
+    $('spel').classList.toggle('klar', klar && (!p.pappers || full(p))); $('spel').classList.toggle('raknaut', klar && p.pappers && !full(p) && !upptagen);
     $('mal').innerHTML = `Närmast <b>${maltext(r)}</b>`;
-    $('planer').innerHTML = p.planer.map((b, i) => planen(p, b, i)).join('');
+    $('planer').innerHTML = p.rakna ? Rakna.html(p.regel, p.planer[0].rader, p.rakna.gjort) : p.planer.map((b, i) => planen(p, b, i)).join('');
     if (!upptagen) $('scen').innerHTML = `<span class="skugga"></span>${kub(r, p.kast.length ? p.kast[p.kast.length - 1] : r.sidor[1])}`;
     $('kasta').hidden = p.kast.length === tot && !upptagen; $('kasta').disabled = upptagen || vantar(p); $('kasta').textContent = `Kasta (${Math.min(tot, p.kast.length + (upptagen ? 0 : 1))} av ${tot})`;
     const synliga = upptagen ? p.kast.length - 1 : p.kast.length;
-    $('kasten').innerHTML = Array.from({ length: tot }, (_, i) => `<li class="${i === synliga - 1 && !klar ? 'senast' : ''}"><small>${i + 1}</small>${i < synliga ? p.kast[i] : ''}</li>`).join('');
+    const skriver = p.pappers && !upptagen && placerat(p.planer[0]) > 0, oanvanda = skriver ? kvar(p) : [], nasta = skriver && nastaSiffra(p); let markt = false;
+    $('kasten').innerHTML = Array.from({ length: tot }, (_, i) => {
+      if (i >= synliga) return `<li><small>${i + 1}</small></li>`;
+      const v = p.kast[i], sista = p.kast.slice(i).filter(x => x === v).length, anvand = skriver && sista > oanvanda.filter(x => x === v).length, vald = skriver ? !anvand && !markt && v === nasta : i === synliga - 1 && !klar;
+      if (vald) markt = true;
+      return `<li class="${vald ? 'senast' : ''}${anvand ? ' anvand' : ''}"><small>${i + 1}</small>${p.pappers && !anvand && !upptagen ? `<button type="button" data-kast="${v}" aria-label="Välj ${v}">${v}</button>` : v}</li>`;
+    }).join('');
     $('visaomg').textContent = `Tidigare omgångar (${minne.omgangar.length})`; $('visaomg').hidden = !minne.omgangar.length;
     ritaBesked(p, r, klar);
   }
   function ritaBesked(p, r, klar) {
     let s = '';
     if (upptagen) s = '';
+    else if (p.rakna && !Rakna.klar(r, p.planer[0].rader, p.rakna.gjort)) s = Rakna.panel(r, p.planer[0].rader, p.rakna);
     else if (!klar) s = !p.kast.length ? `<p>${p.pappers ? 'Rita av rutorna i ditt häfte.' : 'Kasta tärningen för att börja.'}</p>` : p.pappers ? '<p>Skriv siffran i en ruta. Sedan får den inte flyttas.</p>'
       : vantar(p) ? `<p>${p.planer.length > 1 ? p.planer.map((b, i) => placerat(b) < p.kast.length ? `Spelare ${i + 1}` : '').filter(Boolean).join(' och ') + ', välj' : 'Välj'} en ruta för <b>${p.kast[p.kast.length - 1]}</b>.</p>` : '<p>Kasta igen.</p>';
     else {
-      const b = S.basta(r, p.kast);
-      if (p.pappers) s = p.basta ? `<p class="stort">Bästa möjliga: ${stegtext(r, b.avstand)}</p>` : `<p class="stort">Räkna ut ${r.tal > 1 ? `er ${SVAR[r.tecken]}` : 'avståndet'}.</p><p>Vem kom närmast ${maltext(r)}?</p>`;
+      const b = S.basta(r, p.kast), bastaText = `<p>Bästa möjliga: ${uttryck(r, b)}${b.slask.length ? `, med ${b.slask[0]} i slask` : ''}</p>`;
+      if (p.rakna) s = `<p class="stort">Lärarens ${SVAR[r.tecken]}: ${stegtext(r, S.avstand(r, S.resultat(r, p.planer[0].rader)))}</p>` + (p.basta ? bastaText : '');
+      else if (full(p)) s = '<p class="stort">Alla siffror är på plats.</p>' + (p.basta ? bastaText : '');
+      else if (p.pappers) s = p.basta ? `<p class="stort">Bästa möjliga: ${stegtext(r, b.avstand)}</p>` : `<p class="stort">Räkna ut ${r.tal > 1 ? `er ${SVAR[r.tecken]}` : 'avståndet'}.</p><p>Vem kom närmast ${maltext(r)}?</p><p class="tips">Vill du visa ditt eget? Klicka på rutorna i den ordning du fick siffrorna.</p>`;
       else {
         const a = p.planer.map(x => S.avstand(r, S.resultat(r, x.rader)));
         s = `<p class="stort">${a.length === 1 ? `Du kom ${stegtext(r, a[0])}` : a[0] === a[1] ? 'Oavgjort!' : `Spelare ${a[0] < a[1] ? 1 : 2} vinner!`}</p>` + (a.length > 1 ? a.map((x, i) => `<p>Spelare ${i + 1}: ${stegtext(r, x)}</p>`).join('') : '');
-        if (p.basta) s += `<p>Bästa möjliga: ${uttryck(r, b)}${b.slask.length ? `, med ${b.slask[0]} i slask` : ''}</p>`;
+        if (p.basta) s += bastaText;
       }
-      s += `<div class="knapprad"><button type="button" class="kritknapp" data-gor="ny">Ny omgång</button>${p.basta ? '' : '<button type="button" class="kritknapp tom" data-gor="basta">Visa bästa möjliga</button>'}</div>`;
+      const rakna = full(p) && !p.rakna && r.tal > 1;
+      s += `<div class="knapprad">${rakna ? `<button type="button" class="kritknapp" data-gor="rakna">${Rakna.kan(r, p.planer[0].rader) ? 'Räkna i uppställning' : 'Visa svaret'}</button>` : ''}<button type="button" class="kritknapp${rakna ? ' tom' : ''}" data-gor="ny">Ny omgång</button>${p.basta ? '' : '<button type="button" class="kritknapp tom" data-gor="basta">Visa bästa möjliga</button>'}</div>`;
       if (p.pappers) s += p.klassen === undefined ? `<form><input class="kritfalt" id="klassens" inputmode="decimal" autocomplete="off" placeholder="Klassens bästa" aria-label="Klassens bästa ${SVAR[r.tecken]}"><button class="kritknapp">Spara</button></form>` : `<p style="margin-top:10px">Klassens bästa: <b>${S.skriv(p.klassen, r.dec)}</b>, ${stegtext(r, S.avstand(r, p.klassen))}</p>`;
     }
     $('besked').innerHTML = s;
@@ -142,18 +156,38 @@
       await k.finished.catch(() => {}); upptagen = false; if (minne.parti !== p) return;
     }
     visa();
-    const till = document.querySelector('[data-plats]') || (slut(p) ? document.querySelector('[data-gor="ny"]') : $('kasta')); if (till) till.focus({ preventScroll: true });
+    const till = (!p.pappers && document.querySelector('[data-plats]')) || (slut(p) ? document.querySelector('[data-gor="ny"]') : $('kasta')); if (till) till.focus({ preventScroll: true });
   }
   $('kasta').onclick = kasta;
 
+  /* Läraren skriver in sina egna siffror efteråt eller under tiden. Fel tryck går att ta bort, eftersom det är en avskrift. */
+  function skrivEget(plats, siffra) {
+    const p = minne.parti, [, rad, k] = plats.split('-'), lista = rad === 's' ? p.planer[0].slask : p.planer[0].rader[rad];
+    if (siffra === null) lista[k] = null; else if (!kvar(p).includes(siffra)) return; else lista[k] = siffra;
+    p.vald = undefined; ny = siffra === null ? null : plats; spara(); visa();
+    const alla = [...document.querySelectorAll('[data-plats], [data-ta]')], har = alla.findIndex(x => (x.dataset.plats || x.dataset.ta) === plats), till = siffra === null ? alla[har] : alla.slice(har).find(x => x.dataset.plats) || document.querySelector('[data-plats], [data-gor="rakna"]'); if (till) till.focus({ preventScroll: true });
+  }
+  $('kasten').onclick = e => { const k = e.target.closest('[data-kast]'); if (!k) return; minne.parti.vald = Number(k.dataset.kast); if (!placerat(minne.parti.planer[0])) valjKast(k); else visa(); };
+  const valjKast = k => { document.querySelectorAll('.kasten li').forEach(l => l.classList.toggle('senast', l === k.parentElement)); document.querySelectorAll('[data-plats]').forEach(x => { x.dataset.siffra = k.dataset.kast; }); };
+  $('planer').onkeydown = e => { const k = e.target.closest('[data-plats]'); if (k && minne.parti.pappers && /^\d$/.test(e.key)) { e.preventDefault(); e.stopPropagation(); skrivEget(k.dataset.plats, Number(e.key)); } };
+
+  function raknaSvar(v) {
+    const p = minne.parti, l = p.planer[0].rader, s = Rakna.steg(p.regel, l, p.rakna.gjort);
+    if (v === null || v === s.v) { p.rakna.gjort++; p.rakna.fel = ''; } else p.rakna.fel = Rakna.text(p.regel, s.fel(v));
+    if (Rakna.klar(p.regel, l, p.rakna.gjort)) { const o = minne.omgangar.find(q => q.id === p.arkiv); if (o) o.larare = S.skriv(S.resultat(p.regel, l), p.regel.dec); }
+    spara(); visa();
+  }
+  addEventListener('keydown', e => { const p = minne.parti; if (!p || !p.rakna || e.ctrlKey || e.metaKey || e.altKey || !/^\d$/.test(e.key) || e.target.closest('input') || $('omgangar').open || Rakna.klar(p.regel, p.planer[0].rader, p.rakna.gjort)) return; raknaSvar(Number(e.key)); });
+
   $('planer').onclick = e => {
+    const eget = e.target.closest('[data-plats], [data-ta]'); if (eget && !upptagen && minne.parti.pappers) { if (eget.dataset.ta) skrivEget(eget.dataset.ta, null); else skrivEget(eget.dataset.plats, Number(eget.dataset.siffra)); return; }
     const k = e.target.closest('[data-plats]'), p = minne.parti; if (!k || upptagen) return;
     const [nr, rad, plats] = k.dataset.plats.split('-'), b = p.planer[nr], lista = rad === 's' ? b.slask : b.rader[rad];
     if (lista[plats] !== null || placerat(b) >= p.kast.length) return;
     lista[plats] = p.kast[p.kast.length - 1]; ny = k.dataset.plats; arkivera(); spara(); visa();
     const till = vantar(p) ? document.querySelector('[data-plats]') : slut(p) ? document.querySelector('[data-gor="ny"]') : $('kasta'); if (till) till.focus({ preventScroll: true });
   };
-  $('besked').onclick = e => { const k = e.target.closest('[data-gor]'); if (!k) return; if (k.dataset.gor === 'ny') nyOmgang(); else { minne.parti.basta = true; spara(); visa(); } };
+  $('besked').onclick = e => { const k = e.target.closest('[data-gor]'); if (!k) return; const g = k.dataset.gor, p = minne.parti; if (g === 'ny') nyOmgang(); else if (g === 'siffra') raknaSvar(Number(k.dataset.v)); else if (g === 'fyll') raknaSvar(null); else if (g === 'andra') { p.rakna = null; spara(); visa(); } else if (g === 'rakna') { p.rakna = { gjort: 0 }; if (!Rakna.kan(p.regel, p.planer[0].rader)) p.rakna.gjort = 999; spara(); visa(); } else { minne.parti.basta = true; spara(); visa(); } };
   $('besked').onsubmit = e => {
     e.preventDefault(); const p = minne.parti, x = lasTal($('klassens').value); if (x === null) { $('klassens').focus(); return; }
     p.klassen = Math.round(x * S.skala(p.regel)); const o = minne.omgangar.find(q => q.id === p.arkiv); if (o) o.bast = S.skriv(p.klassen, p.regel.dec); spara(); visa();
@@ -161,7 +195,7 @@
 
   /* ---------- Tidigare omgångar ---------- */
   $('visaomg').onclick = () => {
-    $('omgangar').innerHTML = `<h2>Tidigare omgångar</h2><table><thead><tr><th>Mål</th><th>Kasten</th><th>Ert bästa</th><th>Bästa möjliga</th></tr></thead><tbody>${minne.omgangar.map(o => `<tr><td>${o.mal}</td><td class="siffror">${o.kast.join(' ')}</td><td>${o.bast || ''}</td><td>${o.basta}</td></tr>`).join('')}</tbody></table><div><button type="button" class="pt-knapp pt-knapp--sekundar" data-gor="rensa">Rensa listan</button><button type="button" class="pt-knapp" data-gor="stang">Stäng</button></div>`;
+    $('omgangar').innerHTML = `<h2>Tidigare omgångar</h2><table><thead><tr><th>Mål</th><th>Kasten</th><th>Ert bästa</th><th>Bästa möjliga</th></tr></thead><tbody>${minne.omgangar.map(o => `<tr><td>${o.mal}</td><td class="siffror">${o.kast.join(' ')}</td><td>${[o.bast, o.larare && `${o.larare} (läraren)`].filter(Boolean).join('<br>')}</td><td>${o.basta}</td></tr>`).join('')}</tbody></table><div><button type="button" class="pt-knapp pt-knapp--sekundar" data-gor="rensa">Rensa listan</button><button type="button" class="pt-knapp" data-gor="stang">Stäng</button></div>`;
     $('omgangar').showModal();
   };
   $('omgangar').onclick = e => { const g = e.target === $('omgangar') ? 'stang' : (e.target.closest('[data-gor]') || { dataset: {} }).dataset.gor; if (g === 'rensa') { minne.omgangar = []; spara(); visa(); } if (g) $('omgangar').close(); };

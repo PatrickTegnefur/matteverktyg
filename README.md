@@ -195,6 +195,7 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `spel.js` är reglerna och vet inget om sidan, så den går att köra i node. `narmast.js` ritar.
 - Färdiga mål är rader i `LAGEN`. Eget mål kan ha addition, subtraktion eller multiplikation, högst tolv rutor och decimaler.
 - Tre spelsätt: klassen ritar av rutorna, en spelare eller två spelare på skärmen. Två spelare får samma siffror. En placerad siffra går inte att flytta.
+- När klassen ritar av är spelplanen lärarens egen: klicka på rutorna i den ordning siffrorna kom, eller skriv dem med tangentbordet. `rakna.js` räknar sedan ut svaret i en uppställning, med stegen och frågorna från `../uppstallningar/uppstallning.js`. Höj `?v=` på båda ställena när den filen ändras.
 - `basta` räknar ut det bästa som gick att göra med kasten.
 - Pågående omgång och de 30 senaste omgångarna sparas i webbläsaren (`pm-narmast`), utan namn. Ett kast sparas direkt, så det går inte att ladda om sidan för att få en ny siffra.
 - Adressen öppnar ett mål: `#100`, `#1000`, `#10` eller `#minus`.
