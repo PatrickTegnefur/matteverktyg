@@ -1,0 +1,4 @@
+/* Minigolfen: det som bara finns här. Resten av utseendet ligger i ../gemensamt/pixelspel.css */
+#ovanpa { display: none; } .kvar { margin-top: 6px !important; text-align: center; font-size: .92rem; } .ovanfor { display: flex; align-items: baseline; justify-content: space-between; } .ovanfor b { font: 700 1.2rem/1.2 var(--font-head); } .hjalp { line-height: 1.5; }
+@media (max-height: 760px) { #spel .platta button { height: 36px; } #spel .platta { gap: 4px; } }
+@media (max-width: 620px) { #start [data-grupp="niva"] { grid-template-columns: 1fr 1fr !important; } }

@@ -14,12 +14,16 @@
       { namn: 'Högst vinner', bild: 'hogst', lank: '../hogst/', ova: 'Bråk och potenser', text: 'Dra kort och bygg det största talet, eller förstör för den andra.', vilka: ['Två spelare', 'Mot datorn'] },
       { namn: 'Sista stenen', bild: 'stenen', lank: '../stenen/', ova: 'Strategi och mönster', text: 'Turas om att ta stenar. Finns det ett knep som alltid vinner?', vilka: ['Två spelare', 'Mot datorn'] },
       { namn: 'Bygg muren', bild: 'mur', lank: '../mur/', ova: 'Bråk och procent', text: 'Lägg stenar så att varje rad blir exakt en hel.', vilka: ['Två spelare', 'Mot datorn'] },
-      { namn: 'Prisjakten', bild: 'pris', lank: '../pris/', ova: 'Överslag och procent', text: 'Titta snabbt, gör ett överslag och gissa närmast.', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] }
+      { namn: 'Prisjakten', bild: 'pris', lank: '../pris/', ova: 'Överslag och procent', text: 'Titta snabbt, gör ett överslag och gissa närmast.', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] },
+      { namn: 'Matvagnen', bild: 'mat', lank: '../mat/', ova: 'Recept och vinst', text: 'Laga lagom mycket mat, räkna rätt och tjäna mest.', vilka: ['Två spelare', 'Mot datorn', 'En spelare'] }
     ] },
     { namn: 'Algebra, geometri, chans', spel: [
       { namn: 'Algebraloppet', bild: 'loppet', lank: '../algebraloppet/', ova: 'Uttryck', text: 'Räkna ut uttrycken och kom först i mål.', vilka: ['Två spelare', 'Papper'] },
+      { namn: 'Linjeförsvaret', bild: 'linjen', lank: '../linjen/', ova: 'Räta linjens ekvation', text: 'Välj k och m så att strålen träffar monstren.', vilka: ['Hela klassen', 'Två spelare', 'En spelare'] },
+      { namn: 'Tågledaren', bild: 'tag', lank: '../tag/', ova: 'Sträcka, tid och fart', text: 'Få tågen att mötas där det finns dubbla spår.', vilka: ['Hela klassen', 'Två spelare', 'En spelare'] },
       { namn: 'Sänka skepp', bild: 'skepp', lank: '../skepp/', ova: 'Koordinater', text: 'Hitta den andras flotta med koordinater.', vilka: ['Två datorer', 'Mot datorn', 'Papper'] },
       { namn: 'Erövra ön', bild: 'on', lank: '../on/', ova: 'Area och omkrets', text: 'Rita rektanglar och ta mest mark på ön.', vilka: ['Två spelare', 'Mot datorn', 'Papper'] },
+      { namn: 'Minigolfen', bild: 'golf', lank: '../golf/', ova: 'Vinklar', text: 'Räkna ut vinkeln så att bollen studsar i hål.', vilka: ['Hela klassen', 'Två spelare', 'En spelare'] },
       { namn: 'Greedy Pig', bild: 'gris', lank: '../gris/', ova: 'Sannolikhet', text: 'Samla poäng så länge du vågar. En etta, och allt är borta!', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] },
       { namn: 'Basketduellen', bild: 'basket', lank: '../basket/', ova: 'Procent och ekvationer', text: 'Räkna, skjut och var domare när andra har räknat.', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] }
     ] }
