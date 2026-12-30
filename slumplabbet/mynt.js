@@ -23,8 +23,8 @@
   let vy = null, ur = null;
   const SPELARE = () => ({ a: d.dator ? 'Du' : 'Spelare 1', b: d.dator ? 'Datorn' : 'Spelare 2' });
   const ljud = (n, ...x) => { if (vy === 'duell') Ljud[n](...x); };
-  /* Samma låt hela tiden, men fortare när myntet ska kastas */
-  function musik() { Ljud.fart(d.fas === 'kast' ? 1.14 : 1); ljud('spela', d.fas === 'klar' ? null : 'bana'); }
+  /* Samma lugna låt hela duellen, i samma tempo */
+  function musik() { ljud('spela', d.fas === 'klar' ? null : 'bana'); }
   function nyttMynt() { $('myntplats').innerHTML = `<span class="skugga"></span><div class="bana"><div class="mynt" style="transform: rotateX(${d.vinkel}deg)">${[-4, -2, 0, 2, 4].map(z => `<i class="kant" style="transform: translateZ(${z}px)"></i>`).join('')}${sida('F')}${sida('K')}</div></div>`; }
   function stoppa() { clearTimeout(ur); d.auto = d.kastar = false; }
   function borja() { stoppa(); Object.assign(d, { fas: 'a', rad: '', vinnare: null }); musik(); rita(); }

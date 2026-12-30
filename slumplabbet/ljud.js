@@ -58,7 +58,7 @@ const Ljud = (() => {
   const GRUND = new Map([[E, 40], [B7, 35], [Cm, 37], [F7, 42]]);
   const TELLTONER = TELL.map(takt => { let p = 0; return takt.map(([m, l]) => { const n = [p, m, l]; p += l; return n; }); });
   const hov = (mal, t, v, f) => { slag(mal, t, .035, v, 'bandpass', f); ton(mal, t, f > 1000 ? 84 : 79, .035, v * .4, { typ: 'triangle', attack: .002 }); };
-  /* ---------- Banan i Myntduellen: 16 takter i G, som ett glatt bonusrum i ett 90-talsspel. Egen melodi. Samma skrivsätt som temat. ---------- */
+  /* ---------- Banan i Myntduellen: 16 takter i G, som ett lugnt bonusrum i ett 90-talsspel. Egen melodi. Samma skrivsätt som temat. ---------- */
   const klang = (mal, t, m, l, v, over = 24) => [[m, v, l], [m + over, v * .28, l * .35]].forEach(([n, styrka, langd]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz(n); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(styrka, t + .004); g.gain.exponentialRampToValueAtTime(.001, t + langd); o.connect(g).connect(mal); o.start(t); o.stop(t + langd + .02); });
   const marimba = (mal, t, m, v) => klang(mal, t, m, .38, v), plat = (mal, t, m, l, v) => klang(mal, t, m, Math.max(.35, l), v, 12);       // plat = steelpan, längre och ljusare
   const bongo = (mal, t, f, v) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + .04); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .14); o.connect(g).connect(mal); o.start(t); o.stop(t + .16); };
@@ -72,12 +72,12 @@ const Ljud = (() => {
     [[0, 83, 6], [6, 79, 2], [8, 76, 6]], [[0, 84, 4], [4, 83, 2], [6, 79, 6], [14, 76, 2]], [[0, 83, 6], [6, 86, 2], [8, 83, 4], [12, 79, 4]], [[0, 81, 8], [10, 78, 2], [12, 74, 4]],
     [[0, 83, 6], [6, 79, 2], [8, 76, 6], [14, 79, 2]], [[0, 84, 4], [4, 88, 4], [8, 84, 4], [12, 79, 4]], [[0, 85, 4], [4, 81, 2], [6, 76, 2], [8, 79, 6]], [[0, 78, 2], [2, 81, 2], [4, 84, 2], [6, 86, 2], [8, 90, 4], [12, 86, 2], [14, 81, 2]]];
   const SLINGOR = {
-    bana: { takt: 60 / 116 / 4, langd: 256, steg(mal, t0, i, s) {
+    bana: { takt: 60 / 100 / 4, langd: 256, steg(mal, t0, i, s) {
       const takt = i >> 4, x = i % 16, [ackord, grund] = BANACKORD[takt], t = t0 + (x % 2 ? s * .28 : 0), pa = takt >= 8;    // varannan sextondel kommer sent, det ger svänget
-      if (x === 0 || x === 8 || x === 11) bas(mal, t, .5);
-      if (x === 4 || x === 12) virveltrumma(mal, t, .12);
-      slag(mal, t, .03, x % 4 === 2 ? .07 : .03, 'highpass', 6500);
-      const trumma = { 3: 330, 6: 330, 7: 220, 10: 220, 11: 330, 14: 330, 15: 247 }[x]; if (trumma) bongo(mal, t, trumma, .15);
+      if (x === 0 || x === 8) bas(mal, t, .36);
+      if (x === 4 || x === 12) virveltrumma(mal, t, .05);
+      slag(mal, t, .03, x % 4 === 2 ? .045 : .018, 'highpass', 6500);
+      const trumma = { 3: 330, 6: 330, 7: 220, 10: 220, 11: 330, 14: 330, 15: 247 }[x]; if (trumma) bongo(mal, t, trumma, .1);
       const steg = { 0: 0, 3: 12, 6: 7, 8: 0, 11: 12, 14: 7 }[x]; if (steg !== undefined) ton(mal, t, grund + steg, s * 1.5, .26, { typ: 'triangle', filter: 900, attack: .005 });
       if ([2, 5, 7, 10, 13].includes(x)) marimba(mal, t, ackord[(x + takt) % 3], .1);
       BANA[takt].forEach(([p, m, l = 2]) => { if (p !== x) return; if (pa) { plat(mal, t, m, s * l * 1.2, .2); marimba(mal, t, m - 12, .1); } else { marimba(mal, t, m, .26); marimba(mal, t, m - 12, .1); } });
