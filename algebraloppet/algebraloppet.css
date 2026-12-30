@@ -14,6 +14,29 @@
 /* Brädspelet: papp och papper på ett träbord */
 :root[data-varld="bradet"] { --stig: #2A726E; --stigkant: #1C5350; --mittlinje: rgba(255,255,255,.35); --ruta: #FFFAEE; --rutdjup: #C9B58E; --bak: #BDB8B0; --bakdjup: #7B756B; --kort: #FFFDF6; --kortkant: #4A2F1C; }
 
+/* Äventyret: pixelgrafik, raka hörn och trappade kanter. Tal och uttryck har kvar det lättlästa typsnittet. */
+:root[data-varld="aventyret"] { --kort: #FFF3CF; --kortkant: #4A2A18; --panelkant: #1B1433; }
+canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+.kuliss canvas { width: 100%; height: 100%; object-fit: cover; } .mini canvas { width: 100%; height: 100%; object-fit: cover; }
+#pixeltitel { display: none; }
+[data-varld="aventyret"] #pixeltitel { display: block; width: 368px; max-width: 100%; height: auto; margin: 4px auto 0; } [data-varld="aventyret"] .titel { background: #1B1433; color: #fff; padding: 6px 28px 8px; } [data-varld="aventyret"] .titel p { color: #fff; } [data-varld="aventyret"] .titel h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Kartan får samma skala som figurernas lager (912 × 480 av 1200 × 672), och skogen runt om fyller det som blir över */
+[data-varld="aventyret"] .plan { position: relative; container-type: size; overflow: clip; } [data-varld="aventyret"] .plan > svg { position: absolute; inset: 0; } .karta { position: absolute; left: 50%; top: 50%; width: min(131.579cqw, 250cqh); max-width: none; height: auto; transform: translate(-50%, -50%); }
+[data-varld="aventyret"] .kuliss canvas { filter: brightness(.82); }
+:root[data-varld="aventyret"][data-theme="dark"] :is(.karta, .kuliss canvas) { filter: brightness(.72) saturate(.85); }
+[data-varld="aventyret"] .plan { padding: 0; background: #14432F; }
+[data-varld="aventyret"] :is(.pt-kort, .sidan, .plan, .titel) { border: 4px solid #1B1433; border-radius: 0; box-shadow: inset 0 0 0 4px #FDD04E, 6px 6px 0 rgba(27,20,51,.45); }
+[data-varld="aventyret"] .plan::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px #FDD04E; pointer-events: none; }
+[data-varld="aventyret"] :is(.pt-knapp, .siffror button, .nivaer button, .varldar button, .falt, .svaret, .losning, .stallning > div, .vem) { border-radius: 0; }
+[data-varld="aventyret"] .pt-knapp.stor:not(.pt-knapp--sekundar) { box-shadow: inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.22); }
+[data-varld="aventyret"] .siffror button { box-shadow: inset -3px -3px 0 rgba(27,20,51,.18); }
+[data-varld="aventyret"] .kort { border: 0; border-radius: 0; background: var(--kortkant); clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); }
+[data-varld="aventyret"] .kort { box-shadow: inset 0 0 0 4px #4A2A18, inset 0 -9px 0 4px #C98A1E, inset 0 0 0 200px #FFF3CF; } [data-varld="aventyret"] .kort[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #1B1433, inset 0 -9px 0 4px #C98A1E, inset 0 0 0 200px #FDD04E; }
+[data-varld="aventyret"] .kort:focus-visible { outline: 0; box-shadow: inset 0 0 0 4px #1B1433, inset 0 0 0 8px #2F74C4, inset 0 0 0 200px #FFF3CF; } [data-varld="aventyret"] .kort[aria-pressed="true"]:focus-visible { box-shadow: inset 0 0 0 4px #1B1433, inset 0 0 0 8px #2F74C4, inset 0 0 0 200px #FDD04E; }
+[data-varld="aventyret"] .kub b { border-radius: 0; border-width: 4px; } [data-varld="aventyret"] .prickar i { border-radius: 0; }
+[data-varld="aventyret"] .flagga { display: none; } [data-varld="aventyret"] .bage { shape-rendering: crispEdges; } [data-varld="aventyret"] .bage rect { rx: 0; }
+[data-varld="aventyret"] .pjasen { transition-timing-function: steps(4); }
+
 .kuliss { position: fixed; inset: 0; z-index: -1; overflow: hidden; } .kuliss svg { display: block; width: 100%; height: 100%; }
 .moln { animation: moln 26s ease-in-out infinite alternate; } @keyframes moln { to { translate: 40px 0; } }
 .blink { animation: blink 3s ease-in-out infinite alternate; } .blink:nth-child(3n) { animation-delay: 1.3s; } @keyframes blink { to { opacity: .15; } }
@@ -38,11 +61,11 @@
 .nivaer button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--surface); }
 .nivaer b { font: 700 1rem var(--font-head); } .nivaer .nytt { grid-column: 2; color: var(--muted); font-size: .88rem; }
 .nivaer .pt-badge, .nivaer .ex { grid-row: 1 / 3; } .nivaer .ex { grid-column: 3; font-size: 1.05rem; }
-.varldar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-.varldar button { padding: 0 0 6px; overflow: hidden; border: 2px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); font: 700 .95rem var(--font-head); cursor: pointer; transition: transform .25s var(--studs); }
+.varldar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.varldar button { padding: 0 0 6px; overflow: hidden; border: 2px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); font: 700 .88rem var(--font-head); cursor: pointer; transition: transform .25s var(--studs); }
 .varldar button:hover { transform: translateY(-3px); } .varldar button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .mini { position: relative; display: block; height: 92px; margin-bottom: 6px; overflow: hidden; } .mini > svg:first-child { display: block; width: 100%; height: 100%; }
-.minipjas { position: absolute; bottom: 6px; width: 50px; height: 48px; } .minipjas.p0 { left: 14%; } .minipjas.p1 { right: 14%; }
+.minipjas { position: absolute; bottom: 6px; width: 46px; height: 44px; } .minipjas.p0 { left: 6%; } .minipjas.p1 { right: 6%; }
 .regler ol { margin: 0; padding-left: 1.3em; font-size: .97rem; line-height: 1.45; } .regler li { margin-bottom: 6px; }
 
 /* ---------- Spelet fyller skärmen under bannern ---------- */
@@ -114,7 +137,7 @@
 .konfetti { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; } .konfetti i { position: absolute; top: -20px; width: 11px; height: 16px; border-radius: 3px; animation: fall 3.4s both cubic-bezier(.3,.2,.7,1); } @keyframes fall { to { transform: translate(var(--x), 105vh) rotate(var(--v)); } }
 
 @media (max-width: 900px) {
-  .start { grid-template-columns: minmax(0, 1fr); } .spel { display: flex; flex-direction: column; height: auto; } .korten { grid-template-columns: 1fr 1fr; } .kort { height: 74px; font-size: 1.2rem; }
+  .start { grid-template-columns: minmax(0, 1fr); } .spel { display: flex; flex-direction: column; height: auto; } [data-varld="aventyret"] .plan { width: 100%; aspect-ratio: 912 / 480; } .korten { grid-template-columns: 1fr 1fr; } .kort { height: 74px; font-size: 1.2rem; }
 }
 @media (max-width: 560px) { .spelare { grid-template-columns: 1fr; } .spel { padding: 8px; } .bage g, .bage .under { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pt-main *, .kuliss * { animation: none !important; } .pjasen, .kort { transition: none; } }

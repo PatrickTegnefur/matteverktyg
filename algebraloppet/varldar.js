@@ -52,7 +52,8 @@ const Varldar = (() => {
   const VARLDAR = [
     { id: 'fjallet', namn: 'Fjället', kuliss: fjallet, pjas: fagel },
     { id: 'rymden', namn: 'Rymden', kuliss: rymden, pjas: raket },
-    { id: 'bradet', namn: 'Brädspelet', kuliss: bradet, pjas: kagla }
+    { id: 'bradet', namn: 'Brädspelet', kuliss: bradet, pjas: kagla },
+    { id: 'aventyret', namn: 'Äventyret', pixel: true, kuliss: u => u === 'k' ? '<canvas width="480" height="270" data-mala="skog"></canvas>' : '<canvas width="76" height="60" data-mala="vykort"></canvas>', pjas: Pixel.figur }
   ];
   return { VARLDAR, hamta: id => VARLDAR.find(v => v.id === id) || VARLDAR[0] };
 })();

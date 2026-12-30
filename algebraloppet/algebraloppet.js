@@ -36,7 +36,8 @@
     document.documentElement.dataset.varld = varld.id;
     $('kuliss').innerHTML = varld.kuliss('k');
     $('varldar').innerHTML = Varldar.VARLDAR.map(v => `<button type="button" data-valj="${v.id}" aria-pressed="${v === varld}"><span class="mini" data-varld="${v.id}">${v.kuliss('m' + v.id)}<svg class="minipjas p0" viewBox="-40 -68 80 76">${v.pjas(0)}</svg><svg class="minipjas p1" viewBox="-40 -68 80 76">${v.pjas(1)}</svg></span>${v.namn}</button>`).join('');
-      document.querySelectorAll('[data-pjas]').forEach(e => { e.innerHTML = pjas(Number(e.dataset.pjas)); });
+      document.querySelectorAll('[data-mala]').forEach(c => Pixel[c.dataset.mala](c.getContext('2d'), c.width, c.height));
+    document.querySelectorAll('[data-pjas]').forEach(e => { e.innerHTML = pjas(Number(e.dataset.pjas)); });
   }
   $('varldar').onclick = e => {
     const k = e.target.closest('[data-valj]'); if (!k) return; varld = Varldar.hamta(k.dataset.valj);
@@ -55,27 +56,34 @@
   })();
   /* Tryckt på spelplanen i Brädspelet */
   const DEKOR = `<g class="dekor" aria-hidden="true">${[['3x + 2', 300, 332, -5], ['2(x + 1)', 560, 326, 4], ['x²', 700, 180, 8], ['5 − 2x', 420, 180, -4], ['y', 240, 186, 6], ['x', 60, 330, -8]].map(([s, x, y, v]) => `<text transform="translate(${x} ${y}) rotate(${v})">${s}</text>`).join('')}</g>`;
+  /* Pixelvärlden har en rutig karta på en egen duk, som ligger precis under figurerna */
+  const PIXELSTIG = { rutor: Pixel.STEG.map(([x, y]) => [x * 48 + 24, y * 48 + 24]) };
+  const stig = () => varld.pixel ? PIXELSTIG : STIG;
   const f1 = x => x.toFixed(1);
   function byggBana() {
-    const d = 'M' + STIG.linje.map(q => q.map(f1).join(' ')).join('L');
-    let s = `<path class="stig stig--kant" d="${d}"/><path class="stig" d="${d}"/><path class="stig stig--mitt" d="${d}"/>`, bagar = '';
-    STIG.rutor.forEach(([x, y], n) => {
+    const pixel = varld.pixel, rutor = stig().rutor, d = 'M' + STIG.linje.map(q => q.map(f1).join(' ')).join('L');
+    let s = pixel ? '' : `<path class="stig stig--kant" d="${d}"/><path class="stig" d="${d}"/><path class="stig stig--mitt" d="${d}"/>`, bagar = '';
+    rutor.forEach(([x, y], n) => {
       const h = HOPP[n], ande = n === 0 || n === MAL, r = ande ? 31 : 23;
-      s += `<g class="ruta${ande ? ' ande' : h > 0 ? ' fram' : h < 0 ? ' bak' : ''}" transform="translate(${f1(x)} ${f1(y)})"><circle class="djup" cy="5" r="${r}"/><circle class="yta" r="${r}"/><text y="${ande ? 5 : 6}">${n === 0 ? 'START' : n === MAL ? 'MÅL' : n}</text></g>`;
+      if (!pixel) s += `<g class="ruta${ande ? ' ande' : h > 0 ? ' fram' : h < 0 ? ' bak' : ''}" transform="translate(${f1(x)} ${f1(y)})"><circle class="djup" cy="5" r="${r}"/><circle class="yta" r="${r}"/><text y="${ande ? 5 : 6}">${n === 0 ? 'START' : n === MAL ? 'MÅL' : n}</text></g>`;
       if (h) {                                                     // en båge visar vart rutan leder
-        const [a, b] = STIG.rutor[n + h], bk = Math.hypot(a - x, b - y), mx = (x + a) / 2, my = (y + b) / 2, nx = (b - y) / bk, ny = -(a - x) / bk, t = (ny > 0) === (h > 0) ? -1 : 1, ho = 60;    // framåt böjer uppåt och bakåt nedåt, så att bågarna inte korsar varandra
+        const [a, b] = rutor[n + h], bk = Math.hypot(a - x, b - y), mx = (x + a) / 2, my = (y + b) / 2, nx = (b - y) / bk, ny = -(a - x) / bk, t = (ny > 0) === (h > 0) ? -1 : 1, ho = 60;    // framåt böjer uppåt och bakåt nedåt, så att bågarna inte korsar varandra
         const kx = mx + nx * t * ho, ky = my + ny * t * ho, sp = Math.hypot(a - kx, b - ky), ex = a - (a - kx) / sp * 26, ey = b - (b - ky) / sp * 26;
         const sx = x + (kx - x) / sp * 25, sy = y + (ky - y) / sp * 25, q = h > 0 ? .42 : .3, bez = (a0, b0, c0) => (1 - q) ** 2 * a0 + 2 * q * (1 - q) * b0 + q * q * c0, bx = bez(sx, kx, ex), by = bez(sy, ky, ey);
         bagar += `<g class="bage ${h > 0 ? 'fram' : 'bak'}"><path class="under" d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}"/><path d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}" marker-end="url(#pil${h > 0 ? 1 : 2})"/><g transform="translate(${f1(bx)} ${f1(by)})"><rect x="-17" y="-11" width="34" height="22" rx="11"/><text y="5.5">${h > 0 ? '+' : '−'}${Math.abs(h)}</text></g></g>`;
       }
     });
-    const [mx, my] = STIG.rutor[MAL];
+    const [mx, my] = rutor[MAL];
     const pil = (i, k) => `<marker id="pil${i}" class="${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
-    $('bana').innerHTML = `<svg viewBox="0 0 900 460" role="img" aria-labelledby="banatext"><title id="banatext">Spelplan med ${MAL} steg till målet</title><defs>${pil(1, 'fram')}${pil(2, 'bak')}</defs>${DEKOR}${s}${bagar}
+    $('bana').innerHTML = `${pixel ? `<canvas class="karta" width="${Pixel.KOL * Pixel.T}" height="${Pixel.RAD * Pixel.T}"></canvas>` : ''}<svg viewBox="0 0 ${pixel ? '912 480' : '900 460'}" role="img" aria-labelledby="banatext"><title id="banatext">Spelplan med ${MAL} steg till målet</title><defs>${pil(1, 'fram')}${pil(2, 'bak')}</defs>${DEKOR}${s}${bagar}
       <g class="flagga" transform="translate(${f1(mx + 14)} ${f1(my - 24)})"><path class="stang" d="M0 0V-56"/><path class="duk" d="M0-56h32l-8 11 8 11H0z"/></g>
       ${[0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}"><ellipse class="skugga" cy="1" rx="17" ry="6"/><g class="kropp">${varld.pjas(i)}</g></g>`).join('')}</svg>`;
+    if (pixel) Pixel.karta(document.querySelector('.karta').getContext('2d'), HOPP);
   }
-  const stall = (i, n) => { const [x, y] = STIG.rutor[n]; $('pjas' + i).style.transform = `translate(${f1(x + (i ? 13 : -13))}px,${f1(y - (i ? 9 : 13))}px)`; $('pjas' + i).dataset.ruta = n; };
+  /* Vattnet i pixelvärlden rör sig i två steg */
+  let vag = 0;
+  setInterval(() => { const k = document.querySelector('.karta'); if (k && !$('spel').hidden && !LUGN.matches && !document.hidden) Pixel.karta(k.getContext('2d'), HOPP, vag = 1 - vag); }, 700);
+  const stall = (i, n) => { const [x, y] = stig().rutor[n]; $('pjas' + i).style.transform = `translate(${f1(x + (i ? 13 : -13))}px,${f1(y - (i ? 9 : 13))}px)`; $('pjas' + i).dataset.ruta = n; };
   const paus = ms => new Promise(k => setTimeout(k, ms));
   /* Pjäsen hoppar en ruta i taget. Avslutas partiet under tiden slutar den gå. Pilar och bakslag går i ett svep. */
   async function ga(i, till, nr, svep) {
@@ -109,7 +117,7 @@
     const l = Spel.variabler(parti.niva);
     return `<div class="tarningar">${l.map(v => `<div class="tarning"><i>${v}</i><span class="varde">${parti.kast && !rullar ? U.siffra(parti.kast[v]) : '?'}</span>${kub(parti.kast ? parti.kast[v] : null, rullar)}</div>`).join('')}</div>`;
   }
-  const uppgift = () => `<div class="uttryck">${U.html(parti.kort[parti.vald].n)} = <span class="svaret">${parti.fas === 'val' ? (inmatat || '?') : U.siffra(parti.svar)}</span></div>`;
+  const uppgift = () => `<div class="uttryck"><span>${U.html(parti.kort[parti.vald].n)} = </span><span class="svaret">${parti.fas === 'val' ? (inmatat || '?') : U.siffra(parti.svar)}</span></div>`;
 
   function losning(d) {
     const n = d.kort.n;
@@ -224,6 +232,7 @@
 
   const franAdress = () => { const v = location.hash.slice(1); if (NIVAER.some(n => n.id === v)) niva = v; };
   addEventListener('hashchange', () => { if (parti) return; franAdress(); ritaStart(); });
+  Pixel.titel($('pixeltitel').getContext('2d'), 'ALGEBRALOPPET');
   ritaVarld();
   franAdress(); ritaStart();
 })();
