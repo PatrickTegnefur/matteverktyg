@@ -32,16 +32,16 @@
     <canvas class="vy" id="vy" aria-hidden="true"></canvas>
     <div class="start" id="start">
       <div class="titel"><h2 class="pt-dold">Sänka skepp</h2><canvas id="titel" aria-hidden="true"></canvas><p>Göm din flotta, skjut med koordinater och sänk den andras skepp.</p></div>
-      <div class="lada"><h3>Välj hav</h3><div class="val" id="nivaer" role="group" aria-label="Välj hav"></div><h3>Vem spelar du mot?</h3><div class="val" id="mot" role="group" aria-label="Välj motståndare"></div></div>
+      <div class="lada"><h3>Välj hav</h3><div class="val" id="nivaer" role="group" aria-label="Välj hav"></div><p id="kula">På det stora havet har ni större kulor. De träffar också punkterna ett steg runt om.</p><h3>Vem spelar du mot?</h3><div class="val" id="mot" role="group" aria-label="Välj motståndare"></div></div>
       <div class="lada"><h3>Så spelar ni</h3><ol class="regler" id="regler"></ol><button class="knapp stor" type="button" id="starta">Placera skeppen</button><button class="knapp ljus" type="button" id="fortsatt" hidden>Fortsätt partiet</button><button class="lank" type="button" id="skrivut">Skriv ut och spela på papper</button></div>
     </div>
     <div class="ett" id="placera" hidden>
-      <div class="bord"><canvas id="planhav" tabindex="0" aria-label="Ditt hav. Piltangenterna flyttar det valda skeppet, mellanslag vrider det och N väljer nästa skepp."></canvas></div>
-      <div class="lada"><h3>Placera dina skepp</h3><p>Dra skeppen dit du vill ha dem. Klicka på ett skepp för att vrida det.</p><p class="varning" id="krock" role="status"></p><div class="rad"><button class="knapp ljus" type="button" id="vrid">Vrid skeppet</button><button class="knapp ljus" type="button" id="slumpa">Slumpa</button></div><button class="knapp stor" type="button" id="klar">Klar</button><button class="lank" type="button" data-hem>Till startsidan</button></div>
+      <div class="bord"><canvas id="planhav" tabindex="0" aria-label="Ditt hav. Piltangenterna flyttar skeppet, R vrider det och mellanslag placerar det."></canvas></div>
+      <div class="lada"><p class="vilket" id="vilket" aria-live="polite"></p><p id="hjalp"></p><div class="modeller" id="modeller" role="group" aria-label="Välj utseende"></div><p class="varning" id="krock" role="status"></p><div class="rad"><button class="knapp ljus" type="button" id="vrid">Vrid (R)</button><button class="knapp ljus" type="button" id="slumpa">Slumpa resten</button></div><button class="knapp stor" type="button" id="klar">Klar</button><div class="fot"><button class="lank" type="button" data-hem>Till startsidan</button><button class="lank" type="button" id="borjaom">Börja om</button></div></div>
     </div>
     <div class="ett koder" id="koder" hidden>
       <div class="lada"><h3>Din kod</h3><p>Visa den för din kompis. Flottan är gömd nu, så ni kan titta på varandras skärmar.</p><p class="kod" id="minkod"></p></div>
-      <div class="lada"><h3><label for="deraskod">Kompisens kod</label></h3><p>Skriv av koden från kompisens skärm.</p><input class="kod" id="deraskod" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="____-____"><p class="varning" id="kodfel" role="status"></p><button class="knapp stor" type="button" id="borja">Börja spela</button><button class="lank" type="button" id="tillplacera">Flytta skeppen igen</button></div>
+      <div class="lada"><h3><label for="deraskod">Kompisens kod</label></h3><p>Skriv av koden från kompisens skärm.</p><input class="kod" id="deraskod" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="____-____"><p class="varning" id="kodfel" role="status"></p><button class="knapp stor" type="button" id="borja">Börja spela</button><button class="lank" type="button" id="tillplacera">Flytta skeppen igen</button></div>
     </div>
     <div class="spel" id="spel" hidden>
       <section class="sida" id="deras"><h3><span id="derasnamn"></span><span class="flotta" id="derasflotta"></span></h3><div class="bord"><canvas id="derashav" role="img" aria-label="Den andras hav"></canvas></div></section>

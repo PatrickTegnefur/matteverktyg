@@ -6,11 +6,11 @@
   const franAdress = location.hash.slice(1); if (S.niva(franAdress)) val.niva = franAdress;
   const spara = () => { try { localStorage.setItem(MINNE, JSON.stringify(val)); } catch (e) { /* privat fönster */ } };
   const VYER = ['start', 'placera', 'koder', 'spel'];
-  let vy = 'start', flotta = null, vald = 0, minkod = '';
+  let vy = 'start', flotta = null, vald = 0, minkod = '', nasta1 = null, spoke = false;     // nasta1 = skeppet som ska placeras, spoke = om det syns på havet
   /* p = partiet. fas: sikta och mitt när jag skjuter, lyssna och jamfor när den andra skjuter, och slut */
   let p = null, fas = '', sikte = [null, null], aktiv = 0, minus = false, sagt = '', klickad = null, markor = null, datorskott = null, film = null, steg = 0;
 
-  const visa = v => { vy = v; VYER.forEach(x => { $(x).hidden = x !== v; }); $('vy').hidden = v === 'spel'; storlek(); };
+  const visa = v => { vy = v; VYER.forEach(x => { $(x).hidden = x !== v; }); $('vy').hidden = v === 'spel'; storlek(); scrollTo(0, 0); };
   const N = () => S.niva(vy === 'spel' && p ? p.niva : val.niva), dator = () => p.mot === 1, annan = () => dator() ? 'Datorn' : 'Kompisen';
 
   /* ---------- Havet förstoras i hela skärmpixlar, så att alla rutor blir lika stora ---------- */
@@ -25,24 +25,26 @@
   const iHavet = (k, e) => { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) * P.W / r.width, (e.clientY - r.top) * P.W / r.height]; };
 
   function rita() {
-    if (vy === 'placera') { const c = $('planhav').getContext('2d'), n = N(), kr = S.krockar(flotta); P.hav(c, n, steg); flotta.forEach((s, i) => P.skepp(c, n, s, 0, { fel: kr[i] })); P.siffror(c, n); const f = flotta[vald]; if (document.activeElement === $('planhav')) P.ring(c, ...P.plats(n, f.x, f.y), '#FDD04E'); }
+    if (vy === 'placera') {
+      const c = $('planhav').getContext('2d'), n = N(), kr = S.krockar(flotta); P.hav(c, n, steg); flotta.forEach((s, i) => P.skepp(c, n, s, 0, { fel: kr[i] }));
+      if (nasta1 && spoke) { c.globalAlpha = .72; P.skepp(c, n, nasta1, 0, { fel: !ledigt(nasta1) }); c.globalAlpha = 1; } P.siffror(c, n);
+      if (!nasta1 && document.activeElement === $('planhav')) { const f = flotta[vald]; P.ring(c, ...P.plats(n, f.x, f.y), '#FDD04E', P.tatt(n) ? 6 : 9); }
+    }
     if (vy === 'spel') { ritaHav('derashav', 1); ritaHav('minahav', 0); }
   }
   function ritaHav(id, vem) {
-    const c = $(id).getContext('2d'), n = N(), g = S.lage(p), slut = g.vinnare !== null; P.hav(c, n, steg);
-    const dolj = film && film.hav === vem, sista = g.skott.length - 1;
-    p.flottor[vem].forEach((s, i) => { const s1 = g.sank[vem][i] && !(dolj && g.sista.nr === i); if (vem === 0 || s1 || slut && !film) P.skepp(c, n, s, vem, { sankt: s1 }); });
-    g.skott.forEach((s, i) => { if (s.av === vem || dolj && i === sista) return; const m = P.plats(n, s.x, s.y); if (s.traff) P.traff(c, ...m, (steg + i) % 2); else P.bom(c, ...m); });
+    const c = $(id).getContext('2d'), n = N(), flyger = film && film.hav === vem, g = S.lage(flyger ? { ...p, skott: p.skott.slice(0, -1) } : p), slut = g.vinnare !== null, lit = P.tatt(n), q = lit ? n.kula ? 13 : 5 : 9; P.hav(c, n, steg);
+    p.flottor[vem].forEach((s, i) => { const s1 = g.sank[vem][i]; if (vem === 0 || s1 || slut && !film) P.skepp(c, n, s, vem, { sankt: s1 }); });
+    g.prickar[vem].forEach((s, i) => { const m = P.plats(n, s.x, s.y); if (s.nr >= 0) P.traff(c, ...m, (steg + i) % 2, lit); else P.bom(c, ...m, lit); });
     P.siffror(c, n);
-    const s = g.sista; if (s && s.av !== vem && !film && !slut) P.ring(c, ...P.plats(n, s.x, s.y), '#FFFFFF');
-    if (vem === 0 && klickad) P.ring(c, ...P.plats(n, ...klickad), '#FDD04E');
-    if (vem === 0 && fas === 'lyssna' && markor) P.ring(c, ...P.plats(n, ...markor), '#FDD04E');
-    if (dolj) P.skott(c, ...P.plats(n, s.x, s.y), film.del, s.traff);
+    const s = g.sista, f = klickad || fas === 'lyssna' && markor; if (s && s.av !== vem && !film && !slut) P.ring(c, ...P.plats(n, s.x, s.y), '#FFFFFF', q);
+    if (vem === 0 && f) { if (lit) P.linjer(c, n, ...f); P.ring(c, ...P.plats(n, ...f), '#FDD04E', lit ? 5 : 9); }
+    if (flyger) { const k = p.skott[p.skott.length - 1]; P.skott(c, ...P.plats(n, k.x, k.y), film.del, film.traff); }
   }
   /* Kulan flyger, och först därefter visas resultatet */
   function skjut(hav, sedan) {
     if (lugnt.matches) { sedan(); return; }
-    const t0 = performance.now(), tid = 1150; film = { hav, del: 0 }; $('spel').classList.add('flyger');
+    const t0 = performance.now(), tid = 1150; film = { hav, del: 0, traff: S.lage(p).sista.traff }; $('spel').classList.add('flyger');
     const bild = t => { if (!film) return; film.del = Math.min(1, Math.max(0, (t - t0) / tid)); if (film.del < 1) { rita(); requestAnimationFrame(bild); } else { film = null; $('spel').classList.remove('flyger'); sedan(); } };
     requestAnimationFrame(bild);
   }
@@ -55,43 +57,69 @@
   function ritaStart() {
     $('nivaer').innerHTML = S.NIVAER.map(n => `<button type="button" data-v="${n.id}" aria-pressed="${n.id === val.niva}"><b>${n.namn}</b>${n.kort}</button>`).join('');
     $('mot').innerHTML = [['En kompis', 'Ni har varsin dator'], ['Datorn', 'Öva på egen hand']].map(([a, b], i) => `<button type="button" data-v="${i}" aria-pressed="${i === val.mot}"><b>${a}</b>${b}</button>`).join('');
-    $('regler').innerHTML = REGLER[val.mot].map(r => `<li>${r}</li>`).join(''); $('regler').previousElementSibling.textContent = val.mot ? 'Så spelar du' : 'Så spelar ni'; $('fortsatt').hidden = !val.parti;
+    $('regler').innerHTML = REGLER[val.mot].map(r => `<li>${r}</li>`).join(''); $('regler').previousElementSibling.textContent = val.mot ? 'Så spelar du' : 'Så spelar ni'; $('fortsatt').hidden = !val.parti; $('kula').hidden = !S.niva(val.niva).kula;
   }
   [['nivaer', v => { val.niva = v; }], ['mot', v => { val.mot = Number(v); }]].forEach(([id, satt]) => { $(id).onclick = e => { const k = e.target.closest('button'); if (!k) return; satt(k.dataset.v); spara(); ritaStart(); $(id).querySelector('[aria-pressed="true"]').focus(); }; });
-  $('starta').onclick = () => { flotta = S.slumpaFlotta(N()); vald = 0; visa('placera'); krock(); };
+  $('starta').onclick = () => { borjaOm(); visa('placera'); krock(); };
   $('fortsatt').onclick = () => { p = val.parti; oppna(); };
   document.querySelectorAll('[data-hem]').forEach(k => { k.onclick = () => { film = null; p = null; ritaStart(); visa('start'); $('starta').focus(); }; });
 
-  /* ---------- Placera skeppen: dra för att flytta, klicka för att vrida ---------- */
-  let drag = null; const hav = $('planhav');
-  function krock() { const k = S.krockar(flotta).some(Boolean); $('krock').textContent = k ? 'Två skepp ligger på samma punkt. Flytta ett av dem.' : ''; $('klar').disabled = k; rita(); }
-  const vrid = () => { const s = flotta[vald]; flotta[vald] = S.inne(N(), { ...s, r: 1 - s.r }); krock(); };
+  /* ---------- Placera skeppen ett i taget. Ett placerat skepp kan dras till en ny plats, och ett klick vrider det ---------- */
+  let drag = null; const hav = $('planhav'), ledigt = s => !S.krockar([...flotta, s])[flotta.length];
+  const fram = r => { const n = N(), l = n.flotta[flotta.length]; nasta1 = l ? S.inne(n, { l, x: Math.round((n.min + n.max - (r ? 0 : l)) / 2), y: Math.round((n.min + n.max - (r ? l : 0)) / 2), r, m: val.modell || 0 }) : null; spoke = false; };
+  function borjaOm() { flotta = []; vald = 0; fram(0); }
+  const text1 = () => { const n = N(), k = flotta.length + 1; return nasta1 ? `<b>Skepp ${k} av ${n.flotta.length}</b><span class="langd">${'<i></i>'.repeat(nasta1.l)}</span>${nasta1.l} punkter` : '<b>Alla skepp är på plats</b>'; };
+  function krock() {
+    const k = S.krockar(flotta).some(Boolean), aktuellt = nasta1 || flotta[vald];
+    $('vilket').innerHTML = text1(); $('hjalp').textContent = nasta1 ? 'Välj utseende och klicka i havet där skeppet ska ligga.' : 'Dra ett skepp för att flytta det. Klicka på det för att vrida det.';
+    $('modeller').innerHTML = P.MODELLER.map((m, i) => `<button type="button" data-m="${i}" aria-label="${m}" title="${m}" aria-pressed="${(aktuellt.m || 0) === i}"><canvas></canvas></button>`).join(''); $('modeller').querySelectorAll('canvas').forEach((c, i) => P.modell(c, i));
+    $('krock').textContent = k ? 'Två skepp ligger på samma punkt. Flytta ett av dem.' : ''; $('klar').disabled = k || !!nasta1; $('slumpa').textContent = nasta1 ? 'Slumpa resten' : 'Slumpa om'; $('borjaom').hidden = !flotta.length; rita();
+  }
+  function placera() { if (!nasta1) return; if (!ledigt(nasta1)) { $('krock').textContent = 'Där ligger redan ett skepp.'; rita(); return; } const r = nasta1.r; flotta.push(nasta1); vald = flotta.length - 1; fram(r); krock(); }
+  const vrid = () => { const n = N(); if (nasta1) { const s = nasta1, h = s.l >> 1; nasta1 = S.inne(n, { ...s, r: 1 - s.r, x: s.x + (s.r ? -h : h), y: s.y + (s.r ? h : -h) }); spoke = true; } else { const s = flotta[vald]; flotta[vald] = S.inne(n, { ...s, r: 1 - s.r }); } krock(); };
+  const sikta1 = t => { const s = nasta1, h = s.l >> 1; nasta1 = S.inne(N(), { ...s, x: t[0] - (s.r ? 0 : h), y: t[1] - (s.r ? h : 0) }); spoke = true; };
   hav.onpointerdown = e => {
-    const n = N(), q = iHavet(hav, e), t = P.punkt(n, ...q); if (!t) return; let i = -1; for (let k = flotta.length - 1; k >= 0; k--) if (S.pa(flotta[k], ...t)) { i = k; break; }
-    if (i < 0) return; vald = i; drag = { fran: q, dx: flotta[i].x - t[0], dy: flotta[i].y - t[1], flyttat: false }; try { hav.setPointerCapture(e.pointerId); } catch (f) { /* pekaren är redan släppt */ } rita();
+    const n = N(), q = iHavet(hav, e), t = P.punkt(n, ...q); if (!t) return; const i = flotta.findIndex(s => S.pa(s, ...t));
+    if (i < 0) { if (nasta1) { sikta1(t); drag = { nytt: true }; rita(); } return; }
+    vald = i; spoke = false; drag = { fran: q, dx: flotta[i].x - t[0], dy: flotta[i].y - t[1], flyttat: false }; try { hav.setPointerCapture(e.pointerId); } catch (f) { /* pekaren är redan släppt */ } krock();
   };
   hav.onpointermove = e => {
-    const q = iHavet(hav, e), n = N(), t = P.punkt(n, ...q); if (!drag) { hav.style.cursor = t && flotta.some(s => S.pa(s, ...t)) ? 'grab' : ''; return; }
+    const q = iHavet(hav, e), n = N(), t = P.punkt(n, ...q);
+    if (!drag || drag.nytt) { const pa = t && flotta.some(s => S.pa(s, ...t)); hav.style.cursor = pa && !drag ? 'grab' : ''; if (nasta1 && t) { if (pa && !drag) spoke = false; else sikta1(t); rita(); } return; }
     if (Math.hypot(q[0] - drag.fran[0], q[1] - drag.fran[1]) > 6) drag.flyttat = true; if (!t || !drag.flyttat) return;
     const s = S.inne(n, { ...flotta[vald], x: t[0] + drag.dx, y: t[1] + drag.dy }); if (s.x !== flotta[vald].x || s.y !== flotta[vald].y) { flotta[vald] = s; krock(); }
   };
-  hav.onpointerup = () => { if (drag && !drag.flyttat) vrid(); drag = null; }; hav.onpointercancel = () => { drag = null; };
+  hav.onpointerup = () => { const d = drag; drag = null; if (!d) return; if (d.nytt) placera(); else if (!d.flyttat) { const s = flotta[vald]; flotta[vald] = S.inne(N(), { ...s, r: 1 - s.r }); krock(); } };
+  hav.onpointercancel = () => { drag = null; }; hav.onpointerleave = () => { if (!drag || drag.nytt) { drag = null; if (nasta1) { spoke = false; rita(); } } };
   const PIL = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-  hav.onkeydown = e => { const s = flotta[vald]; if (PIL[e.key]) flotta[vald] = S.inne(N(), { ...s, x: s.x + PIL[e.key][0], y: s.y + PIL[e.key][1] }); else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); vrid(); return; } else if (e.key.toLowerCase() === 'n') vald = (vald + 1) % flotta.length; else return; e.preventDefault(); krock(); };
-  hav.onfocus = hav.onblur = rita;
-  $('vrid').onclick = vrid; $('slumpa').onclick = () => { flotta = S.slumpaFlotta(N()); krock(); };
+  hav.onkeydown = e => {
+    const flytta = s => S.inne(N(), { ...s, x: s.x + PIL[e.key][0], y: s.y + PIL[e.key][1] });
+    if (PIL[e.key]) { if (nasta1) { nasta1 = spoke ? flytta(nasta1) : nasta1; spoke = true; rita(); } else { flotta[vald] = flytta(flotta[vald]); krock(); } }
+    else if (e.key === ' ' || e.key === 'Enter') { if (nasta1 && spoke) placera(); else if (nasta1) { spoke = true; rita(); } } else if (e.key.toLowerCase() === 'n' && !nasta1) { vald = (vald + 1) % flotta.length; krock(); } else return;
+    e.preventDefault();
+  };
+  addEventListener('keydown', e => { if (vy === 'placera' && e.key.toLowerCase() === 'r' && !e.ctrlKey && !e.metaKey) vrid(); });
+  hav.onfocus = hav.onblur = () => rita();
+  $('modeller').onclick = e => { const k = e.target.closest('button'); if (!k) return; const m = Number(k.dataset.m); if (nasta1) nasta1.m = m; else flotta[vald].m = m; val.modell = m; spara(); krock(); $('modeller').children[m].focus(); };
+  $('vrid').onclick = vrid; $('borjaom').onclick = () => { borjaOm(); krock(); };
+  $('slumpa').onclick = () => {
+    const n = N(); if (!nasta1) flotta = [];
+    const fasta = flotta.slice(); for (let i = 0; ; i++) { const ny = S.slumpaFlotta(n).slice(fasta.length).map(s => ({ ...s, m: Math.floor(Math.random() * P.MODELLER.length) })); if (!S.krockar([...fasta, ...ny]).some(Boolean) || i > 500) { flotta = [...fasta, ...ny]; break; } }
+    vald = 0; fram(0); krock();
+  };
   $('klar').onclick = () => {
-    if (val.mot === 1) { nytt([flotta, S.slumpaFlotta(N())], Math.random() < .5 ? 0 : 1); return; }
-    minkod = S.koda(val.niva, flotta); $('minkod').textContent = minkod.slice(0, 4) + '-' + minkod.slice(4); $('deraskod').value = ''; $('kodfel').textContent = ''; visa('koder'); $('deraskod').focus();
+    if (val.mot === 1) { nytt([flotta, S.slumpaFlotta(N()).map(s => ({ ...s, m: Math.floor(Math.random() * P.MODELLER.length) }))], Math.random() < .5 ? 0 : 1); return; }
+    minkod = S.koda(val.niva, flotta); $('minkod').textContent = streck(minkod); $('deraskod').placeholder = streck('_'.repeat(minkod.length)); $('deraskod').value = ''; $('kodfel').textContent = ''; visa('koder'); $('deraskod').focus();
   };
 
   /* ---------- Koderna ---------- */
+  const streck = k => { const h = (N().tecken + 1) / 2; return k.length > h ? k.slice(0, h) + '-' + k.slice(h) : k; };
   $('tillplacera').onclick = () => { visa('placera'); krock(); };
-  $('deraskod').oninput = e => { const t = S.stada(e.target.value).slice(0, 8); e.target.value = t.length > 4 ? t.slice(0, 4) + '-' + t.slice(4) : t; $('kodfel').textContent = ''; };
+  $('deraskod').oninput = e => { e.target.value = streck(S.stada(e.target.value).slice(0, 10)); $('kodfel').textContent = ''; };
   $('deraskod').onkeydown = e => { if (e.key === 'Enter') $('borja').click(); };
   $('borja').onclick = () => {
     const t = S.stada($('deraskod').value), a = S.avkoda(t);
-    const fel = t.length < 8 ? 'Koden ska ha åtta tecken.' : t === minkod ? 'Det där är din egen kod. Skriv kompisens.' : !a ? 'Någon bokstav eller siffra är fel. Jämför tecken för tecken.' : a.niva !== val.niva ? `Kompisen har valt ett annat hav, ${S.niva(a.niva).namn}. Välj samma hav båda två.` : '';
+    const fel = t === minkod ? 'Det där är din egen kod. Skriv kompisens.' : !a && t.length !== minkod.length ? `Koden ska ha ${minkod.length === 8 ? 'åtta' : 'tio'} tecken.` : !a ? 'Någon bokstav eller siffra är fel. Jämför tecken för tecken.' : a.niva !== val.niva ? `Kompisen har valt ett annat hav, ${S.niva(a.niva).namn}. Välj samma hav båda två.` : '';
     $('kodfel').textContent = fel; if (fel) { $('deraskod').focus(); return; }
     nytt([flotta, a.flotta], S.jagBorjar(minkod, t) ? 0 : 1);
   };
@@ -105,14 +133,14 @@
     val.parti = fas === 'slut' ? null : p; spara(); panel();
   }
   const fokus = () => { const k = fas === 'lyssna' ? $('minahav') : $('panel').querySelector('[data-fokus]'); if (k) k.focus({ preventScroll: true }); };
-  const utrop = g => g.sistaSank ? 'Sänkt!' : g.sista.traff ? 'Träff!' : 'Plums!';
+  const utrop = g => g.sista.sankte ? 'Sänkt!' : g.sista.traff ? 'Träff!' : 'Plums!';
   const bild = q => `<div class="bild"><canvas data-bild="${S.bild(...q)}"></canvas><b>${S.BILDER[S.bild(...q)]}</b></div>`;
   function panel() {
     const g = S.lage(p), n = N(), nr = p.skott.length; let h = '';
     if (fas === 'sikta') {
-      const tal = Array.from({ length: S.sida(n) }, (_, i) => n.min + i), rad = a => `<div class="axel"><i>${'xy'[a]}</i><div role="group" aria-label="${'xy'[a]}-koordinat">${tal.map(t => `<button type="button" data-a="${a}" data-t="${t}" aria-pressed="${sikte[a] === t}">${S.tal(t)}</button>`).join('')}</div></div>`, ruta = a => `<span class="${sikte[a] === null ? 'tom' : ''}${aktiv === a ? ' nu' : ''}">${sikte[a] === null ? minus && aktiv === a ? '−' : '?' : S.tal(sikte[a])}</span>`;
+      const tal = Array.from({ length: S.sida(n) }, (_, i) => n.min + i), ruta = a => `<button type="button" data-ruta="${a}" class="${sikte[a] === null ? 'tom' : ''}${aktiv === a ? ' nu' : ''}" aria-label="${'xy'[a]}-koordinat ${sikte[a] === null ? 'saknas' : S.tal(sikte[a])}">${sikte[a] === null ? minus && aktiv === a ? '−' : 'xy'[a] : S.tal(sikte[a])}</button>`;
       const klar = sikte.every(t => t !== null), gammal = klar && S.redan(p, 0, ...sikte);
-      h = `${sagt || ''}<h4>${sagt && sagt.includes('igen') ? 'Skjut igen' : 'Din tur att skjuta'}</h4><p class="par">(${ruta(0)};${ruta(1)})</p>${rad(0)}${rad(1)}<button class="knapp stor" type="button" id="eld"${klar && !gammal ? '' : ' disabled'}>Skjut!</button>${gammal ? '<p>Där har du redan skjutit.</p>' : ''}`;
+      h = `${sagt || ''}<h4>${sagt && sagt.includes('igen') ? 'Skjut igen' : 'Din tur att skjuta'}</h4><p class="par">(${ruta(0)};${ruta(1)})</p><div class="platta${tal.length === 9 ? ' tre' : ''}">${tal.map(t => `<button type="button" data-t="${t}">${S.tal(t)}</button>`).join('')}</div><button class="knapp stor" type="button" id="eld"${klar && !gammal ? '' : ' disabled'}>Skjut!</button>${gammal ? '<p>Där har du redan skjutit.</p>' : ''}`;
     } else if (fas === 'mitt') {
       const s = g.sista; h = `<p class="utrop">${utrop(g)}</p><p>Säg till kompisen:</p><p class="par">${S.par(s.x, s.y)}</p><p>Kompisen ska få samma bild:</p>${bild([s.x, s.y])}<button class="knapp stor" type="button" id="vidare" data-fokus>Vi har samma bild</button>`;
     } else if (fas === 'lyssna') {
@@ -132,7 +160,8 @@
 
   $('panel').onclick = e => {
     const k = e.target.closest('button'); if (!k || film) return;
-    if (k.dataset.a) { const a = Number(k.dataset.a); sikte[a] = Number(k.dataset.t); aktiv = sikte[1 - a] === null ? 1 - a : a; minus = false; panel(); $('panel').querySelector(`[data-a="${a}"][data-t="${k.dataset.t}"]`).focus({ preventScroll: true }); }
+    if (k.dataset.t) { valjTal(Number(k.dataset.t)); panel(); const f = $('panel').querySelector(sikte.every(t => t !== null) && !$('eld').disabled ? '#eld' : `[data-t="${k.dataset.t}"]`); f.focus({ preventScroll: true }); }
+    else if (k.dataset.ruta) { aktiv = Number(k.dataset.ruta); sikte[aktiv] = null; minus = false; panel(); $('panel').querySelector(`[data-ruta="${aktiv}"]`).focus({ preventScroll: true }); }
     else if (k.id === 'eld') eld();
     else if (k.id === 'vidare') { p.vantar = false; efter(); }
     else if (k.id === 'ja') { const [x, y] = klickad; klickad = null; p.skott.push({ av: 1, x, y }); spara(); skjut(0, efter); }
@@ -141,11 +170,18 @@
   };
   function eld() { const [x, y] = sikte; if (x === null || y === null || S.redan(p, 0, x, y)) return; p.skott.push({ av: 0, x, y }); p.vantar = !dator(); spara(); sagt = ''; skjut(1, () => { if (dator()) efter(); else { fas = 'mitt'; panel(); fokus(); } }); }
   $('angra').onclick = () => { if (film) return; p.skott.pop(); p.vantar = false; sagt = '<p class="hjalp">Skottet är borttaget. Kompisen ska också ångra det.</p>'; nasta(); fokus(); };
-  /* Koordinaterna går att skriva på tangentbordet, till exempel -2 3 och Enter */
+  /* Talet hamnar i den gula rutan, och den andra rutan står på tur. Är båda ifyllda börjar paret om. */
+  function valjTal(t) { if (aktiv === null) { sikte = [null, null]; aktiv = 0; } sikte[aktiv] = t; minus = false; vantar1 = false; aktiv = sikte[1 - aktiv] === null ? 1 - aktiv : null; }
+  /* Koordinaterna går att skriva på tangentbordet, till exempel -2 3 och Enter. Efter en etta väntar rutan, eftersom det kan bli 10. */
+  let vantar1 = false; const vidare = () => { vantar1 = false; aktiv = sikte[1 - aktiv] === null ? 1 - aktiv : null; };
   addEventListener('keydown', e => {
-    if (vy !== 'spel' || fas !== 'sikta' || film || e.ctrlKey || e.metaKey || e.altKey) return; const n = N();
-    if (e.key === '-' && n.min < 0) minus = true; else if (/^\d$/.test(e.key)) { const t = minus ? -e.key : Number(e.key); minus = false; if (t < n.min || t > n.max) { panel(); return; } sikte[aktiv] = t || 0; aktiv = sikte[1 - aktiv] === null || aktiv === 0 ? 1 - aktiv : 0; }
-    else if (e.key === 'Backspace') { sikte = [null, null]; aktiv = 0; minus = false; } else if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); eld(); return; } else return;
+    if (vy !== 'spel' || fas !== 'sikta' || film || e.ctrlKey || e.metaKey || e.altKey) return; const n = N(), t10 = n.max >= 10; if (aktiv === null || sikte[aktiv] === null) vantar1 = false;
+    if (/^[-−]$/.test(e.key) && n.min < 0) { if (vantar1) vidare(); if (aktiv === null) { sikte = [null, null]; aktiv = 0; } minus = true; }
+    else if (/^\d$/.test(e.key)) {
+      if (vantar1 && e.key === '0') { sikte[aktiv] *= 10; vidare(); }
+      else { if (vantar1) vidare(); const t = (minus ? -e.key : Number(e.key)) || 0; if (t < n.min || t > n.max) minus = false; else if (t10 && e.key === '1') { if (aktiv === null) { sikte = [null, null]; aktiv = 0; } sikte[aktiv] = t; minus = false; vantar1 = true; } else valjTal(t); }
+    } else if ((e.key === ' ' && !e.target.closest('button') || e.key === ';' || e.key === ',') && vantar1) vidare();
+    else if (e.key === 'Backspace') { sikte = [null, null]; aktiv = 0; minus = false; vantar1 = false; } else if (e.key === 'Enter' && (!e.target.closest('button') || e.target.id !== 'eld' && sikte.every(t => t !== null) && !e.target.closest('.fot, .pt-banner'))) { e.preventDefault(); eld(); return; } else return;
     e.preventDefault(); if (document.activeElement) document.activeElement.blur(); panel();
   });
 
@@ -167,13 +203,13 @@
   /* ---------- Utskriften: ett blad var ---------- */
   function system(n) {
     const s = S.sida(n) - 1, c = 120 / s, X = v => 12 + (v - n.min) * c, Y = v => 132 - (v - n.min) * c, tal = [...Array(s + 1)].map((_, i) => n.min + i);
-    return `<svg viewBox="0 0 144 146">${tal.map(t => `<path d="M${X(t)} ${Y(n.min)}V${Y(n.max)}M${X(n.min)} ${Y(t)}H${X(n.max)}" stroke="#8A8798" stroke-width=".3"/>`).join('')}<path d="M${X(0)} ${Y(n.min) + 4}V5M${X(n.min) - 4} ${Y(0)}H139" stroke="#100E28" stroke-width=".7"/><path d="M${X(0)} 3l-1.500 3.500h3zM141 ${Y(0)}l-3.500-1.500v3z" fill="#100E28"/><text x="140" y="${Y(0) - 3}">x</text><text x="${X(0) + 5}" y="6">y</text>${tal.map(t => t ? `<text x="${X(t)}" y="${Y(0) + 5}">${S.tal(t)}</text><text x="${X(0) - 2}" y="${Y(t) + 1.4}" text-anchor="end">${S.tal(t)}</text>` : `<text x="${X(0) - 2}" y="${Y(0) + 5}" text-anchor="end">0</text>`).join('')}</svg>`;
+    return `<svg viewBox="0 0 144 146">${tal.map(t => `<path d="M${X(t)} ${Y(n.min)}V${Y(n.max)}M${X(n.min)} ${Y(t)}H${X(n.max)}" stroke="#8A8798" stroke-width=".3"/>`).join('')}<path d="M${X(0)} ${Y(n.min) + 4}V5M${X(n.min) - 4} ${Y(0)}H139" stroke="#100E28" stroke-width=".7"/><path d="M${X(0)} 3l-1.500 3.500h3zM141 ${Y(0)}l-3.500-1.500v3z" fill="#100E28"/><text x="140" y="${Y(0) - 3}">x</text><text x="${X(0) + 5}" y="6">y</text>${tal.filter(t => s < 12 || t % 2 === 0).map(t => t ? `<text x="${X(t)}" y="${Y(0) + 5}">${S.tal(t)}</text><text x="${X(0) - 2}" y="${Y(t) + 1.4}" text-anchor="end">${S.tal(t)}</text>` : `<text x="${X(0) - 2}" y="${Y(0) + 5}" text-anchor="end">0</text>`).join('')}</svg>`;
   }
   $('skrivut').onclick = () => {
     const n = N(), rot = document.documentElement, tema = rot.dataset.theme;
     $('utskrift').innerHTML = `<h2>Sänka skepp</h2><p class="under">Skriv ut ett blad var. Rita ${n.flotta.length} skepp i ditt hav, ett på ${n.flotta.slice(0, -1).join(', ett på ')} och ett på ${n.flotta[n.flotta.length - 1]} punkter. De ligger vågrätt eller lodrätt och får inte ha någon gemensam punkt.</p>
       <div><h3>Mitt hav</h3>${system(n)}</div><div><h3>Den andras hav</h3>${system(n)}</div>
-      <p class="under">Turas om att säga koordinaterna till en punkt, till exempel ${n.min < 0 ? '(−2; 3)' : '(2; 5)'}. Den andra svarar träff, sänkt eller plums. Kryssa träffar och ringa in missar i båda haven. Träff ger ett skott till. Den som sänker hela flottan först vinner.</p><img class="logga" src="https://patricktegnefur.github.io/brand/logos/pt-logo.svg" alt="">`;
+      <p class="under">Turas om att säga koordinaterna till en punkt, till exempel ${n.min < 0 ? '(−2; 3)' : '(2; 5)'}. Den andra svarar träff, sänkt eller plums. Kryssa träffar och ringa in missar i båda haven. ${n.kula ? 'Kulan träffar också punkterna ett steg runt om. ' : ''}Träff ger ett skott till. Den som sänker hela flottan först vinner.</p><img class="logga" src="https://patricktegnefur.github.io/brand/logos/pt-logo.svg" alt="">`;
     rot.dataset.theme = 'light'; addEventListener('afterprint', () => { rot.dataset.theme = tema; }, { once: true });
     $('utskrift').querySelector('.logga').decode().catch(() => {}).then(() => print());
   };

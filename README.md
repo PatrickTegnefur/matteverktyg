@@ -14,7 +14,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `narmast/` | Närmast 1000: tärningen ger en siffra i taget som placeras i en uppställning, och den som kommer närmast målet vinner |
 | `fyra/` | Fyra i rad: byt en av två faktorer och ta rutan med produkten, mot en kompis eller datorn. Tabeller, decimaltal, negativa tal och bråk |
 | `pricka/` | Pricka talet: placera bråk, decimaltal, procent, negativa tal och rötter på en tallinje och slå sitt eget rekord |
-| `skepp/` | Sänka skepp: koordinater i en eller fyra kvadranter, två elever på varsin dator utan uppkoppling, eller mot datorn |
+| `skepp/` | Sänka skepp: koordinater i en eller fyra kvadranter, upp till −10 till 10, två elever på varsin dator utan uppkoppling, eller mot datorn |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -220,10 +220,11 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 
 ## Sänka skepp
 
-- Datorerna är inte uppkopplade mot varandra. Varje spelare får en kod på åtta tecken med sin flotta, och kompisen skriver in den. Efter det har båda datorerna samma uppgifter. Kontrolltecknet avslöjar ett felskrivet tecken och två tecken som har bytt plats.
+- Datorerna är inte uppkopplade mot varandra. Varje spelare får en kod på åtta tecken (tio på stora havet) med sin flotta, och kompisen skriver in den. Efter det har båda datorerna samma uppgifter. Kontrolltecknet avslöjar ett felskrivet tecken och två tecken som har bytt plats.
 - Varje punkt har en bild (`bild` i `spel.js`). Den som skjuter och den som lyssnar jämför bilderna, och (a; b) och (b; a) har alltid olika. Ändra inte formeln utan att kontrollera det igen, och ändra inte koden så att två versioner av sidan inte förstår varandra.
+- På stora havet (−10 till 10) når kulan också punkterna ett steg runt om (`kula` i `NIVAER`), annars blir partiet för långt. Skeppens utseende (`m`) är med bara på den egna datorn och ingår inte i koden.
 - `spel.js` är regler, kod, bilder och datorns skott, och går att köra i node. `pixel.js` ritar allt på canvas. `skepp.js` är sidan. Partiet räknas alltid ut ur listan med skott.
-- Adressen öppnar ett hav: `#positiva` eller `#negativa`. Val och det pågående partiet sparas i webbläsaren (`pm-skepp`).
+- Adressen öppnar ett hav: `#positiva`, `#negativa` eller `#stora`. Val och det pågående partiet sparas i webbläsaren (`pm-skepp`).
 
 ## Algebraloppet
 
