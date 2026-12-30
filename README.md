@@ -21,6 +21,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `mur/` | Bygg muren: stenar i bråkform, decimalform och procentform ska fylla rader till exakt en hel |
 | `pris/` | Prisjakten: gissa närmast på notor, rabatter och andelar, för klassen, två spelare eller mot datorn |
 | `rekord/` | Rekordjakten: tjugo uppgifter i huvudräkning mot det egna rekordet, som springer bredvid som ett spöke |
+| `basket/` | Basketduellen: räkna för ett fritt skott och hitta felet i uträkningar, för två, mot datorn eller hela klassen |
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
@@ -248,6 +249,11 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - Båda bygger på `gemensamt/pixelspel.js`. Uppgifterna ligger i `spel.js` i varje mapp och går att köra i node. Varorna i Prisjakten ritas i `pris/varor.js`, och priserna är påhittade.
 - Rekordjakten har samma tjugo uppgifter per bana varje gång, i ny ordning. Ändras en uppgift i `NIVAER` går gamla rekord inte att jämföra med nya.
 - Rekorden sparas i webbläsaren (`pm-rekordtider`): bästa tiden, tiden efter varje uppgift och bästa tiden per dag i högst 30 dagar.
+
+## Basketduellen
+
+- Reglerna, uppgifterna och domarfrågorna ligger i `basket/spel.js` och går att köra i node. En ny domarfråga är en funktion i `DOM` som får 0 (allt stämmer), 1 eller 2 (vilket fel). Raderna efter felet räknar vidare på det felaktiga värdet.
+- Planen, spelarna och domaren ritas i `basket/planen.js`.
 
 ## Algebraloppet
 
