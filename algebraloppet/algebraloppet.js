@@ -10,7 +10,10 @@
 
   const NYCKEL = 'pm-loppet-varld';
   let varld = Varldar.hamta((() => { try { return localStorage.getItem(NYCKEL); } catch { return null; } })());
-  const pjas = i => `<svg viewBox="-40 -68 80 76" class="p${i}" aria-hidden="true">${varld.pjas(i)}</svg>`;
+  /* Vald figur för spelare 1 och 2 i varje värld. Båda kan inte ha samma. */
+  const figur = Object.fromEntries(Varldar.VARLDAR.map(v => [v.id, [0, 1]]));
+  const bild = (v, nr, i) => `<svg viewBox="${v.pixel ? '-27 -53 54 55' : '-40 -68 80 76'}" class="p${i}" aria-hidden="true">${v.figurer[nr].rita(i)}</svg>`;
+  const pjas = i => bild(varld, figur[varld.id][i], i);
   const vem = i => `<b class="vem p${i}">${ren(namn[i])}</b>`;
 
   /* ---------- Startsidan ---------- */
@@ -35,15 +38,21 @@
   function ritaVarld() {
     document.documentElement.dataset.varld = varld.id;
     $('kuliss').innerHTML = varld.kuliss('k');
-    $('varldar').innerHTML = Varldar.VARLDAR.map(v => `<button type="button" data-valj="${v.id}" aria-pressed="${v === varld}"><span class="mini" data-varld="${v.id}">${v.kuliss('m' + v.id)}<svg class="minipjas p0" viewBox="-40 -68 80 76">${v.pjas(0)}</svg><svg class="minipjas p1" viewBox="-40 -68 80 76">${v.pjas(1)}</svg></span>${v.namn}</button>`).join('');
+    $('varldar').innerHTML = Varldar.VARLDAR.map(v => `<button type="button" data-valj="${v.id}" aria-pressed="${v === varld}"><span class="mini" data-varld="${v.id}">${v.kuliss('m' + v.id)}${[0, 1].map(i => bild(v, figur[v.id][i], i)).join('')}</span>${v.namn}</button>`).join('');
       document.querySelectorAll('[data-mala]').forEach(c => Pixel[c.dataset.mala](c.getContext('2d'), c.width, c.height));
-    document.querySelectorAll('[data-pjas]').forEach(e => { e.innerHTML = pjas(Number(e.dataset.pjas)); });
+    document.querySelectorAll('[data-spelare]').forEach(e => { const i = Number(e.dataset.spelare), val = figur[varld.id];
+      e.innerHTML = varld.figurer.map((f, nr) => `<button type="button" data-figur="${nr}" aria-pressed="${val[i] === nr}" aria-label="${f.namn}" title="${f.namn}"${val[1 - i] === nr ? ' disabled' : ''}>${bild(varld, nr, i)}</button>`).join(''); });
   }
   $('varldar').onclick = e => {
     const k = e.target.closest('[data-valj]'); if (!k) return; varld = Varldar.hamta(k.dataset.valj);
     try { localStorage.setItem(NYCKEL, varld.id); } catch { /* valet gäller ändå tills sidan stängs */ }
     ritaVarld(); document.querySelector(`[data-valj="${varld.id}"]`).focus();
   };
+
+  document.querySelectorAll('[data-spelare]').forEach(e => { e.onclick = h => {
+    const k = h.target.closest('[data-figur]'); if (!k) return;
+    figur[varld.id][Number(e.dataset.spelare)] = Number(k.dataset.figur); ritaVarld(); e.querySelector('[aria-pressed="true"]').focus();
+  }; });
 
   /* ---------- Spelplanen: en slingrande stig med 50 rutor, från START (0) till MÅL (49) ---------- */
   const STIG = (() => {
@@ -77,7 +86,7 @@
     const pil = (i, k) => `<marker id="pil${i}" class="${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
     $('bana').innerHTML = `${pixel ? `<canvas class="karta" width="${Pixel.KOL * Pixel.T}" height="${Pixel.RAD * Pixel.T}"></canvas>` : ''}<svg viewBox="0 0 ${pixel ? '912 480' : '900 460'}" role="img" aria-labelledby="banatext"><title id="banatext">Spelplan med ${MAL} steg till målet</title><defs>${pil(1, 'fram')}${pil(2, 'bak')}</defs>${DEKOR}${s}${bagar}
       <g class="flagga" transform="translate(${f1(mx + 14)} ${f1(my - 24)})"><path class="stang" d="M0 0V-56"/><path class="duk" d="M0-56h32l-8 11 8 11H0z"/></g>
-      ${[0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}"><ellipse class="skugga" cy="1" rx="17" ry="6"/><g class="kropp">${varld.pjas(i)}</g></g>`).join('')}</svg>`;
+      ${[0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}"><ellipse class="skugga" cy="1" rx="17" ry="6"/><g class="kropp">${varld.figurer[figur[varld.id][i]].rita(i)}</g></g>`).join('')}</svg>`;
     if (pixel) Pixel.karta(document.querySelector('.karta').getContext('2d'), HOPP);
   }
   /* Vattnet i pixelvärlden rör sig i två steg */

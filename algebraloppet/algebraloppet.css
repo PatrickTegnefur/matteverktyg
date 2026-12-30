@@ -1,19 +1,10 @@
 /* Algebraloppet. Spelare 1 är blå och spelare 2 rosa, och pjäserna har också siffrorna 1 och 2.
    Varje värld har sina egna färger på stigen, rutorna och korten. Panelen där man räknar är alltid lugn och tät. */
 .p0 { --p: #5B9BE6; --pl: #A9CEF7; --pm: #2F74C4; } .p1 { --p: #EC6095; --pl: #FBB4CF; --pm: #C43A72; }
+/* Grundfärgerna är Brädspelets: papp och papper på ett träbord */
 :root { --panel: var(--surface); --panelkant: rgba(16,14,40,.22);
-  --stig: #FFF6E3; --stigkant: #C99A63; --mittlinje: #E2BE8D; --ruta: #fff; --rutdjup: #B9C6D2; --ruttext: #100E28; --bak: #C9C6D3; --bakdjup: #77738A;
-  --kort: #fff; --kortkant: #100E28; --korttext: #100E28; }
-/* Fjället: gryning i skolans färger, natt i mörkt tema */
-:root, [data-varld="fjallet"] { --f-1: #5FC3BE; --f-2: #FBE3A6; --f-3: #F7B7C0; --f-sol: #FFF4CF; --f-berg: #7E7FB4; --f-berg2: #C497B8; --f-skugga: rgba(52,45,104,.28); --f-sno: #fff; --f-as1: #6FB79A; --f-as2: #3F9080; --f-gran: #2A726E; --f-gran2: #1D5653; --f-stam: #5B3B2E; --f-moln: rgba(255,255,255,.75); }
-:root[data-theme="dark"], :root[data-theme="dark"] [data-varld="fjallet"] { --f-1: #101B3D; --f-2: #2B3A6B; --f-3: #6C4B82; --f-sol: #F3EFD9; --f-berg: #4A5188; --f-berg2: #3A3B6A; --f-skugga: rgba(10,10,38,.4); --f-sno: #CFD9F2; --f-as1: #234F58; --f-as2: #173C46; --f-gran: #0F2D35; --f-gran2: #0A2129; --f-moln: rgba(190,200,240,.18); }
-.stjarnor { opacity: 0; } :root[data-theme="dark"] .stjarnor { opacity: .8; }
-/* Rymden är alltid mörk */
-:root[data-varld="rymden"] { --stig: rgba(140,170,255,.20); --stigkant: rgba(170,195,255,.55); --mittlinje: rgba(215,226,255,.75); --ruta: #2C2A68; --rutdjup: #0E0D33; --ruttext: #fff; --bak: #6D6A86; --bakdjup: #34324C;
-  --kort: #24215A; --kortkant: #8FB4FF; --korttext: #fff; }
-/* Brädspelet: papp och papper på ett träbord */
-:root[data-varld="bradet"] { --stig: #2A726E; --stigkant: #1C5350; --mittlinje: rgba(255,255,255,.35); --ruta: #FFFAEE; --rutdjup: #C9B58E; --bak: #BDB8B0; --bakdjup: #7B756B; --kort: #FFFDF6; --kortkant: #4A2F1C; }
-
+  --stig: #2A726E; --stigkant: #1C5350; --mittlinje: rgba(255,255,255,.35); --ruta: #FFFAEE; --rutdjup: #C9B58E; --ruttext: #100E28; --bak: #BDB8B0; --bakdjup: #7B756B;
+  --kort: #FFFDF6; --kortkant: #4A2F1C; --korttext: #100E28; }
 /* Äventyret: pixelgrafik, raka hörn och trappade kanter. Tal och uttryck har kvar det lättlästa typsnittet. */
 :root[data-varld="aventyret"] { --kort: #FFF3CF; --kortkant: #4A2A18; --panelkant: #1B1433; }
 canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
@@ -27,7 +18,7 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 [data-varld="aventyret"] .plan { padding: 0; background: #14432F; }
 [data-varld="aventyret"] :is(.pt-kort, .sidan, .plan, .titel) { border: 4px solid #1B1433; border-radius: 0; box-shadow: inset 0 0 0 4px #FDD04E, 6px 6px 0 rgba(27,20,51,.45); }
 [data-varld="aventyret"] .plan::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px #FDD04E; pointer-events: none; }
-[data-varld="aventyret"] :is(.pt-knapp, .siffror button, .nivaer button, .varldar button, .falt, .svaret, .losning, .stallning > div, .vem) { border-radius: 0; }
+[data-varld="aventyret"] :is(.pt-knapp, .siffror button, .nivaer button, .varldar button, .figurer button, .falt, .svaret, .losning, .stallning > div, .vem) { border-radius: 0; }
 [data-varld="aventyret"] .pt-knapp.stor:not(.pt-knapp--sekundar) { box-shadow: inset -4px -4px 0 rgba(0,0,0,.35), inset 4px 4px 0 rgba(255,255,255,.22); }
 [data-varld="aventyret"] .siffror button { box-shadow: inset -3px -3px 0 rgba(27,20,51,.18); }
 [data-varld="aventyret"] .kort { border: 0; border-radius: 0; background: var(--kortkant); clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); }
@@ -38,14 +29,12 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 [data-varld="aventyret"] .pjasen { transition-timing-function: steps(4); }
 
 .kuliss { position: fixed; inset: 0; z-index: -1; overflow: hidden; } .kuliss svg { display: block; width: 100%; height: 100%; }
-.moln { animation: moln 26s ease-in-out infinite alternate; } @keyframes moln { to { translate: 40px 0; } }
-.blink { animation: blink 3s ease-in-out infinite alternate; } .blink:nth-child(3n) { animation-delay: 1.3s; } @keyframes blink { to { opacity: .15; } }
 .pt-sidfot { width: fit-content; margin: 0 auto 12px; padding: 4px 20px; border-radius: 14px; background: var(--surface); }
 .liten { font-size: .9rem; } .mittad { text-align: center; }
 .pt-knapp.stor { width: 100%; min-height: 54px; font-size: 1.15rem; }
 .pt-main h2 { font-size: 1.35rem; margin: 0 0 8px; } .pt-main h3 { font-size: 1.05rem; margin: 0 0 8px; }
 .pjas svg { display: block; width: 54px; height: 51px; }
-.pjas text, .pjasen text, .minipjas text { font: 700 12px var(--font-head); text-anchor: middle; fill: #100E28; }
+.pjas text, .pjasen text, .figurer text, .mini text { font: 700 12px var(--font-head); text-anchor: middle; fill: #100E28; }
 .vem { font-weight: 700; padding: 0 8px; border-radius: 6px; background: var(--p); color: #100E28; overflow-wrap: anywhere; }
 .ihop { white-space: nowrap; }
 
@@ -55,18 +44,20 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 .titel { grid-column: 1 / -1; justify-self: center; text-align: center; padding: 2px 28px 6px; border-radius: 20px; background: var(--surface); }
 .pt-main .titel h2 { margin: 0; font: 800 clamp(1.6rem, 2.8vw, 2.4rem)/1.15 var(--font-head); } .titel p { margin: 0 auto; }
 .start .pt-kort { padding: 12px 16px; }
-.spelare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .spelare label { display: flex; align-items: center; gap: 6px; } .start .liten { margin: 2px 0 6px; }
+.spelare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .figurer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.figurer button { display: grid; place-items: center; height: 56px; padding: 0; border: 2px solid var(--border); border-radius: 12px; background: var(--surface2); cursor: pointer; transition: transform .25s var(--studs); } .figurer svg { width: 54px; height: 51px; }
+.figurer button:not(:disabled):hover { transform: translateY(-3px); } .figurer button[aria-pressed="true"] { border-color: var(--text); background: color-mix(in srgb, var(--p) 45%, var(--surface)); box-shadow: 0 0 0 1.5px var(--text); } .figurer button:disabled { opacity: .28; cursor: not-allowed; } .start .liten { margin: 2px 0 6px; }
 .nivaer { display: grid; gap: 5px; margin-bottom: 10px; } .nivaer .nytt { line-height: 1.3; }
 .nivaer button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 46px; padding: 1px 14px; text-align: left; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface2); color: var(--text); font: 300 1rem var(--font-body); cursor: pointer; }
 .nivaer button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--surface); }
 .nivaer b { font: 700 1rem var(--font-head); } .nivaer .nytt { grid-column: 2; color: var(--muted); font-size: .88rem; }
 .nivaer .pt-badge, .nivaer .ex { grid-row: 1 / 3; } .nivaer .ex { grid-column: 3; font-size: 1.05rem; }
-.varldar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.varldar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 10px; }
 .varldar button { padding: 0 0 6px; overflow: hidden; border: 2px solid var(--border); border-radius: 14px; background: var(--surface2); color: var(--text); font: 700 .88rem var(--font-head); cursor: pointer; transition: transform .25s var(--studs); }
 .varldar button:hover { transform: translateY(-3px); } .varldar button[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.mini { position: relative; display: block; height: 92px; margin-bottom: 6px; overflow: hidden; } .mini > svg:first-child { display: block; width: 100%; height: 100%; }
-.minipjas { position: absolute; bottom: 6px; width: 46px; height: 44px; } .minipjas.p0 { left: 6%; } .minipjas.p1 { right: 6%; }
-.regler ol { margin: 0; padding-left: 1.3em; font-size: .97rem; line-height: 1.45; } .regler li { margin-bottom: 6px; }
+.mini { position: relative; display: block; height: 86px; margin-bottom: 4px; overflow: hidden; } .mini > svg:first-child { display: block; width: 100%; height: 100%; }
+.mini > .p0, .mini > .p1 { position: absolute; bottom: 4px; width: 56px; height: 53px; } .mini > .p0 { left: 16%; } .mini > .p1 { right: 16%; }
+.regler { grid-column: 1 / -1; } .regler ol { columns: 2; column-gap: 40px; margin: 0; padding-left: 1.3em; font-size: .97rem; line-height: 1.45; } .regler li { margin-bottom: 6px; break-inside: avoid; }
 
 /* ---------- Spelet fyller skärmen under bannern ---------- */
 .spelar .pt-main { max-width: none; padding: 0; } .spelar .pt-sidfot { margin-top: 12px; }
@@ -76,7 +67,7 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 [data-varld="bradet"] .plan { padding: 8px; border: 10px solid #6E4020; border-radius: 18px; background: #F3E3BF; box-shadow: 0 14px 30px rgba(30,12,2,.5), inset 0 0 0 2px #D8BE8C, inset 0 0 40px rgba(150,105,45,.28); }
 .stig { fill: none; stroke: var(--stig); stroke-width: 40; stroke-linecap: round; stroke-linejoin: round; }
 .stig--kant { stroke: var(--stigkant); stroke-width: 47; } .stig--mitt { stroke: var(--mittlinje); stroke-width: 4; stroke-dasharray: 3 11; }
-[data-varld="rymden"] .stig--kant { stroke-width: 3; } [data-varld="rymden"] .stig--mitt { stroke-width: 3; }
+
 .ruta .yta { fill: var(--ruta); stroke: var(--kortkant); stroke-width: 2; } .ruta .djup { fill: var(--rutdjup); stroke: var(--kortkant); stroke-width: 2; }
 .ruta text { font: 700 17px var(--font-head); text-anchor: middle; fill: var(--ruttext); }
 .ruta.fram .yta { fill: #FDD785; } .ruta.fram .djup { fill: #D99A35; } .ruta.bak .yta { fill: var(--bak); } .ruta.bak .djup { fill: var(--bakdjup); }
@@ -86,9 +77,8 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 .bage.bak path:not(.under) { stroke: #DAD7E4; } marker.fram path { fill: #FDD785; stroke: #100E28; } marker.bak path { fill: #DAD7E4; stroke: #100E28; }
 .bage rect { fill: #FDD785; stroke: #100E28; stroke-width: 1.8; } .bage.bak rect { fill: #DAD7E4; } .bage text { font: 700 14px var(--font-head); text-anchor: middle; fill: #100E28; }
 .flagga .stang { stroke: #100E28; stroke-width: 3.5; stroke-linecap: round; } .flagga .duk { fill: #EC6095; stroke: #100E28; stroke-width: 2; stroke-linejoin: round; }
-[data-varld="rymden"] .flagga .stang { stroke: #fff; }
+
 .pjasen { transition: transform .19s ease-in-out; } .pjasen.svep { transition: transform .6s ease-in-out; } .skugga { fill: #100E28; opacity: .35; }
-.laga { transform-origin: 0 -9px; animation: laga .25s ease-in-out infinite alternate; } @keyframes laga { to { transform: scaleY(.7); } }
 
 .dekor { display: none; } [data-varld="bradet"] .dekor { display: block; font: 700 30px var(--font-head); text-anchor: middle; fill: #8A6230; opacity: .28; }
 
@@ -124,7 +114,7 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 .slagskugga { position: absolute; left: 0; top: calc(var(--s) * .62); width: calc(var(--s) * 1.25); height: calc(var(--s) * .3); border-radius: 50%; background: #100E28; }
 .visar { position: absolute; left: 0; top: calc(var(--s) * .82); padding: 2px 20px; border: 3px solid #100E28; border-radius: 14px; background: #FDD785; color: #100E28; font: 700 2rem var(--font-head); white-space: nowrap; transform: translateX(-50%) scale(0); } .landat .visar { transform: translateX(-50%); transition: transform .3s var(--studs); } .bort :is(.visar, .slagskugga, .gnista) { visibility: hidden; }
 .gnista { position: absolute; left: -6px; top: -6px; width: 13px; height: 13px; border-radius: 50%; background: var(--g1, #FFF6E3); animation: gnista .65s both cubic-bezier(.1,.7,.4,1); } .gnista:nth-child(3n) { background: var(--g2, #FDD785); } .gnista:nth-child(3n + 1) { background: var(--g3, #EC6095); } @keyframes gnista { to { transform: translate(var(--x), var(--y)) scale(.1); opacity: 0; } }
-[data-varld="rymden"] .kub b { background: #1B1C52; border-color: #8FB4FF; color: #fff; } [data-varld="rymden"] .prickar i { background: #7FF0E6; } [data-varld="rymden"] .studs { filter: drop-shadow(0 0 16px rgba(127,240,230,.75)); } [data-varld="rymden"] .kast { --g1: #7FF0E6; --g2: #fff; --g3: #C08BFF; }
+
 [data-varld="bradet"] .kub b { background: #FFF6E0; } [data-varld="bradet"] .kub :is(.s2, .s3, .s5) { background: #EADBB8; } [data-varld="bradet"] .kast { --g1: #EADBB8; --g2: #C9A66B; --g3: #A97C48; }
 [data-varld="aventyret"] .visar { border-radius: 0; background: #1B1433; color: #fff; box-shadow: inset 0 0 0 3px #FDD04E; padding: 6px 24px; } [data-varld="aventyret"] .gnista { width: 16px; height: 16px; border-radius: 0; animation-timing-function: steps(6); } [data-varld="aventyret"] .slagskugga { border-radius: 0; height: calc(var(--s) * .18); } [data-varld="aventyret"] .kast { --g1: #fff; --g2: #FDD04E; --g3: #FF7DB0; }
 .kub.vantar { animation: gunga 1.6s ease-in-out infinite alternate; } @keyframes gunga { to { transform: rotateX(-24deg) rotateY(38deg); } }
@@ -149,5 +139,5 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 @media (max-width: 900px) {
   .start { grid-template-columns: minmax(0, 1fr); } .spel { display: flex; flex-direction: column; height: auto; } [data-varld="aventyret"] .plan { width: 100%; aspect-ratio: 912 / 480; } .korten { grid-template-columns: 1fr 1fr; } .kort { height: 74px; font-size: 1.2rem; }
 }
-@media (max-width: 560px) { .spelare { grid-template-columns: 1fr; } .spel { padding: 8px; } .bage g, .bage .under { display: none; } }
+@media (max-width: 560px) { .spelare { grid-template-columns: 1fr; } .regler ol { columns: 1; } .spel { padding: 8px; } .bage g, .bage .under { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pt-main *, .kuliss * { animation: none !important; } .pjasen, .kort { transition: none; } }

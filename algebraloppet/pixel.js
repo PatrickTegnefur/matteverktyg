@@ -17,14 +17,23 @@ const Pixel = (() => {
     for (const t of s) { if (t === 'Å') c.fillRect(x + 1, y - 2, 1, 1); [...(sma ? SMA[t === 'Å' ? 'A' : t] : STORA[t])].forEach((p, i) => { if (p === '1') c.fillRect(x + i % b, y + Math.floor(i / b), 1, 1); }); x += b + 1; }
   }
 
-  /* ---------- Figurerna: en riddare och en trollkarl ---------- */
-  const FARG = { k: '#1B1433', b: '#5B9BE6', d: '#2F74C4', l: '#CFE3FB', s: '#F6C9A0', w: '#FFFFFF', y: '#FDD04E', r: '#E8604F', g: '#D3DBEA', h: '#93A0BF', m: '#7A4524', p: '#EC6095', q: '#B92F68', o: '#FBB4CF', n: '#7946D1' };
-  const RIDDARE = ['......rrr.......', '.....rrrr.r.....', '....kkkkkkkk....', '...kggggggggk...', '..kggwggggghhk..', '..kgwgggggghhk..', '..kgkkkkkkkkhk..', '..kgsskssksshk..', '...kssssssssk...', '..kkbbyyyybbkk..', '.kgkbbbbbbbbkgk.', '.ksklbbbbbbdksk.', '..kkbbbyybbbkk..', '...kbbddddbbk...', '...kddk..kddk...', '...kmmk..kmmk...', '...kkkk..kkkk...'];
-  const TROLLKARL = ['.........kk.....', '........kppk....', '.......kppqk....', '......kpoppqk...', '.....kpopyppqk..', '....kyyyyyyyyk..', '..kkppppppppqqkk', '...knsskssksnk..', '...knssssssssk..', '....kssssssk....', '...kpppyypppk...', '..kpkpppppqkqk..', '..kskpoppppqksk.', '...kppppppppqk..', '..kpppppppppqqk.', '..kqqqqqqqqqqqk.', '...kkkk..kkkk...'];
+  /* ---------- Figurerna. P, D och L är spelarens färg i mellan, mörk och ljus. Punkt är genomskinligt. ---------- */
+  const FARG = { k: '#1B1433', s: '#F6C9A0', w: '#FFFFFF', y: '#FDD04E', r: '#E8604F', g: '#D3DBEA', h: '#93A0BF', m: '#7A4524', n: '#7A4524', c: '#7FF0E6', o: '#FF9DB8' };
+  const SPELARE = [{ P: '#5B9BE6', D: '#2F74C4', L: '#CFE3FB' }, { P: '#EC6095', D: '#B92F68', L: '#FFD3E3' }];
+  const FIGURER = [
+    { namn: 'Riddaren', rutor: ['......PPP.......', '.....PPPP.P.....', '....kkkkkkkk....', '...kggggggggk...', '..kggwggggghhk..', '..kgwgggggghhk..', '..kgkkkkkkkkhk..', '..kgsskssksshk..', '...kssssssssk...', '..kkPPyyyyPPkk..', '.kgkPPPPPPPPkgk.', '.kskLPPPPPPDksk.', '..kkPPPyyPPPkk..', '...kPPDDDDPPk...', '...kDDk..kDDk...', '...kmmk..kmmk...', '...kkkk..kkkk...'] },
+    { namn: 'Trollkarlen', rutor: ['.........kk.....', '........kPPk....', '.......kPPDk....', '......kPLPPDk...', '.....kPLPyPPDk..', '....kyyyyyyyyk..', '..kkPPPPPPPPDDkk', '...knsskssksnk..', '...knssssssssk..', '....kssssssk....', '...kPPPyyPPPk...', '..kPkPPPPPDkDk..', '..kskPLPPPPDksk.', '...kPPPPPPPPDk..', '..kPPPPPPPPPDDk.', '..kDDDDDDDDDDDk.', '...kkkk..kkkk...'] },
+    { namn: 'Ninjan', rutor: ['................', '....kkkkkkkk....', '...kPPPPPPPDk...', '..kPPPPPPPPDDk..', '..kPkkkkkkkkDk..', '..kPsskssksPDk..', '..kPssssssssDk..', '..kPPPPPPPPDDkP.', '...kPPPPPPDDkPP.', '..kkkkkkkkkkkk.P', '.kDkPPPLLPPPkDk.', '.kskDDDDDDDDksk.', '..kkyyyyyyyykk..', '...kPPPDDPPPk...', '...kPPk..kPPk...', '...kkkk..kkkk...'] },
+    { namn: 'Roboten', rutor: ['.......kk.......', '......kyyk......', '.......kk.......', '...kkkkkkkkkk...', '..kLPPPPPPPPDk..', '..kPkkkkkkkkDk..', '..kPkcckkcckDk..', '..kPkcckkcckDk..', '..kPkkkkkkkkDk..', '..kLPPkkkkPPDk..', '...kkkkkkkkkk...', '.kkkgggggggghkk.', '.kDkgyygrrghkDk.', '.kkkgggggghhkkk.', '...kkkkkkkkkk...', '...kDDk..kDDk...', '...kkkk..kkkk...'] },
+    { namn: 'Katten', rutor: ['..kk........kk..', '..kPk......kPk..', '..kPPkkkkkkPPk..', '..kPPPPPPPPPDk..', '..kPPDPPPPDPDk..', '..kPwkPPPPwkDk..', '..kPkkPPPPkkDk..', '..kLLPPooPPLLk..', '...kLLkLLkLLk...', '....kkkkkkkk....', '...kPPLLLLPPk.kk', '..kPPLLLLLLPPkPk', '..kPkLLLLLLkPkPk', '..kkkPLLLLPkkPk.', '...kPPPPPPPPkk..', '...kPPk..kPPk...', '...kkkk..kkkk...'] },
+    { namn: 'Draken', rutor: ['............kk..', '......kyk.kkyk..', '....kkPykkPyk...', '...kDPPPPPPPkk..', '...kDPPPkwPPPPk.', '...kDPPPkkPPPPPk', '...kDPPPPPPPPPkk', '...kDDPPPPPPPPPk', 'kk.kkDPPkwkwkwk.', 'kDkkkDPPPkkkkk..', 'kDPPkDPPPLLLk...', '.kPkDPPPPLLLPk..', '.kDkDPPPPLLLkk..', '..kDDPPPLLLLk...', '...kDDPPLLLkk...', '...kDPPk.kPPk...', '...kkkkk.kkkk...'] }
+  ].map(({ namn, rutor }) => ({ namn, rita: i => figur(rutor, i) }));
   /* Som SVG, tre enheter per pixel, med fötterna i (0, 0) */
-  const figur = i => { const f = i ? TROLLKARL : RIDDARE; let s = '';
-    f.forEach((rad, y) => { for (let x = 0; x < 16;) { const t = rad[x]; let n = 1; while (rad[x + n] === t) n++; if (t !== '.') s += `<rect x="${(x - 8) * 3}" y="${(y - f.length) * 3}" width="${n * 3}" height="3" fill="${FARG[t]}"/>`; x += n; } });
-    return `<g shape-rendering="crispEdges">${s}</g>`; };
+  function figur(f, i) {
+    const farg = { ...FARG, ...SPELARE[i] }; let s = '';
+    f.forEach((rad, y) => { for (let x = 0; x < 16;) { const t = rad[x]; let n = 1; while (rad[x + n] === t) n++; if (t !== '.') s += `<rect x="${(x - 8) * 3}" y="${(y - f.length) * 3}" width="${n * 3}" height="3" fill="${farg[t]}"/>`; x += n; } });
+    return `<g shape-rendering="crispEdges">${s}</g>`;
+  }
 
   /* ---------- Kartans delar ---------- */
   const ruta = (c, f, x, y, b, h) => { c.fillStyle = f; c.fillRect(x, y, b, h); };
@@ -89,5 +98,5 @@ const Pixel = (() => {
   function vykort(c, b, h) { const r = fast(12); gras(c, b, h, r); flod(c, b / 2, h, 0); slott(c, b - 52, 4); [[2, 2], [20, 6], [4, 20], [b - 16, 42]].forEach(([x, y]) => trad(c, x, y, r)); blommor(c, 40, 34, r); }
 function titel(c, s) { [...s].forEach((t, i) => text(c, t, 1 + i * 7, 1, ['#66C7C2', '#FDD04E', '#FF7DB0'][i % 3])); }
 
-  return { T, KOL, RAD, STEG, figur, karta, skog, vykort, titel };
+  return { T, KOL, RAD, STEG, FIGURER, karta, skog, vykort, titel };
 })();
