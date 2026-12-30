@@ -1,0 +1,71 @@
+/* Spelhallen: en bild till varje spel, 72 × 54 pixlar. t är bildens takt: 0 är stillbilden, och den ökar när spelet är markerat. */
+const Bilder = (() => {
+  const { K, ruta, text, gras, hav, himmel, tarning } = PX, W = 72, H = 54, GUL = '#FDD04E';
+  const vag = (t, a, l) => Math.round(Math.sin(t / l) * a);
+  /* En fylld ellips med mörk kant */
+  function boll(c, x, y, a, b, f, kant = K) { for (const [d, g] of [[1, kant], [0, f]]) { if (!g) continue; const A = a + d, B = b + d; for (let j = -B; j <= B; j++) { const w = Math.round(A * Math.sqrt(Math.max(0, 1 - (j / (B + .4)) ** 2))); ruta(c, g, x - w, y + j, 2 * w + 1, 1); } } }
+  const lada = (c, f, x, y, b, h, ljus, mork) => { ruta(c, K, x, y, b, h); ruta(c, f, x + 1, y + 1, b - 2, h - 2); if (ljus) ruta(c, ljus, x + 1, y + 1, b - 2, 1); if (mork) ruta(c, mork, x + 1, y + h - 3, b - 2, 2); };
+  function figur(c, nr, i, x, y) { for (const m of Pixel.FIGURER[nr].rita(i).matchAll(/x="(-?\d+)" y="(-?\d+)" width="(\d+)" height="3" fill="([^"]+)"/g)) ruta(c, m[4], x + m[1] / 3, y + m[2] / 3, m[3] / 3, 1); }
+  function stor(c, s, x, y, f) { const d = document.createElement('canvas'); d.width = s.length * 6; d.height = 8; text(d.getContext('2d'), s, 0, 0, f); c.imageSmoothingEnabled = false; c.drawImage(d, x, y, d.width * 2, 16); }
+  function flagga(c, x, y, f, t = 0) { ruta(c, K, x, y, 2, 15); ruta(c, K, x + 2, y, 10, 8); ruta(c, f, x + 2, y + 1, 9, 6); ruta(c, '#fff', x + 2 + (t >> 2) % 3 * 3, y + 1, 2, 6); }
+  function mynt(c, x, y, f, l) { boll(c, x, y, 4, 4, f); ruta(c, l, x - 2, y - 2, 2, 4); }
+
+  return {
+    loppet(c, t) {
+      gras(c, 0, 0, W, H); const stig = (x, y, b, h) => { ruta(c, '#C9A765', x - 1, y - 1, b + 2, h + 2); }, sand = (x, y, b, h) => ruta(c, '#F0DFA8', x, y, b, h), S = [[0, 38, 64, 10], [54, 20, 10, 28], [14, 20, 50, 10]];
+      S.forEach(q => stig(...q)); S.forEach(q => sand(...q)); for (let x = 9; x < 54; x += 9) { ruta(c, '#D9BE82', x, 38, 1, 10); ruta(c, '#D9BE82', x + 14, 20, 1, 10); }
+      flagga(c, 17, 11, '#E8443A', t); const h = t % 6 < 3 ? 0 : 2; figur(c, 0, 0, 25 + Math.floor(t / 6) % 3 * 3, 46 - h); figur(c, 5, 1, 46, 28 - (h ? 0 : t ? 2 : 0));
+      lada(c, '#fff', 33, 0, 39, 13); [[0, 0], [4, 0], [1, 1], [3, 1], [2, 2], [1, 3], [3, 3], [0, 4], [4, 4]].forEach(([a, b]) => ruta(c, '#B92F68', 45 + a, 5 + b, 1, 1)); text(c, '3', 38, 3, K); text(c, '+2', 53, 3, K);
+    },
+    narmast(c, t) {
+      ruta(c, '#6E4526', 0, 0, W, H); ruta(c, '#A9713F', 2, 2, W - 4, H - 4); ruta(c, '#6E4526', 4, 4, W - 8, H - 8); ruta(c, '#2C5A4C', 5, 5, W - 10, H - 10); for (let i = 0; i < 9; i++) ruta(c, '#37695A', 8 + i * 6, 9 + (i * 17) % 34, 8, 1);
+      stor(c, '1000', 13, 8, GUL); const s = ['9', '6', String(1 + (t >> 1) % 6)]; s.forEach((q, i) => { const x = 10 + i * 13; ruta(c, '#F6F4EC', x, 28, 11, 15); ruta(c, '#2C5A4C', x + 1, 29, 9, 13); text(c, i === 2 && !t ? '?' : q, x + 3, 32, '#F6F4EC'); });
+      const d = document.createElement('canvas'); tarning(d, t ? 1 + (t >> 1) % 6 : 4); c.imageSmoothingEnabled = false; c.save(); c.translate(59, 38 - (t % 4 < 2 ? 0 : t ? 2 : 0)); c.rotate(t ? vag(t, 3, 1.5) / 14 : .12); c.drawImage(d, -11, -11, 22, 22); c.restore();
+    },
+    fyra(c, t) {
+      ruta(c, '#2A1A5E', 0, 0, W, H); for (let i = 0; i < 26; i++) ruta(c, '#5B3FA8', (i * 29) % W, (i * 17) % H, 1, 1); lada(c, '#3F86DC', 7, 3, 58, 48, '#8FC1EE', '#2F74C4');
+      const M = ['.....', '.r.yr', 'ryyr.', 'yryry'].map(q => [...q]); M[0][4] = 'y'; M[1][3] = 'y'; M[2][2] = 'y'; M[3][1] = 'y'; M[3][2] = 'r';
+      M.forEach((r, j) => r.forEach((q, i) => { const x = 14 + i * 11, y = 10 + j * 11, rad = i + j === 4 && q === 'y'; if (q === '.') boll(c, x, y, 4, 4, '#1F2A5C', '#2F74C4'); else mynt(c, x, y, q === 'y' ? (rad && t % 6 > 2 ? '#FFFFFF' : GUL) : '#EC6095', q === 'y' ? '#FFF3B8' : '#FFD3E3'); }));
+    },
+    pricka(c, t) {
+      himmel(c, W, 16, 5); ruta(c, '#4C95D8', 0, 16, W, 38); ruta(c, '#3A7FC6', 0, 27, W, 27); ruta(c, '#2C68AC', 0, 39, W, 15); ruta(c, '#F0DFA8', 0, 49, W, 5); ruta(c, '#CDAE74', 0, 49, W, 1);
+      ruta(c, '#fff', 0, 16, W, 1); for (let x = 6; x < W; x += 6) ruta(c, '#fff', x, 16, 1, x % 30 === 6 ? 6 : 3); text(c, '0', 4, 24, '#fff'); text(c, '1', 64, 24, '#fff');
+      const x = 38 + vag(t, 7, 5), y = 17 + (t % 8 > 3 ? 1 : 0); ruta(c, '#F6F4EC', x, y, 1, 20 + (t ? vag(t, 4, 4) : 0)); lada(c, '#E8443A', x - 11, y - 6, 23, 7, '#FF8A7E'); ruta(c, K, x - 9, y + 1, 19, 1); lada(c, '#F6F4EC', x - 5, y - 12, 9, 7); ruta(c, '#4C95D8', x - 3, y - 10, 3, 3);
+      lada(c, '#8A5228', 40, 41, 17, 11, '#B97A44'); ruta(c, GUL, 40, 45, 17, 2); ruta(c, K, 47, 44, 3, 4); ruta(c, GUL, 48, 45, 1, 2); if (t % 6 > 2) { ruta(c, '#fff', 59, 38, 1, 5); ruta(c, '#fff', 57, 40, 5, 1); }
+      [[14, 36], [24, 43]].forEach(([a, b], i) => { const f = a + (i ? -1 : 1) * vag(t, 4, 6); ruta(c, '#FF8059', f, b, 6, 3); ruta(c, '#FF8059', f + (i ? 6 : -2), b - 1, 2, 5); ruta(c, K, f + (i ? 1 : 4), b + 1, 1, 1); });
+    },
+    skepp(c, t) {
+      hav(c, W, H, 9); for (let x = 5; x < W; x += 12) ruta(c, '#6FB0E8', x, 0, 1, H); for (let y = 6; y < H; y += 12) ruta(c, '#6FB0E8', 0, y, W, 1);
+      const y = t % 10 > 4 ? 1 : 0; ruta(c, K, 9, 32 + y, 47, 2); for (let i = 0; i < 10; i++) { ruta(c, K, 9 + i, 33 + y + i, 47 - i * 2 + 2, 1); ruta(c, i > 6 ? '#C42C1A' : i > 5 ? '#fff' : '#77809C', 11 + i, 33 + y + i, 43 - i * 2 + 2, 1); } lada(c, '#B9C0D0', 20, 23 + y, 26, 10, '#E3E8F4'); lada(c, '#E8443A', 25, 11 + y, 7, 13); lada(c, '#E8443A', 35, 14 + y, 7, 10); ruta(c, K, 25, 14 + y, 7, 2);[23, 29, 35, 41].forEach(a => ruta(c, K, a, 27 + y, 3, 3)); ruta(c, K, 47, 28 + y, 9, 3);
+      const r = 5 + (t ? t % 4 : 2); boll(c, 58, 14, r + 2, r + 2, '#FF8059'); boll(c, 58, 14, r - 1, r - 1, GUL, null); boll(c, 58, 14, 2, 2, '#fff', null); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => ruta(c, '#E8443A', 58 + a * (r + 3) - 1, 14 + b * (r + 2) - 1, 3, 3));
+    },
+    on(c, t) {
+      hav(c, W, H, 4 + (t >> 2) % 3); const f = (g, m) => { ruta(c, g, 8 - m, 7 - m, 56 + 2 * m, 40 + 2 * m); ruta(c, g, 12 - m, 4 - m, 46 + 2 * m, 46 + 2 * m); ruta(c, g, 5 - m, 12 - m, 62 + 2 * m, 28 + 2 * m); }; f('#8FC1EE', 2); f('#F0DFA8', 0); f('#62B84F', -3);
+      for (let i = 0; i < 14; i++) ruta(c, '#4FA243', 12 + (i * 23) % 48, 10 + (i * 13) % 32, 2, 1); const mark = (i, x, y, b, h) => { const s = PX.SPELARE[i]; ruta(c, K, x, y, b, h); ruta(c, s.bas, x + 1, y + 1, b - 2, h - 2); for (let a = x + 3; a < x + b - 3; a += 5) for (let d = y + 3; d < y + h - 3; d += 5) ruta(c, s.ljus, a, d, i ? 2 : 3, i ? 3 : 1); };
+      mark(0, 10, 27, 17, 17); mark(0, 26, 32, 17, 12); if (t % 12 < 9) mark(0, 14, 16, 12, 12); mark(1, 44, 9, 18, 17); mark(1, 34, 9, 11, 12); if (!t || t % 12 > 3) mark(1, 50, 25, 12, 12); flagga(c, 17, 25, '#CFE3FB', t); flagga(c, 51, 6, '#FFD3E3', t);
+    },
+    gris(c, t) {
+      ruta(c, '#F7A93B', 0, 0, W, H); for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 2) { const v = Math.atan2(y - 30, x - 36) + t * .05; if (Math.floor(v / (Math.PI / 8) + 32) % 2) ruta(c, '#FDC65C', x, y, 2, 1); }
+      const y = 33 - (t % 8 > 3 ? 1 : 0), ro = '#FF9DB8', mo = '#E8708F', ly = '#FFC4D4';
+      [-1, 1].forEach(k => { for (let i = 0; i < 9; i++) { ruta(c, K, 36 + k * 15 - 5 + (k > 0 ? 0 : 0) + (k * i >> 2), y - 18 + i, 10, 2); } ruta(c, mo, 36 + k * 15 - 3, y - 16, 6, 8); });
+      boll(c, 36, y, 20, 15, ro); ruta(c, ly, 24, y - 10, 12, 2); boll(c, 36, y + 5, 9, 5, ly); [31, 38].forEach(x => ruta(c, '#7A3348', x, y + 3, 3, 5)); [25, 44].forEach(x => { if (t % 14 === 9) ruta(c, K, x - 1, y - 2, 5, 1); else { ruta(c, K, x, y - 5, 4, 6); ruta(c, '#fff', x + 1, y - 4, 1, 2); } }); [20, 48].forEach(x => ruta(c, mo, x, y + 3, 5, 3));
+      const d = y - 14; ruta(c, K, 23, d - 5, 27, 7); [[23, -13], [34, -16], [45, -13]].forEach(([x, h]) => { ruta(c, K, x - 1, d + h, 7, 14); ruta(c, GUL, x, d + h + 4, 5, 9); ruta(c, '#E8443A', x + 1, d + h + 1, 3, 3); }); ruta(c, GUL, 24, d - 5, 25, 5); ruta(c, '#FFF3B8', 24, d - 5, 25, 1); ruta(c, '#C98A1E', 24, d - 1, 25, 2); [28, 36, 44].forEach((x, i) => ruta(c, i === 1 ? '#5B9BE6' : '#38A35A', x - 1, d - 3, 3, 2));
+      for (let i = 0; i < 9; i++) { const x = 4 + i * 8, h = 50 - (i % 2) * 3 - (i === 0 || i === 8 ? 4 : 0); mynt(c, x, h, GUL, '#FFF3B8'); } if (t % 6 > 2) { ruta(c, '#fff', 57, 8, 1, 7); ruta(c, '#fff', 54, 11, 7, 1); }
+    },
+    drag(c, t) {
+      himmel(c, W, 32, 8); for (let x = -8; x < W; x += 26) boll(c, x + 14, 34, 16, 9, '#7CCB60', null); gras(c, 0, 32, W, 22); ruta(c, '#6E4526', 26, 41, 20, 6); ruta(c, '#8A5A33', 27, 41, 18, 4); const s = vag(t, 4, 2.5);
+      ruta(c, K, 20 + s, 34, 33, 4); ruta(c, '#D9A860', 20 + s, 35, 33, 2); for (let i = 0; i < 8; i++) ruta(c, '#A9713F', 21 + s + i * 4, 35, 1, 2); figur(c, 2, 0, 13 + s, 44); figur(c, 5, 1, 59 + s, 44); lada(c, GUL, 34 + s, 30, 5, 12);
+      ruta(c, '#fff', 4, 50, 64, 1); for (let x = 6; x < 70; x += 6) ruta(c, '#fff', x, x === 36 ? 47 : 49, 1, x === 36 ? 7 : 3); [[3, '−', '#2F74C4'], [58, '+', '#B92F68']].forEach(([x, s, f]) => { lada(c, '#fff', x, 3, 11, 11); text(c, s, x + 3, 5, f); });
+    },
+    mur(c, t) {
+      ruta(c, '#2A2D6E', 0, 0, W, H); ruta(c, '#5A3F94', 0, 12, W, 42); ruta(c, '#B05A9A', 0, 24, W, 30); ruta(c, '#F58A6B', 0, 34, W, 20); boll(c, 15, 34, 8, 8, '#FDD785', null); PX.gras(c, 0, 48, W, 6);
+      const sten = (n, x, y, b, i) => { const f = [['#5B9BE6', '#CFE3FB', '#2F74C4'], ['#EC6095', '#FFD3E3', '#B92F68'], [GUL, '#FFF3B8', '#C98A1E']][i]; lada(c, f[0], x, y, b, 21, f[1], f[2]); const m = x + (b >> 1); text(c, '1', m - 2, y + 2, K); ruta(c, K, m - 4, y + 10, 9, 1); text(c, String(n), m - 2, y + 12, K); };
+      const y = t ? Math.min(9, (t % 16) - 5 | 0) : 2; sten(2, 6, 30, 31, 0); sten(4, 36, 30, 16, 2); sten(4, 51, 30, 16, 1); sten(2, 6, 10, 31, 1); sten(4, 36, 10, 16, 0); if (!t || t % 16 > 3) sten(4, 51, y + (y > 8 ? 1 : 0), 16, 2);
+      for (let x = 4; x < 70; x += 12) ruta(c, '#4C9A40', x, 50, 5, 1);
+    },
+    slump(c, t) {
+      ruta(c, '#1F1A4A', 0, 0, W, H); for (let i = 0; i < 30; i++) ruta(c, (i + (t >> 1)) % 5 ? '#6A5FB8' : '#fff', (i * 31) % W, (i * 19) % H, 1, 1); const y = 11 - (t ? Math.abs(vag(t, 5, 2)) : 0);
+      ruta(c, 'rgba(0,0,0,.35)', 22, 48, 29, 3); lada(c, GUL, 20, y, 33, 33, '#FFF3B8', '#C98A1E'); [[23, 3], [48, 3], [23, 27], [48, 27]].forEach(([x, d]) => ruta(c, '#C98A1E', x, y + d, 2, 2)); const d = document.createElement('canvas'); d.width = 6; d.height = 7; text(d.getContext('2d'), '?', 0, 0, K); c.imageSmoothingEnabled = false; c.drawImage(d, 29, y + 5, 18, 21);
+    }
+  };
+})();

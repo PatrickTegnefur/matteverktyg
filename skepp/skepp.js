@@ -54,12 +54,14 @@
     ['Sätt er så att ni inte ser varandras skärmar. Välj samma hav på båda datorerna.', 'Placera skeppen och byt kod med varandra. Koden berättar för datorn var skeppen ligger.', 'Skriv koordinaterna, skjut och säg dem högt. Den andra klickar på punkten i sitt hav.', 'Jämför bilderna. Får ni olika bilder har någon tagit fel punkt.', 'Träff ger ett skott till. Den som sänker hela flottan först vinner.'],
     ['Placera skeppen i ditt hav.', 'Skriv koordinaterna till punkten som du vill skjuta mot.', 'När datorn skjuter säger den två koordinater. Klicka på rätt punkt i ditt hav.', 'Träff ger ett skott till. Den som sänker hela flottan först vinner.']
   ];
+  /* Knapparna byggs en gång och får bara ny markering. Byggs de om vid varje tryck tappar Safari på telefon färgen tills man skrollar. */
+  $('nivaer').innerHTML = S.NIVAER.map(n => `<button type="button" data-v="${n.id}"><b>${n.namn}</b>${n.kort}</button>`).join('');
+  $('mot').innerHTML = [['En kompis', 'Ni har varsin dator'], ['Datorn', 'Öva på egen hand']].map(([a, b], i) => `<button type="button" data-v="${i}"><b>${a}</b>${b}</button>`).join('');
   function ritaStart() {
-    $('nivaer').innerHTML = S.NIVAER.map(n => `<button type="button" data-v="${n.id}" aria-pressed="${n.id === val.niva}"><b>${n.namn}</b>${n.kort}</button>`).join('');
-    $('mot').innerHTML = [['En kompis', 'Ni har varsin dator'], ['Datorn', 'Öva på egen hand']].map(([a, b], i) => `<button type="button" data-v="${i}" aria-pressed="${i === val.mot}"><b>${a}</b>${b}</button>`).join('');
+    [['nivaer', val.niva], ['mot', val.mot]].forEach(([id, v]) => $(id).querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', k.dataset.v === String(v))));
     $('regler').innerHTML = REGLER[val.mot].map(r => `<li>${r}</li>`).join(''); $('regler').previousElementSibling.textContent = val.mot ? 'Så spelar du' : 'Så spelar ni'; $('fortsatt').hidden = !val.parti; $('kula').hidden = !S.niva(val.niva).kula;
   }
-  [['nivaer', v => { val.niva = v; }], ['mot', v => { val.mot = Number(v); }]].forEach(([id, satt]) => { $(id).onclick = e => { const k = e.target.closest('button'); if (!k) return; satt(k.dataset.v); spara(); ritaStart(); $(id).querySelector('[aria-pressed="true"]').focus(); }; });
+  [['nivaer', v => { val.niva = v; }], ['mot', v => { val.mot = Number(v); }]].forEach(([id, satt]) => { $(id).onclick = e => { const k = e.target.closest('button'); if (!k) return; satt(k.dataset.v); spara(); ritaStart(); }; });
   $('starta').onclick = () => { borjaOm(); visa('placera'); krock(); };
   $('fortsatt').onclick = () => { p = val.parti; oppna(); };
   document.querySelectorAll('[data-hem]').forEach(k => { k.onclick = () => { film = null; p = null; ritaStart(); visa('start'); $('starta').focus(); }; });

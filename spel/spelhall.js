@@ -1,0 +1,52 @@
+/* Spelhallen: alla spel på en tv-skärm. Nytt spel: en rad i SPEL och en bild i bilder.js. */
+(() => {
+  const { $, K, ruta } = PX;
+  /* bild = funktionen i bilder.js. vilka = hur man kan spela, papper = går att skriva ut */
+  const SPEL = [
+    { namn: 'Algebraloppet', bild: 'loppet', lank: '../algebraloppet/', ova: 'Uttryck', text: 'Räkna ut uttrycken och kom först i mål.', vilka: ['Två spelare', 'Papper'] },
+    { namn: 'Greedy Pig', bild: 'gris', lank: '../gris/', ova: 'Sannolikhet', text: 'Samla poäng så länge du vågar. En etta, och allt är borta!', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] },
+    { namn: 'Erövra ön', bild: 'on', lank: '../on/', ova: 'Area och omkrets', text: 'Rita rektanglar och ta mest mark på ön.', vilka: ['Två spelare', 'Mot datorn', 'Papper'] },
+    { namn: 'Sänka skepp', bild: 'skepp', lank: '../skepp/', ova: 'Koordinater', text: 'Hitta den andras flotta med koordinater.', vilka: ['Två datorer', 'Mot datorn', 'Papper'] },
+    { namn: 'Dragkampen', bild: 'drag', lank: '../drag/', ova: 'Negativa tal', text: 'Räkna med negativa tal och dra repet till din sida.', vilka: ['Två spelare', 'Mot datorn'] },
+    { namn: 'Bygg muren', bild: 'mur', lank: '../mur/', ova: 'Bråk och procent', text: 'Lägg stenar så att varje rad blir exakt en hel.', vilka: ['Två spelare', 'Mot datorn'] },
+    { namn: 'Fyra i rad', bild: 'fyra', lank: '../fyra/', ova: 'Multiplikation', text: 'Hitta två tal som ger rätt produkt och få fyra i rad.', vilka: ['Två spelare', 'Mot datorn', 'Papper'] },
+    { namn: 'Närmast 1000', bild: 'narmast', lank: '../narmast/', ova: 'Positionssystemet', text: 'Placera siffrorna så att summan hamnar nära 1 000.', vilka: ['Hela klassen', 'Två spelare'] },
+    { namn: 'Pricka talet', bild: 'pricka', lank: '../pricka/', ova: 'Tallinjen', text: 'Var på tallinjen ligger skatten? Slå ditt rekord.', vilka: ['En spelare'] },
+    { namn: 'Överraska mig', bild: 'slump', lank: '', ova: 'Vilket spel som helst', text: 'Skärmen väljer ett spel åt dig.', vilka: ['Slumpen avgör'] }
+  ];
+  let vald = 0, t = 0, laser = false;
+  PX.titel($('titel'), 'SPEL HALLEN'.replace(' ', '')); (() => { const k = $('titel'), c = k.getContext('2d'); [...'SPELHALLEN'].forEach((b, i) => { if (i > 3) PX.text(c, b, 1 + i * 6, 3, '#FDD04E'); }); })();
+  $('spelen').innerHTML = SPEL.map((s, i) => `<a href="${s.lank || '#'}" data-i="${i}"><canvas width="72" height="54" aria-hidden="true"></canvas><b>${s.namn}</b><span>${s.ova}</span></a>`).join('');
+  const rutor = [...$('spelen').children], rita = (i, n) => Bilder[SPEL[i].bild](rutor[i].firstChild.getContext('2d'), n); SPEL.forEach((s, i) => rita(i, 0));
+
+  function valj(i) {
+    if (laser) return; if (i !== vald) rita(vald, 0); vald = i; t = 0; rutor.forEach((r, j) => r.classList.toggle('vald', j === i)); const s = SPEL[i];
+    $('info').innerHTML = `<p><b>${s.namn}</b> ${s.text}</p><p class="marken">${s.vilka.map(v => `<span>${v}</span>`).join('')}</p>`;
+  }
+  $('spelen').onpointerover = e => { const r = e.target.closest('a'); if (r && e.pointerType === 'mouse' && Number(r.dataset.i) !== vald) valj(Number(r.dataset.i)); };
+  $('spelen').addEventListener('focusin', e => { const r = e.target.closest('a'); if (r) valj(Number(r.dataset.i)); });
+  /* Bara det markerade spelet rör sig */
+  setInterval(() => { if (!document.hidden && !PX.lugnt.matches) rita(vald, ++t); }, 130);
+
+  /* Bilden slocknar som på en gammal tv innan spelet öppnas */
+  function oppna(i) { if (laser) return; if (PX.lugnt.matches) { rutor[i].dataset.gar = 1; rutor[i].click(); return; } valj(i); laser = true; $('skarm').classList.add('slocknar'); setTimeout(() => { location.href = rutor[i].href; }, 330); }
+  $('spelen').onclick = e => {
+    const r = e.target.closest('a'); if (!r || r.dataset.gar || e.ctrlKey || e.metaKey || e.shiftKey) { if (r) delete r.dataset.gar; return; } const i = Number(r.dataset.i);
+    if (SPEL[i].lank) { if (r.target) return; e.preventDefault(); oppna(i); return; }
+    /* Överraska mig: markeringen hoppar runt och stannar på ett spel */
+    e.preventDefault(); const mal = Math.floor(Math.random() * (SPEL.length - 1)); if (PX.lugnt.matches) { rutor[mal].focus(); return; } let n = 14; const hopp = () => { if (n--) { valj(Math.floor(Math.random() * (SPEL.length - 1))); setTimeout(hopp, 60 + (14 - n) * 14); } else { valj(mal); rutor[mal].focus({ preventScroll: true }); } }; hopp();
+  };
+  addEventListener('pageshow', () => { laser = false; $('skarm').classList.remove('slocknar'); });
+  const kol = () => getComputedStyle($('spelen')).gridTemplateColumns.split(' ').length;
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.pt-banner')) return; const k = kol(), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -k, ArrowDown: k }[e.key];
+    if (d) { const n = vald + d; if (n >= 0 && n < SPEL.length) rutor[n].focus(); e.preventDefault(); } else if (e.key === 'Enter' && !e.target.closest('a')) { rutor[vald].click(); }
+  });
+
+  function himmel() {
+    const v = $('himmel'), m = v.parentElement, b = v.width = Math.ceil(m.clientWidth / 4), h = v.height = Math.ceil(m.clientHeight / 4), c = v.getContext('2d'), r = PX.fast(12);
+    ['#1B1650', '#231C63', '#2D2275', '#3A2A86', '#4A3396'].forEach((f, i) => ruta(c, f, 0, h * i / 5 | 0, b, h)); for (let i = 0; i < b * h / 190; i++) { const x = r() * b | 0, y = r() * h * .8 | 0; ruta(c, r() < .3 ? '#fff' : '#8E80D8', x, y, 1, 1); }
+    for (let x = 0; x < b; x += 1) { const y = h - 9 - Math.round(4 * Math.sin(x / 17) + 3 * Math.sin(x / 7 + 2)); ruta(c, '#241A5C', x, y, 1, h); }
+  }
+  addEventListener('resize', himmel); himmel(); valj(0);
+})();

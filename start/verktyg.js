@@ -19,7 +19,11 @@ const GRUPPER = [
     { namn: 'Närmast 1000', ikon: 'narmast', lank: 'narmast/', kort: 'Placera tärningens siffror och kom närmast målet' },
     { namn: 'Fyra i rad', ikon: 'fyra', lank: 'fyra/', kort: 'Hitta faktorerna som ger rutans produkt, två och två eller mot datorn' },
     { namn: 'Pricka talet', ikon: 'pricka', lank: 'pricka/', kort: 'Placera tal på tallinjen så nära du kan och slå ditt rekord' },
-    { namn: 'Sänka skepp', ikon: 'skepp', lank: 'skepp/', kort: 'Skjut med koordinater mot en kompis på varsin dator, eller mot datorn' }
+    { namn: 'Sänka skepp', ikon: 'skepp', lank: 'skepp/', kort: 'Skjut med koordinater mot en kompis på varsin dator, eller mot datorn' },
+    { namn: 'Erövra ön', ikon: 'on', lank: 'on/', kort: 'Rita rektanglar, räkna ut arean och ta mest mark på ön' },
+    { namn: 'Greedy Pig', ikon: 'gris', lank: 'gris/', kort: 'Kasta eller stanna? Tärningsspel för klassen eller två spelare' },
+    { namn: 'Dragkampen', ikon: 'drag', lank: 'drag/', kort: 'Räkna med negativa tal och dra repet till din sida av tallinjen' },
+    { namn: 'Bygg muren', ikon: 'mur', lank: 'mur/', kort: 'Lägg bråkstenar så att varje rad blir exakt en hel' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
@@ -48,6 +52,10 @@ const IKONER = {
   uppstallning: '<rect class="y" x="8" y="5" width="32" height="38" rx="4"/><path d="M26 13v5M34 13v5M26 23v5M34 23v5M13 25.5h6M13 33h22"/><path class="r" style="--till: translateY(2px)" d="M26 37.5h1M34 37.5h1"/>',
   flerasatt: '<circle class="y" cx="9" cy="24" r="5"/><circle class="y" cx="39" cy="24" r="5"/><path d="M12 20C17 9 31 9 36 20M14 24h4M22 24h4M30 24h4"/><path class="r" style="--till: translateY(3px)" d="M12 28c5 11 19 11 24 0"/>',
   narmast: '<rect class="y" x="3" y="28" width="10" height="14" rx="2"/><rect class="y" x="19" y="28" width="10" height="14" rx="2"/><rect class="y" x="35" y="28" width="10" height="14" rx="2"/><g class="r" style="--till: translateY(4px)"><rect class="y" x="16" y="5" width="16" height="16" rx="4"/><path d="M21 10h.01M27 16h.01"/></g>',
+  on: '<path d="M6 6h36v36H6z"/><path class="y" d="M6 24h18v18H6z"/><path class="r" style="--till: translate(-3px, 3px)" d="M24 6h18v12H24zM30 18v0M12 24v18M18 24v18M6 30h18M6 36h18" stroke-width="2.2"/>',
+  gris: '<path class="y" d="M11 17L9 7l9 4a18 18 0 0 1 12 0l9-4-2 10a16 16 0 1 1-26 0z"/><rect class="r" style="--till: scale(1.1)" x="16" y="25" width="16" height="11" rx="5"/><path d="M21 30v1M27 30v1M17 20h.01M31 20h.01"/>',
+  drag: '<path d="M4 38h40M14 34v8M34 34v8M24 32v10M4 20h40"/><path class="r y" style="--till: translateX(5px)" d="M20 12h8v16l-4 4-4-4z"/>',
+  mur: '<path d="M6 42V8h7v6h7V8h8v6h7V8h7v34z"/><path class="y" d="M6 22h20v10H6z"/><path class="r y" style="--till: translateY(-3px)" d="M26 22h16v10H26z"/><path d="M18 32v10M6 32h36"/>',
   skepp: '<path d="M7 5v37h36"/><g class="r" style="--till: translateX(5px)"><path class="y" d="M12 26h27l-5 10H17z"/><path class="y" d="M24 22V8l10 14z"/></g>',
   pricka: '<path d="M4 34h40M6 28v12M42 28v12M24 30v8"/><g class="r" style="--till: translateX(5px)"><path class="y" d="M27 24l-8-10a8 8 0 1 1 16 0z"/><path d="M27 10h.01"/></g>',
   fyra: '<rect class="y" x="5" y="5" width="38" height="38" rx="6"/><path class="r" style="--till: scale(1.12)" stroke-width="7" d="M13 35h.01M20.500 27.500h.01M27.500 20.500h.01M35 13h.01"/><path d="M13 13h.01M35 35h.01M20.500 13h.01M35 27.500h.01"/>',
