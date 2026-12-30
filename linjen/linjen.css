@@ -1,0 +1,6 @@
+/* Linjeförsvaret: det som bara finns här. Resten av utseendet ligger i ../gemensamt/pixelspel.css */
+#ovanpa { display: none; } .kvar { margin-top: 6px !important; text-align: center; font-size: .92rem; }
+.ovanfor { display: flex; align-items: center; justify-content: space-between; } .ovanfor b { font: 700 1.2rem/1.2 var(--font-head); } .liv { color: #D8263C; font-size: 1.5rem; line-height: 1; letter-spacing: 3px; } .liv i { color: #CFC6AE; font-style: normal; }
+.ekv { display: flex; align-items: center; justify-content: center; gap: .3em; min-height: 58px; border: 4px solid var(--k); background: #1C2B4A; color: #FFF3B8; font: 700 1.55rem/1.1 var(--font-head); white-space: pre-wrap; }
+.steg { display: grid; grid-template-columns: minmax(34px, 1fr) 52px 58px 52px; align-items: center; gap: 6px; } .steg .vad { font: 700 1.05rem/1.1 var(--font-head); text-align: left; } .steg b { font: 800 1.4rem/1 var(--font-head); text-align: center; } .steg button { height: 46px; padding: 0 0 5px; border: 4px solid var(--k); border-radius: 0; background: #fff; color: #100E28; font: 800 1.5rem/1 var(--font-head); cursor: pointer; box-shadow: inset 0 -5px 0 #C9C6D6; touch-action: manipulation; }
+.tips { font-size: .95rem; line-height: 1.35; } .hjalp { line-height: 1.7; } @media (hover: hover) { .steg button:hover { background: var(--gul-k); } }
