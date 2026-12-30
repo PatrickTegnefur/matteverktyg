@@ -1,0 +1,78 @@
+/* Algebraloppet. Spelare 1 är blå och spelare 2 rosa, och pjäserna har också siffrorna 1 och 2. */
+.pt-main { padding-top: 16px; }
+.pt-main h2 { font-size: 1.35rem; margin: 0 0 8px; }
+.pt-main h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+.liten { font-size: .9rem; } .mittad { text-align: center; }
+.pt-knapp.stor { width: 100%; min-height: 54px; font-size: 1.15rem; }
+.pjas svg { display: block; } .p0 { --p: var(--bla); } .p1 { --p: var(--rosa); }
+.pjas svg path, .pjasen path { fill: var(--p); stroke: var(--text); stroke-width: 1.8; stroke-linejoin: round; }
+.pjas text, .pjasen text { font: 700 12px var(--font-head); text-anchor: middle; fill: #100E28; }
+.vem { font-weight: 700; padding: 0 8px; border-radius: 6px; background: var(--p); color: #100E28; overflow-wrap: anywhere; }
+
+:root[data-storlek="stor"] .kort { font-size: 1.05rem; }
+
+/* Startsidan */
+.start { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.spelare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.spelare label { display: flex; align-items: center; gap: 8px; }
+.nivaer { display: grid; gap: 8px; margin-bottom: 16px; }
+.nivaer button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 60px; padding: 6px 16px; text-align: left; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font: 300 1rem var(--font-body); cursor: pointer; }
+.nivaer button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--surface); }
+.nivaer b { font: 700 1rem var(--font-head); } .nivaer .nytt { grid-column: 2; color: var(--muted); font-size: .9rem; }
+.nivaer .pt-badge, .nivaer .ex { grid-row: 1 / 3; } .nivaer .ex { grid-column: 3; font-size: 1.15rem; }
+.regler ol { margin: 0; padding-left: 1.3em; } .regler li { margin-bottom: 10px; }
+
+/* Spelet */
+.spel { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.pt .bana, .pt .sidan { padding: 12px; }
+.sidan { grid-row: 1 / 3; grid-column: 2; min-height: 100%; border-top-width: 8px !important; }
+.sidan[data-tur="0"] { border-top-color: var(--bla) !important; } .sidan[data-tur="1"] { border-top-color: var(--rosa) !important; }
+.sidan h2 { text-align: center; } .sidan p { margin: 0 0 8px; }
+.stallning { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.stallning > div { display: flex; align-items: center; gap: 8px; padding: 2px 12px 2px 6px; border: 2px solid transparent; border-radius: var(--radius-sm); }
+.stallning .pa { border-color: var(--text); }
+#bana svg { display: block; width: 100%; height: auto; }
+.ruta { fill: var(--surface2); stroke: var(--border); stroke-width: 1.5; }
+.ruta.fram { fill: var(--gul); stroke: var(--gul-djup); } .ruta.bak { fill: var(--gra); stroke: var(--gra-djup); } .ruta.ande { fill: var(--teal); stroke: var(--teal-djup); }
+.rutnr { font: 500 14px var(--font-body); fill: var(--text); } .hopp { font: 700 14px var(--font-head); }
+.fram + .rutnr, .bak + .rutnr, .ande + .rutnr, .hopp { fill: #100E28; }
+.lank { fill: var(--muted); }
+.pjasen { transition: transform .16s ease-out; }
+
+.tarningar { display: flex; justify-content: center; gap: 24px; margin: 8px 0 12px; }
+.tarning { display: flex; align-items: center; gap: 10px; font-size: 1.5rem; transition: transform .07s; }
+.tarning i::after { content: " ="; font-style: normal; }
+.tarning span { display: grid; place-items: center; width: 64px; height: 64px; border: 3px solid var(--text); border-radius: 14px; background: #fff; color: #100E28; font: 700 1.9rem var(--font-head); }
+.tarning.vantar span { opacity: .55; }
+.uttryck { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; white-space: pre-wrap; min-height: 64px; margin-bottom: 8px; font-size: 1.5rem; }
+.svaret { min-width: 2.2em; padding: 2px 10px; border: 2px solid var(--accent); border-radius: var(--radius-sm); text-align: center; font-weight: 500; font-variant-numeric: tabular-nums; }
+.siffror { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.siffror button { min-height: 46px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font: 500 1.25rem var(--font-body); cursor: pointer; }
+.siffror button:disabled { opacity: .45; cursor: default; }
+.tva { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .tva .pt-knapp { padding: 10px; }
+.sidan h2.ratt { color: var(--correct); } .sidan h2.fel { color: var(--wrong); }
+.ihop { white-space: nowrap; }
+
+.losning { margin: 0 0 12px; padding: 8px 14px; border-radius: var(--radius-sm); background: var(--surface2); font-size: 1.2rem; }
+.losning .rad { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 36px; }
+.losning small { color: var(--muted); font-size: .85rem; }
+.flyttar { list-style: none; margin: 0 0 12px; padding: 0; } .flyttar li { margin-bottom: 6px; }
+
+.korten { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kort { min-height: 96px; padding: 8px; border: 2px solid var(--kant); border-radius: var(--radius-md); background: var(--surface); color: var(--text); box-shadow: var(--shadow-kort); font: 400 clamp(1rem, 1.75vw, 1.35rem) var(--font-body); white-space: nowrap; cursor: pointer; transition: transform .25s var(--studs); }
+.kort:not(:disabled):hover { transform: translateY(-4px); }
+.kort:disabled { cursor: default; box-shadow: none; }
+.kort[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.under { grid-column: 1 / -1; text-align: center; }
+
+.resultat { padding-left: 1.2em; } .resultat li { margin-bottom: 8px; }
+.felen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; } .felen p { margin: 0 0 6px; }
+
+@media (max-width: 900px) {
+  .start, .spel { grid-template-columns: minmax(0, 1fr); } .sidan { grid-column: 1; grid-row: auto; } .korten { grid-row: 2; } .kort { font-size: 1.2rem; }
+}
+@media (max-width: 560px) {
+  .korten { grid-template-columns: 1fr 1fr; } .kort { min-height: 72px; } .spelare { grid-template-columns: 1fr; } .pt .pt-kort { padding: 12px; }
+  .pt .bana { padding: 6px; } .rutnr, .hopp { font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .pjasen, .kort, .tarning { transition: none; } }

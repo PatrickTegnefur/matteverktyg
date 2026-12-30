@@ -10,6 +10,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `arbetsblad/` | Arbetsblad: lösta exempel, rutinuppgifter och textproblem till samma mål |
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
+| `algebraloppet/` | Algebraloppet: spel för två elever på en skärm. Kasta tärningen, välj ett uttryck och gå lika många steg som det är värt |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -187,3 +188,11 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - En kluring slumpas bland dem som inte är visade än, i den svårighet som är vald. Den ligger kvar när sidan öppnas igen, med ledtrådarna dolda.
 - Svaret och ledtrådarna läggs på sidan först när läraren trycker fram dem.
 - Egna kluringar och vilka som är visade sparas i webbläsaren (`pm-kluringar`). Inga elevuppgifter sparas.
+
+## Algebraloppet
+
+- `uttryck.js` läser, ritar och räknar ut uttryck rad för rad, `spel.js` är reglerna, nivåerna och korten, och `algebraloppet.js` ritar. De två första vet inget om sidan och går att köra i node.
+- En nivå är en rad i `NIVAER` i `spel.js`: mönster som `ax + b`, gränser för talen och största och minsta värde ett kort får ha. Alla kort som duger räknas ut i förväg, så bråk går alltid jämnt ut.
+- Adressen öppnar en nivå: `#varde`, `#parentes`, `#forenkla`, `#negativa` eller `#tva`.
+- Namnen är frivilliga och finns bara i minnet tills sidan stängs. Inget sparas.
+- Idén att gå lika många steg som ett uttryck är värt finns i NCM:s Algebrakapplöpning. Regler, spelplan och uttryck här är egna.
