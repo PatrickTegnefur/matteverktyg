@@ -10,7 +10,7 @@
 
   const NYCKEL = 'pm-loppet-varld';
   let varld = Varldar.hamta((() => { try { return localStorage.getItem(NYCKEL); } catch { return null; } })());
-  /* Vald figur för spelare 1 och 2 i varje värld. Båda kan inte ha samma. */
+  /* Vald figur för spelare 1 och 2 i varje värld. Båda får ha samma, eftersom färgen skiljer dem åt. */
   const figur = Object.fromEntries(Varldar.VARLDAR.map(v => [v.id, [0, 1]]));
   const bild = (v, nr, i) => `<svg viewBox="${v.pixel ? '-27 -53 54 55' : '-40 -68 80 76'}" class="p${i}" aria-hidden="true">${v.figurer[nr].rita(i)}</svg>`;
   const pjas = i => bild(varld, figur[varld.id][i], i);
@@ -41,7 +41,7 @@
     $('varldar').innerHTML = Varldar.VARLDAR.map(v => `<button type="button" data-valj="${v.id}" aria-pressed="${v === varld}"><span class="mini" data-varld="${v.id}">${v.kuliss('m' + v.id)}${[0, 1].map(i => bild(v, figur[v.id][i], i)).join('')}</span>${v.namn}</button>`).join('');
       document.querySelectorAll('[data-mala]').forEach(c => Pixel[c.dataset.mala](c.getContext('2d'), c.width, c.height));
     document.querySelectorAll('[data-spelare]').forEach(e => { const i = Number(e.dataset.spelare), val = figur[varld.id];
-      e.innerHTML = varld.figurer.map((f, nr) => `<button type="button" data-figur="${nr}" aria-pressed="${val[i] === nr}" aria-label="${f.namn}" title="${f.namn}"${val[1 - i] === nr ? ' disabled' : ''}>${bild(varld, nr, i)}</button>`).join(''); });
+      e.innerHTML = varld.figurer.map((f, nr) => `<button type="button" data-figur="${nr}" aria-pressed="${val[i] === nr}" aria-label="${f.namn}" title="${f.namn}">${bild(varld, nr, i)}</button>`).join(''); });
   }
   $('varldar').onclick = e => {
     const k = e.target.closest('[data-valj]'); if (!k) return; varld = Varldar.hamta(k.dataset.valj);
@@ -69,7 +69,8 @@
   const PIXELSTIG = { rutor: Pixel.STEG.map(([x, y]) => [x * 48 + 24, y * 48 + 24]) };
   const stig = () => varld.pixel ? PIXELSTIG : STIG;
   const f1 = x => x.toFixed(1);
-  function byggBana() {
+  /* Spelplanen som SVG. id skiljer skärmens plan från den utskrivna, vy är viewBox och inne det som ligger överst. */
+  function planen(id, vy, inne) {
     const pixel = varld.pixel, rutor = stig().rutor, d = 'M' + STIG.linje.map(q => q.map(f1).join(' ')).join('L');
     let s = pixel ? '' : `<path class="stig stig--kant" d="${d}"/><path class="stig" d="${d}"/><path class="stig stig--mitt" d="${d}"/>`, bagar = '';
     rutor.forEach(([x, y], n) => {
@@ -79,15 +80,18 @@
         const [a, b] = rutor[n + h], bk = Math.hypot(a - x, b - y), mx = (x + a) / 2, my = (y + b) / 2, nx = (b - y) / bk, ny = -(a - x) / bk, t = (ny > 0) === (h > 0) ? -1 : 1, ho = 60;    // framåt böjer uppåt och bakåt nedåt, så att bågarna inte korsar varandra
         const kx = mx + nx * t * ho, ky = my + ny * t * ho, sp = Math.hypot(a - kx, b - ky), ex = a - (a - kx) / sp * 26, ey = b - (b - ky) / sp * 26;
         const sx = x + (kx - x) / sp * 25, sy = y + (ky - y) / sp * 25, q = h > 0 ? .42 : .3, bez = (a0, b0, c0) => (1 - q) ** 2 * a0 + 2 * q * (1 - q) * b0 + q * q * c0, bx = bez(sx, kx, ex), by = bez(sy, ky, ey);
-        bagar += `<g class="bage ${h > 0 ? 'fram' : 'bak'}"><path class="under" d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}"/><path d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}" marker-end="url(#pil${h > 0 ? 1 : 2})"/><g transform="translate(${f1(bx)} ${f1(by)})"><rect x="-17" y="-11" width="34" height="22" rx="11"/><text y="5.5">${h > 0 ? '+' : '−'}${Math.abs(h)}</text></g></g>`;
+        bagar += `<g class="bage ${h > 0 ? 'fram' : 'bak'}"><path class="under" d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}"/><path d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}" marker-end="url(#${id}pil${h > 0 ? 1 : 2})"/><g transform="translate(${f1(bx)} ${f1(by)})"><rect x="-17" y="-11" width="34" height="22" rx="11"/><text y="5.5">${h > 0 ? '+' : '−'}${Math.abs(h)}</text></g></g>`;
       }
     });
     const [mx, my] = rutor[MAL];
-    const pil = (i, k) => `<marker id="pil${i}" class="${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
-    $('bana').innerHTML = `${pixel ? `<canvas class="karta" width="${Pixel.KOL * Pixel.T}" height="${Pixel.RAD * Pixel.T}"></canvas>` : ''}<svg viewBox="0 0 ${pixel ? '912 480' : '900 460'}" role="img" aria-labelledby="banatext"><title id="banatext">Spelplan med ${MAL} steg till målet</title><defs>${pil(1, 'fram')}${pil(2, 'bak')}</defs>${DEKOR}${s}${bagar}
-      <g class="flagga" transform="translate(${f1(mx + 14)} ${f1(my - 24)})"><path class="stang" d="M0 0V-56"/><path class="duk" d="M0-56h32l-8 11 8 11H0z"/></g>
-      ${[0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}"><ellipse class="skugga" cy="1" rx="17" ry="6"/><g class="kropp">${varld.figurer[figur[varld.id][i]].rita(i)}</g></g>`).join('')}</svg>`;
-    if (pixel) Pixel.karta(document.querySelector('.karta').getContext('2d'), HOPP);
+    const pil = (i, k) => `<marker id="${id}pil${i}" class="${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
+    return `<svg viewBox="${vy}" role="img" aria-label="Spelplan med ${MAL} steg till målet"><defs>${pil(1, 'fram')}${pil(2, 'bak')}</defs>${DEKOR}${s}${bagar}
+      <g class="flagga" transform="translate(${f1(mx + 14)} ${f1(my - 24)})"><path class="stang" d="M0 0V-56"/><path class="duk" d="M0-56h32l-8 11 8 11H0z"/></g>${inne}</svg>`;
+  }
+  function byggBana() {
+    const pjaser = [0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}"><ellipse class="skugga" cy="1" rx="17" ry="6"/><g class="kropp">${varld.figurer[figur[varld.id][i]].rita(i)}</g></g>`).join('');
+    $('bana').innerHTML = (varld.pixel ? `<canvas class="karta" width="${Pixel.KOL * Pixel.T}" height="${Pixel.RAD * Pixel.T}"></canvas>` : '') + planen('', varld.pixel ? '0 0 912 480' : '0 0 900 460', pjaser);
+    if (varld.pixel) Pixel.karta(document.querySelector('.karta').getContext('2d'), HOPP);
   }
   /* Vattnet i pixelvärlden rör sig i två steg */
   let vag = 0;
@@ -281,6 +285,15 @@
     $('avsluta').textContent = 'Tryck igen för att avsluta'; saker = setTimeout(() => { saker = null; $('avsluta').textContent = 'Avsluta partiet'; }, 3000);
   };
   $('starta').onclick = () => starta();
+
+  /* Utskriften följer vald värld och nivå. Den görs alltid i ljust tema. */
+  $('skrivut').onclick = () => {
+    const rot = document.documentElement, tema = rot.dataset.theme;
+    Utskrift.bygg($('utskrift'), { niva: NIVAER.find(n => n.id === niva), varld, plan: planen });
+    rot.dataset.theme = 'light';
+    addEventListener('afterprint', () => { rot.dataset.theme = tema; }, { once: true });
+    $('utskrift').querySelectorAll('img')[0].decode().catch(() => {}).then(() => print());
+  };
 
   const franAdress = () => { const v = location.hash.slice(1); if (NIVAER.some(n => n.id === v)) niva = v; };
   addEventListener('hashchange', () => { if (parti) return; franAdress(); ritaStart(); });

@@ -46,7 +46,7 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 .start .pt-kort { padding: 12px 16px; }
 .spelare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .figurer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
 .figurer button { display: grid; place-items: center; height: 56px; padding: 0; border: 2px solid var(--border); border-radius: 12px; background: var(--surface2); cursor: pointer; transition: transform .25s var(--studs); } .figurer svg { width: 54px; height: 51px; }
-.figurer button:not(:disabled):hover { transform: translateY(-3px); } .figurer button[aria-pressed="true"] { border-color: var(--text); background: color-mix(in srgb, var(--p) 45%, var(--surface)); box-shadow: 0 0 0 1.5px var(--text); } .figurer button:disabled { opacity: .28; cursor: not-allowed; } .start .liten { margin: 2px 0 6px; }
+.figurer button:hover { transform: translateY(-3px); } .figurer button[aria-pressed="true"] { border-color: var(--text); background: color-mix(in srgb, var(--p) 45%, var(--surface)); box-shadow: 0 0 0 1.5px var(--text); } .start .liten { margin: 2px 0 6px; }
 .nivaer { display: grid; gap: 5px; margin-bottom: 10px; } .nivaer .nytt { line-height: 1.3; }
 .nivaer button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 12px; align-items: center; min-height: 46px; padding: 1px 14px; text-align: left; border: 1.5px solid var(--border); border-radius: 12px; background: var(--surface2); color: var(--text); font: 300 1rem var(--font-body); cursor: pointer; }
 .nivaer button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--surface); }
@@ -141,3 +141,26 @@ canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edge
 }
 @media (max-width: 560px) { .spelare { grid-template-columns: 1fr; } .regler ol { columns: 1; } .spel { padding: 8px; } .bage g, .bage .under { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pt-main *, .kuliss * { animation: none !important; } .pjasen, .kort { transition: none; } }
+
+/* ---------- Utskriften: fyra liggande A4 ---------- */
+.skrivut { width: 100%; margin-top: 8px; padding: 6px; } #utskrift { display: none; }
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  html, body.pt { display: block; min-height: 0; margin: 0; background: #fff; } body > *:not(#utskrift) { display: none !important; }
+  #utskrift { display: block; color: #100E28; font: 300 11pt/1.4 var(--font-body); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    --stig: #DCEFEE; --stigkant: #2A726E; --mittlinje: #8FBFBC; --ruta: #fff; --rutdjup: #E4DDCB; --kortkant: #3D3A4B; }
+  .blad { position: relative; height: 189mm; overflow: hidden; break-after: page; } .blad:last-child { break-after: auto; }
+  .blad h2 { margin: 0 0 3mm; font: 700 16pt/1.2 var(--font-head); } .blad h3 { margin: 4mm 0 1mm; font: 700 12pt/1.2 var(--font-head); } .blad p { max-width: none; margin: 0 0 2mm; }
+  .blad > .logga { position: absolute; left: 0; bottom: 0; width: 9mm; height: 9mm; }
+  .blad--plan :is(svg, canvas) { position: absolute; left: 0; top: 0; width: 277mm; height: 178mm; }
+  .blad--plan .plantitel { font: 800 38px var(--font-head); text-anchor: middle; fill: #100E28; }
+  .tryckkort { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 44mm; border: .3mm dashed #8A869A; border-width: .3mm 0 0 .3mm; }
+  .tryckkort > div { position: relative; display: grid; place-items: center; border: .3mm dashed #8A869A; border-width: 0 .3mm .3mm 0; font-size: 17pt; font-weight: 400; white-space: nowrap; } .tryckkort small { position: absolute; left: 2.5mm; top: 1.5mm; color: #4A4757; font: 500 9pt var(--font-body); }
+  .kortfot { margin: 2mm 0 0 13mm !important; font-size: 9.5pt; }
+  .facit { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .facit :is(td, th) { height: 11.5mm; padding: 0 1mm; border: .2mm solid #B9B7C4; text-align: center; font-weight: 300; line-height: 1; } .facit th { font-weight: 500; } .facit tr:nth-child(even) td { background: #F4F4F7; } .facit td:nth-child(2) { white-space: nowrap; } .facit .pt-brak { font-size: 10pt; line-height: 1.15; }
+  .facit--tat { font-size: 9pt; } .facit--tat :is(td, th) { height: 6.2mm; }
+  .facitdelar { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; } .facitdelar--en { grid-template-columns: 1fr; }
+  .blad--regler { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; } .blad--regler ol { margin: 0; padding-left: 5mm; } .blad--regler li { margin-bottom: 1.6mm; }
+  .pjaser { display: grid; grid-template-columns: repeat(6, 1fr); } .pjaser > div { display: flex; flex-direction: column; align-items: center; border: .3mm dashed #8A869A; margin: 0 -.3mm -.3mm 0; } .pjaser svg { display: block; width: 21mm; height: 25mm; } .pjaser svg:nth-child(2) { transform: rotate(180deg); border-top: .3mm dotted #8A869A; } .pjaser i { width: 100%; height: 9mm; border-top: .3mm dotted #8A869A; } .pjaser i:first-child { border: 0; border-bottom: .3mm dotted #8A869A; }
+  .pjaser text { font: 700 12px var(--font-head); text-anchor: middle; fill: #100E28; }
+}
