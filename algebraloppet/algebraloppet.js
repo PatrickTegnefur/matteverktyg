@@ -110,12 +110,12 @@
 
   const PRICKAR = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   const sida = v => parti.niva.sidor[0] > 0 ? `<span class="prickar">${PRICKAR[v].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}"></i>`).join('')}</span>` : U.siffra(v);
-  /* En kub där sidan som ska synas ligger framåt. rullar = kuben snurrar in till den sidan. */
-  const kub = (v, rullar) => { const s = parti.niva.sidor, andra = s.filter(x => x !== v);
-    return `<span class="kub${v === null ? ' vantar' : rullar ? ' rullar' : ''}">${[v === null ? s.at(-1) : v, ...andra].slice(0, 6).concat(s).slice(0, 6).map((x, i) => `<b class="s${i}">${sida(x)}</b>`).join('')}</span>`; };
-  function tarningar(rullar) {
+  /* En kub där sidan som ska synas ligger framåt */
+  const kub = v => { const s = parti.niva.sidor, andra = s.filter(x => x !== v);
+    return `<span class="kub${v === null ? ' vantar' : ''}">${[v === null ? s.at(-1) : v, ...andra].slice(0, 6).concat(s).slice(0, 6).map((x, i) => `<b class="s${i}">${sida(x)}</b>`).join('')}</span>`; };
+  function tarningar() {
     const l = Spel.variabler(parti.niva);
-    return `<div class="tarningar">${l.map(v => `<div class="tarning"><i>${v}</i><span class="varde">${parti.kast && !rullar ? U.siffra(parti.kast[v]) : '?'}</span>${kub(parti.kast ? parti.kast[v] : null, rullar)}</div>`).join('')}</div>`;
+    return `<div class="tarningar">${l.map(v => `<div class="tarning"><i>${v}</i><span class="varde">${parti.kast ? U.siffra(parti.kast[v]) : '?'}</span>${kub(parti.kast ? parti.kast[v] : null)}</div>`).join('')}</div>`;
   }
   const uppgift = () => `<div class="uttryck"><span>${U.html(parti.kort[parti.vald].n)} = </span><span class="svaret">${parti.fas === 'val' ? (inmatat || '?') : U.siffra(parti.svar)}</span></div>`;
 
@@ -167,9 +167,52 @@
     for (const f of flytt) { await ga(f.vem, f.till, nr, f.varfor === 'hopp'); await paus(LUGN.matches ? 0 : 200); if (nr !== partinr) return; }
     upptagen = false; rita(); fokus('[data-gor="vidare"]');
   }
+  /* Tärningen kastas ut stort över spelplanen, studsar, tvekar på kanten mellan två sidor och landar.
+     Sedan flyger den till sin plats i rutan där man räknar. Ett tryck hoppar över resten. */
+  async function kastaStort(nr) {
+    const plan = $('bana').getBoundingClientRect(), knapp = document.querySelector('[data-gor="kasta"]').getBoundingClientRect(), l = Spel.variabler(parti.niva);
+    const S = Math.min(150, plan.height * .3), lager = document.createElement('div'), rorelser = [];
+    lager.className = 'kast'; lager.setAttribute('aria-hidden', 'true'); lager.style.setProperty('--s', S + 'px');
+    lager.innerHTML = l.map(v => `<div class="flyg"><span class="slagskugga"></span><div class="studs">${kub(parti.kast[v])}</div><span class="visar"><i>${v}</i> = ${U.siffra(parti.kast[v])}</span></div>`).join('');
+    document.body.append(lager);
+    let klar, hoppa = false; const avbrott = new Promise(k => { klar = k; });
+    const stopp = e => { if (e.type === 'keydown' && ![' ', 'Enter', 'Escape'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); hoppa = true; klar(); };
+    lager.addEventListener('pointerdown', stopp); addEventListener('keydown', stopp, true);
+    const spela = (el, bilder, val) => { const r = el.animate(bilder, { fill: 'both', ...val }); rorelser.push(r); return r.finished.catch(() => {}); };
+    const vanta = ms => Promise.race([paus(ms), avbrott]);
+    const TID = 2100, mitt = plan.top + plan.height * .56;
+    lager.querySelectorAll('.flyg').forEach((f, i) => {
+      const x = plan.left + plan.width / 2 + (i - (l.length - 1) / 2) * S * 2, delay = i * 260, h = plan.height;
+      const x0 = knapp.left + knapp.width / 2, bort = x - S * (.9 + Math.random() * .5), sida = Math.random() < .5 ? 1 : -1, hojd = Math.random() < .5;
+      f.style.top = mitt + 'px';
+      // Banan i sidled: ut förbi mitten och tillbaka
+      spela(f, [{ transform: `translateX(${x0}px)`, easing: 'cubic-bezier(.3,.6,.6,1)' }, { transform: `translateX(${bort}px)`, offset: .46, easing: 'ease-in-out' }, { transform: `translateX(${x}px)`, offset: .68 }, { transform: `translateX(${x}px)` }], { duration: TID, delay });
+      // Studsarna blir lägre och lägre
+      const upp = 'cubic-bezier(.2,.6,.45,1)', ned = 'cubic-bezier(.55,0,.8,.4)', y = (o, v, sk, e) => ({ offset: o, transform: `translateY(${v}px) scale(${sk})`, easing: e });
+      spela(f.querySelector('.studs'), [y(0, 0, '.4,.4', upp), y(.15, -h * .42, '1,1', ned), y(.3, 0, '1.12,.86', upp), y(.41, -h * .28, '1,1', ned), y(.52, 0, '1.07,.92', upp), y(.59, -h * .1, '1,1', ned), y(.66, 0, '1.03,.97', 'linear'), y(1, 0, '1,1', 'linear')], { duration: TID, delay });
+      spela(f.querySelector('.slagskugga'), [.3, .45, 1, .6, 1, .8, 1, 1].map((v, k) => ({ offset: [0, .15, .3, .41, .52, .59, .66, 1][k], opacity: v * .55, transform: `translate(-50%, -50%) scale(${1.6 - v * .6})` })), { duration: TID, delay });
+      // Snurren slutar nästan på en grannsida. Där tvekar tärningen innan den tippar över till rätt sida.
+      const v = (rx, ry, rz) => `rotateX(${-14 + rx}deg) rotateY(${18 + ry}deg) rotateZ(${rz}deg)`, tx = hojd ? 52 * sida : 0, ty = hojd ? 0 : 52 * sida;
+      spela(f.querySelector('.kub'), [{ transform: v(1080 + tx, 900 * sida + ty, 200), easing: 'cubic-bezier(.2,.5,.5,1)' }, { offset: .66, transform: v(tx * 1.12, ty * 1.12, 0), easing: 'ease-in-out' }, { offset: .76, transform: v(tx * .74, ty * .74, 0), easing: 'ease-in-out' }, { offset: .85, transform: v(tx * .98, ty * .98, 0), easing: 'cubic-bezier(.7,0,1,.6)' }, { offset: .95, transform: v(-tx * .1, -ty * .1, 0) }, { transform: v(0, 0, 0) }], { duration: TID, delay });
+      vanta(delay + TID * .94).then(() => { if (hoppa || !lager.isConnected) return; f.classList.add('landat');
+        f.insertAdjacentHTML('beforeend', Array.from({ length: 16 }, (_, k) => { const w = k / 16 * Math.PI * 2, r = S * (.95 + Math.random() * .6); return `<b class="gnista" style="--x:${f1(Math.cos(w) * r)}px;--y:${f1(Math.sin(w) * r * .7)}px;--n:${k % 3}"></b>`; }).join(''));
+        $('bana').animate([{ transform: 'none' }, { transform: 'translate(3px,4px)' }, { transform: 'translate(-3px,-2px)' }, { transform: 'none' }], { duration: 220 }); });
+    });
+    await vanta(TID + (l.length - 1) * 260 + 550);
+    if (!hoppa && nr === partinr) {
+      lager.classList.add('bort');
+      lager.querySelectorAll('.flyg').forEach((f, i) => { const m = document.querySelectorAll('#panel .kub')[i].getBoundingClientRect(), n = f.querySelector('.studs').getBoundingClientRect();
+        spela(f.querySelector('.studs'), [{ transform: 'none' }, { transform: `translate(${m.left + m.width / 2 - n.left - n.width / 2}px,${m.top + m.height / 2 - n.top - n.height / 2}px) scale(${54 / S})` }], { duration: 380, easing: 'cubic-bezier(.5,0,.3,1)' }); });
+      await vanta(380);
+    }
+    rorelser.forEach(r => r.cancel()); removeEventListener('keydown', stopp, true); lager.remove();
+  }
   async function kasta() {
     const nr = partinr; Spel.kasta(parti); inmatat = '';
-    if (!LUGN.matches) { upptagen = true; document.querySelector('.tarningar').outerHTML = tarningar(true); document.querySelector('[data-gor="kasta"]').disabled = true; await paus(950); if (nr !== partinr) return; upptagen = false; }
+    if (!LUGN.matches) {
+      upptagen = true; document.querySelector('[data-gor="kasta"]').disabled = true; document.querySelector('.tarningar').classList.add('ute');
+      await kastaStort(nr); if (nr !== partinr) return; upptagen = false;
+    }
     rita(); fokus('[data-kort="0"]');
   }
   function siffra(k) {
