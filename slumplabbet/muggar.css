@@ -1,0 +1,85 @@
+/* Monty Hall med muggar */
+.pt-main { padding-top: 20px; }
+.vyval { justify-content: center; margin-bottom: 16px; }
+.vyval .pt-pill { min-height: 44px; padding: 8px 20px; font-size: 1rem; }
+.pt-main h2 { font-size: 1.35rem; margin: 0; } .pt-main h3 { font-size: 1.05rem; margin: 0 0 6px; }
+.pt-main .pt-kort + .pt-kort, .prata { margin-top: 16px; } .prata p { margin: 0; }
+.huvudrad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-bottom: 8px; }
+.valrad { display: flex; flex-wrap: wrap; gap: 8px; }
+.knapprad { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: 52px; }
+.knapprad .pt-knapp { min-height: 52px; font-size: 1.05rem; }
+.knapprad.vanster { justify-content: flex-start; margin-top: 16px; } .knapprad.vanster .pt-knapp { min-height: 44px; font-size: 1rem; }
+.pt .besked { max-width: none; min-height: 1.8em; margin: 14px 0 12px; font-size: 1.2rem; text-align: center; }
+.rullbar { overflow-x: auto; }
+
+/* Muggarna */
+.mugg { display: block; width: 100%; overflow: visible; }
+.kopp { transition: transform .5s cubic-bezier(.3, 1.2, .5, 1); }
+.kopp path { fill: var(--surface); stroke: var(--text); stroke-width: 3; stroke-linejoin: round; }
+.kopp .rand { fill: var(--teal); stroke-width: 2; }
+.kopp text { font: 700 28px var(--font-head); text-anchor: middle; fill: #100E28; }
+.boll { fill: var(--rosa); stroke: var(--text); stroke-width: 3; }
+.lyft .kopp { transform: translateY(-72px); }
+.bord { display: flex; justify-content: center; gap: clamp(8px, 4vw, 56px); }
+.plats { padding: 0; border: 0; background: none; color: var(--text); font: 500 1rem var(--font-body); cursor: pointer; }
+.plats:disabled { cursor: default; }
+.bord .plats { width: min(30%, 170px); }
+.bord .plats:not(:disabled):hover .kopp { transform: translateY(-8px); }
+.marke { display: block; width: fit-content; min-height: 32px; margin: 10px auto 0; padding: 0 14px; line-height: 32px; border-radius: var(--radius-pill); }
+.vald .marke { background: var(--accent); color: var(--on-accent); }
+
+/* Ställningen */
+.stallning table { margin: 16px auto 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stallning th, .stallning td { padding: 4px 18px; text-align: center; } .stallning th { font-weight: 500; } .stallning th[scope="row"] { text-align: left; }
+.stallning tr + tr > * { border-top: 1.5px solid var(--border); }
+
+/* 100 muggar */
+.hundra { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.hundra .plats { padding: 0 3px 3px; border: 2.5px solid transparent; border-radius: var(--radius-sm); transition: opacity .5s; }
+.hundra .plats:not(:disabled):hover { background: var(--surface2); }
+.hundra .mugg { margin-top: -30%; }
+.hundra .tomd { opacity: .13; } .hundra .tomd .kopp { transform: none; }
+.hundra[data-fas="klar"] .plats:not(.tomd) .kopp { transform: translateY(-50px); }
+.hundra .vald { border-color: var(--accent); background: var(--surface2); }
+.hundra[data-fas="byt"] .plats:not(.tomd) .kopp path:first-child { fill: var(--gul); }
+
+/* Gruppernas resultat */
+.per { display: flex; align-items: center; gap: 10px; } .per .falt { width: 5em; }
+.grupper { width: 100%; border-collapse: collapse; }
+.grupper th { padding: 4px 8px; font-weight: 500; white-space: nowrap; } .grupper tbody th { text-align: left; }
+.grupper td { padding: 3px 6px; } .grupper .falt { min-width: 64px; text-align: center; font-size: 1.1rem; }
+.grupper td:nth-child(4) { border-left: 1.5px solid var(--border); }
+.utfall { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 12px 0 16px; }
+.stapel { display: flex; height: 44px; overflow: hidden; border: 2px solid var(--text); border-radius: var(--radius-sm); }
+.stapel span { flex: 0 0 0; transition: flex-grow .5s; }
+.vinst { background: var(--teal); } .forlust { background: var(--surface2); }
+.utfall p { margin: 8px 0 0; } .ruta { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border: 1.5px solid var(--text); border-radius: 4px; vertical-align: -2px; } .ruta.forlust { margin-left: 14px; }
+.andel { font-size: 1.15rem; } .datorrubrik { margin-top: 20px !important; }
+
+/* Alla scenarion */
+.scener { width: 100%; min-width: 620px; border-collapse: collapse; }
+.scener th, .scener td { padding: 8px 12px; border-top: 1.5px solid var(--border); text-align: center; } .scener thead th { border: 0; font-weight: 500; }
+.scener tbody td:nth-child(2) { width: 30%; } .scener tbody td:nth-child(3), .scener tbody td:nth-child(4) { width: 18%; font-size: 1.1rem; }
+.scener tfoot th { text-align: right; font-weight: 500; } .scener tfoot td { width: 18%; font-size: 1.5rem; }
+.vantar { background: repeating-linear-gradient(135deg, transparent 0 8px, var(--surface2) 8px 16px); }
+.muggrad { display: flex; justify-content: center; gap: 10px; }
+.liten { width: 62px; padding: 4px 6px; border: 2.5px solid transparent; border-radius: var(--radius-sm); overflow: hidden; }
+.liten .mugg { margin-top: -55%; }
+.liten.vald { border-color: var(--accent); }
+.liten .kopp path { fill-opacity: .35; } .liten .boll { stroke-width: 4; }
+.borta .kopp path { fill: none; stroke: var(--muted); stroke-dasharray: 7 6; } .borta text { fill: var(--muted); }
+.vann { font-weight: 500; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--teal); color: #100E28; white-space: nowrap; } .forlorade { white-space: nowrap; }
+.varfor { max-width: 70ch; margin: 16px 0 0; line-height: 2.3; }
+.nio { width: 100%; max-width: 760px; margin-top: 16px; border-spacing: 6px; border-collapse: separate; table-layout: fixed; }
+.nio th { font-weight: 500; } .nio td { height: 52px; border-radius: var(--radius-sm); text-align: center; }
+.nio td:not(:empty) { color: #100E28; font-weight: 500; } .kvarvinst { background: var(--gul); } .bytvinst { background: var(--teal); } .nio .vantar { border: 1.5px solid var(--border); }
+#niosvar p { font-size: 1.15rem; margin: 10px 0 0; }
+
+@media (max-width: 760px) {
+  .vyval { gap: 6px; } .vyval .pt-pill { padding: 8px 12px; font-size: .95rem; }
+  .pt .pt-kort { padding: 14px; } .utfall { grid-template-columns: 1fr; }
+  .hundra { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .grupper .falt { min-width: 52px; padding: 6px 2px; } .grupper td { padding: 3px; } .grupper th { padding: 4px 3px; font-size: .85rem; }
+  .nio { font-size: .85rem; border-spacing: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .kopp, .stapel span, .hundra .plats { transition: none; } }

@@ -74,8 +74,9 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - `slump.js` räknar med slumpen och vet inget om sidan. `bilder.js` ritar tärningen, hjulet, påsen och kurvan. `slumplabbet.js` sköter knapparna.
 - Adressen beskriver försöket, till exempel `#pase-3-2-0-utan/11` (3 röda och 2 blå kulor, två dras utan återläggning, röd och röd är gynnsamt). Alla varianter står överst i `slumplabbet.js`.
 - Ett nytt försök med andra inställningar börjar alltid om från noll. Byter man bara gynnsamma utfall ligger försöken kvar, och kurvan räknas om.
-- Högst 10 000 försök. Inget sparas.
+- Högst 10 000 försök. Försöken sparas inte.
 - `hastar.html` är Hästkapplöpningen: tolv hästar, två tärningar och 10 steg. `lopp.js` är reglerna och `hastar.js` ritar. Banan vrids ett kvarts varv och blir ett stapeldiagram. `#matris` öppnar de 36 utfallen och `#manga` många lopp i följd. Satsningarna är bara antal, aldrig namn.
+- `muggar.html` är Monty Hall med muggar. `montyhall.js` är reglerna, för 3 eller 100 muggar, och `muggar.js` ritar. `#klassen` summerar gruppernas resultat, `#forklaring` visar alla lägen och `#hundra` är samma spel med 100 muggar. Bara gruppernas siffror sparas, i webbläsaren (`pm-muggar`).
 
 ## Balansmetoden
 
