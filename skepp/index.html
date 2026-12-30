@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sänka skepp</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="skepp.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="../">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Sänka skepp</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <canvas class="vy" id="vy" aria-hidden="true"></canvas>
+    <div class="start" id="start">
+      <div class="titel"><h2 class="pt-dold">Sänka skepp</h2><canvas id="titel" aria-hidden="true"></canvas><p>Göm din flotta, skjut med koordinater och sänk den andras skepp.</p></div>
+      <div class="lada"><h3>Välj hav</h3><div class="val" id="nivaer" role="group" aria-label="Välj hav"></div><p id="kula">På det stora havet har ni större kulor. De träffar också punkterna ett steg runt om.</p><h3>Vem spelar du mot?</h3><div class="val" id="mot" role="group" aria-label="Välj motståndare"></div></div>
+      <div class="lada"><h3>Så spelar ni</h3><ol class="regler" id="regler"></ol><button class="knapp stor" type="button" id="starta">Placera skeppen</button><button class="knapp ljus" type="button" id="fortsatt" hidden>Fortsätt partiet</button><button class="lank" type="button" id="skrivut">Skriv ut och spela på papper</button></div>
+    </div>
+    <div class="ett" id="placera" hidden>
+      <div class="bord"><canvas id="planhav" tabindex="0" aria-label="Ditt hav. Piltangenterna flyttar skeppet, R vrider det och mellanslag placerar det."></canvas></div>
+      <div class="lada"><p class="vilket" id="vilket" aria-live="polite"></p><p id="hjalp"></p><div class="modeller" id="modeller" role="group" aria-label="Välj utseende"></div><p class="varning" id="krock" role="status"></p><div class="rad"><button class="knapp ljus" type="button" id="vrid">Vrid (R)</button><button class="knapp ljus" type="button" id="slumpa">Slumpa resten</button></div><button class="knapp stor" type="button" id="klar">Klar</button><div class="fot"><button class="lank" type="button" data-hem>Till startsidan</button><button class="lank" type="button" id="borjaom">Börja om</button></div></div>
+    </div>
+    <div class="ett koder" id="koder" hidden>
+      <div class="lada"><h3>Din kod</h3><p>Visa den för din kompis. Flottan är gömd nu, så ni kan titta på varandras skärmar.</p><p class="kod" id="minkod"></p></div>
+      <div class="lada"><h3><label for="deraskod">Kompisens kod</label></h3><p>Skriv av koden från kompisens skärm.</p><input class="kod" id="deraskod" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="____-____"><p class="varning" id="kodfel" role="status"></p><button class="knapp stor" type="button" id="borja">Börja spela</button><button class="lank" type="button" id="tillplacera">Flytta skeppen igen</button></div>
+    </div>
+    <div class="spel" id="spel" hidden>
+      <section class="sida" id="deras"><h3><span id="derasnamn"></span><span class="flotta" id="derasflotta"></span></h3><div class="bord"><canvas id="derashav" role="img" aria-label="Den andras hav"></canvas></div></section>
+      <div class="lada panel"><div id="panel" aria-live="polite"></div><div class="fot"><button class="lank" type="button" id="angra"></button><button class="lank" type="button" data-hem>Avsluta</button></div></div>
+      <section class="sida" id="mina"><h3><span>Mitt hav</span><span class="flotta" id="minaflotta"></span></h3><div class="bord"><canvas id="minahav" tabindex="0" aria-label="Mitt hav. Flytta markören med piltangenterna och välj punkten med mellanslag."></canvas></div></section>
+    </div>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<div id="utskrift" aria-hidden="true"></div>
+<script src="spel.js?v=1"></script>
+<script src="pixel.js?v=1"></script>
+<script src="skepp.js?v=1"></script>
+</body>
+</html>
