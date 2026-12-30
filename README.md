@@ -194,5 +194,6 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `uttryck.js` läser, ritar och räknar ut uttryck rad för rad, `spel.js` är reglerna, nivåerna och korten, och `algebraloppet.js` ritar. De två första vet inget om sidan och går att köra i node.
 - En nivå är en rad i `NIVAER` i `spel.js`: mönster som `ax + b`, gränser för talen och största och minsta värde ett kort får ha. Alla kort som duger räknas ut i förväg, så bråk går alltid jämnt ut.
 - Adressen öppnar en nivå: `#varde`, `#parentes`, `#forenkla`, `#negativa` eller `#tva`.
-- Namnen är frivilliga och finns bara i minnet tills sidan stängs. Inget sparas.
+- `varldar.js` ritar världarna (Fjället, Rymden, Brädspelet) med bakgrund och pjäser. Färgerna på stigen och korten står under `[data-varld]` i `algebraloppet.css`. Spelet fyller en skärm på 13 tum utan att man behöver rulla.
+- Namnen är frivilliga och finns bara i minnet tills sidan stängs. Bara den valda världen sparas i webbläsaren (`pm-loppet-varld`).
 - Idén att gå lika många steg som ett uttryck är värt finns i NCM:s Algebrakapplöpning. Regler, spelplan och uttryck här är egna.

@@ -1,14 +1,16 @@
 /* Ritar Algebraloppet. Reglerna finns i spel.js och uttrycken i uttryck.js.
-   Adressen väljer nivå, till exempel #negativa. Inget sparas, inte heller namnen. */
+   Adressen väljer nivå, till exempel #negativa. Inget sparas utom vald värld (pm-loppet-varld), inte heller namnen. */
 (() => {
   const $ = id => document.getElementById(id), LUGN = matchMedia('(prefers-reduced-motion: reduce)');
   const U = Uttryck, { MAL, HOPP, NIVAER } = Spel;
   const ren = s => s.replace(/[&<>"']/g, t => `&#${t.charCodeAt(0)};`);
   const steg = n => `${n} steg`;
   let parti = null, niva = NIVAER[0].id, namn = ['Spelare 1', 'Spelare 2'], inmatat = '', upptagen = false, flyttlogg = [], partinr = 0;
+  const nyaKort = new Set();                                               // korten som ska delas ut med en rörelse
 
-  const PJAS = '<path d="M0-17a8 8 0 0 1 5 14.2C6 3 9 7 12 10v5h-24v-5c3-3 6-7 7-12.8A8 8 0 0 1 0-17z"/>';
-  const pjas = i => `<svg viewBox="-16 -20 32 38" width="30" height="36" class="p${i}" aria-hidden="true">${PJAS}<text y="10">${i + 1}</text></svg>`;
+  const NYCKEL = 'pm-loppet-varld';
+  let varld = Varldar.hamta((() => { try { return localStorage.getItem(NYCKEL); } catch { return null; } })());
+  const pjas = i => `<svg viewBox="-40 -68 80 76" class="p${i}" aria-hidden="true">${varld.pjas(i)}</svg>`;
   const vem = i => `<b class="vem p${i}">${ren(namn[i])}</b>`;
 
   /* ---------- Startsidan ---------- */
@@ -21,7 +23,7 @@
       '<b>Den andra kontrollerar.</b> Godkänn svaret, eller syna om du tror att det är fel.',
       `<b>Flytta.</b> Rätt svar ger lika många steg som värdet. Fel svar ger inga steg.${n.min < 0 ? ' Är värdet negativt går du bakåt.' : ''}`,
       `<b>Synade du ett fel?</b> Då går du ${steg(Spel.SYNA_RATT)}. Var svaret rätt backar du ${steg(Spel.SYNA_FEL)}.`,
-      'Gula rutor flyttar dig framåt och grå rutor bakåt. Ibland är det högsta värdet alltså inte det bästa.'
+      'Gula rutor skickar dig framåt och grå bakåt. Det högsta värdet är alltså inte alltid bäst.'
     ].map(r => `<li>${r}</li>`).join('');
   }
   $('nivaer').onclick = e => {
@@ -29,42 +31,83 @@
     try { history.replaceState(null, '', '#' + niva); } catch { /* går inte i en förhandsvisning */ }
   };
 
-  /* ---------- Spelplanen: 50 rutor i en slinga, från START (0) till MÅL (49) ---------- */
-  const B = 68, KOL = 10, RAD = 5;
-  const ruta = n => { const r = Math.floor(n / KOL), k = n % KOL; return [(r % 2 ? KOL - 1 - k : k) * B, (RAD - 1 - r) * B]; };
-  const mitt = (n, i) => { const [x, y] = ruta(n); return [x + (i ? 48 : 20), y + 40]; };
-  function byggBana() {
-    let s = '';
-    for (let n = 0; n <= MAL; n++) {
-      const [x, y] = ruta(n), h = HOPP[n], text = n === 0 ? 'START' : n === MAL ? 'MÅL' : n;
-      s += `<rect class="ruta${n === MAL || n === 0 ? ' ande' : h > 0 ? ' fram' : h < 0 ? ' bak' : ''}" x="${x + 2}" y="${y + 2}" width="${B - 4}" height="${B - 4}" rx="10"/><text class="rutnr" x="${x + 9}" y="${y + 18}">${text}</text>`;
-      if (h) s += `<text class="hopp" x="${x + B - 9}" y="${y + 18}" text-anchor="end">${h > 0 ? '+' : '−'}${Math.abs(h)}</text>`;
-      if (n < MAL) { const [a, b] = ruta(n + 1); s += `<circle class="lank" cx="${(x + a + B) / 2}" cy="${(y + b + B) / 2}" r="3"/>`; }
-    }
-    $('bana').innerHTML = `<svg viewBox="0 0 ${B * KOL} ${B * RAD}" role="img" aria-labelledby="banatext"><title id="banatext">Spelplan med ${MAL} steg till målet</title>${s}${[0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}">${PJAS}<text y="10">${i + 1}</text></g>`).join('')}</svg>`;
+  /* ---------- Världen ---------- */
+  function ritaVarld() {
+    document.documentElement.dataset.varld = varld.id;
+    $('kuliss').innerHTML = varld.kuliss('k');
+    $('varldar').innerHTML = Varldar.VARLDAR.map(v => `<button type="button" data-valj="${v.id}" aria-pressed="${v === varld}"><span class="mini" data-varld="${v.id}">${v.kuliss('m' + v.id)}<svg class="minipjas p0" viewBox="-40 -68 80 76">${v.pjas(0)}</svg><svg class="minipjas p1" viewBox="-40 -68 80 76">${v.pjas(1)}</svg></span>${v.namn}</button>`).join('');
+      document.querySelectorAll('[data-pjas]').forEach(e => { e.innerHTML = pjas(Number(e.dataset.pjas)); });
   }
-  const stall = (i, n) => { const [x, y] = mitt(n, i); $('pjas' + i).style.transform = `translate(${x}px,${y}px)`; $('pjas' + i).dataset.ruta = n; };
+  $('varldar').onclick = e => {
+    const k = e.target.closest('[data-valj]'); if (!k) return; varld = Varldar.hamta(k.dataset.valj);
+    try { localStorage.setItem(NYCKEL, varld.id); } catch { /* valet gäller ändå tills sidan stängs */ }
+    ritaVarld(); document.querySelector(`[data-valj="${varld.id}"]`).focus();
+  };
+
+  /* ---------- Spelplanen: en slingrande stig med 50 rutor, från START (0) till MÅL (49) ---------- */
+  const STIG = (() => {
+    // Stigen byggs av tre böljande sträckor och två svängar. Sedan läggs rutorna ut med lika långt mellanrum.
+    const p = [], N = 240, rak = (x1, x2, y, vag) => { for (let i = 0; i <= N; i++) { const u = i / N; p.push([x1 + (x2 - x1) * u, y + vag * Math.sin(u * Math.PI * 4) * Math.sin(u * Math.PI)]); } };
+    const sving = (x, y, r, h) => { for (let i = 1; i < N; i++) { const v = Math.PI * i / N; p.push([x + h * r * Math.sin(v), y + r * Math.cos(v)]); } };
+    rak(48, 780, 396, 16); sving(780, 320, 76, 1); rak(780, 120, 244, 16); sving(120, 168, 76, -1); rak(120, 850, 92, 14);
+    const langd = [0]; for (let i = 1; i < p.length; i++) langd.push(langd[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    let j = 0; return { linje: p.filter((_, i) => i % 6 === 0), rutor: Array.from({ length: MAL + 1 }, (_, n) => { const m = langd.at(-1) * n / MAL; while (j < p.length - 1 && langd[j] < m) j++; return p[j]; }) };
+  })();
+  /* Tryckt på spelplanen i Brädspelet */
+  const DEKOR = `<g class="dekor" aria-hidden="true">${[['3x + 2', 300, 332, -5], ['2(x + 1)', 560, 326, 4], ['x²', 700, 180, 8], ['5 − 2x', 420, 180, -4], ['y', 240, 186, 6], ['x', 60, 330, -8]].map(([s, x, y, v]) => `<text transform="translate(${x} ${y}) rotate(${v})">${s}</text>`).join('')}</g>`;
+  const f1 = x => x.toFixed(1);
+  function byggBana() {
+    const d = 'M' + STIG.linje.map(q => q.map(f1).join(' ')).join('L');
+    let s = `<path class="stig stig--kant" d="${d}"/><path class="stig" d="${d}"/><path class="stig stig--mitt" d="${d}"/>`, bagar = '';
+    STIG.rutor.forEach(([x, y], n) => {
+      const h = HOPP[n], ande = n === 0 || n === MAL, r = ande ? 31 : 23;
+      s += `<g class="ruta${ande ? ' ande' : h > 0 ? ' fram' : h < 0 ? ' bak' : ''}" transform="translate(${f1(x)} ${f1(y)})"><circle class="djup" cy="5" r="${r}"/><circle class="yta" r="${r}"/><text y="${ande ? 5 : 6}">${n === 0 ? 'START' : n === MAL ? 'MÅL' : n}</text></g>`;
+      if (h) {                                                     // en båge visar vart rutan leder
+        const [a, b] = STIG.rutor[n + h], bk = Math.hypot(a - x, b - y), mx = (x + a) / 2, my = (y + b) / 2, nx = (b - y) / bk, ny = -(a - x) / bk, t = (ny > 0) === (h > 0) ? -1 : 1, ho = 60;    // framåt böjer uppåt och bakåt nedåt, så att bågarna inte korsar varandra
+        const kx = mx + nx * t * ho, ky = my + ny * t * ho, sp = Math.hypot(a - kx, b - ky), ex = a - (a - kx) / sp * 26, ey = b - (b - ky) / sp * 26;
+        const sx = x + (kx - x) / sp * 25, sy = y + (ky - y) / sp * 25, q = h > 0 ? .42 : .3, bez = (a0, b0, c0) => (1 - q) ** 2 * a0 + 2 * q * (1 - q) * b0 + q * q * c0, bx = bez(sx, kx, ex), by = bez(sy, ky, ey);
+        bagar += `<g class="bage ${h > 0 ? 'fram' : 'bak'}"><path class="under" d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}"/><path d="M${f1(sx)} ${f1(sy)}Q${f1(kx)} ${f1(ky)} ${f1(ex)} ${f1(ey)}" marker-end="url(#pil${h > 0 ? 1 : 2})"/><g transform="translate(${f1(bx)} ${f1(by)})"><rect x="-17" y="-11" width="34" height="22" rx="11"/><text y="5.5">${h > 0 ? '+' : '−'}${Math.abs(h)}</text></g></g>`;
+      }
+    });
+    const [mx, my] = STIG.rutor[MAL];
+    const pil = (i, k) => `<marker id="pil${i}" class="${k}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
+    $('bana').innerHTML = `<svg viewBox="0 0 900 460" role="img" aria-labelledby="banatext"><title id="banatext">Spelplan med ${MAL} steg till målet</title><defs>${pil(1, 'fram')}${pil(2, 'bak')}</defs>${DEKOR}${s}${bagar}
+      <g class="flagga" transform="translate(${f1(mx + 14)} ${f1(my - 24)})"><path class="stang" d="M0 0V-56"/><path class="duk" d="M0-56h32l-8 11 8 11H0z"/></g>
+      ${[0, 1].map(i => `<g class="pjasen p${i}" id="pjas${i}"><ellipse class="skugga" cy="1" rx="17" ry="6"/><g class="kropp">${varld.pjas(i)}</g></g>`).join('')}</svg>`;
+  }
+  const stall = (i, n) => { const [x, y] = STIG.rutor[n]; $('pjas' + i).style.transform = `translate(${f1(x + (i ? 13 : -13))}px,${f1(y - (i ? 9 : 13))}px)`; $('pjas' + i).dataset.ruta = n; };
   const paus = ms => new Promise(k => setTimeout(k, ms));
-  /* Pjäsen går en ruta i taget. Avslutas partiet under tiden slutar den gå. */
-  async function ga(i, till, nr) {
-    let n = Number($('pjas' + i).dataset.ruta);
+  /* Pjäsen hoppar en ruta i taget. Avslutas partiet under tiden slutar den gå. Pilar och bakslag går i ett svep. */
+  async function ga(i, till, nr, svep) {
+    const g = $('pjas' + i), kropp = g.querySelector('.kropp');
+    let n = Number(g.dataset.ruta);
     if (LUGN.matches) return stall(i, till);
-    while (n !== till && nr === partinr) { n += Math.sign(till - n); stall(i, n); await paus(170); }
+    g.classList.toggle('svep', !!svep);
+    while (n !== till && nr === partinr) {
+      n = svep ? till : n + Math.sign(till - n); stall(i, n);
+      const tid = svep ? 600 : 210; kropp.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${svep ? -34 : -15}px)` }, { transform: 'translateY(0)' }], { duration: tid, easing: 'ease-in-out' });
+      await paus(tid);
+    }
   }
 
   /* ---------- Spelet ---------- */
   function starta(borjar = 0) {
     partinr++; upptagen = false;
     namn = [0, 1].map(i => $('namn' + i).value.trim() || 'Spelare ' + (i + 1));
-    parti = Spel.nytt(niva, borjar); inmatat = ''; flyttlogg = [];
+    parti = Spel.nytt(niva, borjar); inmatat = ''; flyttlogg = []; [0, 1, 2, 3].forEach(i => nyaKort.add(i));
     visa('spel'); byggBana(); [0, 1].forEach(i => stall(i, 0)); rita(); scrollTo(0, 0);
   }
-  const visa = id => ['start', 'spel', 'slut'].forEach(x => { $(x).hidden = x !== id; });
+  const visa = id => { ['start', 'spel', 'slut'].forEach(x => { $(x).hidden = x !== id; }); document.body.classList.toggle('spelar', id === 'spel'); };
   const kastet = () => Object.entries(parti.kast).map(([v, t]) => `<span class="ihop"><i>${v}</i> = ${U.siffra(t)}</span>`).join(' och ');
 
-  function tarningar() {
+  const PRICKAR = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const sida = v => parti.niva.sidor[0] > 0 ? `<span class="prickar">${PRICKAR[v].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}"></i>`).join('')}</span>` : U.siffra(v);
+  /* En kub där sidan som ska synas ligger framåt. rullar = kuben snurrar in till den sidan. */
+  const kub = (v, rullar) => { const s = parti.niva.sidor, andra = s.filter(x => x !== v);
+    return `<span class="kub${v === null ? ' vantar' : rullar ? ' rullar' : ''}">${[v === null ? s.at(-1) : v, ...andra].slice(0, 6).concat(s).slice(0, 6).map((x, i) => `<b class="s${i}">${sida(x)}</b>`).join('')}</span>`; };
+  function tarningar(rullar) {
     const l = Spel.variabler(parti.niva);
-    return `<div class="tarningar">${l.map(v => `<div class="tarning${parti.fas === 'kast' ? ' vantar' : ''}"><i>${v}</i><span>${parti.kast ? U.siffra(parti.kast[v]) : '?'}</span></div>`).join('')}</div>`;
+    return `<div class="tarningar">${l.map(v => `<div class="tarning"><i>${v}</i><span class="varde">${parti.kast && !rullar ? U.siffra(parti.kast[v]) : '?'}</span>${kub(parti.kast ? parti.kast[v] : null, rullar)}</div>`).join('')}</div>`;
   }
   const uppgift = () => `<div class="uttryck">${U.html(parti.kort[parti.vald].n)} = <span class="svaret">${parti.fas === 'val' ? (inmatat || '?') : U.siffra(parti.svar)}</span></div>`;
 
@@ -76,7 +119,7 @@
     return `<div class="losning">${rader.map(([r, k], i) => `<div class="rad"><span>${i ? '= ' : ''}${r}</span>${k ? `<small>${k}</small>` : ''}</div>`).join('')}</div>`;
   }
 
-  const KNAPPAR = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '−', '0', '⌫'];
+  const KNAPPAR = ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '0'];
   function panel() {
     const p = parti, i = p.tur, a = 1 - i;
     if (p.fas === 'kast') return `<h2>${vem(i)} kastar</h2>${p.sista ? `<p>${vem(a)} är i mål! Du har ett sista drag. Når du också målet blir det oavgjort.</p>` : ''}${tarningar()}<button class="pt-knapp stor" type="button" data-gor="kasta">Kasta</button>`;
@@ -95,11 +138,11 @@
     const p = parti;
     $('sidan').dataset.tur = p.fas === 'kontroll' ? 1 - p.tur : p.tur;
     $('panel').innerHTML = panel();
-    $('korten').innerHTML = p.kort.map((k, i) => `<button type="button" class="kort" data-kort="${i}" aria-pressed="${p.vald === i}"${p.fas === 'val' ? '' : ' disabled'}>${U.html(k.n)}</button>`).join('');
-    ritaStallning();
+    $('korten').innerHTML = p.kort.map((k, i) => `<button type="button" class="kort${nyaKort.has(i) ? ' ny' : ''}" style="--i:${i}" data-kort="${i}" aria-pressed="${p.vald === i}"${p.fas === 'val' ? '' : ' disabled'}><span>${U.html(k.n)}</span></button>`).join('');
+    nyaKort.clear(); ritaStallning();
   }
   function ritaStallning() {
-    $('stallning').innerHTML = [0, 1].map(i => `<div class="${parti.tur === i ? 'pa' : ''}"><span class="pjas">${pjas(i)}</span><span>${vem(i)} ${parti.plats[i] >= MAL ? 'i mål' : `${MAL - parti.plats[i]} kvar`}</span></div>`).join('');
+    $('stallning').innerHTML = [0, 1].map(i => `<div class="${parti.tur === i ? 'pa' : ''}"><span class="pjas">${pjas(i)}</span><div>${vem(i)}<small>${parti.plats[i] >= MAL ? 'I mål!' : `${MAL - parti.plats[i]} steg kvar`}</small></div></div>`).join('');
   }
   const fokus = v => document.querySelector(v)?.focus({ preventScroll: true });
 
@@ -113,16 +156,12 @@
     const h = flytt.find(f => f.varfor === 'hopp');
     if (h) { const [fore] = flytt.filter(f => f.varfor === 'drag').slice(-1); flyttlogg.push(h.till > fore.till ? `Gul ruta: ${steg(h.till - fore.till)} till!` : `Grå ruta: ${steg(fore.till - h.till)} bakåt.`); }
     upptagen = true; rita();
-    for (const f of flytt) { await ga(f.vem, f.till, nr); await paus(LUGN.matches ? 0 : 200); if (nr !== partinr) return; }
+    for (const f of flytt) { await ga(f.vem, f.till, nr, f.varfor === 'hopp'); await paus(LUGN.matches ? 0 : 200); if (nr !== partinr) return; }
     upptagen = false; rita(); fokus('[data-gor="vidare"]');
   }
   async function kasta() {
     const nr = partinr; Spel.kasta(parti); inmatat = '';
-    if (!LUGN.matches) {
-      upptagen = true;
-      for (let k = 0; k < 7; k++) { document.querySelectorAll('.tarning').forEach((t, j) => { t.classList.remove('vantar'); t.lastElementChild.textContent = U.siffra(parti.niva.sidor[Math.floor(Math.random() * parti.niva.sidor.length)]); t.style.transform = `rotate(${(k + j) % 2 ? 8 : -8}deg)`; }); await paus(70); if (nr !== partinr) return; }
-      upptagen = false;
-    }
+    if (!LUGN.matches) { upptagen = true; document.querySelector('.tarningar').outerHTML = tarningar(true); document.querySelector('[data-gor="kasta"]').disabled = true; await paus(950); if (nr !== partinr) return; upptagen = false; }
     rita(); fokus('[data-kort="0"]');
   }
   function siffra(k) {
@@ -138,7 +177,7 @@
     if (vad === 'kasta') kasta();
     else if (vad === 'svara' && /\d/.test(inmatat)) { Spel.svara(parti, Number(inmatat.replace('−', '-')) + 0 || 0); rita(); }
     else if (vad === 'godkann' || vad === 'syna') avgor(vad === 'syna');
-    else if (vad === 'vidare') { Spel.vidare(parti); inmatat = ''; if (parti.fas === 'slut') slut(); else { rita(); fokus('[data-gor="kasta"]'); } }
+    else if (vad === 'vidare') { nyaKort.add(parti.vald); Spel.vidare(parti); inmatat = ''; if (parti.fas === 'slut') slut(); else { rita(); fokus('[data-gor="kasta"]'); } }
   }
   $('panel').onclick = e => {
     const s = e.target.closest('[data-siffra]'), g = e.target.closest('[data-gor]');
@@ -161,13 +200,19 @@
     const v = parti.vinnare, fel = parti.drag.filter(d => !d.stammer);
     const rader = [0, 1].map(i => { const mina = parti.drag.filter(d => d.vem === i), synade = parti.drag.filter(d => d.vem !== i && d.synad && !d.stammer).length;
       return `<li>${vem(i)}: ${mina.filter(d => d.stammer).length} rätt av ${mina.length}${synade ? `, hittade ${synade} fel` : ''}</li>`; }).join('');
-    $('slut').innerHTML = `<h2>${v === 'lika' ? 'Oavgjort! Båda är i mål.' : `${vem(v)} vinner!`}</h2><ul class="resultat">${rader}</ul>
+    $('slut').innerHTML = `<div class="pall">${(v === 'lika' ? [0, 1] : [v]).map(i => `<span class="pjas">${pjas(i)}</span>`).join('')}</div><h2>${v === 'lika' ? 'Oavgjort! Båda är i mål.' : `${vem(v)} vinner!`}</h2><ul class="resultat">${rader}</ul>
       ${fel.length ? `<h3>Titta på de här en gång till</h3><p>Förklara för varandra vad som hände i räkningen.</p><div class="felen">${fel.slice(0, 6).map(d => `<div><p>${vem(d.vem)} svarade ${U.siffra(d.svar)}</p>${losning(d)}</div>`).join('')}</div>` : '<p>Inga fel i hela loppet. Prova en svårare nivå!</p>'}
       <div class="pt-knapprad"><button class="pt-knapp" type="button" id="revansch">Spela igen</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="byt">Byt nivå</button></div>`;
-    visa('slut'); scrollTo(0, 0);
+    visa('slut'); scrollTo(0, 0); konfetti();
     $('revansch').onclick = () => starta(1 - parti.borjar);              // den andra får börja
     $('byt').onclick = tillStart;
     $('revansch').focus({ preventScroll: true });
+  }
+  function konfetti() {
+    if (LUGN.matches) return;
+    const f = document.createElement('div'); f.className = 'konfetti'; f.setAttribute('aria-hidden', 'true');
+    f.innerHTML = Array.from({ length: 90 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:var(--${['teal', 'gul', 'rosa', 'bla', 'lila'][i % 5]});animation-delay:${(Math.random() * 1.2).toFixed(2)}s;--v:${Math.random() * 720 - 360 | 0}deg;--x:${Math.random() * 160 - 80 | 0}px"></i>`).join('');
+    document.body.append(f); setTimeout(() => f.remove(), 5000);
   }
   function tillStart() { partinr++; upptagen = false; parti = null; visa('start'); ritaStart(); }
   let saker = null;
@@ -179,6 +224,6 @@
 
   const franAdress = () => { const v = location.hash.slice(1); if (NIVAER.some(n => n.id === v)) niva = v; };
   addEventListener('hashchange', () => { if (parti) return; franAdress(); ritaStart(); });
-  document.querySelectorAll('[data-pjas]').forEach(e => { e.innerHTML = pjas(Number(e.dataset.pjas)); });
+  ritaVarld();
   franAdress(); ritaStart();
 })();

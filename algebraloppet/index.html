@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="algebraloppet.css?v=1">
 </head>
 <body class="pt">
+  <div class="kuliss" id="kuliss" aria-hidden="true"></div>
   <header class="pt-banner">
     <a class="pt-banner__logo" href="../">
       <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
@@ -30,32 +31,32 @@
 
   <main class="pt-main">
     <div class="start" id="start">
+      <div class="titel"><h2>Algebraloppet</h2><p>Räkna ut uttrycket och gå lika många steg. Först i mål vinner!</p></div>
       <section class="pt-kort">
-        <h2>Två spelare, en skärm</h2>
-        <p>Först till målet vinner. Du går lika många steg som ditt uttryck är värt.</p>
         <div class="spelare">
           <label><span class="pjas" data-pjas="0"></span><span class="pt-dold">Spelare 1, namn</span><input class="falt" id="namn0" maxlength="12" placeholder="Spelare 1" autocomplete="off"></label>
           <label><span class="pjas" data-pjas="1"></span><span class="pt-dold">Spelare 2, namn</span><input class="falt" id="namn1" maxlength="12" placeholder="Spelare 2" autocomplete="off"></label>
         </div>
         <p class="pt-muted liten">Namnen sparas inte. De försvinner när sidan stängs.</p>
-        <h3>Välj nivå</h3>
         <div class="nivaer" id="nivaer" role="group" aria-label="Välj nivå"></div>
         <button class="pt-knapp stor" type="button" id="starta">Starta loppet</button>
       </section>
       <section class="pt-kort regler">
-        <h2>Så går det till</h2>
+        <h3>Välj värld</h3>
+        <div class="varldar" id="varldar" role="group" aria-label="Välj värld"></div>
+        <h3>Så går det till</h3>
         <ol id="regler"></ol>
       </section>
     </div>
 
     <div class="spel" id="spel" hidden>
-      <section class="pt-kort bana" aria-label="Spelplanen">
-        <div class="stallning" id="stallning"></div>
-        <div id="bana"></div>
-      </section>
-      <section class="pt-kort sidan" id="sidan" aria-label="Din tur"><div id="panel" aria-live="polite"></div></section>
+      <section class="plan" id="bana" aria-label="Spelplanen"></section>
       <section class="korten" id="korten" aria-label="Korten"></section>
-      <div class="under"><button class="pt-knapp pt-knapp--diskret pt-knapp--liten" type="button" id="avsluta">Avsluta partiet</button></div>
+      <section class="sidan" id="sidan" aria-label="Din tur">
+        <div class="stallning" id="stallning"></div>
+        <div id="panel" aria-live="polite"></div>
+        <button class="avsluta" type="button" id="avsluta">Avsluta partiet</button>
+      </section>
     </div>
 
     <section class="pt-kort slut" id="slut" hidden></section>
@@ -68,6 +69,7 @@
   </footer>
 <script src="uttryck.js?v=1"></script>
 <script src="spel.js?v=1"></script>
+<script src="varldar.js?v=1"></script>
 <script src="algebraloppet.js?v=1"></script>
 </body>
 </html>
