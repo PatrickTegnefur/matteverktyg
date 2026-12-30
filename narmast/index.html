@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Närmast 1000</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="narmast.css?v=1">
+</head>
+<body class="pt">
+  <!-- Kritans ojämna kant -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="krita" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="../">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Närmast 1000</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="tavla">
+      <div class="start" id="start">
+        <h2 id="rubrik">Kasta, placera och kom närmast</h2>
+        <p class="ingress">Tärningen ger en siffra i taget. Skriv den i en ruta direkt. Sedan får den inte flyttas.</p>
+        <div class="mallar" id="mallar" role="group" aria-label="Välj mål"></div>
+        <div class="eget" id="eget" hidden></div>
+        <div class="val">
+          <div><h3>Hur spelar ni?</h3><div class="knappar" id="lagen" role="group" aria-label="Hur spelar ni?"></div></div>
+          <div><h3>Tärning</h3><div class="knappar" id="sidor" role="group" aria-label="Tärning"></div></div>
+          <div><h3>Slaskruta</h3><div class="knappar" id="slask" role="group" aria-label="Slaskruta"></div></div>
+        </div>
+        <button class="kritknapp stor" type="button" id="borja">Börja</button>
+      </div>
+      <div class="spel" id="spel" hidden>
+        <div class="mal" id="mal"></div>
+        <div class="planer" id="planer"></div>
+        <section class="kastdel" aria-label="Tärningen">
+          <div class="scen" id="scen" aria-hidden="true"></div>
+          <button class="kritknapp stor" type="button" id="kasta"></button>
+          <div id="besked" aria-live="polite"></div>
+        </section>
+        <section class="kasten" aria-label="Alla kast"><h3>Kasten</h3><ol id="kasten"></ol></section>
+        <div class="fot"><button type="button" class="lank" id="installningar">Byt mål eller spelsätt</button><button type="button" class="lank" id="visaomg"></button></div>
+      </div>
+    </div>
+    <dialog class="omgangar" id="omgangar" aria-label="Tidigare omgångar"></dialog>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="spel.js?v=1"></script>
+<script src="narmast.js?v=1"></script>
+</body>
+</html>
