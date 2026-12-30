@@ -19,6 +19,8 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `gris/` | Greedy Pig: samla poäng tills det kommer en etta, för hela klassen, två spelare eller mot datorn. Med en sida där eleven provar taktiker |
 | `drag/` | Dragkampen: addition och subtraktion med negativa tal flyttar ett rep på tallinjen |
 | `mur/` | Bygg muren: stenar i bråkform, decimalform och procentform ska fylla rader till exakt en hel |
+| `pris/` | Prisjakten: gissa närmast på notor, rabatter och andelar, för klassen, två spelare eller mot datorn |
+| `rekord/` | Rekordjakten: tjugo uppgifter i huvudräkning mot det egna rekordet, som springer bredvid som ett spöke |
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
@@ -240,6 +242,12 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - Greedy Pig i helklass läser klasserna från lärarverktygen (`lv-klasser`, `lv-aktiv-klass` och `lv-borta` i samma webbläsare) men ändrar dem aldrig. Inklistrade namn ligger i sessionStorage och försvinner när fliken stängs. Poängen sparas inte.
 - I Dragkampen drar motståndaren repet vid två fel svar, så att det aldrig lönar sig att svara fel för att slippa ett dåligt kort.
 - Dragkampen lånar figurerna från `algebraloppet/pixel.js`.
+
+## Prisjakten och Rekordjakten
+
+- Båda bygger på `gemensamt/pixelspel.js`. Uppgifterna ligger i `spel.js` i varje mapp och går att köra i node. Varorna i Prisjakten ritas i `pris/varor.js`, och priserna är påhittade.
+- Rekordjakten har samma tjugo uppgifter per bana varje gång, i ny ordning. Ändras en uppgift i `NIVAER` går gamla rekord inte att jämföra med nya.
+- Rekorden sparas i webbläsaren (`pm-rekordtider`): bästa tiden, tiden efter varje uppgift och bästa tiden per dag i högst 30 dagar.
 
 ## Algebraloppet
 

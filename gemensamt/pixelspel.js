@@ -10,6 +10,8 @@ const PX = (() => {
     0: '01110100011000110001100011000101110', 1: '00100011000010000100001000010001110', 2: '01110100010000100010001000100011111', 3: '11111000100010000010000011000101110', 4: '00010001100101010010111110001000010', 5: '11111100001111000001000011000101110', 6: '00110010001000011110100011000101110', 7: '11111000010001000100010000100001000', 8: '01110100011000101110100011000101110', 9: '01110100011000101111000010001001100',
     A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', D: '11110100011000110001100011000111110', E: '11111100001000011110100001000011111', G: '01110100011000010111100011000101111', I: '01110001000010000100001000010001110', K: '10001100101010011000101001001010001', M: '10001110111010110101100011000110001', N: '10001110011010110011100011000110001', P: '11110100011000111110100001000010000', R: '11110100011000111110101001001010001', U: '10001100011000110001100011000101110', V: '10001100011000110001100010101000100', Y: '10001100010101000100001000010000100', O: '01110100011000110001100011000101110',
     H: '10001100011000111111100011000110001', L: '10000100001000010000100001000011111', S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100', '?': '01110100010000100010001000000000100',
+    C: '01110100011000010000100001000101110', F: '11111100001000011110100001000010000', J: '00111000100001000010000101001001100',
+    '%': '11000110010001000100010001001100011', '=': '00000000001111100000111110000000000',
     '−': '00000000000000011110000000000000000', ',': '00000000000000000000001000010001000', '+': '00000001000010011111001000010000000'
   };
   function text(c, s, x, y, farg) { c.fillStyle = farg; for (const t of s) { if (t !== ' ') { if (t === 'Ö') { c.fillRect(x + 1, y - 2, 1, 1); c.fillRect(x + 3, y - 2, 1, 1); } [...T[t === 'Ö' ? 'O' : t]].forEach((p, i) => { if (p === '1') c.fillRect(x + i % 5, y + Math.floor(i / 5), 1, 1); }); } x += 6; } }
@@ -35,7 +37,7 @@ const PX = (() => {
   const iCanvas = (k, e) => { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) * k.width / r.width, (e.clientY - r.top) * k.height / r.height]; };
 
   /* ---------- Startsidan ----------
-     o: { titel, under, minne, grupper: [{ id, namn, val: [[värde, namn, kort]] }], regler(val), rubrik(val), starta(val), vy(c, b, h), extra: [[text, funktion]] } */
+     o: { titel, under, minne, grupper: [{ id, namn, val: [[värde, namn, kort]] }], regler(val), starta(val), vy(c, b, h), extra: [[text, funktion]] } */
   function sida(o) {
     let val = Object.fromEntries(o.grupper.map(g => [g.id, g.val[0][0]]));
     try { const m = JSON.parse(localStorage.getItem(o.minne) || '{}'); o.grupper.forEach(g => { if (g.val.some(v => v[0] === m[g.id])) val[g.id] = m[g.id]; }); } catch (e) { /* första gången */ }
@@ -45,11 +47,11 @@ const PX = (() => {
     const visa = id => { vyer.forEach(v => { v.hidden = v.id !== id; }); vy.hidden = id !== 'start'; if (id === 'start') bakgrund(); scrollTo(0, 0); };
     $('start').innerHTML = `<div class="titel"><h2 class="pt-dold">${o.namn}</h2><canvas aria-hidden="true"></canvas><p>${o.under}</p></div><div class="lada">${o.grupper.map(g => `<h3>${g.namn}</h3><div class="val" data-grupp="${g.id}" role="group" aria-label="${g.namn}"></div>`).join('')}</div><div class="lada"><h3 data-rubrik></h3><ol class="regler"></ol><button class="knapp stor" type="button" data-starta>Börja spela</button>${(o.extra || []).map((x, i) => `<button class="lank" type="button" data-extra="${i}">${x[0]}</button>`).join('')}</div>`;
     titel($('start').querySelector('canvas'), o.titel);
-    o.grupper.forEach(g => { const d = $('start').querySelector(`[data-grupp="${g.id}"]`); d.style.gridTemplateColumns = `repeat(${Math.min(3, g.val.length)}, 1fr)`; d.innerHTML = g.val.map(v => `<button type="button" data-v="${v[0]}"><b>${v[1]}</b>${v[2]}</button>`).join(''); });
+    o.grupper.forEach(g => { const d = $('start').querySelector(`[data-grupp="${g.id}"]`); d.style.gridTemplateColumns = `repeat(${g.kol || Math.min(3, g.val.length)}, 1fr)`; d.innerHTML = g.val.map(v => `<button type="button" data-v="${v[0]}"><b>${v[1]}</b>${v[2]}</button>`).join(''); });
     /* Knapparna byggs en gång och får bara ny markering. Byggs de om vid varje tryck tappar Safari på telefon färgen tills man skrollar. */
     function rita() {
       o.grupper.forEach(g => $('start').querySelectorAll(`[data-grupp="${g.id}"] button`).forEach(k => k.setAttribute('aria-pressed', k.dataset.v === val[g.id])));
-      $('start').querySelector('[data-rubrik]').textContent = val.mot === 'dator' ? 'Så spelar du' : 'Så spelar ni'; $('start').querySelector('.regler').innerHTML = o.regler(val).map(r => `<li>${r}</li>`).join('');
+      $('start').querySelector('[data-rubrik]').textContent = o.ensam || val.mot === 'dator' ? 'Så spelar du' : 'Så spelar ni'; $('start').querySelector('.regler').innerHTML = o.regler(val).map(r => `<li>${r}</li>`).join('');
     }
     $('start').addEventListener('click', e => {
       const k = e.target.closest('button'); if (!k) return;
@@ -63,22 +65,22 @@ const PX = (() => {
   /* ---------- Svarsrutor med sifferplatta ----------
      mall är html där varje <i data-falt> blir en ruta. klar(varden) får texterna när eleven trycker på Svara. */
   let aktivt = null;
-  function svar(rot, { mall, komma, knapp = 'Svara', klar }) {
-    rot.innerHTML = `<div class="svarsrad">${mall}</div><div class="platta">${['7', '8', '9', '⌫', '4', '5', '6', komma ? ',' : '', '1', '2', '3', '0'].map(t => t ? `<button type="button" data-t="${t}"${t === '⌫' ? ' aria-label="Sudda"' : ''}>${t}</button>` : '<span></span>').join('')}</div><button class="knapp stor" type="button" data-svara>${knapp}</button>`;
+  function svar(rot, { mall, komma, minus, knapp = 'Svara', klar }) {
+    rot.innerHTML = `<div class="svarsrad">${mall}</div><div class="platta">${['7', '8', '9', '⌫', '4', '5', '6', komma ? ',' : minus ? '−' : '', '1', '2', '3', '0'].map(t => t ? `<button type="button" data-t="${t}"${t === '⌫' ? ' aria-label="Sudda"' : ''}>${t}</button>` : '<span></span>').join('')}</div><button class="knapp stor" type="button" data-svara>${knapp}</button>`;
     const falt = [...rot.querySelectorAll('[data-falt]')], v = falt.map(() => ''); let nu = 0;
     falt.forEach((f, i) => { f.outerHTML = `<button type="button" class="falt" data-nr="${i}" aria-label="${f.dataset.falt || 'Svar'}"></button>`; }); const rutor = [...rot.querySelectorAll('.falt')];
     const rita = () => { rutor.forEach((r, i) => { r.textContent = v[i] || '?'; r.className = 'falt' + (i === nu ? ' nu' : '') + (v[i] ? '' : ' tom'); }); rot.querySelector('[data-svara]').disabled = v.some(t => !/\d/.test(t)); };
-    const tryck = t => { if (t === '⌫') { if (!v[nu] && nu) nu--; v[nu] = v[nu].slice(0, -1); } else if (t === ',') { if (komma && !v[nu].includes(',')) v[nu] = (v[nu] || '0') + ','; } else if (v[nu].length < 5) v[nu] += t; rita(); };
+    const tryck = t => { if (t === '⌫') { if (!v[nu] && nu) nu--; v[nu] = v[nu].slice(0, -1); } else if (t === '−') { if (minus) v[nu] = v[nu][0] === '−' ? v[nu].slice(1) : '−' + v[nu]; } else if (t === ',') { if (komma && !v[nu].includes(',')) v[nu] = (v[nu] || '0') + ','; } else if (v[nu].length < 5) v[nu] += t; rita(); };
     const skicka = () => { if (v.some(t => !/\d/.test(t))) { nu = v.findIndex(t => !/\d/.test(t)); rita(); return; } aktivt = null; klar(v); };
     rot.onclick = e => { const k = e.target.closest('button'); if (!k) return; if (k.dataset.t) tryck(k.dataset.t); else if (k.dataset.nr) { nu = Number(k.dataset.nr); rita(); } else if ('svara' in k.dataset) skicka(); };
     aktivt = { rot, tryck, skicka, byt: d => { nu = Math.max(0, Math.min(v.length - 1, nu + d)); rita(); } }; rita();
   }
   addEventListener('keydown', e => {
     if (!aktivt || !aktivt.rot.isConnected || !aktivt.rot.querySelector('.falt') || !aktivt.rot.offsetParent || e.ctrlKey || e.metaKey || e.altKey) return;
-    const s = e.key; if (/^\d$/.test(s)) aktivt.tryck(s); else if (s === ',' || s === '.') aktivt.tryck(','); else if (s === 'Backspace') aktivt.tryck('⌫'); else if (s === 'Enter' && !e.target.closest('.lank, .pt-banner')) aktivt.skicka();
+    const s = e.key; if (/^\d$/.test(s)) aktivt.tryck(s); else if (s === ',' || s === '.') aktivt.tryck(','); else if (s === '-' || s === '−') aktivt.tryck('−'); else if (s === 'Backspace') aktivt.tryck('⌫'); else if (s === 'Enter' && !e.target.closest('.lank, .pt-banner')) aktivt.skicka();
     else if (s === '/' || s === 'ArrowDown' || s === 'ArrowRight') aktivt.byt(1); else if (s === 'ArrowUp' || s === 'ArrowLeft') aktivt.byt(-1); else return; e.preventDefault();
   });
-  const varde = s => Number(s.replace(',', '.'));
+  const varde = s => Number(s.replace(',', '.').replace('−', '-'));
 
   const namn = (val, i) => val.mot === 'dator' ? ['Du', 'Datorn'][i] : `Spelare ${i + 1}`;
   const stallning = (val, varden, tur) => `<div class="stallning">${[0, 1].map(i => `<div class="${tur === i ? 'tur' : ''}"><span>${namn(val, i)}</span><b>${varden[i]}</b></div>`).join('')}</div>`;

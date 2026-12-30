@@ -12,6 +12,8 @@
     { namn: 'Fyra i rad', bild: 'fyra', lank: '../fyra/', ova: 'Multiplikation', text: 'Hitta två tal som ger rätt produkt och få fyra i rad.', vilka: ['Två spelare', 'Mot datorn', 'Papper'] },
     { namn: 'Närmast 1000', bild: 'narmast', lank: '../narmast/', ova: 'Positionssystemet', text: 'Placera siffrorna så att summan hamnar nära 1 000.', vilka: ['Hela klassen', 'Två spelare'] },
     { namn: 'Pricka talet', bild: 'pricka', lank: '../pricka/', ova: 'Tallinjen', text: 'Var på tallinjen ligger skatten? Slå ditt rekord.', vilka: ['En spelare'] },
+    { namn: 'Prisjakten', bild: 'pris', lank: '../pris/', ova: 'Överslag och procent', text: 'Titta snabbt, gör ett överslag och gissa närmast.', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] },
+    { namn: 'Rekordjakten', bild: 'rekord', lank: '../rekord/', ova: 'Huvudräkning', text: 'Tjugo uppgifter i huvudet. Spring ikapp med ditt eget rekord!', vilka: ['En spelare'] },
     { namn: 'Överraska mig', bild: 'slump', lank: '', ova: 'Vilket spel som helst', text: 'Skärmen väljer ett spel åt dig.', vilka: ['Slumpen avgör'] }
   ];
   let vald = 0, t = 0, laser = false;
