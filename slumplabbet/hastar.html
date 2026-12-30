@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hästkapplöpningen</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="hastar.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="./">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till Slumplabbet</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Hästkapplöpningen</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="pt-pillar vyval" role="group" aria-label="Välj vy">
+      <button class="pt-pill" type="button" data-vy="lopp">Loppet</button>
+      <button class="pt-pill" type="button" data-vy="matris">Alla utfall</button>
+      <button class="pt-pill" type="button" data-vy="manga">Många lopp</button>
+    </div>
+
+    <div class="lopp" id="vy-lopp" hidden>
+      <section class="pt-kort banan" id="bana" aria-label="Kapplöpningsbanan"></section>
+      <section class="pt-kort sidan" aria-label="Tärningar och satsningar">
+        <div class="tarningar" id="tarningar"></div>
+        <p class="besked" id="besked" role="status"></p>
+        <div class="knappar">
+          <button class="pt-knapp stor" type="button" id="kasta">Kasta</button>
+          <button class="pt-knapp pt-knapp--sekundar" type="button" id="korklart">Kör klart</button>
+          <button class="pt-knapp pt-knapp--sekundar" type="button" id="nytt">Nytt lopp</button>
+          <button class="pt-knapp pt-knapp--sekundar bred" type="button" id="res" aria-pressed="false">Res upp banan</button>
+          <button class="pt-knapp pt-knapp--sekundar bred" type="button" id="jamfor" aria-pressed="false" hidden>Jämför med beräkningen</button>
+        </div>
+        <div class="satsning" id="satsning"></div>
+      </section>
+    </div>
+
+    <div class="matrisvy" id="vy-matris" hidden>
+      <section class="pt-kort">
+        <h2>Vad blir summan?</h2>
+        <p>Tryck på en ruta för att visa summan.</p>
+        <div id="matris"></div>
+        <div class="knappar rad">
+          <button class="pt-knapp" type="button" id="fyll">Fyll i alla</button>
+          <button class="pt-knapp pt-knapp--sekundar" type="button" id="tom">Töm</button>
+        </div>
+      </section>
+      <section class="pt-kort">
+        <h2>Hur många sätt har varje häst?</h2>
+        <p>Tryck på en häst för att se dess rutor.</p>
+        <div class="pelare" id="satt"></div>
+        <div class="svaret" id="svaret" role="status"></div>
+      </section>
+    </div>
+
+    <section class="pt-kort" id="vy-manga" hidden>
+      <h2>Vilken häst vinner oftast?</h2>
+      <div class="knappar rad">
+        <button class="pt-knapp" type="button" data-lopp="1">Kör ett lopp</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" data-lopp="100">100 lopp</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" data-lopp="1000">1 000 lopp</button>
+        <button class="pt-knapp pt-knapp--diskret" type="button" id="noll">Börja om</button>
+      </div>
+      <p id="mangatext" role="status"></p>
+      <div class="pelare pelare--hog" id="segrar"></div>
+    </section>
+
+    <div class="pt-ruta pt-ruta--tips prata"><div class="pt-ruta__rubrik">Prata om det</div><p id="prata"></p></div>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="bilder.js?v=1"></script>
+<script src="lopp.js?v=1"></script>
+<script src="hastar.js?v=1"></script>
+</body>
+</html>

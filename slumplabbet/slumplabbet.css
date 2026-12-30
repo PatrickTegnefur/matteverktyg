@@ -1,6 +1,7 @@
 /* Slumplabbet. Färgerna på hjulet och kulorna är föremålens egna. Kurvan och staplarna är teal, den beräknade sannolikheten rosa. */
 .labbval { justify-content: center; margin-bottom: 24px; }
 .labbval .pt-pill { min-height: 48px; padding: 8px 22px; font-size: 1rem; }
+.pt .labbval a.pt-pill { color: var(--muted); text-decoration: none; }
 .labb { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
 .labb h2 { font-size: 1.35rem; margin: 0 0 8px; }
 .labb h3 { font-size: 1.05rem; margin: 0; }

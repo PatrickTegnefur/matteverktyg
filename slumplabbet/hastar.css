@@ -1,0 +1,86 @@
+/* Hästkapplöpningen */
+.pt-main { padding-top: 20px; }
+.vyval { justify-content: center; margin-bottom: 16px; }
+.vyval .pt-pill { min-height: 44px; padding: 8px 20px; font-size: 1rem; }
+.pt-main h2 { font-size: 1.35rem; margin: 0 0 4px; }
+.pt-main h3 { font-size: 1.05rem; margin: 0 0 8px; }
+.prata { margin-top: 16px; } .prata p { margin: 0; }
+.knappar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.knappar .stor, .knappar .bred { grid-column: 1 / -1; }
+.knappar .stor { min-height: 56px; font-size: 1.2rem; }
+.knappar.rad { display: flex; flex-wrap: wrap; margin-top: 16px; }
+
+/* Banan */
+.lopp { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.pt .banan { padding: 12px; }
+.banan svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 200px); min-height: 280px; }
+/* Hela banan vrids ett kvarts varv. Siffror och hästar (.rak) vrids lika mycket tillbaka. */
+#plan { transform: translate(35px, 8px) rotate(0deg) scale(1); transition: transform 1.2s cubic-bezier(.4, 0, .2, 1); }
+.uppe #plan { transform: translate(116px, 512px) rotate(-90deg) scale(.85); }
+.rak { transform: rotate(0deg); transition: transform 1.2s cubic-bezier(.4, 0, .2, 1); }
+.uppe .rak { transform: rotate(90deg); }
+.uppe text.rak { transform: rotate(90deg); }
+.ruta { fill: var(--surface2); stroke: var(--border); stroke-width: 1; }
+.malruta { fill: var(--gul); }
+.start { stroke: var(--text); stroke-width: 2.5; }
+.spar { fill: var(--teal); transform-box: fill-box; transform-origin: 0 50%; transition: transform .35s; }
+.plats { transition: transform .35s; }
+.nr { font: 700 22px var(--font-head); text-anchor: middle; fill: var(--text); }
+.hast { fill: var(--surface); stroke: var(--text); stroke-width: 2.2; stroke-linejoin: round; }
+.man { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
+.oga { fill: var(--text); }
+.vann .spar { fill: var(--rosa); }
+#linje { fill: none; stroke: var(--mark); stroke-width: 3; stroke-dasharray: 9 6; stroke-linejoin: round; }
+
+/* Tärningarna. Den andra är gul, så att 3 + 4 och 4 + 3 går att skilja åt. */
+.tarningar { display: flex; justify-content: center; gap: 8px; }
+.tarningar .tarn { width: 118px; } .tarn svg { display: block; width: 100%; }
+.tarn .linje { stroke: var(--text); stroke-width: 4; fill: var(--surface); }
+.tarn .prick { fill: var(--text); }
+.tarn2 .linje { fill: var(--gul); } .tarn2 .prick { fill: #100E28; }
+.besked { min-height: 3.2em; margin: 4px 0 8px; text-align: center; }
+
+/* Satsningarna */
+.satsning { margin-top: 16px; padding-top: 16px; border-top: 1.5px solid var(--border); }
+.satsning p { margin: 8px 0 0; }
+.satsa { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.satsa button { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font: 300 1rem var(--font-body); cursor: pointer; }
+.satsa button:disabled { cursor: default; }
+.satsa b { font: 700 1.05rem var(--font-head); }
+.satsa span:not(:empty) { min-width: 24px; padding: 0 6px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.satsa .vann { border-color: var(--mark); border-width: 2.5px; }
+
+/* Matrisen */
+.matrisvy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.matris { width: 100%; max-width: 460px; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.matris th, .matris td { padding: 0; }
+.matris button { width: 100%; height: 42px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font: 500 1.2rem var(--font-body); cursor: pointer; }
+.matris button.traff { border-color: var(--mark); background: var(--rosa); color: #100E28; }
+.matris th svg { max-width: 48px; margin: auto; }
+
+/* Pelarna, en för varje häst */
+.pelare { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; margin-top: 16px; }
+.pelare b { display: block; font: 700 1.05rem/44px var(--font-head); text-align: center; }
+.pelare button { padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.pelare button b { border: 1.5px solid var(--border); border-radius: var(--radius-sm); }
+.pelare button[aria-pressed="true"] b { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.hog { display: flex; flex-direction: column-reverse; gap: 3px; height: 192px; padding-bottom: 4px; }
+.hog i { height: 28px; border-radius: 4px; background: var(--teal); }
+.pelare button[aria-pressed="true"] .hog i { background: var(--rosa); }
+.svaret { min-height: 84px; margin-top: 12px; font-size: 1.15rem; }
+.pelare--hog > div { display: flex; flex-direction: column; justify-content: flex-end; height: 340px; }
+.pelare--hog .stapel { flex: none; max-height: 268px; border-radius: 6px 6px 0 0; background: var(--teal); }
+.pelare--hog .stapel.mest { background: var(--rosa); }
+.pelare--hog b { flex: none; border-top: 2.5px solid var(--text); }
+.pelare--hog .varde { flex: none; text-align: center; font-variant-numeric: tabular-nums; }
+#mangatext { min-height: 60px; margin: 12px 0 0; font-size: 1.1rem; }
+
+@media (max-width: 900px) { .lopp, .matrisvy { grid-template-columns: minmax(0, 1fr); } .banan svg { max-height: none; min-height: 0; } }
+@media (max-width: 480px) {
+  .vyval { gap: 6px; } .vyval .pt-pill { padding: 8px 12px; font-size: .95rem; }
+  .pt .pt-kort { padding: 12px; } .pt .banan { padding: 4px; }
+  .tarningar .tarn { width: 90px; }
+  .pelare { gap: 2px; } .pelare b { font-size: .95rem; } .pelare--hog .varde { font-size: .8rem; }
+  .matris { border-spacing: 2px; } .matris button { height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #plan, .rak, .spar, .plats { transition: none; } }

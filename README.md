@@ -75,6 +75,7 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Adressen beskriver försöket, till exempel `#pase-3-2-0-utan/11` (3 röda och 2 blå kulor, två dras utan återläggning, röd och röd är gynnsamt). Alla varianter står överst i `slumplabbet.js`.
 - Ett nytt försök med andra inställningar börjar alltid om från noll. Byter man bara gynnsamma utfall ligger försöken kvar, och kurvan räknas om.
 - Högst 10 000 försök. Inget sparas.
+- `hastar.html` är Hästkapplöpningen: tolv hästar, två tärningar och 10 steg. `lopp.js` är reglerna och `hastar.js` ritar. Banan vrids ett kvarts varv och blir ett stapeldiagram. `#matris` öppnar de 36 utfallen och `#manga` många lopp i följd. Satsningarna är bara antal, aldrig namn.
 
 ## Balansmetoden
 
