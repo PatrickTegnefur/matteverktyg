@@ -15,6 +15,10 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `fyra/` | Fyra i rad: byt en av två faktorer och ta rutan med produkten, mot en kompis eller datorn. Tabeller, decimaltal, negativa tal och bråk |
 | `pricka/` | Pricka talet: placera bråk, decimaltal, procent, negativa tal och rötter på en tallinje och slå sitt eget rekord |
 | `skepp/` | Sänka skepp: koordinater i en eller fyra kvadranter, upp till −10 till 10, två elever på varsin dator utan uppkoppling, eller mot datorn |
+| `on/` | Erövra ön: två tärningar ger en rektangel, eleven räknar ut arean (och omkretsen) och den som äger mest mark vinner |
+| `gris/` | Greedy Pig: samla poäng tills det kommer en etta, för hela klassen, två spelare eller mot datorn. Med en sida där eleven provar taktiker |
+| `drag/` | Dragkampen: addition och subtraktion med negativa tal flyttar ett rep på tallinjen |
+| `mur/` | Bygg muren: stenar i bråkform, decimalform och procentform ska fylla rader till exakt en hel |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -225,6 +229,14 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - På stora havet (−10 till 10) når kulan också punkterna ett steg runt om (`kula` i `NIVAER`), annars blir partiet för långt. Skeppens utseende (`m`) är med bara på den egna datorn och ingår inte i koden.
 - `spel.js` är regler, kod, bilder och datorns skott, och går att köra i node. `pixel.js` ritar allt på canvas. `skepp.js` är sidan. Partiet räknas alltid ut ur listan med skott.
 - Adressen öppnar ett hav: `#positiva`, `#negativa` eller `#stora`. Val och det pågående partiet sparas i webbläsaren (`pm-skepp`).
+
+## Erövra ön, Greedy Pig, Dragkampen och Bygg muren
+
+- De fyra delar `gemensamt/pixelspel.js` och `gemensamt/pixelspel.css`: startsidan, pixelbokstäverna, tärningen, svarsrutorna med sifferplatta och färgerna. Ändras de höjs `?v=` i alla fyra spelens `index.html`.
+- Varje spel har `spel.js` med regler och datorns drag, som går att köra i node, och en fil med spelets namn som ritar.
+- Adressen öppnar ett val, till exempel `on/#halva`, `gris/#klass`, `drag/#bada` eller `mur/#procent`. Bara valen på startsidan sparas (`pm-on`, `pm-gris`, `pm-drag`, `pm-mur`).
+- I Dragkampen drar motståndaren repet vid två fel svar, så att det aldrig lönar sig att svara fel för att slippa ett dåligt kort.
+- Dragkampen lånar figurerna från `algebraloppet/pixel.js`.
 
 ## Algebraloppet
 
