@@ -11,6 +11,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `rakneregler/` | Räkneregler: eleven väljer vad som ska räknas först, och eleven eller datorn räknar |
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
 | `algebraloppet/` | Algebraloppet: spel för två elever på en skärm. Kasta tärningen, välj ett uttryck och gå lika många steg som det är värt |
+| `narmast/` | Närmast 1000: tärningen ger en siffra i taget som placeras i en uppställning, och den som kommer närmast målet vinner |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -188,6 +189,16 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - En kluring slumpas bland dem som inte är visade än, i den svårighet som är vald. Den ligger kvar när sidan öppnas igen, med ledtrådarna dolda.
 - Svaret och ledtrådarna läggs på sidan först när läraren trycker fram dem.
 - Egna kluringar och vilka som är visade sparas i webbläsaren (`pm-kluringar`). Inga elevuppgifter sparas.
+
+## Närmast 1000
+
+- `spel.js` är reglerna och vet inget om sidan, så den går att köra i node. `narmast.js` ritar.
+- Färdiga mål är rader i `LAGEN`. Eget mål kan ha addition, subtraktion eller multiplikation, högst tolv rutor och decimaler.
+- Tre spelsätt: klassen ritar av rutorna, en spelare eller två spelare på skärmen. Två spelare får samma siffror. En placerad siffra går inte att flytta.
+- När klassen ritar av är spelplanen lärarens egen: klicka på rutorna i den ordning siffrorna kom, eller skriv dem med tangentbordet. `rakna.js` räknar sedan ut svaret i en uppställning, med stegen och frågorna från `../uppstallningar/uppstallning.js`. Höj `?v=` på båda ställena när den filen ändras.
+- `basta` räknar ut det bästa som gick att göra med kasten.
+- Pågående omgång och de 30 senaste omgångarna sparas i webbläsaren (`pm-narmast`), utan namn. Ett kast sparas direkt, så det går inte att ladda om sidan för att få en ny siffra.
+- Adressen öppnar ett mål: `#100`, `#1000`, `#10` eller `#minus`.
 
 ## Algebraloppet
 
