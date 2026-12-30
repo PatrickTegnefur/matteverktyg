@@ -32,12 +32,12 @@
 .vann .spar { fill: var(--rosa); }
 #linje { fill: none; stroke: var(--mark); stroke-width: 3; stroke-dasharray: 9 6; stroke-linejoin: round; }
 
-/* Tärningarna. Den andra är gul, så att 3 + 4 och 4 + 3 går att skilja åt. */
+/* Tärningarna. Den första är blå och den andra gul, så att 3 + 4 och 4 + 3 går att skilja åt. */
 .tarningar { display: flex; justify-content: center; gap: 8px; }
 .tarningar .tarn { width: 118px; } .tarn svg { display: block; width: 100%; }
-.tarn .linje { stroke: var(--text); stroke-width: 4; fill: var(--surface); }
-.tarn .prick { fill: var(--text); }
-.tarn2 .linje { fill: var(--gul); } .tarn2 .prick { fill: #100E28; }
+.tarn .linje { stroke: var(--text); stroke-width: 4; fill: var(--bla); }
+.tarn .prick { fill: #100E28; }
+.tarn2 .linje { fill: var(--gul); }
 .besked { min-height: 3.2em; margin: 4px 0 8px; text-align: center; }
 
 /* Satsningarna */
