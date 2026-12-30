@@ -11,7 +11,7 @@ const PX = (() => {
     A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', D: '11110100011000110001100011000111110', E: '11111100001000011110100001000011111', G: '01110100011000010111100011000101111', I: '01110001000010000100001000010001110', K: '10001100101010011000101001001010001', M: '10001110111010110101100011000110001', N: '10001110011010110011100011000110001', P: '11110100011000111110100001000010000', R: '11110100011000111110101001001010001', U: '10001100011000110001100011000101110', V: '10001100011000110001100010101000100', Y: '10001100010101000100001000010000100', O: '01110100011000110001100011000101110',
     H: '10001100011000111111100011000110001', L: '10000100001000010000100001000011111', S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100', '?': '01110100010000100010001000000000100',
     C: '01110100011000010000100001000101110', F: '11111100001000011110100001000010000', J: '00111000100001000010000101001001100',
-    v: '00000000001000110001100010101000100', '°': '01100100101001001100000000000000000', X: '10001100010101000100010101000110001', '%': '11000110010001000100010001001100011', '=': '00000000001111100000111110000000000',
+    k: '10000100001001010100110001010010010', m: '00000000001101010101101011010110101', v: '00000000001000110001100010101000100', '°': '01100100101001001100000000000000000', X: '10001100010101000100010101000110001', '%': '11000110010001000100010001001100011', '=': '00000000001111100000111110000000000',
     '−': '00000000000000011110000000000000000', ',': '00000000000000000000001000010001000', '+': '00000001000010011111001000010000000'
   };
   function text(c, s, x, y, farg) { c.fillStyle = farg; for (const t of s) { if (t !== ' ') { if ('ÖÄ'.includes(t)) { c.fillRect(x + 1, y - 2, 1, 1); c.fillRect(x + 3, y - 2, 1, 1); } if (t === 'Å') c.fillRect(x + 2, y - 2, 1, 1); [...T[{ Ö: 'O', Ä: 'A', Å: 'A' }[t] || t]].forEach((p, i) => { if (p === '1') c.fillRect(x + i % 5, y + Math.floor(i / 5), 1, 1); }); } x += 6; } }
@@ -65,19 +65,19 @@ const PX = (() => {
   /* ---------- Svarsrutor med sifferplatta ----------
      mall är html där varje <i data-falt> blir en ruta. klar(varden) får texterna när eleven trycker på Svara. */
   let aktivt = null;
-  function svar(rot, { mall, komma, minus, knapp = 'Svara', klar }) {
+  function svar(rot, { mall, komma, minus, max = 0, knapp = 'Svara', klar }) {
     rot.innerHTML = `<div class="svarsrad">${mall}</div><div class="platta">${['7', '8', '9', '⌫', '4', '5', '6', komma ? ',' : minus ? '−' : '', '1', '2', '3', '0'].map(t => t ? `<button type="button" data-t="${t}"${t === '⌫' ? ' aria-label="Sudda"' : ''}>${t}</button>` : '<span></span>').join('')}</div><button class="knapp stor" type="button" data-svara>${knapp}</button>`;
     const falt = [...rot.querySelectorAll('[data-falt]')], v = falt.map(() => ''); let nu = 0;
     falt.forEach((f, i) => { f.outerHTML = `<button type="button" class="falt" data-nr="${i}" aria-label="${f.dataset.falt || 'Svar'}"></button>`; }); const rutor = [...rot.querySelectorAll('.falt')];
     const rita = () => { rutor.forEach((r, i) => { r.textContent = v[i] || '?'; r.className = 'falt' + (i === nu ? ' nu' : '') + (v[i] ? '' : ' tom'); }); rot.querySelector('[data-svara]').disabled = v.some(t => !/\d/.test(t)); };
-    const tryck = t => { if (t === '⌫') { if (!v[nu] && nu) nu--; v[nu] = v[nu].slice(0, -1); } else if (t === '−') { if (minus) v[nu] = v[nu][0] === '−' ? v[nu].slice(1) : '−' + v[nu]; } else if (t === ',') { if (komma && !v[nu].includes(',')) v[nu] = (v[nu] || '0') + ','; } else if (v[nu].length < 5) v[nu] += t; rita(); };
+    const tryck = t => { if (t === '⌫') { if (!v[nu] && nu) nu--; v[nu] = v[nu].slice(0, -1); } else if (t === '−') { if (minus) v[nu] = v[nu][0] === '−' ? v[nu].slice(1) : '−' + v[nu]; } else if (t === ',') { if (komma && !v[nu].includes(',')) v[nu] = (v[nu] || '0') + ','; } else if (v[nu].length < (max || 5)) { v[nu] += t; if (max && v[nu].length === max && nu < v.length - 1) nu++; } rita(); };
     const skicka = () => { if (v.some(t => !/\d/.test(t))) { nu = v.findIndex(t => !/\d/.test(t)); rita(); return; } aktivt = null; klar(v); };
     rot.onclick = e => { const k = e.target.closest('button'); if (!k) return; if (k.dataset.t) tryck(k.dataset.t); else if (k.dataset.nr) { nu = Number(k.dataset.nr); rita(); } else if ('svara' in k.dataset) skicka(); };
-    aktivt = { rot, tryck, skicka, byt: d => { nu = Math.max(0, Math.min(v.length - 1, nu + d)); rita(); } }; rita();
+    aktivt = { rot, tryck, komma, skicka, byt: d => { nu = Math.max(0, Math.min(v.length - 1, nu + d)); rita(); } }; rita();
   }
   addEventListener('keydown', e => {
     if (!aktivt || !aktivt.rot.isConnected || !aktivt.rot.querySelector('.falt') || !aktivt.rot.offsetParent || e.ctrlKey || e.metaKey || e.altKey) return;
-    const s = e.key; if (/^\d$/.test(s)) aktivt.tryck(s); else if (s === ',' || s === '.') aktivt.tryck(','); else if (s === '-' || s === '−') aktivt.tryck('−'); else if (s === 'Backspace') aktivt.tryck('⌫'); else if (s === 'Enter' && !e.target.closest('.lank, .pt-banner')) aktivt.skicka();
+    const s = e.key; if (/^\d$/.test(s)) aktivt.tryck(s); else if (s === ',' || s === '.' || s === ':') { if (aktivt.komma) aktivt.tryck(','); else aktivt.byt(1); } else if (s === '-' || s === '−') aktivt.tryck('−'); else if (s === 'Backspace') aktivt.tryck('⌫'); else if (s === 'Enter' && !e.target.closest('.lank, .pt-banner')) aktivt.skicka();
     else if (s === '/' || s === 'ArrowDown' || s === 'ArrowRight') aktivt.byt(1); else if (s === 'ArrowUp' || s === 'ArrowLeft') aktivt.byt(-1); else return; e.preventDefault();
   });
   const varde = s => Number(s.replace(',', '.').replace('−', '-'));

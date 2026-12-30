@@ -25,6 +25,10 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `tjugofyra/` | Tjugofyra: fyra tal och de fyra räknesätten ska bli exakt 24, för två, själv eller hela klassen |
 | `hogst/` | Högst vinner: dra kort och bygg det största bråket, potensen eller uttrycket, för två eller mot datorn |
 | `stenen/` | Sista stenen: ett strategispel i familjen Nim, med en del där eleven hittar och provar knepet |
+| `linjen/` | Linjeförsvaret: stoppa monster i ett koordinatsystem genom att välja k och m i y = kx + m |
+| `golf/` | Minigolfen: räkna ut vinkeln så att bollen studsar i hål, med gradskiva, parallella linjer och trianglar |
+| `mat/` | Matvagnen: räkna om recept, växla enheter, sätt priser med procent och tjäna mest på fyra dagar |
+| `tag/` | Tågledaren: räkna med sträcka, tid och fart så att tågen möts på mötesplatsen |
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
@@ -264,6 +268,13 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `hogst/spel.js`: en ny sorts bräde är en rad i `NIVAER` med antal rutor, högsta kortet, värdet och hur det skrivs.
 - `stenen/spel.js`: `farligt` är hela knepet. Datorn och facit använder samma funktion.
 - Spelhallens spel ligger i `KANALER` i `spel/spelhall.js`. En kanal får ha högst tolv spel, så att den ryms på en skärm.
+
+## Linjeförsvaret, Minigolfen, Matvagnen och Tågledaren
+
+- `linjen/spel.js`: lutningen är ett bråk, så träffarna räknas exakt. Nya monster placeras så att ett lutande skott alltid kan träffa minst två.
+- `golf/spel.js`: varje hål är en funktion i `NIVAER`. `sla` följer bollen med samma studsregel oavsett vad eleven svarar, så bilden visar alltid vad vinkeln verkligen ger.
+- `mat/spel.js`: rätter, väder, pålägg och gäster ligger överst i filen. Ändras `LUST` eller `VADER` ändras balansen mellan billigt och dyrt.
+- `tag/spel.js`: uppdragen ligger i `SORTER`, med enkla tal för lokaltåget och knepigare för snabbtåget.
 
 ## Algebraloppet
 

@@ -16,7 +16,7 @@ const GRUPPER = [
   ] },
   { id: 'spel', namn: 'Spel', farg: 'rosa', verktyg: [
     /* Spelen ligger samlade i Spelhallen (spel/spelhall.js). Namnen står här så att sökrutan hittar dem. */
-    { namn: 'Spelhallen', kortnamn: 'Spel\u00ADhallen', ikon: 'spelhall', lank: 'spel/', kort: 'Alla spel: Algebraloppet, Greedy Pig, Erövra ön, Sänka skepp, Dragkampen, Bygg muren, Fyra i rad, Närmast 1000, Pricka talet, Prisjakten, Rekordjakten, Basketduellen, Tjugofyra, Högst vinner och Sista stenen' }
+    { namn: 'Spelhallen', kortnamn: 'Spel\u00ADhallen', ikon: 'spelhall', lank: 'spel/', kort: 'Alla spel: Algebraloppet, Greedy Pig, Erövra ön, Sänka skepp, Dragkampen, Bygg muren, Fyra i rad, Närmast 1000, Pricka talet, Prisjakten, Rekordjakten, Basketduellen, Tjugofyra, Högst vinner, Sista stenen, Linjeförsvaret, Minigolfen, Matvagnen och Tågledaren' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
