@@ -15,6 +15,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
+| `slumplabbet/` | Slumplabbet: kasta tärning och mynt, snurra lyckohjul och dra kulor upp till 10 000 gånger, och jämför med den beräknade sannolikheten |
 | `trippmatare/` | Trippmätare för tavlan: positionssystemet och · och ÷ med 10, 100 och 1 000, utan inställningar. `tal.js` räknar, `trippmatare.js` sköter sidan |
 | `figurer/` | Matematikfigurer: rita plana figurer, egna former, kroppar, nät, bråk och diagram till prov och bildspel, även flera i samma bild |
 | `kluringar/` | Kluringen: en klurig uppgift på tavlan med ledtrådar en i taget, 30 färdiga och plats för egna |
@@ -67,6 +68,16 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Motorn, figurerna och koderna är samma som i Uppgifter. En kod öppnas i rätt verktyg, var man än skriver in den.
 - Ett blad kan ha upp till tio mål. **Träna** tar dem ett i taget med exempel, **Blandat inför prov** blandar uppgifterna och visar målen i facit. Koden innehåller målen, antalen och sorten, men inte rubriken.
 - Inställningarna sparas i webbläsaren (`pm-arbetsblad`). Inga elevuppgifter sparas.
+
+## Slumplabbet
+
+- `slump.js` räknar med slumpen och vet inget om sidan. `bilder.js` ritar tärningen, hjulet, påsen och kurvan. `slumplabbet.js` sköter knapparna.
+- Adressen beskriver försöket, till exempel `#pase-3-2-0-utan/11` (3 röda och 2 blå kulor, två dras utan återläggning, röd och röd är gynnsamt). Alla varianter står överst i `slumplabbet.js`.
+- Ett nytt försök med andra inställningar börjar alltid om från noll. Byter man bara gynnsamma utfall ligger försöken kvar, och kurvan räknas om.
+- Högst 10 000 försök. Försöken sparas inte.
+- `hastar.html` är Hästkapplöpningen: tolv hästar, två tärningar och 10 steg. `lopp.js` är reglerna och `hastar.js` ritar. Banan vrids ett kvarts varv och blir ett stapeldiagram. `#matris` öppnar de 36 utfallen och `#manga` många lopp i följd. Satsningarna är bara antal, aldrig namn.
+- `muggar.html` är Monty Hall med muggar. `montyhall.js` är reglerna, för 3 eller 100 muggar, och `muggar.js` ritar. `#klassen` summerar gruppernas resultat, `#forklaring` visar alla lägen och `#hundra` är samma spel med 100 muggar. Bara gruppernas siffror sparas, i webbläsaren (`pm-muggar`).
+- I Monty Hall går det att spela med muggar (`#spela`) eller dörrar med sportbil och getter (`#dorrar`). `ljud.js` är musiken till Monty Hall och Hästkapplöpningen. Den spelas av webbläsarens synt, utan ljudfiler, (i Hästkapplöpningen finalen ur Rossinis uvertyr till Wilhelm Tell, 1829, i eget arrangemang) och är av tills någon sätter på den (`pm-musik`).
 
 ## Balansmetoden
 

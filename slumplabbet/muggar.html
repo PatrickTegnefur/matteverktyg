@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monty Hall</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="muggar.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="./">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till Slumplabbet</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Monty Hall</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="pt-pillar vyval" role="group" aria-label="Välj vy">
+      <button class="pt-pill" type="button" data-vy="spela">Spela</button>
+      <button class="pt-pill" type="button" data-vy="klassen">Klassens resultat</button>
+      <button class="pt-pill" type="button" data-vy="forklaring">Alla scenarion</button>
+      <button class="pt-pill" type="button" data-vy="hundra">100 muggar</button>
+    </div>
+
+    <section class="pt-kort" id="vy-spela" hidden>
+      <div class="huvudrad"><h2 id="omgang"></h2>
+        <div class="valrad" id="motiv" role="group" aria-label="Muggar eller dörrar"></div>
+        <div class="valrad"><span id="langdtext">Omgångar</span><div class="valrad" id="langd" role="group" aria-labelledby="langdtext"></div></div>
+        <div class="musik"></div></div>
+      <div class="bord" id="bord"></div>
+      <p class="besked" id="besked" role="status"></p>
+      <div class="knapprad" id="knappar"></div>
+      <div class="stallning" id="stallning"></div>
+    </section>
+
+    <div id="vy-klassen" hidden>
+      <section class="pt-kort">
+        <div class="huvudrad"><h2>Gruppernas resultat</h2>
+          <label class="per">Omgångar per strategi <input class="falt" id="per" type="number" inputmode="numeric" min="1" max="200"></label></div>
+        <p>Skriv vinsterna, så räknas förlusterna ut. Spelade gruppen färre omgångar ändrar du förlusterna.</p>
+        <div class="rullbar"><table class="grupper" id="grupper"></table></div>
+        <div class="knapprad vanster">
+          <button class="pt-knapp pt-knapp--sekundar" type="button" id="fler">Lägg till grupp</button>
+          <button class="pt-knapp pt-knapp--diskret" type="button" id="tom">Töm tabellen</button>
+          <button class="pt-knapp pt-knapp--diskret" type="button" id="angra" hidden>Ångra</button>
+        </div>
+      </section>
+      <section class="pt-kort">
+        <h2>Hela klassen tillsammans</h2>
+        <div id="summering"></div>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="dator">Låt datorn spela 1 000 omgångar per strategi</button>
+        <div id="datorsvar"></div>
+      </section>
+    </div>
+
+    <div id="vy-forklaring" hidden>
+      <section class="pt-kort">
+        <div class="huvudrad"><h2 id="scenrubrik"></h2><div class="valrad" id="scenval" role="group" aria-label="Vilken mugg väljer du?"></div></div>
+        <div class="rullbar"><table class="scener" id="scener"></table></div>
+        <div class="knapprad vanster"><button class="pt-knapp" type="button" id="nasta"></button><button class="pt-knapp pt-knapp--diskret" type="button" id="borja">Börja om</button></div>
+        <p id="varfor" class="varfor" hidden></p>
+      </section>
+      <section class="pt-kort">
+        <h2>Alla nio lägen</h2>
+        <p>Tre val och tre platser för bollen. Alla lägen är lika sannolika.</p>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="visanio" aria-expanded="false" aria-controls="nio">Visa vad som vinner</button>
+        <div class="rullbar"><table class="nio" id="nio"></table></div>
+        <div id="niosvar" role="status"></div>
+      </section>
+    </div>
+
+    <section class="pt-kort" id="vy-hundra" hidden>
+      <div class="huvudrad"><h2 id="hrubrik">Välj en av 100 muggar</h2><div class="musik"></div></div>
+      <div class="hundra" id="hbord"></div>
+      <p class="besked" id="hbesked" role="status"></p>
+      <div class="knapprad" id="hknappar"></div>
+      <div class="stallning" id="hstallning"></div>
+    </section>
+
+    <div class="pt-ruta pt-ruta--tips prata"><div class="pt-ruta__rubrik" id="pratarubrik">Prata om det</div><p id="prata"></p></div>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/demo.js?v=2"></script>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="montyhall.js?v=1"></script>
+<script src="ljud.js?v=1"></script>
+<script src="muggar.js?v=1"></script>
+</body>
+</html>

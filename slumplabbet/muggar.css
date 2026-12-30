@@ -1,0 +1,122 @@
+/* Monty Hall med muggar */
+.pt-main { padding-top: 20px; }
+.vyval { justify-content: center; margin-bottom: 16px; }
+.vyval .pt-pill { min-height: 44px; padding: 8px 20px; font-size: 1rem; }
+.pt-main h2 { font-size: 1.35rem; margin: 0; } .pt-main h3 { font-size: 1.05rem; margin: 0 0 6px; }
+.pt-main .pt-kort + .pt-kort, .prata { margin-top: 16px; } .prata p { margin: 0; }
+.huvudrad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-bottom: 8px; }
+.valrad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.knapprad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; min-height: 52px; }
+.knapprad .pt-knapp { min-height: 52px; font-size: 1.05rem; }
+.knapprad.vanster { justify-content: flex-start; margin-top: 16px; } .knapprad.vanster .pt-knapp { min-height: 44px; font-size: 1rem; }
+.pt .besked { max-width: none; min-height: 1.8em; margin: 14px 0 12px; font-size: 1.2rem; text-align: center; }
+.rullbar { overflow-x: auto; }
+
+/* Muggarna */
+.mugg { display: block; width: 100%; overflow: visible; }
+.kopp { transition: transform 1.1s cubic-bezier(.35, 0, .2, 1); }
+.kopp path { fill: var(--surface); stroke: var(--text); stroke-width: 3; stroke-linejoin: round; }
+.kopp .rand { fill: var(--teal); stroke-width: 2; }
+.kopp text { font: 700 28px var(--font-head); text-anchor: middle; fill: #100E28; }
+.boll { fill: var(--rosa); stroke: var(--text); stroke-width: 3; }
+.plats { padding: 0; border: 0; background: none; color: var(--text); font: 500 1rem var(--font-body); cursor: pointer; }
+.plats:disabled { cursor: default; }
+/* Tre platser i bredd. Märket "Ditt val" är ett enda, som glider till den nya platsen vid ett byte. */
+.bord { --lucka: clamp(8px, 4vw, 56px); display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--lucka); width: min(100%, 620px); margin: 0 auto; }
+.bord .mugg { max-width: 150px; margin: auto; }
+.bord .plats:not(:disabled):hover .kopp { transform: translateY(-8px); transition-duration: .3s; }
+.bord .oppen .kopp { transform: translateY(-72px); }
+.marke { grid-column: 1; justify-self: stretch; margin-top: 10px; text-align: center; font-weight: 500; opacity: 0; transform: translateX(calc(var(--mitt, 0) * (100% + var(--lucka)))); transition: transform .9s cubic-bezier(.4, 0, .2, 1), opacity .4s; }
+.marke::before { content: ""; position: absolute; z-index: -1; inset: 0 max(0px, 50% - 52px); border-radius: var(--radius-pill); background: var(--accent); }
+.marke { position: relative; z-index: 0; line-height: 32px; color: var(--on-accent); }
+.bord:not([data-fas="valj"]) .marke { opacity: 1; }
+.bord[data-fas="valj"] .marke { transition: opacity .3s; }
+.darrar { animation: darra .16s linear infinite; }
+@keyframes darra { 0%, 100% { transform: rotate(0); } 25% { transform: translateX(-2px) rotate(-1deg); } 75% { transform: translateX(2px) rotate(1deg); } }
+
+/* Dörrarna */
+.dorr { display: block; position: relative; width: 100%; max-width: 160px; aspect-ratio: 5 / 7; margin: 26px auto 0; border: 4px solid var(--text); border-bottom-width: 6px; border-radius: 8px 8px 0 0; background: var(--surface2); perspective: 700px; }
+.rum { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(var(--surface2) 80%, var(--border) 80%); }
+.vinstrum { background: linear-gradient(var(--gul) 80%, var(--orange) 80%); }
+.blad { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bla); box-shadow: inset 0 0 0 8px var(--bla), inset 0 0 0 10.5px #100E28; transform-origin: 0 50%; transition: transform 1.5s cubic-bezier(.45, 0, .15, 1); transform-style: preserve-3d; }
+.blad b, .blad i { backface-visibility: hidden; }
+.blad b { display: grid; place-items: center; width: 52px; height: 52px; border: 2.5px solid #100E28; border-radius: 50%; background: #fff; color: #100E28; font: 700 1.6rem var(--font-head); }
+.blad i { position: absolute; right: 16px; top: 54%; width: 13px; height: 13px; border: 2.5px solid #100E28; border-radius: 50%; background: var(--gul); }
+.bord .plats:not(:disabled):hover .blad { transform: rotateY(-12deg); transition-duration: .4s; }
+.oppen .blad { transform: rotateY(-98deg); }
+.vald .dorr { box-shadow: 0 0 0 5px var(--gul); } .dorr { transition: box-shadow .5s; }
+.pris { position: absolute; left: 4%; bottom: 8%; width: 92%; stroke: #100E28; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.bil { animation: rulla 1.3s cubic-bezier(.15, .7, .3, 1) .35s backwards; } .get { left: 10%; width: 80%; animation: titta 1s cubic-bezier(.3, 1.3, .5, 1) .5s backwards; }
+@keyframes rulla { from { transform: translateX(115%); } } @keyframes titta { from { transform: translateX(-90%); } }
+.kaross { fill: var(--rosa); } .glas { fill: #fff; } .dack { fill: #3D3A4B; } .falg { fill: #fff; stroke-width: 2; }
+.pals { fill: #fff; } .horn { fill: none; stroke-width: 4; } .ben { stroke-width: 7; } .skagg { fill: #fff; } .oga { fill: #100E28; stroke: none; }
+:root[data-theme="dark"] .rum:not(.vinstrum) { background: linear-gradient(#8A8792 80%, #5b5965 80%); }
+#vy-spela .knapprad, #vy-hundra .knapprad { min-height: 76px; }
+#vy-spela .besked { min-height: 3.2em; }
+
+/* Stå kvar och Byt: stora och färgglada, i samma färger som i tabellen med alla nio lägen */
+.knapprad:has(.popp) { gap: 20px; }
+.pt .popp { min-height: 64px; padding: 12px 30px; border: 3px solid #100E28; border-radius: var(--radius-md); color: #100E28; font: 700 1.25rem var(--font-head); box-shadow: 0 6px 0 #100E28; animation: poppa .55s var(--studs) backwards, vagga 1.6s ease-in-out .8s 6; }
+.pt .popp--kvar { background: var(--gul); } .pt .popp--byt { background: var(--teal); animation-delay: .15s, 1.6s; }
+.pt .popp:hover { filter: brightness(1.06); animation-play-state: paused; }
+.pt .popp:active { translate: 0 5px; box-shadow: 0 1px 0 #100E28; }
+:root[data-theme="dark"] .pt .popp { border-color: #E6E5E1; box-shadow: 0 6px 0 #E6E5E1; }
+@keyframes poppa { from { transform: scale(.3); opacity: 0; } } @keyframes vagga { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* Ställningen */
+.stallning table { margin: 16px auto 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stallning th, .stallning td { padding: 4px 18px; text-align: center; } .stallning th { font-weight: 500; } .stallning th[scope="row"] { text-align: left; }
+.stallning tr + tr > * { border-top: 1.5px solid var(--border); }
+
+/* 100 muggar */
+.hundra { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.hundra .plats { padding: 0 3px 3px; border: 2.5px solid transparent; border-radius: var(--radius-sm); transition: opacity .7s ease calc(var(--i) * 7ms); }
+.hundra .plats:not(:disabled):hover { background: var(--surface2); }
+.hundra .mugg { margin-top: -30%; }
+.hundra .tomd { opacity: .13; }
+.hundra .oppen .kopp { transform: translateY(-50px); }
+.hundra .vald { border-color: var(--accent); background: var(--surface2); }
+.hundra .kopp path:first-child { transition: fill .6s; }
+.hundra[data-fas="byt"] .plats:not(.tomd) .kopp path:first-child, .hundra[data-fas="avslojar"] .plats:not(.tomd) .kopp path:first-child { fill: var(--gul); }
+
+/* Gruppernas resultat */
+.per { display: flex; align-items: center; gap: 10px; } .per .falt { width: 5em; }
+.grupper { width: 100%; border-collapse: collapse; }
+.grupper th { padding: 4px 8px; font-weight: 500; white-space: nowrap; } .grupper tbody th { text-align: left; }
+.grupper td { padding: 3px 6px; } .grupper .falt { min-width: 64px; text-align: center; font-size: 1.1rem; }
+.grupper td:nth-child(4) { border-left: 1.5px solid var(--border); }
+.utfall { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 12px 0 16px; }
+.stapel { display: flex; height: 44px; overflow: hidden; border: 2px solid var(--text); border-radius: var(--radius-sm); }
+.stapel span { flex: 0 0 0; transition: flex-grow .5s; }
+.vinst { background: var(--teal); } .forlust { background: var(--surface2); }
+.utfall p { margin: 8px 0 0; } .ruta { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border: 1.5px solid var(--text); border-radius: 4px; vertical-align: -2px; } .ruta.forlust { margin-left: 14px; }
+.andel { font-size: 1.15rem; } .datorrubrik { margin-top: 20px !important; }
+
+/* Alla scenarion */
+.scener { width: 100%; min-width: 620px; border-collapse: collapse; }
+.scener th, .scener td { padding: 8px 12px; border-top: 1.5px solid var(--border); text-align: center; } .scener thead th { border: 0; font-weight: 500; }
+.scener tbody td:nth-child(2) { width: 30%; } .scener tbody td:nth-child(3), .scener tbody td:nth-child(4) { width: 18%; font-size: 1.1rem; }
+.scener tfoot th { text-align: right; font-weight: 500; } .scener tfoot td { width: 18%; font-size: 1.5rem; }
+.vantar { background: repeating-linear-gradient(135deg, transparent 0 8px, var(--surface2) 8px 16px); }
+.muggrad { display: flex; justify-content: center; gap: 10px; }
+.liten { width: 62px; padding: 4px 6px; border: 2.5px solid transparent; border-radius: var(--radius-sm); overflow: hidden; }
+.liten .mugg { margin-top: -55%; }
+.liten.vald { border-color: var(--accent); }
+.liten .kopp path { fill-opacity: .35; } .liten .boll { stroke-width: 4; }
+.borta .kopp path { fill: none; stroke: var(--muted); stroke-dasharray: 7 6; } .borta text { fill: var(--muted); }
+.vann { font-weight: 500; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--teal); color: #100E28; white-space: nowrap; } .forlorade { white-space: nowrap; }
+.varfor { max-width: 70ch; margin: 16px 0 0; line-height: 2.3; }
+.nio { width: 100%; max-width: 760px; margin-top: 16px; border-spacing: 6px; border-collapse: separate; table-layout: fixed; }
+.nio th { font-weight: 500; } .nio td { height: 52px; border-radius: var(--radius-sm); text-align: center; }
+.nio td:not(:empty) { color: #100E28; font-weight: 500; } .kvarvinst { background: var(--gul); } .bytvinst { background: var(--teal); } .nio .vantar { border: 1.5px solid var(--border); }
+#niosvar p { font-size: 1.15rem; margin: 10px 0 0; }
+
+@media (max-width: 760px) {
+  .vyval { gap: 6px; } .vyval .pt-pill { padding: 8px 12px; font-size: .95rem; }
+  .pt .pt-kort { padding: 14px; } .utfall { grid-template-columns: 1fr; }
+  .hundra { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .grupper .falt { min-width: 52px; padding: 6px 2px; } .grupper td { padding: 3px; } .grupper th { padding: 4px 3px; font-size: .85rem; }
+  .nio { font-size: .85rem; border-spacing: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .kopp, .stapel span, .hundra .plats, .marke, .blad { transition: none; } .darrar, .pris, .pt .popp { animation: none; } }
+.musikknapp svg { flex: none; }

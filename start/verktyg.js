@@ -20,7 +20,8 @@ const GRUPPER = [
     { namn: 'Trippmätaren', kortnamn: 'Tripp\u00ADmätaren', ikon: 'matare', lank: 'trippmatare/', kort: 'Gånger och delat med 10, 100 och 1 000' },
     { namn: 'Tiobasmaterial', kortnamn: 'Tiobas\u00ADmaterial', ikon: 'tiobas', lank: 'tiobas/', kort: 'Bygg tal med block, växla tio mot en' },
     { namn: 'Bråktavlan', ikon: 'braktavla', lank: 'braktavla/', kort: 'Se vilka bråk som är lika stora' },
-    { namn: 'Bråkbrickor', ikon: 'brickor', lank: 'brakbrickor/', kort: 'Bygg, jämför och addera bråk med brickor' }
+    { namn: 'Bråkbrickor', ikon: 'brickor', lank: 'brakbrickor/', kort: 'Bygg, jämför och addera bråk med brickor' },
+    { namn: 'Slumplabbet', kortnamn: 'Slump\u00ADlabbet', ikon: 'slump', lank: 'slumplabbet/', kort: 'Kasta, snurra och dra kulor tusentals gånger' }
   ] },
   { id: 'planering', namn: 'Planering', farg: 'orange', verktyg: [
     { namn: 'Grovplanering', kortnamn: 'Grov\u00ADplanering', ikon: 'kalender', lank: 'kalender/', kort: 'Arbetsområden på klassernas lektioner' },
@@ -45,6 +46,7 @@ const IKONER = {
   tiobas: '<path class="y" d="M5 14h20v20H5z"/><path d="M15 14v20M5 24h20M31 14h5v20h-5zM31 21h5M31 27h5"/><path class="r" style="--till: translateY(-3px)" d="M41 29h4v5h-4z"/>',
   braktavla: '<path class="y" d="M5 20h19v9H5z"/><rect x="5" y="8" width="38" height="32" rx="3"/><path d="M5 20h38M5 29h38M24 20v9M14.5 29v11M24 29v11M33.5 29v11"/><path class="r" style="--till: translateX(3px)" d="M20 14h8"/>',
   brickor: '<rect x="5" y="9" width="38" height="11" rx="3"/><rect class="y" x="5" y="27" width="19" height="11" rx="3"/><rect class="r" style="--till: translateX(-3px)" x="30" y="27" width="13" height="11" rx="3"/>',
+  slump: '<rect class="y" x="5" y="17" width="26" height="26" rx="5"/><path d="M12 24h1M18 30h1M24 36h1"/><path class="r" style="--till: translate(2px, -3px)" d="M24 11l10-6 9 9-6 10"/>',
   kalender: '<rect class="y" x="6" y="10" width="36" height="32" rx="4"/><path d="M6 19h36M15 5v9M33 5v9"/><path class="r" style="--till: translateX(5px)" d="M13 27h13M20 34h13"/>',
   trappa: '<path class="y" d="M5 42V32h12V22h12V12h14v30z"/><path class="r" style="--till: translate(3px, -3px)" d="M8 22L22 8M14 8h8v8"/>'
 };
