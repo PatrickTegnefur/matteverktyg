@@ -1,5 +1,5 @@
 /* Ritar Monty Hall med muggar. Reglerna finns i montyhall.js.
-   Adressen väljer vy: #spela, #klassen, #forklaring eller #hundra.
+   Adressen väljer vy: #spela (muggar), #dorrar (dörrar), #klassen, #forklaring eller #hundra.
    Bara gruppernas siffror sparas, i webbläsaren (pm-muggar). Grupperna har nummer, aldrig namn. */
 (() => {
   const $ = id => document.getElementById(id), LUGN = matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,41 +11,92 @@
   const mugg = (nr, { lyft, boll, borta } = {}) => `<svg class="mugg${lyft ? ' lyft' : ''}${borta ? ' borta' : ''}" viewBox="0 0 120 190" aria-hidden="true">
     ${boll ? '<circle class="boll" cx="60" cy="164" r="19"/>' : ''}<g class="kopp"><path d="M32 78h56l12 96H20z"/><path class="rand" d="M28.3 108h63l5 36H24z"/><path class="kant" d="M15 174h90v10H15z"/>${nr ? `<text x="60" y="137">${nr}</text>` : ''}</g></svg>`;
 
-  /* ---------- Spelet, samma regler för 3 och 100 muggar ---------- */
+  /* Sportbilen och geten, sedda från sidan */
+  const BIL = `<svg class="pris bil" viewBox="0 0 176 66" aria-hidden="true"><path class="kaross" d="M150 22l4-13M136 9h36"/><path class="kaross" d="M4 42c1-6 6-9 15-11l40-8C74 12 88 8 104 8c18 0 32 6 42 13l18 3c6 2 8 8 8 15v7c0 4-2 5-6 5H10c-5 0-7-3-6-9z"/><path class="glas" d="M68 23C78 16 88 13 100 13v11zM106 13c12 0 21 4 29 11h-29z"/><path class="streck" d="M103 24l-3 25M108 31h9M8 38l17-4M168 32h-13M62 43h32"/><circle class="dack" cx="38" cy="48" r="14"/><circle class="falg" cx="38" cy="48" r="7"/><circle class="dack" cx="138" cy="48" r="14"/><circle class="falg" cx="138" cy="48" r="7"/></svg>`;
+  const GET = `<svg class="pris get" viewBox="0 0 130 120" aria-hidden="true"><path class="ben" d="M38 74v38M50 76v36M84 76v36M96 72v40"/><path class="pals" d="M26 50c6-10 20-12 34-11 12 1 20-1 26-9l10-10c6-5 15-4 20 2l7 10c3 5 0 9-6 9l-9 1c-2 14-4 24-10 31-6 6-20 7-34 7s-28 0-34-7c-6-6-7-15-4-23z"/><path class="pals" d="M27 52c-8-1-12-6-13-13 6 1 12 3 16 8z"/><path class="horn" d="M100 18C99 8 92 3 83 3c5 4 8 9 9 17M107 17c2-8-1-13-6-16"/><path class="pals" d="M96 24c-8-2-14 0-18 5 6 4 13 4 19 1z"/><path class="skagg" d="M108 43c1 7 0 12-3 17-4-4-6-10-6-16"/><circle class="oga" cx="108" cy="28" r="2.4"/><path class="streck" d="M116 37l6-1"/></svg>`;
+  const dorr = nr => `<span class="dorr"><span class="rum"></span><span class="blad"><b>${nr}</b><i></i></span></span>`;
+
+  /* Orden i de två spelen. s = sakens nummer. */
+  const ORD = {
+    muggar: { valj: 'Under en av muggarna ligger en boll. Tryck på den mugg du tror på.', vet: 'Spelledaren vet var bollen ligger …', oppnar: n => `Spelledaren lyfter mugg ${n}. Den är tom.`, sak: 'mugg',
+      slut: (vann, n) => `<b>${vann ? '✓ Vinst!' : '✗ Förlust.'}</b> Bollen låg under mugg ${n}.`,
+      hur: 'Spelledaren gömmer en boll. Du väljer en mugg. Spelledaren lyfter sedan alltid en tom mugg som du inte har valt, och frågar om du vill byta.' },
+    dorrar: { valj: 'Bakom en av dörrarna står en sportbil. Bakom de andra står en get. Vilken dörr väljer du?', vet: 'Programledaren vet var bilen står …', oppnar: n => `Programledaren öppnar dörr ${n}. Där står en get!`, sak: 'dörr',
+      slut: (vann, n) => vann ? '<b>✓ Vinst! Du vann sportbilen!</b>' : `<b>✗ Förlust, du fick en get.</b> Bilen stod bakom dörr ${n}.`,
+      hur: 'Du väljer en dörr. Programledaren öppnar sedan alltid en dörr med en get som du inte har valt, och frågar om du vill byta.' }
+  };
+  let motiv = 'muggar', vy = null;
+
+  /* ---------- Spelet, samma regler för 3 och 100 muggar ----------
+     Muggarna och dörrarna byggs en gång. Sedan ändras bara klasserna, så att rörelserna blir mjuka. */
   function spel(antal, el) {
-    const s = { fas: 'valj', val: null, kvar: null, slut: null, boll: 0, nr: 1, max: 5, tid: null, resultat: { kvar: [0, 0], byt: [0, 0] } };   // [vinster, förluster]
-    const tre = antal === 3;
-    const ny = () => { clearTimeout(s.tid); Object.assign(s, { fas: 'valj', val: null, kvar: null, slut: null, boll: Monty.heltal(antal) }); };
+    const s = { fas: 'valj', val: null, kvar: null, slut: null, boll: 0, nr: 1, max: 5, tider: [], resultat: { kvar: [0, 0], byt: [0, 0] } };   // [vinster, förluster]
+    const tre = antal === 3, ord = () => ORD[tre ? motiv : 'muggar'], platser = () => [...el.bord.querySelectorAll('.plats')];
+    let stad = null;                                                 // tar bort bollen när muggarna har landat
+    const om = (ms, gor) => s.tider.push(setTimeout(gor, LUGN.matches ? 0 : ms));
+    const syns = () => vy === (tre ? 'spela' : 'hundra');
+    const ljud = (namn, ...a) => { if (syns()) Ljud[namn](...a); };
+
+    function bygg() {
+      clearTimeout(stad); stad = null;
+      const dorrar = tre && motiv === 'dorrar';
+      el.bord.classList.toggle('dorrar', dorrar);
+      el.bord.innerHTML = Array.from({ length: antal }, (_, i) => `<button type="button" data-mugg="${i}" class="plats" style="--i:${i}">${dorrar ? dorr(i + 1) : mugg(tre ? i + 1 : '')}</button>`).join('') + (tre ? '<span class="marke" aria-hidden="true">Ditt val</span>' : '');
+    }
+    /* Lägger bollen, bilen eller geten på plats precis innan muggen lyfts eller dörren öppnas */
+    function oppna(i) {
+      const p = platser()[i], vinst = i === s.boll;
+      if (p.classList.contains('oppen')) return;
+      if (p.querySelector('.dorr')) { p.querySelector('.rum').innerHTML = vinst ? BIL : GET; p.querySelector('.rum').classList.toggle('vinstrum', vinst); }
+      else if (vinst) p.querySelector('.kopp').insertAdjacentHTML('beforebegin', '<circle class="boll" cx="60" cy="164" r="19"/>');
+      p.getBoundingClientRect(); p.classList.add('oppen');
+    }
+    function ny() {
+      s.tider.forEach(clearTimeout); s.tider = [];
+      Object.assign(s, { fas: 'valj', val: null, kvar: null, slut: null, boll: Monty.heltal(antal) });
+      platser().forEach(p => p.classList.remove('oppen', 'tomd', 'vald', 'darrar'));
+      const gammalt = el.bord.querySelectorAll('.boll, .pris');
+      clearTimeout(stad); stad = setTimeout(() => gammalt.forEach(x => x.remove()), LUGN.matches ? 0 : 800);
+      ljud('spela', 'tema');
+    }
     const nollstall = () => { s.nr = 1; s.resultat = { kvar: [0, 0], byt: [0, 0] }; ny(); };
     function valj(i) {
       if (s.fas !== 'valj') return;
-      s.val = i; s.kvar = Monty.kvar(antal, s.boll, i); s.fas = 'lyfter'; rita();
-      s.tid = setTimeout(() => { s.fas = 'byt'; rita(); fokus(el.knappar, 'button'); }, LUGN.matches ? 0 : 1100);
+      clearTimeout(stad); el.bord.querySelectorAll('.boll, .pris').forEach(x => x.remove());
+      s.val = i; s.kvar = Monty.kvar(antal, s.boll, i); s.fas = 'lyfter'; rita(); ljud('spela', 'spanning');
+      om(1300, () => { if (tre) oppna([0, 1, 2].find(x => x !== s.val && x !== s.kvar)); else platser().forEach((p, x) => p.classList.toggle('tomd', x !== s.val && x !== s.kvar)); });
+      om(2700, () => { s.fas = 'byt'; rita(); if (syns()) fokus(el.knappar, 'button'); });
     }
+    /* Trumvirvel, sedan öppnas den valda och till sist den andra */
     function avgor(byt) {
-      s.slut = byt ? s.kvar : s.val; s.fas = 'klar';
-      s.resultat[byt ? 'byt' : 'kvar'][s.slut === s.boll ? 0 : 1]++;
-      rita(); fokus(el.knappar, 'button');
+      const andra = byt ? s.val : s.kvar;
+      s.slut = byt ? s.kvar : s.val; s.fas = 'avslojar'; rita(); ljud('virvel', 2.2);
+      om(700, () => { platser()[s.slut].classList.add('darrar'); });
+      om(2300, () => { platser()[s.slut].classList.remove('darrar'); oppna(s.slut); ljud(s.slut === s.boll ? 'vinst' : 'forlust'); });
+      om(3300, () => { oppna(andra); s.fas = 'klar'; s.resultat[byt ? 'byt' : 'kvar'][s.slut === s.boll ? 0 : 1]++; rita(); if (syns()) fokus(el.knappar, 'button'); });
     }
     function rita() {
-      const { fas, val, kvar, slut, boll } = s, oppen = fas === 'byt' || fas === 'klar', klar = fas === 'klar', sista = tre && s.nr >= s.max;
-      el.bord.innerHTML = Array.from({ length: antal }, (_, i) => {
-        const lyft = klar || (oppen && i !== val && i !== kvar), mitt = klar ? i === slut : i === val;
-        return `<button type="button" data-mugg="${i}" class="plats${mitt ? ' vald' : ''}${lyft && !tre && i !== val && i !== kvar ? ' tomd' : ''}"${fas === 'valj' ? '' : ' disabled'} aria-label="Mugg ${i + 1}${mitt ? ', ditt val' : ''}${lyft ? i === boll ? ', bollen' : ', tom' : ''}">
-          ${mugg(tre ? i + 1 : '', { lyft, boll: klar && i === boll })}${tre ? `<span class="marke">${mitt ? 'Ditt val' : ''}</span>` : ''}</button>`;
-      }).join('');
+      const { fas, val, kvar, slut, boll } = s, klar = fas === 'klar', sista = tre && s.nr >= s.max, mitt = slut ?? val, o = ord();
+      platser().forEach((p, i) => {
+        p.classList.toggle('vald', i === mitt); p.disabled = fas !== 'valj';
+        const oppen = p.classList.contains('oppen') || p.classList.contains('tomd');
+        p.setAttribute('aria-label', `${o.sak === 'dörr' ? 'Dörr' : 'Mugg'} ${i + 1}${i === mitt ? ', ditt val' : ''}${oppen ? i === boll ? ', vinsten' : ', ingen vinst' : ''}`);
+      });
       el.bord.dataset.fas = fas;
-      el.besked.innerHTML = fas === 'valj' ? (tre ? 'Under en av muggarna ligger en boll. Tryck på den mugg du tror på.' : 'Under en av dem ligger en boll. Tryck på en mugg.')
-        : fas === 'lyfter' ? 'Spelledaren vet var bollen ligger …'
-        : fas === 'byt' ? `Spelledaren lyfter ${tre ? `mugg ${[0, 1, 2].find(i => i !== val && i !== kvar) + 1}. Den är tom.` : '98 tomma muggar.'} <b>Vill du stå kvar eller byta?</b>`
-        : `<b>${slut === boll ? '✓ Vinst!' : '✗ Förlust.'}</b> Bollen låg under mugg ${boll + 1}. Du ${slut === val ? 'stod kvar' : 'bytte'}.`;
-      el.knappar.innerHTML = fas === 'byt' ? knapp('kvar', `Stå kvar vid mugg ${val + 1}`, 'pt-knapp--sekundar') + knapp('byt', `Byt till mugg ${kvar + 1}`, 'pt-knapp--sekundar')
+      if (mitt !== null) el.bord.style.setProperty('--mitt', mitt);
+      el.besked.innerHTML = fas === 'valj' ? (tre ? o.valj : 'Under en av dem ligger en boll. Tryck på en mugg.')
+        : fas === 'lyfter' ? o.vet
+        : fas === 'byt' ? `${tre ? o.oppnar([0, 1, 2].find(i => i !== val && i !== kvar) + 1) : 'Spelledaren lyfter 98 tomma muggar.'} <b>Vill du stå kvar eller byta?</b>`
+        : fas === 'avslojar' ? `Du ${slut === val ? 'står kvar' : 'byter'} …`
+        : `${o.slut(slut === boll, boll + 1)} Du ${slut === val ? 'stod kvar' : 'bytte'}.`;
+      el.knappar.innerHTML = fas === 'byt' ? knapp('kvar', `Stå kvar vid ${o.sak} ${val + 1}`, 'popp popp--kvar') + knapp('byt', `Byt till ${o.sak} ${kvar + 1}`, 'popp popp--byt')
         : klar ? knapp(sista ? 'om' : 'nasta', sista ? 'Spela från början' : 'Nästa omgång') : '';
       const rad = (namn, [v, f]) => `<tr><th scope="row">${namn}</th><td>${v}</td><td>${f}</td></tr>`;
       el.stallning.innerHTML = `<table><tr><td></td><th scope="col">Vinster</th><th scope="col">Förluster</th></tr>${rad('Stå kvar', s.resultat.kvar)}${rad('Byta', s.resultat.byt)}</table>`;
       if (tre) {
         $('omgang').textContent = klar && sista ? 'Klart! Nu är det er tur' : `Omgång ${s.nr} av ${s.max}`;
-        $('langd').innerHTML = [3, 5, 10].map(n => `<button type="button" class="pt-pill" data-langd="${n}" aria-pressed="${n === s.max}">${n} omgångar</button>`).join('');
+        $('motiv').innerHTML = [['muggar', 'Muggar'], ['dorrar', 'Dörrar']].map(([m, t]) => `<button type="button" class="pt-pill" data-motiv="${m}" aria-pressed="${m === motiv}">${t}</button>`).join('');
+        $('langd').innerHTML = [3, 5, 10].map(n => `<button type="button" class="pt-pill" data-langd="${n}" aria-pressed="${n === s.max}" aria-label="${n} omgångar">${n}</button>`).join('');
       }
       if (vy) prata();
     }
@@ -56,8 +107,10 @@
       if (g === 'nasta') { s.nr++; ny(); rita(); fokus(el.bord, 'button'); }
       if (g === 'om') { nollstall(); rita(); fokus(el.bord, 'button'); }
     };
-    ny();
-    return { s, rita, nollstall };
+    bygg(); ny();
+    /* Musiken som hör till läget, när man kommer tillbaka till fliken */
+    const musik = () => ljud('spela', s.fas === 'valj' ? 'tema' : s.fas === 'byt' || s.fas === 'lyfter' ? 'spanning' : null);
+    return { s, rita, nollstall, bygg, musik };
   }
 
   /* ---------- Klassens resultat. En grupp är [vinster kvar, förluster kvar, vinster byta, förluster byta], null = tomt. ---------- */
@@ -131,16 +184,17 @@
   $('visanio').onclick = () => { nio = !nio; ritaNio(); };
 
   /* ---------- Vyerna ---------- */
-  let vy = null;
   const spel3 = spel(3, { bord: $('bord'), besked: $('besked'), knappar: $('knappar'), stallning: $('stallning') });
   const spel100 = spel(100, { bord: $('hbord'), besked: $('hbesked'), knappar: $('hknappar'), stallning: $('hstallning') });
   $('langd').onclick = e => { const k = e.target.closest('[data-langd]'); if (!k) return; spel3.s.max = Number(k.dataset.langd); spel3.nollstall(); spel3.rita(); fokus($('langd'), `[data-langd="${spel3.s.max}"]`); };
+  function sattMotiv(m) { if (m === motiv) return; motiv = m; spel3.bygg(); spel3.nollstall(); spel3.rita(); }
+  $('motiv').onclick = e => { const k = e.target.closest('[data-motiv]'); if (!k) return; sattMotiv(k.dataset.motiv); skrivAdress(); fokus($('motiv'), `[data-motiv="${motiv}"]`); };
   function prata() {
     const klar3 = spel3.s.fas === 'klar' && spel3.s.nr >= spel3.s.max;
     $('pratarubrik').textContent = vy === 'spela' && klar3 ? 'Laboration' : vy === 'spela' ? 'Så går det till' : 'Prata om det';
     $('prata').innerHTML = {
       spela: klar3 ? `Spela i par med tre pappersmuggar. Den ena är spelledare. Spela ${data.per} omgångar där du alltid står kvar och ${data.per} där du alltid byter. Skriv upp vinster och förluster.`
-        : 'Spelledaren gömmer en boll. Du väljer en mugg. Spelledaren lyfter sedan alltid en tom mugg som du inte har valt, och frågar om du vill byta.',
+        : ORD[motiv].hur,
       klassen: 'Jämför en enda grupp med hela klassen. Vilket resultat litar du mest på, och varför?',
       forklaring: 'Två muggar är kvar på slutet. Varför är det ändå inte lika stor chans för båda?',
       hundra: spel100.s.fas === 'valj' ? 'Hur stor är chansen att du väljer rätt mugg direkt?' : `Chansen att du valde rätt från början var ${Brak.html(1, 100)}. Vad betyder det för den andra muggen?`
@@ -152,10 +206,13 @@
     VYER.forEach(x => { $('vy-' + x).hidden = x !== vy; });
     document.querySelectorAll('[data-vy]').forEach(k => k.setAttribute('aria-pressed', k.dataset.vy === vy));
     prata();
+    if (vy === 'spela') spel3.musik(); else if (vy === 'hundra') spel100.musik(); else Ljud.spela(null);
   }
-  const franAdress = () => { const v = location.hash.slice(1); return VYER.includes(v) ? v : 'spela'; };
-  document.querySelector('.vyval').onclick = e => { const k = e.target.closest('[data-vy]'); if (!k) return; visaVy(k.dataset.vy); try { history.replaceState(null, '', '#' + vy); } catch { /* går inte i en förhandsvisning */ } };
+  const skrivAdress = () => { try { history.replaceState(null, '', '#' + (vy === 'spela' && motiv === 'dorrar' ? 'dorrar' : vy)); } catch { /* går inte i en förhandsvisning */ } };
+  const franAdress = () => { const v = location.hash.slice(1); if (v === 'dorrar') sattMotiv('dorrar'); if (v === 'spela') sattMotiv('muggar'); return VYER.includes(v) ? v : 'spela'; };
+  document.querySelector('.vyval').onclick = e => { const k = e.target.closest('[data-vy]'); if (!k) return; visaVy(k.dataset.vy); skrivAdress(); };
   addEventListener('hashchange', () => visaVy(franAdress()));
 
+  document.querySelectorAll('.musik').forEach(Ljud.knapp);
   spel3.rita(); spel100.rita(); ritaGrupper(); ritaSumma(); ritaScener(); ritaNio(); visaVy(franAdress());
 })();

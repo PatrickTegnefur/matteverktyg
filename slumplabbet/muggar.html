@@ -38,7 +38,9 @@
 
     <section class="pt-kort" id="vy-spela" hidden>
       <div class="huvudrad"><h2 id="omgang"></h2>
-        <div class="valrad" id="langd" role="group" aria-label="Antal omgångar"></div></div>
+        <div class="valrad" id="motiv" role="group" aria-label="Muggar eller dörrar"></div>
+        <div class="valrad"><span id="langdtext">Omgångar</span><div class="valrad" id="langd" role="group" aria-labelledby="langdtext"></div></div>
+        <div class="musik"></div></div>
       <div class="bord" id="bord"></div>
       <p class="besked" id="besked" role="status"></p>
       <div class="knapprad" id="knappar"></div>
@@ -82,7 +84,7 @@
     </div>
 
     <section class="pt-kort" id="vy-hundra" hidden>
-      <h2 id="hrubrik">Välj en av 100 muggar</h2>
+      <div class="huvudrad"><h2 id="hrubrik">Välj en av 100 muggar</h2><div class="musik"></div></div>
       <div class="hundra" id="hbord"></div>
       <p class="besked" id="hbesked" role="status"></p>
       <div class="knapprad" id="hknappar"></div>
@@ -100,6 +102,7 @@
 <script src="../gemensamt/demo.js?v=2"></script>
 <script src="../gemensamt/brak.js?v=1"></script>
 <script src="montyhall.js?v=1"></script>
+<script src="ljud.js?v=1"></script>
 <script src="muggar.js?v=1"></script>
 </body>
 </html>

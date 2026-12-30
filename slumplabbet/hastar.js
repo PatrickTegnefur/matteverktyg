@@ -8,7 +8,7 @@
   /* ---------- Banan. Rutorna är 48 breda och 42 höga, x0 är startlinjen. ---------- */
   const B = 48, H = 42, X0 = 100, mitt = n => (n - .5) * H;
   const HAST = '<path class="hast" d="M-13 16C-14 3-10-7-2-12L-2-18 4-13C10-11 14-5 17 1 18 4 14 8 11 6L4 4C2 7 5 11 8 16z"/><path class="man" d="M-6-7C-10-2-11 4-10 11"/><circle class="oga" cx="5" cy="-5" r="1.8"/>';
-  let lopp = Lopp.nytt(), satsat = Array(13).fill(0), angra = [], uppe = false, jamfor = false, tarn = [3, 4], tid = null, auto = false;
+  let lopp = Lopp.nytt(), satsat = Array(13).fill(0), angra = [], uppe = false, jamfor = false, tarn = [3, 4], tid = null, auto = false, vy = 'lopp';
 
   function byggBana() {
     const rutor = HASTAR.map(n => {
@@ -16,7 +16,7 @@
       for (let s = 0; s < STEG; s++) r += `<rect class="ruta${s === STEG - 1 ? ' malruta' : ''}" x="${X0 + s * B}" y="${(n - 1) * H + 2}" width="${B}" height="${H - 4}"/>`;
       return `<g data-hast="${n}">${r}<rect class="spar" x="${X0}" y="${(n - 1) * H + 7}" width="${STEG * B}" height="${H - 14}"/>
         <g style="transform:translate(22px,${mitt(n)}px)"><text class="nr rak" y="7">${n}</text></g>
-        <g class="plats"><g class="rak">${HAST}</g></g></g>`;
+        <g class="plats"><g class="rak"><g class="hopp">${HAST}</g></g></g></g>`;
     }).join('');
     $('bana').innerHTML = `<svg viewBox="0 0 660 520" role="img" aria-labelledby="banatext"><title id="banatext">Kapplöpningsbana med 12 hästar och 10 steg</title><g id="plan">${rutor}
       <path class="start" d="M${X0} 0V${12 * H}"/><polyline id="linje"/></g></svg>`;
@@ -54,8 +54,15 @@
     tarn = [a, b];
     const n = Lopp.flytta(lopp, a, b);
     if (lopp.vinnare) auto = false;
-    ritaLopp();
+    ritaLopp(); musik(true);
+    if (!LUGN.matches) document.querySelector(`[data-hast="${n}"] .hopp`).animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-9px)' }, { transform: 'translateY(0)' }], { duration: 550, easing: 'ease-in-out' });
     $('besked').innerHTML = lopp.vinnare ? vinsttext() : `${a} + ${b} = ${n}. Häst ${n} går ett steg.`;
+  }
+  /* Temat spelas under loppet, spänningen när en häst har ett steg kvar och fanfaren när någon vinner */
+  function musik(nyss) {
+    if (vy !== 'lopp') return Ljud.spela(null);
+    if (lopp.vinnare) return nyss ? Ljud.vinst() : Ljud.spela(null);
+    Ljud.spela(Math.max(...lopp.steg) === STEG - 1 ? 'spanning' : 'tema');
   }
   let vantar = null;                       // kastet som rullar just nu
   function stoppa() { clearTimeout(tid); tid = null; if (vantar) { const v = vantar; vantar = null; landa(...v); } }
@@ -72,11 +79,11 @@
   function autokast() {
     if (!auto || lopp.vinnare) return;
     landa(Lopp.tarning(), Lopp.tarning());
-    if (auto) tid = setTimeout(autokast, LUGN.matches ? 150 : 420);
+    if (auto) tid = setTimeout(autokast, LUGN.matches ? 150 : 650);
   }
   $('kasta').onclick = () => { auto = false; kasta(); $('korklart').textContent = 'Kör klart'; };
   $('korklart').onclick = () => { const pa = !auto; auto = false; stoppa(); if (lopp.vinnare) return; auto = pa; if (auto) autokast(); else ritaLopp(); };
-  $('nytt').onclick = () => { auto = false; clearTimeout(tid); vantar = null; lopp = Lopp.nytt(); satsat.fill(0); angra = []; uppe = false; jamfor = false; ritaLopp(); $('besked').textContent = ''; };
+  $('nytt').onclick = () => { auto = false; clearTimeout(tid); vantar = null; lopp = Lopp.nytt(); satsat.fill(0); angra = []; uppe = false; jamfor = false; ritaLopp(); musik(); $('besked').textContent = ''; };
   $('res').onclick = () => { uppe = !uppe; ritaLopp(); };
   $('jamfor').onclick = () => { jamfor = !jamfor; ritaLopp(); };
   $('satsning').onclick = e => {
@@ -122,7 +129,6 @@
   $('noll').onclick = () => { segrar.fill(0); antalLopp = 0; ritaManga(); };
 
   /* ---------- Vyerna ---------- */
-  let vy = 'lopp';
   /* Före målgång avslöjar texten ingenting, så att första omgången kan spelas utan att prata om sannolikhet */
   function prata() {
     $('prata').textContent = vy === 'matris' ? 'Varför har 3 + 4 och 4 + 3 varsin ruta, trots att summan är densamma?'
@@ -137,11 +143,12 @@
     if (vy !== 'lopp' && (auto || vantar)) { auto = false; stoppa(); ritaLopp(); }
     ['lopp', 'matris', 'manga'].forEach(x => { $('vy-' + x).hidden = x !== vy; });
     document.querySelectorAll('[data-vy]').forEach(k => k.setAttribute('aria-pressed', k.dataset.vy === vy));
-    prata();
+    prata(); musik();
   }
   const franAdress = () => { const v = location.hash.slice(1); return ['lopp', 'matris', 'manga'].includes(v) ? v : 'lopp'; };
   document.querySelector('.vyval').onclick = e => { const k = e.target.closest('[data-vy]'); if (!k) return; visaVy(k.dataset.vy); try { history.replaceState(null, '', '#' + vy); } catch { /* går inte i en förhandsvisning */ } };
   addEventListener('hashchange', () => visaVy(franAdress()));
 
+  Ljud.knapp(document.querySelector('.musik'));
   byggBana(); ritaLopp(); ritaMatris(); ritaManga(); visaVy(franAdress());
 })();

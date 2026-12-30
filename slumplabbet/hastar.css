@@ -23,8 +23,9 @@
 .ruta { fill: var(--surface2); stroke: var(--border); stroke-width: 1; }
 .malruta { fill: var(--gul); }
 .start { stroke: var(--text); stroke-width: 2.5; }
-.spar { fill: var(--teal); transform-box: fill-box; transform-origin: 0 50%; transition: transform .35s; }
-.plats { transition: transform .35s; }
+.spar { fill: var(--teal); transform-box: fill-box; transform-origin: 0 50%; transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.plats { transition: transform .6s cubic-bezier(.4, 0, .2, 1); }
+.musik { display: flex; justify-content: center; margin-top: 12px; } .musikknapp svg { flex: none; }
 .nr { font: 700 22px var(--font-head); text-anchor: middle; fill: var(--text); }
 .hast { fill: var(--surface); stroke: var(--text); stroke-width: 2.2; stroke-linejoin: round; }
 .man { fill: none; stroke: var(--text); stroke-width: 2.2; stroke-linecap: round; }
