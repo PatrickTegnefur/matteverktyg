@@ -12,11 +12,13 @@ const GRUPPER = [
     { namn: 'Flera sätt att räkna', kortnamn: 'Flera sätt', ikon: 'flerasatt', lank: 'flera-satt/', kort: 'Jämför metoder, från heltal till bråk' },
     { namn: 'Räkneregler', ikon: 'regler', lank: 'rakneregler/', kort: 'Välj vad som ska räknas först, även med x' },
     { namn: 'Balansmetoden', kortnamn: 'Balans\u00ADmetoden', ikon: 'vag', lank: 'balansmetoden/', kort: 'Lös ekvationer, samma sak i båda led' },
+    { namn: 'Matematikfigurer', kortnamn: 'Figurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
+  ] },
+  { id: 'spel', namn: 'Spel', farg: 'rosa', verktyg: [
     { namn: 'Algebraloppet', kortnamn: 'Algebra\u00ADloppet', ikon: 'loppet', lank: 'algebraloppet/', kort: 'Spel för två: räkna ut uttryck och kom först i mål' },
     { namn: 'Närmast 1000', ikon: 'narmast', lank: 'narmast/', kort: 'Placera tärningens siffror och kom närmast målet' },
     { namn: 'Fyra i rad', ikon: 'fyra', lank: 'fyra/', kort: 'Hitta faktorerna som ger rutans produkt, två och två eller mot datorn' },
-    { namn: 'Pricka talet', ikon: 'pricka', lank: 'pricka/', kort: 'Placera tal på tallinjen så nära du kan och slå ditt rekord' },
-    { namn: 'Matematikfigurer', kortnamn: 'Figurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
+    { namn: 'Pricka talet', ikon: 'pricka', lank: 'pricka/', kort: 'Placera tal på tallinjen så nära du kan och slå ditt rekord' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
