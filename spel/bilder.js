@@ -74,6 +74,21 @@ const Bilder = (() => {
       c.globalAlpha = .55; figur(c, 0, 0, 17 + (t ? vag(t, 4, 6) : 0), 46 - (t % 4 > 1 ? 1 : 0)); c.globalAlpha = 1; figur(c, 0, 0, 42, 50 - (t % 4 < 2 && t ? 2 : 0)); [[29, 41], [26, 45], [28, 48]].forEach(([x, y], i) => ruta(c, '#fff', x - (t + i) % 3, y, 4, 1));
       ruta(c, K, 58, 3, 5, 4); boll(c, 60, 15, 8, 8, '#F6F4EC'); ruta(c, '#E8443A', 60, 15, 1, 1); const v = t * .35 - 1.5; for (let i = 0; i < 7; i++) ruta(c, '#E8443A', 60 + Math.round(Math.cos(v) * i), 15 + Math.round(Math.sin(v) * i), 1, 1); [[60, 8], [60, 22], [53, 15], [67, 15]].forEach(([x, y]) => ruta(c, K, x, y, 1, 1));
     },
+    tjugofyra(c, t) {
+      ruta(c, '#3B3560', 0, 0, W, H); for (let y = 0; y < 42; y += 7) for (let x = (y / 7 % 2) * -7; x < W; x += 14) ruta(c, '#474073', x, y, 13, 6); ruta(c, K, 0, 42, W, 1); ruta(c, '#A9713F', 0, 43, W, 11); ruta(c, '#C98A55', 0, 43, W, 2);
+      ruta(c, K, 24, 2, 24, 4); ruta(c, '#F6F4EC', 25, 3, 22, 2); for (let y = 6; y < 47; y++) { const w = y < 15 ? 7 : Math.min(25, 7 + Math.round((y - 14) * 1.05)); ruta(c, K, 36 - w - 1, y, 2 * w + 2, 1); ruta(c, y > 21 ? '#FDD04E' : '#E8F4FA', 36 - w, y, 2 * w, 1); if (y > 21) ruta(c, '#C98A1E', 36 + w - 4, y, 4, 1); ruta(c, '#fff', 36 - w + 1, y, 2, 1); } ruta(c, K, 10, 47, 52, 2);
+      ruta(c, '#FFF3B8', 23, 22, 27, 2); for (let i = 0; i < 5; i++) { const y = 24 - (i * 5 + t) % 20; ruta(c, i % 2 ? '#FDD04E' : '#FFF3B8', 31 + i * 7 % 11, y, 2, 2); } stor(c, '24', 25, 29, K);
+    },
+    hogst(c, t) {
+      ruta(c, '#4A4668', 0, 0, W, H); for (let y = 0; y < H; y += 8) for (let x = (y / 8 % 2) * -8; x < W; x += 16) ruta(c, '#5B5682', x, y, 15, 7);
+      [[5, '#5B9BE6', '8', '3'], [41, '#EC6095', '5', '9']].forEach(([x, f, a, b], i) => { const y = i ? 19 : 16; ruta(c, 'rgba(20,12,60,.4)', x + 2, y + 2, 26, 35); ruta(c, K, x, y, 26, 35); ruta(c, f, x + 1, y + 1, 24, 33); ruta(c, '#F6F4EC', x + 3, y + 3, 20, 29); text(c, a, x + 11, y + 6, K); ruta(c, K, x + 6, y + 17, 14, 1); text(c, b, x + 11, y + 21, K); });
+      const y = 5 - (t && t % 8 < 4 ? 1 : 0); [[9, 0], [17, -2], [25, 0]].forEach(([x, d]) => { ruta(c, K, x - 1, y + d - 1, 5, 8); ruta(c, GUL, x, y + d, 3, 7); }); ruta(c, K, 7, y + 5, 23, 5); ruta(c, GUL, 8, y + 5, 21, 4); [[11, '#E8443A'], [18, '#66C7C2'], [24, '#EC6095']].forEach(([x, f]) => ruta(c, f, x, y + 6, 2, 2));
+    },
+    stenen(c, t) {
+      ruta(c, '#8CCBF2', 0, 0, W, 10); ruta(c, '#2C77BE', 0, 10, W, 8); ruta(c, '#4C95D8', 6 + t % 9, 13, 12, 1); ruta(c, '#4C95D8', 44 - t % 7, 12, 15, 1); ruta(c, '#fff', 0, 18, W, 2); ruta(c, '#F0DFA8', 0, 20, W, 34); for (let i = 0; i < 22; i++) ruta(c, '#E3C88E', i * 29 % W, 23 + i * 11 % 30, 2, 1);
+      const sten = (x, y, a, b, f, l) => { ruta(c, 'rgba(80,50,20,.3)', x - a, y + b, 2 * a + 3, 2); boll(c, x, y, a, b, f); ruta(c, l, x - a / 2 | 0, y - b + 2, a - 1, 1); }; const n = t ? 3 - (t >> 3) % 4 : 3; [[58, 45, '#A58F7A', '#CDB9A2'], [61, 33, '#7F9AA8', '#AFC5D0'], [12, 47, '#8E8BA3', '#B9B6CB']].slice(0, n).forEach(([x, y, f, l]) => sten(x, y, 8, 5, f, l));
+      sten(33, 33, 18, 13, '#5A3F94', '#9A7CD8'); const b = t % 14 === 5; [25, 36].forEach(x => { ruta(c, '#fff', x, b ? 33 : 30, 6, b ? 1 : 6); if (!b) ruta(c, K, x + 2, 32, 3, 3); }); ruta(c, '#fff', 28, 40, 11, 2); ruta(c, K, 23, 27, 7, 1); ruta(c, K, 37, 27, 7, 1);
+    },
     basket(c, t) {
       ruta(c, '#2D2275', 0, 0, W, H); for (let j = 0; j < 4; j++) for (let x = j % 2 * 3; x < W; x += 6) { ruta(c, ['#5B9BE6', '#EC6095', '#FDD04E', '#66C7C2', '#F6F4EC'][(x * 7 + j * 3) % 5], x, 6 + j * 8, 4, 4); ruta(c, ['#F2C6A0', '#8A5A3A', '#D9A077'][(x + j) % 3], x + 1, 3 + j * 8 - (t && (x + t) % 5 === 0 ? 1 : 0), 2, 3); }
       ruta(c, 'rgba(20,12,60,.45)', 0, 0, W, 34); ruta(c, '#D99A5B', 0, 36, W, 18); ruta(c, K, 0, 34, W, 2); for (let y = 40; y < H; y += 5) ruta(c, '#C98848', 0, y, W, 1); ruta(c, '#fff', 0, 49, W, 1);
