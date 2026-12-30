@@ -1,0 +1,85 @@
+/* Myntduellen. Fågel är teal och krona gul, spelarna blå och orange. Rosa ram = de tre kast som avgjorde. */
+.pt-main { padding-top: 20px; }
+.vyval { justify-content: center; margin-bottom: 16px; }
+.vyval .pt-pill { min-height: 44px; padding: 8px 20px; font-size: 1rem; }
+.pt-main h2 { font-size: 1.35rem; margin: 0; } .pt-main h3 { font-size: 1.05rem; margin: 0; }
+.pt-main .pt-kort + .pt-kort, .prata { margin-top: 16px; } .prata p { margin: 0; }
+.huvudrad { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-bottom: 16px; }
+.valrad { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.knapprad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; min-height: 64px; }
+.knapprad .pt-knapp { min-height: 52px; font-size: 1.05rem; }
+.knapprad.vanster { justify-content: flex-start; margin-top: 16px; min-height: 52px; }
+.pt .besked { max-width: none; min-height: 1.8em; margin: 16px 0 12px; font-size: 1.2rem; text-align: center; }
+.rullbar { overflow-x: auto; } .pt-kort > h2 + .pt-knapp { margin-top: 12px; }
+.musikknapp svg { flex: none; }
+
+/* Myntens sidor */
+.sida { flex: none; display: grid; place-items: center; aspect-ratio: 1; border: 2.5px solid #100E28; border-radius: 50%; background: var(--teal); color: #100E28; }
+.sida.k { background: var(--gul); }
+.sida svg { width: 66%; height: 66%; overflow: visible; }
+.sida .fagel path { fill: currentColor; fill-opacity: var(--o); }
+.sida .krona { fill: #fff; stroke: currentColor; stroke-width: 5; stroke-linejoin: round; }
+.sida b { font: 700 1em/1 var(--font-head); }
+.sekvens { display: inline-flex; gap: 6px; align-items: center; vertical-align: middle; }
+.sekvens .sida { width: 34px; border-width: 2px; font-size: 1.05rem; }
+
+/* Spelarna */
+.arena { display: grid; grid-template-columns: 1fr 200px 1fr; gap: 20px; }
+.myntplats, .mot { align-self: center; }
+#vy-manga .knapprad { margin-top: 12px; }
+#vy-manga .arena { grid-template-columns: 1fr auto 1fr; } .mot { font-weight: 500; }
+.spelare { --farg: var(--bla); display: grid; justify-items: center; align-content: start; gap: 12px; padding: 0 12px 16px; overflow: hidden; border: 2.5px solid var(--border); border-radius: var(--radius-md); text-align: center; transition: border-color .4s; }
+.spelare--b { --farg: var(--orange); }
+.spelare h3 { justify-self: stretch; margin: 0 -12px; padding: 8px 12px; background: var(--farg); color: #100E28; }
+.spelare.aktiv { border-color: var(--farg); }
+.spelare.vann { border-color: var(--mark, var(--rosa)); box-shadow: 0 0 0 3px var(--rosa); }
+.spelare p { margin: 0; } .poang { font-variant-numeric: tabular-nums; }
+.stallin { display: flex; gap: 10px; }
+.stallin button { width: 68px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.9rem; cursor: pointer; transition: transform .2s; }
+.stallin button:hover { transform: translateY(-4px); } .stallin button .sida { box-shadow: 0 4px 0 #100E28; }
+.stallin button.vand .sida { animation: vand .35s ease-out; } @keyframes vand { from { transform: scaleX(0); } }
+.stallin > .sida { width: 68px; font-size: 1.9rem; }
+.stallin > .traff { box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--farg); }
+.dold { width: 68px; aspect-ratio: 1; display: grid; place-items: center; border: 2.5px dashed var(--muted); border-radius: 50%; color: var(--muted); font: 700 1.6rem var(--font-head); }
+
+/* Det stora myntet: båda sidorna finns, och myntet vrids runt en vågrät axel */
+.myntplats { display: grid; place-items: center; height: 200px; perspective: 900px; }
+.mynt { position: relative; width: 150px; height: 150px; transform-style: preserve-3d; font-size: 4rem; }
+.mynt .sida { position: absolute; inset: 0; border-width: 4px; backface-visibility: hidden; box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .45); }
+.mynt .k { transform: rotateX(180deg); }
+
+/* Kasten */
+.kastrad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; }
+.kastrad .sida { width: 44px; font-size: 1.3rem; animation: landa .35s var(--studs) backwards; } @keyframes landa { from { transform: scale(.3); opacity: 0; } }
+.kastrad .avgor { box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--rosa); margin-inline: 3px; }
+
+/* Många dueller */
+.stapel { display: flex; height: 52px; margin: 12px 0; overflow: hidden; border: 2px solid var(--text); border-radius: var(--radius-sm); }
+.stapel span { flex: 0 0 0; transition: flex-grow .5s; } .a-del { background: var(--bla); } .b-del { background: var(--orange); }
+.siffror { display: flex; justify-content: space-between; gap: 16px; font-size: 1.15rem; } .siffror p { margin: 0; } .siffror p + p { text-align: right; }
+.stort { font: 700 1.6rem var(--font-head); display: block; }
+.berakning { margin-top: 12px; } .berakning p { font-size: 1.15rem; line-height: 2.6; margin: 4px 0; max-width: none; }
+
+/* Knepet */
+.tres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tres div { display: grid; justify-items: center; gap: 8px; padding: 12px 6px; border: 2px solid var(--border); border-radius: var(--radius-sm); }
+.tres .a, .tres .b { color: #100E28; border-color: #100E28; font-weight: 500; } .tres .a { background: var(--bla); } .tres .b { background: var(--orange); }
+#tressvar p { max-width: 70ch; margin: 12px 0 0; line-height: 1.7; } #tressvar .rakna { font-size: 1.2rem; line-height: 2.6; }
+.knep { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 18px 28px; }
+.knep .stallin > .sida, .knep .stallin button { width: 68px; } .knep h3 { white-space: nowrap; }
+.knep .motsatt { box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--rosa); } .knep p { grid-column: 1 / -1; margin: 0; max-width: 70ch; line-height: 2.2; }
+.alla { border-collapse: collapse; margin-top: 12px; } .alla th, .alla td { padding: 8px 20px 8px 0; border-top: 1.5px solid var(--border); text-align: left; white-space: nowrap; } .alla th { border: 0; font-weight: 500; }
+.ring { display: grid; grid-template-columns: auto 64px auto; justify-content: center; align-items: center; justify-items: center; gap: 10px 12px; margin-top: 12px; }
+.ring .sekvens { padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius-pill); } .ring .sekvens .sida { width: 40px; }
+.ring figure svg { width: 44px; height: 44px; fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .ring figure { display: grid; justify-items: center; margin: 0; }
+
+@media (max-width: 760px) {
+  .vyval { gap: 6px; } .vyval .pt-pill { padding: 8px 12px; font-size: .95rem; } .pt .pt-kort { padding: 14px; }
+  .arena, #vy-manga .arena { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .mot { display: none; }
+  .myntplats { grid-column: 1 / -1; grid-row: 1; height: 150px; } .mynt { width: 120px; height: 120px; }
+  .spelare { padding: 0 2px 12px; } .spelare h3 { margin: 0 -2px; padding: 8px 4px; font-size: .95rem; }
+  .stallin { gap: 3px; } .knep .stallin { gap: 8px; } .stallin button, .stallin > .sida, .dold { width: 44px; font-size: 1.3rem; } .knep .stallin > .sida, .knep .stallin button { width: 48px; }
+  .tres { grid-template-columns: 1fr 1fr; } .knep { grid-template-columns: 1fr; gap: 8px; } .alla th, .alla td { padding-right: 12px; }
+  .ring { grid-template-columns: auto 32px auto; gap: 8px 4px; } .ring .sekvens { padding: 8px; gap: 3px; } .ring .sekvens .sida { width: 28px; } .ring figure svg { width: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .stapel span, .stallin button { transition: none; } .kastrad .sida, .stallin button.vand .sida { animation: none; } }
