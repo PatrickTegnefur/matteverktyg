@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
   <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
   <link rel="stylesheet" href="../gemensamt/pixelspel.css?v=1">
-  <link rel="stylesheet" href="spelhall.css?v=3">
+  <link rel="stylesheet" href="spelhall.css?v=4">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -32,8 +32,9 @@
   <main class="pt-main tv">
     <div class="skarm" id="skarm">
       <canvas class="vy" id="himmel" aria-hidden="true"></canvas>
-      <div class="titel"><h2 class="pt-dold">Välj ett spel</h2><canvas id="titel" aria-hidden="true"></canvas><button class="slump" type="button" id="slump"><canvas width="13" height="13" aria-hidden="true"></canvas>Överraska mig</button></div>
+      <div class="titel"><div class="kanaler" id="kanaler" role="group" aria-label="Kanal"></div><h2 class="pt-dold">Välj ett spel</h2><canvas id="titel" aria-hidden="true"></canvas><button class="slump" type="button" id="slump"><canvas width="13" height="13" aria-hidden="true"></canvas>Överraska mig</button></div>
       <nav class="spelen" id="spelen" aria-label="Alla spel"></nav>
+      <canvas class="brus" id="brus" width="120" height="60" hidden aria-hidden="true"></canvas>
       <div class="info" id="info" aria-live="polite"></div>
     </div>
   </main>
@@ -44,8 +45,8 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../algebraloppet/pixel.js?v=1"></script>
-<script src="../gemensamt/pixelspel.js?v=2"></script>
-<script src="bilder.js?v=3"></script>
-<script src="spelhall.js?v=3"></script>
+<script src="../gemensamt/pixelspel.js?v=3"></script>
+<script src="bilder.js?v=4"></script>
+<script src="spelhall.js?v=4"></script>
 </body>
 </html>

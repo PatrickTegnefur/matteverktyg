@@ -51,7 +51,7 @@ const PX = (() => {
     /* Knapparna byggs en gång och får bara ny markering. Byggs de om vid varje tryck tappar Safari på telefon färgen tills man skrollar. */
     function rita() {
       o.grupper.forEach(g => $('start').querySelectorAll(`[data-grupp="${g.id}"] button`).forEach(k => k.setAttribute('aria-pressed', k.dataset.v === val[g.id])));
-      $('start').querySelector('[data-rubrik]').textContent = o.ensam || val.mot === 'dator' ? 'Så spelar du' : 'Så spelar ni'; $('start').querySelector('.regler').innerHTML = o.regler(val).map(r => `<li>${r}</li>`).join('');
+      $('start').querySelector('[data-rubrik]').textContent = o.ensam || ['dator', 'sjalv', 'mastare'].includes(val.mot) ? 'Så spelar du' : 'Så spelar ni'; $('start').querySelector('.regler').innerHTML = o.regler(val).map(r => `<li>${r}</li>`).join('');
     }
     $('start').addEventListener('click', e => {
       const k = e.target.closest('button'); if (!k) return;
@@ -82,9 +82,9 @@ const PX = (() => {
   });
   const varde = s => Number(s.replace(',', '.').replace('−', '-'));
 
-  const namn = (val, i) => val.mot === 'dator' ? ['Du', 'Datorn'][i] : `Spelare ${i + 1}`;
+  const namn = (val, i) => ['dator', 'mastare'].includes(val.mot) ? ['Du', 'Datorn'][i] : `Spelare ${i + 1}`;
   const stallning = (val, varden, tur) => `<div class="stallning">${[0, 1].map(i => `<div class="${tur === i ? 'tur' : ''}"><span>${namn(val, i)}</span><b>${varden[i]}</b></div>`).join('')}</div>`;
-  const vann = (val, i) => i < 0 ? 'Oavgjort!' : val.mot === 'dator' ? ['Du vann!', 'Datorn vann!'][i] : `Spelare ${i + 1} vann!`;
+  const vann = (val, i) => i < 0 ? 'Oavgjort!' : ['dator', 'mastare'].includes(val.mot) ? ['Du vann!', 'Datorn vann!'][i] : `Spelare ${i + 1} vann!`;
 
   /* ---------- Bakgrunder ---------- */
   function hav(c, b, h, f = 31) { const r = fast(f); ruta(c, '#2C77BE', 0, 0, b, h); for (let i = 0; i < b * h / 900; i++) { const x = r() * b | 0, y = r() * h | 0, l = 14 + r() * 30 | 0; ruta(c, '#2A70B4', x, y, l, 5); ruta(c, '#2A70B4', x + 4, y - 3, l - 9, 11); } for (let i = 0; i < b * h / 420; i++) { const x = r() * b | 0, y = r() * h | 0; ruta(c, '#4C95D8', x, y, 4, 1); ruta(c, '#4C95D8', x + 4, y - 1, 2, 1); } }

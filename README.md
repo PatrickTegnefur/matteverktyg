@@ -22,6 +22,9 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `pris/` | Prisjakten: gissa närmast på notor, rabatter och andelar, för klassen, två spelare eller mot datorn |
 | `rekord/` | Rekordjakten: tjugo uppgifter i huvudräkning mot det egna rekordet, som springer bredvid som ett spöke |
 | `basket/` | Basketduellen: räkna för ett fritt skott och hitta felet i uträkningar, för två, mot datorn eller hela klassen |
+| `tjugofyra/` | Tjugofyra: fyra tal och de fyra räknesätten ska bli exakt 24, för två, själv eller hela klassen |
+| `hogst/` | Högst vinner: dra kort och bygg det största bråket, potensen eller uttrycket, för två eller mot datorn |
+| `stenen/` | Sista stenen: ett strategispel i familjen Nim, med en del där eleven hittar och provar knepet |
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
@@ -254,6 +257,13 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 
 - Reglerna, uppgifterna och domarfrågorna ligger i `basket/spel.js` och går att köra i node. En ny domarfråga är en funktion i `DOM` som får 0 (allt stämmer), 1 eller 2 (vilket fel). Raderna efter felet räknar vidare på det felaktiga värdet.
 - Planen, spelarna och domaren ritas i `basket/planen.js`.
+
+## Tjugofyra, Högst vinner och Sista stenen
+
+- `tjugofyra/spel.js` räknar med exakta bråk och letar igenom alla sätt att kombinera fyra tal. Alla uppgifter går därför att lösa, och nivån bestäms av hur svår den lättaste lösningen är.
+- `hogst/spel.js`: en ny sorts bräde är en rad i `NIVAER` med antal rutor, högsta kortet, värdet och hur det skrivs.
+- `stenen/spel.js`: `farligt` är hela knepet. Datorn och facit använder samma funktion.
+- Spelhallens spel ligger i `KANALER` i `spel/spelhall.js`. En kanal får ha högst tolv spel, så att den ryms på en skärm.
 
 ## Algebraloppet
 
