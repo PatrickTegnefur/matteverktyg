@@ -12,6 +12,8 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `balansmetoden/` | Balansmetoden: eleven väljer vad som ska göras i båda led, och eleven eller datorn räknar |
 | `algebraloppet/` | Algebraloppet: spel för två elever på en skärm. Kasta tärningen, välj ett uttryck och gå lika många steg som det är värt |
 | `narmast/` | Närmast 1000: tärningen ger en siffra i taget som placeras i en uppställning, och den som kommer närmast målet vinner |
+| `fyra/` | Fyra i rad: byt en av två faktorer och ta rutan med produkten, mot en kompis eller datorn. Tabeller, decimaltal, negativa tal och bråk |
+| `pricka/` | Pricka talet: placera bråk, decimaltal, procent, negativa tal och rötter på en tallinje och slå sitt eget rekord |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -199,6 +201,21 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `basta` räknar ut det bästa som gick att göra med kasten.
 - Pågående omgång och de 30 senaste omgångarna sparas i webbläsaren (`pm-narmast`), utan namn. Ett kast sparas direkt, så det går inte att ladda om sidan för att få en ny siffra.
 - Adressen öppnar ett mål: `#100`, `#1000`, `#10` eller `#minus`.
+
+## Fyra i rad
+
+- `spel.js` är reglerna, faktorerna och datorns drag, och går att köra i node. `fyra.js` ritar och skriver ut.
+- En nivå är en rad i `NIVAER`. Faktorerna måste ge exakt 36 olika produkter, en för varje ruta.
+- Spelaren byter en faktor och klickar själv på rutan med produkten. Vid fel ruta visas uträkningen, turen går över och faktorerna är som före draget. Finns det inget ledigt drag får spelaren välja båda faktorerna.
+- Adressen öppnar en nivå: `#tabeller`, `#decimaltal`, `#negativa` eller `#brak`. Bara vald nivå och motståndare sparas (`pm-fyra`).
+
+## Pricka talet
+
+- `spel.js` har talen, tallinjernas ändar, förklaringarna och poängen, och går att köra i node. `pricka.js` ritar scenen i bildpunkter, så att den fyller ytan utan att töjas.
+- En nivå är en rad i `NIVAER` med en funktion som ger en fråga. Frågor alldeles intill en ände väljs bort.
+- Poängen beror bara på avståndet, inte på tiden. Inom en hundradel av tallinjen ger 100 poäng och en femtedel bort ger 0.
+- Tal som missas går att öva på efteråt. Övningen räknas inte i rekordet.
+- Adressen öppnar en nivå: `#hela`, `#decimaltal`, `#brak`, `#blandat`, `#negativa` eller `#rotter`. Bara vald nivå och rekord per nivå sparas (`pm-pricka`).
 
 ## Algebraloppet
 

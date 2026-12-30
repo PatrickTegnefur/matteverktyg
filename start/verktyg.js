@@ -12,9 +12,13 @@ const GRUPPER = [
     { namn: 'Flera sätt att räkna', kortnamn: 'Flera sätt', ikon: 'flerasatt', lank: 'flera-satt/', kort: 'Jämför metoder, från heltal till bråk' },
     { namn: 'Räkneregler', ikon: 'regler', lank: 'rakneregler/', kort: 'Välj vad som ska räknas först, även med x' },
     { namn: 'Balansmetoden', kortnamn: 'Balans\u00ADmetoden', ikon: 'vag', lank: 'balansmetoden/', kort: 'Lös ekvationer, samma sak i båda led' },
+    { namn: 'Matematikfigurer', kortnamn: 'Figurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
+  ] },
+  { id: 'spel', namn: 'Spel', farg: 'rosa', verktyg: [
     { namn: 'Algebraloppet', kortnamn: 'Algebra\u00ADloppet', ikon: 'loppet', lank: 'algebraloppet/', kort: 'Spel för två: räkna ut uttryck och kom först i mål' },
     { namn: 'Närmast 1000', ikon: 'narmast', lank: 'narmast/', kort: 'Placera tärningens siffror och kom närmast målet' },
-    { namn: 'Matematikfigurer', kortnamn: 'Figurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
+    { namn: 'Fyra i rad', ikon: 'fyra', lank: 'fyra/', kort: 'Hitta faktorerna som ger rutans produkt, två och två eller mot datorn' },
+    { namn: 'Pricka talet', ikon: 'pricka', lank: 'pricka/', kort: 'Placera tal på tallinjen så nära du kan och slå ditt rekord' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
     { namn: 'Kluringen', ikon: 'kluring', lank: 'kluringar/', kort: 'En klurig uppgift med ledtrådar, en i taget' },
@@ -42,7 +46,9 @@ const IKONER = {
   figurer: '<path class="y" d="M5 41L19 11l14 30z"/><path d="M14.5 41v-4a5 5 0 0 0-7.4-.6"/><path class="r" style="--till: translate(-3px, 3px)" d="M30 24L41 9l4 3-11 15-5 2z"/>',
   uppstallning: '<rect class="y" x="8" y="5" width="32" height="38" rx="4"/><path d="M26 13v5M34 13v5M26 23v5M34 23v5M13 25.5h6M13 33h22"/><path class="r" style="--till: translateY(2px)" d="M26 37.5h1M34 37.5h1"/>',
   flerasatt: '<circle class="y" cx="9" cy="24" r="5"/><circle class="y" cx="39" cy="24" r="5"/><path d="M12 20C17 9 31 9 36 20M14 24h4M22 24h4M30 24h4"/><path class="r" style="--till: translateY(3px)" d="M12 28c5 11 19 11 24 0"/>',
-  narmast: '<rect class="y" x="4" y="27" width="12" height="14" rx="2"/><rect class="y" x="18" y="27" width="12" height="14" rx="2"/><rect class="y" x="32" y="27" width="12" height="14" rx="2"/><g class="r" style="--till: translateY(4px)"><rect class="y" x="16" y="5" width="16" height="16" rx="4"/><path d="M21 10h.01M27 16h.01"/></g>',
+  narmast: '<rect class="y" x="3" y="28" width="10" height="14" rx="2"/><rect class="y" x="19" y="28" width="10" height="14" rx="2"/><rect class="y" x="35" y="28" width="10" height="14" rx="2"/><g class="r" style="--till: translateY(4px)"><rect class="y" x="16" y="5" width="16" height="16" rx="4"/><path d="M21 10h.01M27 16h.01"/></g>',
+  pricka: '<path d="M4 34h40M6 28v12M42 28v12M24 30v8"/><g class="r" style="--till: translateX(5px)"><path class="y" d="M27 24l-8-10a8 8 0 1 1 16 0z"/><path d="M27 10h.01"/></g>',
+  fyra: '<rect class="y" x="5" y="5" width="38" height="38" rx="6"/><path class="r" style="--till: scale(1.12)" stroke-width="7" d="M13 35h.01M20.500 27.500h.01M27.500 20.500h.01M35 13h.01"/><path d="M13 13h.01M35 35h.01M20.500 13h.01M35 27.500h.01"/>',
   loppet: '<path d="M6 42V6"/><path class="y" d="M6 8h20l-5 7 5 7H6z"/><path d="M14 42h28"/><path class="r" style="--till: translateX(4px)" d="M33 22a4.5 4.5 0 0 1 3 8c0 3 2 5 4 7H26c2-2 4-4 4-7a4.5 4.5 0 0 1 3-8z"/>',
   regler: '<path d="M15 9C7 17 7 31 15 39M33 9c8 8 8 22 0 30"/><circle class="y" cx="24" cy="24" r="8"/><path class="r" style="--till: scale(1.25)" d="M24 20v8M20 24h8"/>',
   raknare: '<rect x="9" y="5" width="30" height="38" rx="5"/><rect class="y" x="15" y="11" width="18" height="8" rx="2"/><path class="r" style="--till: scale(1.12)" d="M16 27h1M24 27h1M32 27h1M16 35h1M24 35h1M32 35h1"/>',
