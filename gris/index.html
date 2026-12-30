@@ -31,8 +31,13 @@
 
   <main class="pt-main">
     <div class="start vyn" id="start"></div>
+    <div class="vyn" id="valj" hidden>
+      <div class="lada"><h3>Vilken klass spelar?</h3><div class="klasser" id="klasser" role="group" aria-label="Välj klass"></div><p id="ingen"></p><details id="klistra"><summary>Skriv eller klistra in namn</summary><textarea id="namnen" rows="5" placeholder="Ett namn per rad" aria-label="Namn, ett per rad"></textarea><button class="knapp ljus" type="button" id="anvand">Använd namnen</button></details><p class="liten">Namnen finns bara i den här webbläsaren och skickas ingenstans.</p><div class="fot"><button class="lank" type="button" id="utan">Spela utan klasslista</button><button class="lank" type="button" data-hem>Till startsidan</button></div></div>
+      <div class="lada"><h3 id="narvarande">Vilka är med?</h3><p>Tryck på dem som inte är med i dag.</p><div class="elever" id="med"></div><button class="knapp stor" type="button" id="borja">Börja spela</button></div>
+    </div>
     <div class="spel vyn" id="spel" hidden>
-      <div class="bord"><canvas id="gard" width="312" height="208" role="img" aria-label="En gris som blir större när potten växer"></canvas></div>
+      <div class="elever" id="elever" hidden></div>
+      <div class="bord"><canvas id="gard" width="312" height="208" role="img" aria-label="En gris som blir större när potten växer, och tärningen som kastas"></canvas></div>
       <div class="lada panel"><div id="stall"></div><div class="ruta1" id="panel" aria-live="polite"></div><div class="fot"><button class="lank" type="button" data-hem>Avsluta</button></div></div>
     </div>
     <div class="prova vyn" id="prova" hidden>
@@ -47,6 +52,7 @@
     <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
   </footer>
 <script src="../gemensamt/pixelspel.js?v=1"></script>
+<script src="klass.js?v=1"></script>
 <script src="spel.js?v=1"></script>
 <script src="gris.js?v=1"></script>
 </body>

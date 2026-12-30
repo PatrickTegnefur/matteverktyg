@@ -235,6 +235,8 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - De fyra delar `gemensamt/pixelspel.js` och `gemensamt/pixelspel.css`: startsidan, pixelbokstäverna, tärningen, svarsrutorna med sifferplatta och färgerna. Ändras de höjs `?v=` i alla fyra spelens `index.html`.
 - Varje spel har `spel.js` med regler och datorns drag, som går att köra i node, och en fil med spelets namn som ritar.
 - Adressen öppnar ett val, till exempel `on/#halva`, `gris/#klass`, `drag/#bada` eller `mur/#procent`. Bara valen på startsidan sparas (`pm-on`, `pm-gris`, `pm-drag`, `pm-mur`).
+- I Erövra ön ligger rektangeln kvar där man trycker och går att flytta tills man väljer Lägg här.
+- Greedy Pig i helklass läser klasserna från lärarverktygen (`lv-klasser`, `lv-aktiv-klass` och `lv-borta` i samma webbläsare) men ändrar dem aldrig. Inklistrade namn ligger i sessionStorage och försvinner när fliken stängs. Poängen sparas inte.
 - I Dragkampen drar motståndaren repet vid två fel svar, så att det aldrig lönar sig att svara fel för att slippa ett dåligt kort.
 - Dragkampen lånar figurerna från `algebraloppet/pixel.js`.
 

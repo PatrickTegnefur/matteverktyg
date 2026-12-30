@@ -44,13 +44,15 @@ const PX = (() => {
     const visa = id => { vyer.forEach(v => { v.hidden = v.id !== id; }); vy.hidden = id !== 'start'; if (id === 'start') bakgrund(); scrollTo(0, 0); };
     $('start').innerHTML = `<div class="titel"><h2 class="pt-dold">${o.namn}</h2><canvas aria-hidden="true"></canvas><p>${o.under}</p></div><div class="lada">${o.grupper.map(g => `<h3>${g.namn}</h3><div class="val" data-grupp="${g.id}" role="group" aria-label="${g.namn}"></div>`).join('')}</div><div class="lada"><h3 data-rubrik></h3><ol class="regler"></ol><button class="knapp stor" type="button" data-starta>Börja spela</button>${(o.extra || []).map((x, i) => `<button class="lank" type="button" data-extra="${i}">${x[0]}</button>`).join('')}</div>`;
     titel($('start').querySelector('canvas'), o.titel);
+    o.grupper.forEach(g => { const d = $('start').querySelector(`[data-grupp="${g.id}"]`); d.style.gridTemplateColumns = `repeat(${Math.min(3, g.val.length)}, 1fr)`; d.innerHTML = g.val.map(v => `<button type="button" data-v="${v[0]}"><b>${v[1]}</b>${v[2]}</button>`).join(''); });
+    /* Knapparna byggs en gång och får bara ny markering. Byggs de om vid varje tryck tappar Safari på telefon färgen tills man skrollar. */
     function rita() {
-      o.grupper.forEach(g => { const d = $('start').querySelector(`[data-grupp="${g.id}"]`); d.style.gridTemplateColumns = `repeat(${Math.min(3, g.val.length)}, 1fr)`; d.innerHTML = g.val.map(v => `<button type="button" data-v="${v[0]}" aria-pressed="${v[0] === val[g.id]}"><b>${v[1]}</b>${v[2]}</button>`).join(''); });
+      o.grupper.forEach(g => $('start').querySelectorAll(`[data-grupp="${g.id}"] button`).forEach(k => k.setAttribute('aria-pressed', k.dataset.v === val[g.id])));
       $('start').querySelector('[data-rubrik]').textContent = val.mot === 'dator' ? 'Så spelar du' : 'Så spelar ni'; $('start').querySelector('.regler').innerHTML = o.regler(val).map(r => `<li>${r}</li>`).join('');
     }
     $('start').addEventListener('click', e => {
       const k = e.target.closest('button'); if (!k) return;
-      if (k.dataset.v) { const g = k.parentElement.dataset.grupp; val[g] = k.dataset.v; try { localStorage.setItem(o.minne, JSON.stringify(val)); } catch (f) { /* privat fönster */ } rita(); $('start').querySelector(`[data-grupp="${g}"] [aria-pressed="true"]`).focus(); }
+      if (k.dataset.v) { const g = k.parentElement.dataset.grupp; val[g] = k.dataset.v; try { localStorage.setItem(o.minne, JSON.stringify(val)); } catch (f) { /* privat fönster */ } rita(); }
       else if (k.dataset.extra) o.extra[k.dataset.extra][1](val); else if ('starta' in k.dataset) o.starta(val);
     });
     addEventListener('resize', () => { if (!$('start').hidden) bakgrund(); }); rita(); visa('start');

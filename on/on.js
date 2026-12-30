@@ -1,7 +1,7 @@
 /* Erövra ön: sidan. Reglerna finns i spel.js och det gemensamma utseendet i ../gemensamt/pixelspel.js */
 (() => {
   const { $, K, ruta, tal } = PX, R = 16, karta = $('karta');
-  let val, p, fas = '', kast = [1, 1], form = null, syns = false, forsok = 0, sagt = '', tid = 0;
+  let val, p, fas = '', kast = [1, 1], form = null, syns = false, ligger = false, grepp = null, forsok = 0, sagt = '', tid = 0;
   const dator = () => val.mot === 'dator' && p.tur === 1, niva = () => On.NIVAER[val.niva], km = n => tal(n * niva().sida), yta = n => tal(n * niva().sida ** 2);
 
   const s = PX.sida({
@@ -44,7 +44,7 @@
   const T = '<div class="tarningar"><canvas data-t></canvas><canvas data-t></canvas></div>';
   const visaPanel = h => { $('stall').innerHTML = PX.stallning(val, [0, 1].map(i => yta(On.area(p, i)) + ' km²'), p.slut ? On.vinnare(p) : p.tur); $('panel').innerHTML = (sagt || '') + h; tarn(); rita(); };
   function tur() {
-    form = null; syns = false; forsok = 0;
+    form = null; syns = false; ligger = false; grepp = null; forsok = 0;
     if (p.slut) { fas = 'slut'; const [a, b] = [0, 1].map(i => On.area(p, i)); visaPanel(`<p class="utrop">${PX.vann(val, On.vinnare(p))}</p><p>${a === b ? 'Ni äger lika stor area.' : `Skillnaden är ${yta(Math.abs(a - b))} km².`}</p><button class="knapp stor" type="button" id="igen">Spela igen</button>`); $('igen').onclick = () => { borjar = 1 - borjar; nytt(); }; $('igen').focus({ preventScroll: true }); return; }
     fas = 'kasta'; visaPanel(`<h4>${dator() ? 'Datorn kastar' : val.mot === 'dator' ? 'Din tur' : PX.namn(val, p.tur) + 's tur'}</h4>${T}${dator() ? '' : '<button class="knapp stor" type="button" id="kasta">Kasta</button>'}`);
     if (dator()) tid = setTimeout(kasta, 900); else { $('kasta').onclick = kasta; $('kasta').focus({ preventScroll: true }); }
@@ -58,18 +58,25 @@
     if (!pl.length) { fas = 'passa'; sagt = ''; visaPanel(`<h4>Får inte plats</h4>${T}<p>Rektangeln ${kast[0]} gånger ${kast[1]} går inte att lägga någonstans.</p><button class="knapp stor" type="button" id="vidare">Gå vidare</button>`); $('vidare').onclick = () => { On.passa(p); tur(); }; $('vidare').focus({ preventScroll: true }); return; }
     if (dator()) { fas = 'dator'; const q = On.datorns(p, kast); tid = setTimeout(() => { form = q; syns = true; rita(); tid = setTimeout(() => { sagt = `<p class="hjalp">Datorns mark: ${km(q.b)} · ${km(q.h)} = ${yta(q.b * q.h)} km²</p>`; On.lagg(p, q); tur(); }, 1000); }, 500); return; }
     fas = 'lagg'; sagt = ''; form = { ...pl[0], b: kast[0], h: kast[1] }; if (form.y + form.h > p.rad) form.y = p.rad - form.h; if (form.x + form.b > p.kol) form.x = p.kol - form.b;
-    visaPanel(`<h4>Lägg din mark</h4>${T}<p>${p.rutor.some(q => q.i === p.tur) ? 'Klicka där rektangeln ska ligga, kant i kant med din egen mark.' : 'Klicka så att rektangeln täcker hörnet med din flagga.'}</p><button class="knapp ljus" type="button" id="vrid"${kast[0] === kast[1] ? ' disabled' : ''}>Vrid (R)</button><p id="fel"></p>`); $('vrid').onclick = vrid; karta.focus({ preventScroll: true });
+    visaPanel(`<h4>Lägg din mark</h4>${T}<p>${p.rutor.some(q => q.i === p.tur) ? 'Tryck där rektangeln ska ligga, kant i kant med din egen mark. Du kan flytta den tills du bekräftar.' : 'Tryck så att rektangeln täcker hörnet med din flagga. Du kan flytta den tills du bekräftar.'}</p><p id="fel"></p><div class="rad"><button class="knapp ljus" type="button" id="vrid"${kast[0] === kast[1] ? ' disabled' : ''}>Vrid (R)</button><button class="knapp" type="button" id="lagg" disabled>Lägg här</button></div>`); $('vrid').onclick = vrid; $('lagg').onclick = lagg; karta.focus({ preventScroll: true });
   }
   const inne = () => { form.x = Math.max(0, Math.min(p.kol - form.b, form.x)); form.y = Math.max(0, Math.min(p.rad - form.h, form.y)); };
-  function vrid() { if (fas !== 'lagg') return; form = { ...form, b: form.h, h: form.b }; inne(); syns = true; rita(); }
-  function sikta(e) { const [a, b] = PX.iCanvas(karta, e); form.x = Math.round(a / R - 1 - form.b / 2); form.y = Math.round(b / R - 1 - form.h / 2); inne(); syns = true; rita(); }
-  karta.onpointermove = e => { if (fas === 'lagg') sikta(e); }; karta.onpointerdown = e => { if (fas === 'lagg') sikta(e); }; karta.onclick = e => { if (fas === 'lagg') { sikta(e); lagg(); } };
-  karta.onpointerleave = () => { if (fas === 'lagg') { syns = false; rita(); } };
+  function vrid() { if (fas !== 'lagg') return; form = { ...form, b: form.h, h: form.b }; inne(); syns = ligger = true; visaLage(); }
+  /* Rektangeln följer musen tills man trycker. Sedan ligger den kvar och går att dra eller flytta med ett nytt tryck, tills man bekräftar. */
+  function visaLage() { rita(); const ok = On.far(p, p.tur, form.x, form.y, form.b, form.h); $('lagg').disabled = !ligger || !ok; $('fel').textContent = !ligger || ok ? '' : p.rutor.some(q => q.i === p.tur) ? 'Marken måste vara ledig och ligga kant i kant med din egen.' : 'Rektangeln måste täcka ditt hörn.'; }
+  function sikta(e) { const [a, b] = PX.iCanvas(karta, e), [u, v] = grepp || [form.b / 2, form.h / 2]; form.x = Math.round(a / R - 1 - u); form.y = Math.round(b / R - 1 - v); inne(); syns = true; visaLage(); }
+  karta.onpointerdown = e => {
+    if (fas !== 'lagg') return; const [a, b] = PX.iCanvas(karta, e), u = a / R - 1 - form.x, v = b / R - 1 - form.y;
+    grepp = ligger && u >= 0 && v >= 0 && u < form.b && v < form.h ? [u, v] : [form.b / 2, form.h / 2]; ligger = true; karta.setPointerCapture(e.pointerId); sikta(e);
+  };
+  karta.onpointermove = e => { if (fas === 'lagg' && (grepp || (!ligger && e.pointerType === 'mouse'))) sikta(e); };
+  karta.onpointerup = karta.onpointercancel = () => { grepp = null; };
+  karta.onpointerleave = () => { if (fas === 'lagg' && !ligger) { syns = false; rita(); } };
   addEventListener('keydown', e => {
     if (fas !== 'lagg' || e.ctrlKey || e.metaKey) return; const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (d) { if (syns) { form.x += d[0]; form.y += d[1]; inne(); } syns = true; rita(); } else if (e.key.toLowerCase() === 'r') vrid(); else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && syns) lagg(); else return; e.preventDefault();
+    if (d) { if (syns) { form.x += d[0]; form.y += d[1]; inne(); } syns = ligger = true; visaLage(); } else if (e.key.toLowerCase() === 'r') vrid(); else if ((e.key === ' ' || e.key === 'Enter') && !e.target.closest('button') && ligger) lagg(); else return; e.preventDefault();
   });
-  function lagg() { if (!On.far(p, p.tur, form.x, form.y, form.b, form.h)) { $('fel').textContent = p.rutor.some(q => q.i === p.tur) ? 'Marken måste vara ledig och ligga kant i kant med din egen.' : 'Rektangeln måste täcka ditt hörn.'; return; } fas = 'svar'; fraga(''); }
+  function lagg() { if (!On.far(p, p.tur, form.x, form.y, form.b, form.h)) { visaLage(); return; } fas = 'svar'; grepp = null; fraga(''); }
   function fraga(hj) {
     const o = niva().omkrets; sagt = hj; visaPanel(`<p>Sidorna är <b>${km(form.b)} km</b> och <b>${km(form.h)} km</b>.</p><div id="svar"></div>`);
     PX.svar($('svar'), { komma: niva().sida !== 1, mall: `<span>${o ? 'Area ' : ''}<i data-falt="Area"></i> km²</span>${o ? '<span>Omkrets <i data-falt="Omkrets"></i> km</span>' : ''}`, klar: v => {
