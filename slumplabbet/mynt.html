@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Myntduellen</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="mynt.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="./">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till Slumplabbet</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Myntduellen</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="pt-pillar vyval" role="group" aria-label="Välj vy">
+      <button class="pt-pill" type="button" data-vy="duell">Duellen</button>
+      <button class="pt-pill" type="button" data-vy="manga">Många dueller</button>
+      <button class="pt-pill" type="button" data-vy="knepet">Knepet</button>
+    </div>
+
+    <section class="pt-kort" id="vy-duell" hidden>
+      <div class="huvudrad"><h2 id="rubrik"></h2>
+        <div class="valrad" id="lage" role="group" aria-label="Vem spelar?"></div>
+        <div class="valrad" data-sidor role="group" aria-label="Myntets sidor"></div>
+        <div class="musik"></div></div>
+      <div class="arena">
+        <div class="spelare spelare--a" id="spelare-a"></div>
+        <div class="myntplats" id="myntplats"></div>
+        <div class="spelare spelare--b" id="spelare-b"></div>
+      </div>
+      <p class="besked" id="besked" role="status"></p>
+      <div class="kastrad" id="kastrad"></div>
+      <div class="knapprad" id="knappar"></div>
+    </section>
+
+    <section class="pt-kort" id="vy-manga" hidden>
+      <div class="huvudrad"><h2>Spela många dueller i följd</h2><div class="valrad" data-sidor role="group" aria-label="Myntets sidor"></div></div>
+      <div class="arena"><div class="spelare spelare--a" id="mspelare-a"></div><span class="mot">mot</span><div class="spelare spelare--b" id="mspelare-b"></div></div>
+      <div class="knapprad" id="mknappar"></div>
+      <div id="mresultat" role="status"></div>
+    </section>
+
+    <div id="vy-knepet" hidden>
+      <section class="pt-kort">
+        <div class="huvudrad"><h2 id="tresrubrik"></h2><div class="valrad" data-sidor role="group" aria-label="Myntets sidor"></div></div>
+        <p>De tre första kasten kan bli på åtta sätt, och alla är lika sannolika. Vem vinner?</p>
+        <div class="tres" id="tres"></div>
+        <div class="knapprad vanster"><button class="pt-knapp" type="button" id="tresknapp"></button></div>
+        <div id="tressvar" role="status"></div>
+      </section>
+      <section class="pt-kort">
+        <h2>Så väljer man alltid ett bra svar</h2>
+        <p>Tryck på mynten och ändra vad den första spelaren väljer.</p>
+        <div class="knep" id="knep"></div>
+      </section>
+      <section class="pt-kort">
+        <h2>Alla åtta sekvenser</h2>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="visaalla" aria-controls="alla"></button>
+        <div class="rullbar"><table class="alla" id="alla"></table></div>
+      </section>
+      <section class="pt-kort">
+        <h2>Ingen sekvens är bäst</h2>
+        <p>De här fyra slår varandra i en ring, precis som i sten, sax, påse. Pilen går från vinnaren till den som oftast förlorar.</p>
+        <div class="ring" id="ring"></div>
+      </section>
+    </div>
+
+    <div class="pt-ruta pt-ruta--tips prata"><div class="pt-ruta__rubrik" id="pratarubrik">Prata om det</div><p id="prata"></p></div>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="penney.js?v=1"></script>
+<script src="ljud.js?v=2"></script>
+<script src="mynt.js?v=1"></script>
+</body>
+</html>
