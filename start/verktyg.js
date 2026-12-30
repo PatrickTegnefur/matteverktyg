@@ -15,6 +15,7 @@ const GRUPPER = [
     { namn: 'Algebraloppet', kortnamn: 'Algebra\u00ADloppet', ikon: 'loppet', lank: 'algebraloppet/', kort: 'Spel för två: räkna ut uttryck och kom först i mål' },
     { namn: 'Närmast 1000', ikon: 'narmast', lank: 'narmast/', kort: 'Placera tärningens siffror och kom närmast målet' },
     { namn: 'Fyra i rad', ikon: 'fyra', lank: 'fyra/', kort: 'Hitta faktorerna som ger rutans produkt, två och två eller mot datorn' },
+    { namn: 'Pricka talet', ikon: 'pricka', lank: 'pricka/', kort: 'Placera tal på tallinjen så nära du kan och slå ditt rekord' },
     { namn: 'Matematikfigurer', kortnamn: 'Figurer', ikon: 'figurer', lank: 'figurer/', kort: 'Rita figurer och kroppar till prov och bildspel' }
   ] },
   { id: 'tavlan', namn: 'På tavlan', farg: 'bla', verktyg: [
@@ -44,6 +45,7 @@ const IKONER = {
   uppstallning: '<rect class="y" x="8" y="5" width="32" height="38" rx="4"/><path d="M26 13v5M34 13v5M26 23v5M34 23v5M13 25.5h6M13 33h22"/><path class="r" style="--till: translateY(2px)" d="M26 37.5h1M34 37.5h1"/>',
   flerasatt: '<circle class="y" cx="9" cy="24" r="5"/><circle class="y" cx="39" cy="24" r="5"/><path d="M12 20C17 9 31 9 36 20M14 24h4M22 24h4M30 24h4"/><path class="r" style="--till: translateY(3px)" d="M12 28c5 11 19 11 24 0"/>',
   narmast: '<rect class="y" x="3" y="28" width="10" height="14" rx="2"/><rect class="y" x="19" y="28" width="10" height="14" rx="2"/><rect class="y" x="35" y="28" width="10" height="14" rx="2"/><g class="r" style="--till: translateY(4px)"><rect class="y" x="16" y="5" width="16" height="16" rx="4"/><path d="M21 10h.01M27 16h.01"/></g>',
+  pricka: '<path d="M4 34h40M6 28v12M42 28v12M24 30v8"/><g class="r" style="--till: translateX(5px)"><path class="y" d="M27 24l-8-10a8 8 0 1 1 16 0z"/><path d="M27 10h.01"/></g>',
   fyra: '<rect class="y" x="5" y="5" width="38" height="38" rx="6"/><path class="r" style="--till: scale(1.12)" stroke-width="7" d="M13 35h.01M20.500 27.500h.01M27.500 20.500h.01M35 13h.01"/><path d="M13 13h.01M35 35h.01M20.500 13h.01M35 27.500h.01"/>',
   loppet: '<path d="M6 42V6"/><path class="y" d="M6 8h20l-5 7 5 7H6z"/><path d="M14 42h28"/><path class="r" style="--till: translateX(4px)" d="M33 22a4.5 4.5 0 0 1 3 8c0 3 2 5 4 7H26c2-2 4-4 4-7a4.5 4.5 0 0 1 3-8z"/>',
   regler: '<path d="M15 9C7 17 7 31 15 39M33 9c8 8 8 22 0 30"/><circle class="y" cx="24" cy="24" r="8"/><path class="r" style="--till: scale(1.25)" d="M24 20v8M20 24h8"/>',

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricka talet</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="pricka.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="../">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Till alla matteverktyg</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Pricka talet</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <main class="pt-main">
+    <div class="start" id="start">
+      <div class="titel"><h2>Pricka talet</h2><p>Skatten ligger på talets plats på tallinjen. Ställ båten rätt och dyk!</p></div>
+      <div class="nivaer" id="nivaer" role="group" aria-label="Välj tal"></div>
+      <div class="startrad"><p>Tio dyk, högst 100 poäng för varje. Ta den tid du behöver.</p><button class="knapp stor" type="button" id="starta">Börja dyka</button></div>
+    </div>
+    <div class="spel" id="spel" hidden>
+      <div class="scen" id="scen"></div>
+      <div class="topp"><div class="hud" id="runda"></div><div class="skylt" id="skylt" aria-live="polite"></div><div class="hud" id="poangen"></div></div>
+      <div class="svar" id="svar" aria-live="polite"></div>
+      <div class="styr"><button class="lank" type="button" id="avsluta">Avsluta</button><div class="reglage"><button class="knapp" type="button" data-flytta="-1" aria-label="Flytta båten åt vänster">◀</button><button class="knapp stor" type="button" id="dyk">Dyk!</button><button class="knapp" type="button" data-flytta="1" aria-label="Flytta båten åt höger">▶</button></div><span class="tips">Klicka på vattenytan eller använd piltangenterna</span></div>
+    </div>
+    <div class="slut" id="slut" hidden></div>
+  </main>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="spel.js?v=1"></script>
+<script src="pricka.js?v=1"></script>
+</body>
+</html>

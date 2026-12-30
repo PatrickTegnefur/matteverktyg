@@ -13,6 +13,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `algebraloppet/` | Algebraloppet: spel för två elever på en skärm. Kasta tärningen, välj ett uttryck och gå lika många steg som det är värt |
 | `narmast/` | Närmast 1000: tärningen ger en siffra i taget som placeras i en uppställning, och den som kommer närmast målet vinner |
 | `fyra/` | Fyra i rad: byt en av två faktorer och ta rutan med produkten, mot en kompis eller datorn. Tabeller, decimaltal, negativa tal och bråk |
+| `pricka/` | Pricka talet: placera bråk, decimaltal, procent, negativa tal och rötter på en tallinje och slå sitt eget rekord |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -207,6 +208,14 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - En nivå är en rad i `NIVAER`. Faktorerna måste ge exakt 36 olika produkter, en för varje ruta.
 - Spelaren byter en faktor och klickar själv på rutan med produkten. Vid fel ruta visas uträkningen, turen går över och faktorerna är som före draget. Finns det inget ledigt drag får spelaren välja båda faktorerna.
 - Adressen öppnar en nivå: `#tabeller`, `#decimaltal`, `#negativa` eller `#brak`. Bara vald nivå och motståndare sparas (`pm-fyra`).
+
+## Pricka talet
+
+- `spel.js` har talen, tallinjernas ändar, förklaringarna och poängen, och går att köra i node. `pricka.js` ritar scenen i bildpunkter, så att den fyller ytan utan att töjas.
+- En nivå är en rad i `NIVAER` med en funktion som ger en fråga. Frågor alldeles intill en ände väljs bort.
+- Poängen beror bara på avståndet, inte på tiden. Inom en hundradel av tallinjen ger 100 poäng och en femtedel bort ger 0.
+- Tal som missas går att öva på efteråt. Övningen räknas inte i rekordet.
+- Adressen öppnar en nivå: `#hela`, `#decimaltal`, `#brak`, `#blandat`, `#negativa` eller `#rotter`. Bara vald nivå och rekord per nivå sparas (`pm-pricka`).
 
 ## Algebraloppet
 
