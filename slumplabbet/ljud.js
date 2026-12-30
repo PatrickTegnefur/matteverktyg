@@ -5,6 +5,7 @@
      Ljud.spela('tema')     slinga medan man väljer     Ljud.spela('spanning')  tickande slinga
      Ljud.spela(null)       tyst                        Ljud.virvel(sekunder)   trumvirvel
      Ljud.spela('galopp')   Wilhelm Tell            Ljud.fart(1.2)         slingan går fortare
+     Ljud.mynt([.8, 1])     kast och klirr vid tiderna, ovanpå slingan
      Ljud.malgang()         slutackorden i galoppen
      Ljud.vinst()           fanfar                      Ljud.forlust()          ledsen trombon              */
 const Ljud = (() => {
@@ -143,6 +144,13 @@ const Ljud = (() => {
   };
   const forlust = t => { [[0, 62, .34], [.4, 61, .34], [.8, 60, .34]].forEach(([d, m, l]) => ton(ut, t + d, m, l, .2, { filter: 1100, attack: .05, vibrato: 18 })); ton(ut, t + 1.2, 59, 1.3, .22, { filter: 900, attack: .05, till: 57.5, vibrato: 55 }); };
 
+  /* Myntet: tummen knäpper till, sedan klirrar det svagare för varje studs. Bryter inte slingan. */
+  function mynt(tider) {
+    if (!pa) return; starta(); const t = ctx.currentTime + .02;
+    const klirr = (nar, v, l) => [[98, 1], [105.2, .6], [110.7, .35]].forEach(([m, d]) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz(m); g.gain.setValueAtTime(v * d, nar); g.gain.exponentialRampToValueAtTime(.001, nar + l); o.connect(g).connect(ut); o.start(nar); o.stop(nar + l); });
+    klirr(t, .12, .5); tider.forEach((s, i) => klirr(t + s, .2 / (i + 1), .35 / (i + 1)));
+  }
+
   function satt(ny) {
     pa = ny; try { localStorage.setItem(NYCKEL, pa ? 'pa' : 'av'); } catch { /* valet gäller ändå tills sidan stängs */ }
     if (pa) { starta(); spela(onskad); } else { tysta(.1); if (ctx) ctx.suspend(); }
@@ -153,7 +161,7 @@ const Ljud = (() => {
   /* Är fliken dold ska det vara tyst */
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (ctx && pa) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
 
-  return { spela, fart: f => { fart = f; }, malgang: effekt(malgang), virvel: effekt(virvel), vinst: effekt(vinst), forlust: effekt(forlust), knapp,
+  return { spela, mynt, fart: f => { fart = f; }, malgang: effekt(malgang), virvel: effekt(virvel), vinst: effekt(vinst), forlust: effekt(forlust), knapp,
     /* Bara för provet: spelar in ett ljud utan högtalare */
     async prov(namn, sek) { const o = new OfflineAudioContext(1, 44100 * sek, 44100), S = SLINGOR[namn]; koppla(o); if (S) for (let i = 0; i * S.takt < sek; i++) S.steg(ut, i * S.takt, i % S.langd, S.takt); else ({ virvel, vinst, forlust, malgang })[namn](.02); const b = await o.startRendering(); ctx = null; return b.getChannelData(0); } };
 })();

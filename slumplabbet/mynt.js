@@ -23,18 +23,34 @@
   let vy = null, ur = null;
   const SPELARE = () => ({ a: d.dator ? 'Du' : 'Spelare 1', b: d.dator ? 'Datorn' : 'Spelare 2' });
   const ljud = (n, ...x) => { if (vy === 'duell') Ljud[n](...x); };
-  function nyttMynt() { $('myntplats').innerHTML = `<div class="mynt" style="transform: rotateX(${d.vinkel}deg)">${sida('F')}${sida('K')}</div>`; }
+  function nyttMynt() { $('myntplats').innerHTML = `<span class="skugga"></span><div class="bana"><div class="mynt" style="transform: rotateX(${d.vinkel}deg)">${[-4, -2, 0, 2, 4].map(z => `<i class="kant" style="transform: translateZ(${z}px)"></i>`).join('')}${sida('F')}${sida('K')}</div></div>`; }
   function stoppa() { clearTimeout(ur); d.auto = d.kastar = false; }
   function borja() { stoppa(); Object.assign(d, { fas: 'a', rad: '', vinnare: null }); ljud('spela', 'tema'); rita(); }
   function igen() { stoppa(); Object.assign(d, { fas: 'kast', rad: '', vinnare: null }); ljud('spela', 'spanning'); rita(); }
 
-  /* Ett kast: myntet stiger, snurrar minst två varv och landar med rätt sida upp */
+  /* Myntets väg, sedd snett uppifrån: upp mot kameran i en båge, två studsar och sedan vinglar det till ro.
+     Varje kast får egen lutning och driver åt eget håll. Allt räknas ut i förväg som 60 bilder. */
+  function flyg(fran, till, tid) {
+    const N = 60, LUFT = .62, STUDS = [[.62, .78, .16], [.78, .87, .05]];             // när varje studs börjar och slutar, och hur hög den är
+    const lut = (Math.random() < .5 ? -1 : 1) * (14 + Math.random() * 16), drift = (Math.random() - .5) * 50, bana = [], snurr = [], skugga = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, u = Math.min(1, t / LUFT), s = STUDS.find(([a, b]) => t > a && t <= b), e = Math.max(0, (t - LUFT) / (1 - LUFT));
+      const h = t <= LUFT ? 4 * u * (1 - u) : s ? 4 * s[2] * ((t - s[0]) / (s[1] - s[0])) * (1 - (t - s[0]) / (s[1] - s[0])) : 0;      // höjden, 1 är högst upp
+      const sida = drift * (t <= LUFT ? Math.sin(Math.PI * u) : 0), vingel = e ? (1 - e) ** 2 * Math.sin(e * Math.PI * 7) : 0;
+      bana.push({ transform: `translate(${sida}px, ${-78 * h}px) scale(${1 + .55 * h})` });
+      snurr.push({ transform: `rotateZ(${lut * Math.sin(Math.PI * u) + vingel * 9}deg) rotateX(${fran + (till - fran) * u + vingel * 34}deg) rotateY(${vingel * 16}deg)` });
+      skugga.push({ transform: `translate(${sida * .6}px, ${8 + 46 * h}px) scale(${1 - .3 * h})`, opacity: .34 - .22 * h });
+    }
+    const m = document.querySelector('.mynt'); m.style.transform = `rotateX(${till}deg)`;
+    m.animate(snurr, tid); m.parentNode.animate(bana, tid); document.querySelector('.skugga').animate(skugga, tid);
+    ljud('mynt', [LUFT, ...STUDS.map(s => s[1])].map(t => t * tid / 1000));
+  }
+  /* Ett kast. Utfallet är bestämt innan myntet lyfter, och sidan som hamnar uppåt är alltid utfallet. */
   function kasta() {
     if (d.fas !== 'kast' || d.kastar) return;
-    const x = Penney.kasta(), tid = LUGN.matches ? 0 : d.auto ? 700 : 1100, fran = d.vinkel;
-    d.kastar = true; d.vinkel = fran - fran % 360 + (d.auto ? 720 : 1080) + (x === 'K' ? 180 : 0); rita();
-    const m = document.querySelector('.mynt'); m.style.transform = `rotateX(${d.vinkel}deg)`;
-    if (tid) m.animate([{ transform: `translateY(0) rotateX(${fran}deg)`, easing: 'cubic-bezier(.2, .6, .5, 1)' }, { transform: `translateY(-46px) scale(1.16) rotateX(${(fran + d.vinkel) / 2}deg)`, easing: 'cubic-bezier(.5, 0, .8, .4)' }, { transform: `translateY(0) rotateX(${d.vinkel}deg)` }], tid);
+    const x = Penney.kasta(), tid = LUGN.matches ? 0 : d.auto ? 1150 : 2000, fran = d.vinkel;
+    d.kastar = true; d.vinkel = fran - fran % 360 + 360 * (d.auto ? 3 : 5) + (x === 'K' ? 180 : 0); rita();
+    if (tid) flyg(fran, d.vinkel, tid); else document.querySelector('.mynt').style.transform = `rotateX(${d.vinkel}deg)`;
     ur = setTimeout(() => {
       d.kastar = false; d.rad += x; const s = d.rad.slice(-3);
       if (s === d.a || s === d.b) {
@@ -56,6 +72,7 @@
         : valjer ? stallin(d[v], v, vand) + (v === 'b' && d.a === d.b ? '<p>Välj en annan än motståndaren.</p>' : knapp('klart', 'Klart'))
         : `<div class="stallin" role="img" aria-label="${text(d[v])}">${[...d[v]].map((x, i) => sida(x, i < n ? 'traff' : '')).join('')}</div><p>${text(d[v])}</p>`}<p class="poang">Vinster: ${d.poang[v]}</p>`;
     }
+    $('myntplats').classList.toggle('redo', fas === 'kast' && !d.kastar && !d.auto);
     $('besked').innerHTML = fas === 'a' ? `${d.dator ? 'Tryck på mynten och välj din sekvens' : 'Spelare 1, tryck på mynten och välj din sekvens'}, tre kast i rad.`
       : fas === 'b' ? 'Spelare 2, välj din sekvens.'
       : fas === 'klar' ? `<b>${text(d[d.vinnare])} kom först</b>, efter ${d.rad.length} kast.`
@@ -63,7 +80,7 @@
     $('kastrad').innerHTML = [...d.rad].map((x, i) => sida(x, fas === 'klar' && i >= d.rad.length - 3 ? 'avgor' : '')).join('');
     $('kastrad').setAttribute('aria-label', d.rad ? 'Kasten hittills: ' + text(d.rad) : '');
     /* Bara det senaste kastet ska studsa in */
-    $('kastrad').querySelectorAll('.sida:not(:last-child)').forEach(x => { x.style.animation = 'none'; });
+    $('kastrad').querySelectorAll('.sida:not(:last-child):not(.avgor)').forEach(x => { x.style.animation = 'none'; });
     if (d.kastar && $('kastrad').lastChild) $('kastrad').lastChild.style.animation = 'none';
     $('knappar').innerHTML = fas === 'kast' ? (d.auto ? knapp('paus', 'Pausa', 'pt-knapp--sekundar') : knapp('kasta', 'Kasta') + knapp('auto', 'Kasta tills någon vinner', 'pt-knapp--sekundar'))
       : fas === 'klar' ? knapp('igen', 'Samma sekvenser igen') + knapp('nya', 'Välj nya', 'pt-knapp--sekundar') + knapp('noll', 'Nollställ vinsterna', 'pt-knapp--diskret') : '';
@@ -83,6 +100,9 @@
     if (g === 'noll') { d.poang = { a: 0, b: 0 }; rita(); }
     if (g !== 'klart' || d.fas === 'kast') $('knappar').querySelector('button')?.focus();
   });
+
+  /* Det går också att trycka på själva myntet */
+  $('myntplats').onclick = () => { if (!d.auto) kasta(); };
 
   /* ---------- Många dueller ---------- */
   const m = { a: 'FFF', b: 'KFF', v: { a: 0, b: 0 }, kast: 0, visa: false };

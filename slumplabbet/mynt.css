@@ -42,16 +42,22 @@
 .stallin > .traff { box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--farg); }
 .dold { width: 68px; aspect-ratio: 1; display: grid; place-items: center; border: 2.5px dashed var(--muted); border-radius: 50%; color: var(--muted); font: 700 1.6rem var(--font-head); }
 
-/* Det stora myntet: båda sidorna finns, och myntet vrids runt en vågrät axel */
-.myntplats { display: grid; place-items: center; height: 200px; perspective: 900px; }
-.mynt { position: relative; width: 150px; height: 150px; transform-style: preserve-3d; font-size: 4rem; }
-.mynt .sida { position: absolute; inset: 0; border-width: 4px; backface-visibility: hidden; box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .45); }
-.mynt .k { transform: rotateX(180deg); }
+/* Det stora myntet: båda sidorna finns, med en kant av fem skivor emellan. .bana flyttar myntet och .mynt vrider det. */
+.myntplats { position: relative; z-index: 2; display: grid; place-items: center; height: 210px; perspective: 900px; }
+.bana, .skugga { grid-area: 1 / 1; } .bana, .mynt { transform-style: preserve-3d; }
+.skugga { width: 146px; height: 146px; border-radius: 50%; background: #100E28; filter: blur(9px); opacity: .34; transform: translateY(8px); }
+:root[data-theme="dark"] .skugga { background: #000; }
+.mynt { position: relative; width: 150px; height: 150px; font-size: 4rem; }
+.mynt .sida { position: absolute; inset: 0; border-width: 4px; backface-visibility: hidden; transform: translateZ(5px); box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .45); }
+.mynt .k { transform: rotateX(180deg) translateZ(5px); }
+.kant { position: absolute; inset: 0; border-radius: 50%; background: #B98A2E; } .kant:first-child, .kant:nth-child(5) { background: #100E28; }
+.redo { cursor: pointer; } .redo:hover .bana { transform: translateY(-6px) scale(1.04); } .bana { transition: transform .25s; }
 
 /* Kasten */
 .kastrad { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; }
 .kastrad .sida { width: 44px; font-size: 1.3rem; animation: landa .35s var(--studs) backwards; } @keyframes landa { from { transform: scale(.3); opacity: 0; } }
-.kastrad .avgor { box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--rosa); margin-inline: 3px; }
+.kastrad .avgor { box-shadow: 0 0 0 3px var(--surface), 0 0 0 7px var(--rosa); margin-inline: 3px; animation: hoppa .5s ease-out .15s 2; } .kastrad .avgor + .avgor { animation-delay: .27s; } .kastrad .avgor + .avgor + .avgor { animation-delay: .39s; }
+@keyframes hoppa { 40% { transform: translateY(-14px); } }
 
 /* Många dueller */
 .stapel { display: flex; height: 52px; margin: 12px 0; overflow: hidden; border: 2px solid var(--text); border-radius: var(--radius-sm); }
@@ -76,10 +82,10 @@
 @media (max-width: 760px) {
   .vyval { gap: 6px; } .vyval .pt-pill { padding: 8px 12px; font-size: .95rem; } .pt .pt-kort { padding: 14px; }
   .arena, #vy-manga .arena { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .mot { display: none; }
-  .myntplats { grid-column: 1 / -1; grid-row: 1; height: 150px; } .mynt { width: 120px; height: 120px; }
+  .myntplats { grid-column: 1 / -1; grid-row: 1; height: 160px; } .mynt { width: 120px; height: 120px; } .skugga { width: 116px; height: 116px; }
   .spelare { padding: 0 2px 12px; } .spelare h3 { margin: 0 -2px; padding: 8px 4px; font-size: .95rem; }
   .stallin { gap: 3px; } .knep .stallin { gap: 8px; } .stallin button, .stallin > .sida, .dold { width: 44px; font-size: 1.3rem; } .knep .stallin > .sida, .knep .stallin button { width: 48px; }
   .tres { grid-template-columns: 1fr 1fr; } .knep { grid-template-columns: 1fr; gap: 8px; } .alla th, .alla td { padding-right: 12px; }
   .ring { grid-template-columns: auto 32px auto; gap: 8px 4px; } .ring .sekvens { padding: 8px; gap: 3px; } .ring .sekvens .sida { width: 28px; } .ring figure svg { width: 30px; }
 }
-@media (prefers-reduced-motion: reduce) { .stapel span, .stallin button { transition: none; } .kastrad .sida, .stallin button.vand .sida { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .stapel span, .stallin button, .bana { transition: none; } .kastrad .sida, .stallin button.vand .sida { animation: none; } }
