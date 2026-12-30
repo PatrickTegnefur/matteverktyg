@@ -19,6 +19,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `gris/` | Greedy Pig: samla poäng tills det kommer en etta, för hela klassen, två spelare eller mot datorn. Med en sida där eleven provar taktiker |
 | `drag/` | Dragkampen: addition och subtraktion med negativa tal flyttar ett rep på tallinjen |
 | `mur/` | Bygg muren: stenar i bråkform, decimalform och procentform ska fylla rader till exakt en hel |
+| `spel/` | Spelhallen (utkast, inte länkad än): alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
