@@ -23,10 +23,12 @@
   let vy = null, ur = null;
   const SPELARE = () => ({ a: d.dator ? 'Du' : 'Spelare 1', b: d.dator ? 'Datorn' : 'Spelare 2' });
   const ljud = (n, ...x) => { if (vy === 'duell') Ljud[n](...x); };
+  /* Samma låt hela tiden, men fortare när myntet ska kastas */
+  function musik() { Ljud.fart(d.fas === 'kast' ? 1.14 : 1); ljud('spela', d.fas === 'klar' ? null : 'bana'); }
   function nyttMynt() { $('myntplats').innerHTML = `<span class="skugga"></span><div class="bana"><div class="mynt" style="transform: rotateX(${d.vinkel}deg)">${[-4, -2, 0, 2, 4].map(z => `<i class="kant" style="transform: translateZ(${z}px)"></i>`).join('')}${sida('F')}${sida('K')}</div></div>`; }
   function stoppa() { clearTimeout(ur); d.auto = d.kastar = false; }
-  function borja() { stoppa(); Object.assign(d, { fas: 'a', rad: '', vinnare: null }); ljud('spela', 'tema'); rita(); }
-  function igen() { stoppa(); Object.assign(d, { fas: 'kast', rad: '', vinnare: null }); ljud('spela', 'spanning'); rita(); }
+  function borja() { stoppa(); Object.assign(d, { fas: 'a', rad: '', vinnare: null }); musik(); rita(); }
+  function igen() { stoppa(); Object.assign(d, { fas: 'kast', rad: '', vinnare: null }); musik(); rita(); }
 
   /* Myntets väg, sedd snett uppifrån: upp mot kameran i en båge, två studsar och sedan vinglar det till ro.
      Varje kast får egen lutning och driver åt eget håll. Allt räknas ut i förväg som 60 bilder. */
@@ -55,7 +57,7 @@
       d.kastar = false; d.rad += x; const s = d.rad.slice(-3);
       if (s === d.a || s === d.b) {
         d.vinnare = s === d.a ? 'a' : 'b'; d.poang[d.vinnare]++; d.fas = 'klar'; d.auto = false;
-        ljud(d.dator && d.vinnare === 'b' ? 'forlust' : 'vinst'); rita(); if (vy === 'duell') $('knappar').querySelector('button').focus();
+        ljud(d.dator && d.vinnare === 'b' ? 'forlust' : 'klarat'); rita(); if (vy === 'duell') $('knappar').querySelector('button').focus();
       } else { rita(); if (d.auto) ur = setTimeout(kasta, LUGN.matches ? 0 : 350); }
     }, tid + 30);
   }
@@ -166,7 +168,7 @@
     vy = v; VYER.forEach(x => { $('vy-' + x).hidden = x !== v; });
     document.querySelectorAll('[data-vy]').forEach(k => k.setAttribute('aria-pressed', k.dataset.vy === v));
     $('prata').innerHTML = PRATA[v]();
-    if (v !== 'duell') { if (d.auto) { d.auto = false; if (!d.kastar) clearTimeout(ur); rita(); } Ljud.spela(null); } else Ljud.spela(d.fas === 'kast' ? 'spanning' : d.fas === 'klar' ? null : 'tema');
+    if (v !== 'duell') { if (d.auto) { d.auto = false; if (!d.kastar) clearTimeout(ur); rita(); } Ljud.spela(null); } else musik();
   }
   const skrivAdress = () => { try { history.replaceState(null, '', '#' + (vy === 'duell' && d.dator ? 'dator' : vy)); } catch { /* går inte i en förhandsvisning */ } };
   function franAdress() { const h = location.hash.slice(1), dator = h === 'dator'; if ((dator || h === 'duell') && dator !== d.dator) { d.dator = dator; d.poang = { a: 0, b: 0 }; borja(); } visaVy(VYER.includes(h) ? h : 'duell'); }
