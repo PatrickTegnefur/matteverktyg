@@ -74,9 +74,13 @@ const Bilder = (() => {
       c.globalAlpha = .55; figur(c, 0, 0, 17 + (t ? vag(t, 4, 6) : 0), 46 - (t % 4 > 1 ? 1 : 0)); c.globalAlpha = 1; figur(c, 0, 0, 42, 50 - (t % 4 < 2 && t ? 2 : 0)); [[29, 41], [26, 45], [28, 48]].forEach(([x, y], i) => ruta(c, '#fff', x - (t + i) % 3, y, 4, 1));
       ruta(c, K, 58, 3, 5, 4); boll(c, 60, 15, 8, 8, '#F6F4EC'); ruta(c, '#E8443A', 60, 15, 1, 1); const v = t * .35 - 1.5; for (let i = 0; i < 7; i++) ruta(c, '#E8443A', 60 + Math.round(Math.cos(v) * i), 15 + Math.round(Math.sin(v) * i), 1, 1); [[60, 8], [60, 22], [53, 15], [67, 15]].forEach(([x, y]) => ruta(c, K, x, y, 1, 1));
     },
-    slump(c, t) {
-      ruta(c, '#1F1A4A', 0, 0, W, H); for (let i = 0; i < 30; i++) ruta(c, (i + (t >> 1)) % 5 ? '#6A5FB8' : '#fff', (i * 31) % W, (i * 19) % H, 1, 1); const y = 11 - (t ? Math.abs(vag(t, 5, 2)) : 0);
-      ruta(c, 'rgba(0,0,0,.35)', 22, 48, 29, 3); lada(c, GUL, 20, y, 33, 33, '#FFF3B8', '#C98A1E'); [[23, 3], [48, 3], [23, 27], [48, 27]].forEach(([x, d]) => ruta(c, '#C98A1E', x, y + d, 2, 2)); const d = document.createElement('canvas'); d.width = 6; d.height = 7; text(d.getContext('2d'), '?', 0, 0, K); c.imageSmoothingEnabled = false; c.drawImage(d, 29, y + 5, 18, 21);
+    basket(c, t) {
+      ruta(c, '#2D2275', 0, 0, W, H); for (let j = 0; j < 4; j++) for (let x = j % 2 * 3; x < W; x += 6) { ruta(c, ['#5B9BE6', '#EC6095', '#FDD04E', '#66C7C2', '#F6F4EC'][(x * 7 + j * 3) % 5], x, 6 + j * 8, 4, 4); ruta(c, ['#F2C6A0', '#8A5A3A', '#D9A077'][(x + j) % 3], x + 1, 3 + j * 8 - (t && (x + t) % 5 === 0 ? 1 : 0), 2, 3); }
+      ruta(c, 'rgba(20,12,60,.45)', 0, 0, W, 34); ruta(c, '#D99A5B', 0, 36, W, 18); ruta(c, K, 0, 34, W, 2); for (let y = 40; y < H; y += 5) ruta(c, '#C98848', 0, y, W, 1); ruta(c, '#fff', 0, 49, W, 1);
+      ruta(c, K, 65, 8, 4, 40); ruta(c, K, 57, 2, 6, 22); ruta(c, '#fff', 58, 3, 4, 20); ruta(c, '#E8443A', 58, 12, 4, 7); ruta(c, K, 62, 14, 4, 4); ruta(c, K, 37, 19, 21, 4); ruta(c, '#F2682A', 38, 20, 20, 2);
+      const d = t ? t % 16 : 5; for (let j = 0; j < 11; j++) { const s = j / 4 | 0, w = d > 9 && d < 14 && j > 3 ? (d % 2 ? 1 : -1) : 0; for (let i = s; i < 19 - s; i++) if ((i + j) % 4 === 0 || (i - j + 24) % 4 === 0) ruta(c, '#fff', 38 + i + w, 23 + j, 1, 1); }
+      const x = d < 8 ? 14 + d * 4.2 : 47, y = d < 8 ? 32 - Math.sin((d + 1) / 9 * Math.PI) * 25 : 14 + (d - 8) * 5, X = Math.round(x), Y = Math.round(Math.min(44, y)); boll(c, X, Y, 6, 6, '#F08A2E'); ruta(c, '#8A3F12', X, Y - 6, 1, 13); ruta(c, '#8A3F12', X - 6, Y, 13, 1); ruta(c, '#FFC98A', X - 4, Y - 4, 2, 2);
+      if (d > 8 && d < 13) { ruta(c, K, 37, 19, 21, 4); ruta(c, '#F2682A', 38, 20, 20, 2); } figur(c, 0, 0, 9, 50 - (d < 2 && t ? 3 : 0));
     }
   };
 })();

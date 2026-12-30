@@ -14,11 +14,12 @@
     { namn: 'Pricka talet', bild: 'pricka', lank: '../pricka/', ova: 'Tallinjen', text: 'Var på tallinjen ligger skatten? Slå ditt rekord.', vilka: ['En spelare'] },
     { namn: 'Prisjakten', bild: 'pris', lank: '../pris/', ova: 'Överslag och procent', text: 'Titta snabbt, gör ett överslag och gissa närmast.', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] },
     { namn: 'Rekordjakten', bild: 'rekord', lank: '../rekord/', ova: 'Huvudräkning', text: 'Tjugo uppgifter i huvudet. Spring ikapp med ditt eget rekord!', vilka: ['En spelare'] },
-    { namn: 'Överraska mig', bild: 'slump', lank: '', ova: 'Vilket spel som helst', text: 'Skärmen väljer ett spel åt dig.', vilka: ['Slumpen avgör'] }
+    { namn: 'Basketduellen', bild: 'basket', lank: '../basket/', ova: 'Procent och ekvationer', text: 'Räkna, skjut och var domare när andra har räknat.', vilka: ['Hela klassen', 'Två spelare', 'Mot datorn'] }
   ];
   let vald = 0, t = 0, laser = false;
   PX.titel($('titel'), 'SPEL HALLEN'.replace(' ', '')); (() => { const k = $('titel'), c = k.getContext('2d'); [...'SPELHALLEN'].forEach((b, i) => { if (i > 3) PX.text(c, b, 1 + i * 6, 3, '#FDD04E'); }); })();
-  $('spelen').innerHTML = SPEL.map((s, i) => `<a href="${s.lank || '#'}" data-i="${i}"><canvas width="72" height="54" aria-hidden="true"></canvas><b>${s.namn}</b><span>${s.ova}</span></a>`).join('');
+  $('spelen').innerHTML = SPEL.map((s, i) => `<a href="${s.lank}" data-i="${i}"><canvas width="72" height="54" aria-hidden="true"></canvas><b>${s.namn}</b><span>${s.ova}</span></a>`).join('');
+  (() => { const c = $('slump').firstChild.getContext('2d'); ruta(c, K, 0, 0, 13, 13); ruta(c, '#FDD04E', 1, 1, 11, 11); ruta(c, '#C98A1E', 1, 10, 11, 2); PX.text(c, '?', 4, 2, K); })();
   const rutor = [...$('spelen').children], rita = (i, n) => Bilder[SPEL[i].bild](rutor[i].firstChild.getContext('2d'), n); SPEL.forEach((s, i) => rita(i, 0));
 
   function valj(i) {
@@ -34,14 +35,16 @@
   function oppna(i) { if (laser) return; if (PX.lugnt.matches) { rutor[i].dataset.gar = 1; rutor[i].click(); return; } valj(i); laser = true; $('skarm').classList.add('slocknar'); setTimeout(() => { location.href = rutor[i].href; }, 330); }
   $('spelen').onclick = e => {
     const r = e.target.closest('a'); if (!r || r.dataset.gar || e.ctrlKey || e.metaKey || e.shiftKey) { if (r) delete r.dataset.gar; return; } const i = Number(r.dataset.i);
-    if (SPEL[i].lank) { if (r.target) return; e.preventDefault(); oppna(i); return; }
-    /* Överraska mig: markeringen hoppar runt och stannar på ett spel */
-    e.preventDefault(); const mal = Math.floor(Math.random() * (SPEL.length - 1)); if (PX.lugnt.matches) { rutor[mal].focus(); return; } let n = 14; const hopp = () => { if (n--) { valj(Math.floor(Math.random() * (SPEL.length - 1))); setTimeout(hopp, 60 + (14 - n) * 14); } else { valj(mal); rutor[mal].focus({ preventScroll: true }); } }; hopp();
+    if (r.target) return; e.preventDefault(); oppna(i);
+  };
+  /* Överraska mig: markeringen hoppar runt och stannar på ett spel */
+  $('slump').onclick = () => {
+    if (laser) return; const mal = Math.floor(Math.random() * SPEL.length); if (PX.lugnt.matches) { rutor[mal].focus(); return; } let n = 14; const hopp = () => { if (n--) { valj(Math.floor(Math.random() * SPEL.length)); setTimeout(hopp, 60 + (14 - n) * 14); } else { valj(mal); rutor[mal].focus({ preventScroll: true }); } }; hopp();
   };
   addEventListener('pageshow', () => { laser = false; $('skarm').classList.remove('slocknar'); });
   const kol = () => getComputedStyle($('spelen')).gridTemplateColumns.split(' ').length;
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.pt-banner')) return; const k = kol(), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -k, ArrowDown: k }[e.key];
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('.pt-banner, #slump')) return; const k = kol(), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -k, ArrowDown: k }[e.key];
     if (d) { const n = vald + d; if (n >= 0 && n < SPEL.length) rutor[n].focus(); e.preventDefault(); } else if (e.key === 'Enter' && !e.target.closest('a')) { rutor[vald].click(); }
   });
 
