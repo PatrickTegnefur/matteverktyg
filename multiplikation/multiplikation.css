@@ -1,0 +1,92 @@
+/* Multiplikationstabellen. Startsidan, fokusläget och arken lånas från Uppställningar. Här finns rutan, kartan, rektangeln och träningens blad.
+   Turkos = delen som är lätt att räkna, gul = resten, rosa = spegelbilden. */
+:root { --del-a: #A9DEDB; --del-b: #FDD785; --del-linje: #100E28; }
+
+/* ---------- Rektangeln som visar ett knep ---------- */
+.rektangel { display: block; overflow: visible; max-width: 100%; }
+.rektangel rect, .figur rect { stroke: var(--del-linje); stroke-width: 1.5; }
+:is(.rektangel, .figur) .ar-a { fill: var(--del-a); } :is(.rektangel, .figur) .ar-b { fill: var(--del-b); }
+.rektangel .ar-bort { fill: transparent; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.rektangel .grans { stroke: var(--del-linje); stroke-width: 4; }
+.rektangel text { fill: var(--text); font: 500 17px var(--font-body); }
+
+/* ---------- Startsidan ---------- */
+.pt a.pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { color: var(--on-accent); }
+@media (max-width: 480px) { .pt-banner { flex-wrap: nowrap; } .pt .pt-banner__titel { min-width: 0; font-size: min(1rem, 3.5vw); } }
+.topp__papper .knepblad { display: grid; gap: 8px; justify-items: center; min-width: 0; width: 250px; height: 250px; align-content: start; padding: 16px 12px; background-image: none; }
+.knepblad .rektangel { height: 112px; width: auto; } .knepblad b { order: -1; }
+.genvagar { margin-bottom: 24px; }
+.minruta { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 32px; align-items: center; margin-bottom: 32px; padding: 24px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-kort); }
+.minruta p { margin: 16px 0; }
+.kartan { container-type: inline-size; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
+.kh, .kartan .kc { display: grid; place-items: center; aspect-ratio: 1; font-size: 4cqi; font-variant-numeric: tabular-nums; }
+.kh { color: var(--muted); font-weight: 500; }
+.kc { position: relative; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); }
+/* Nivåerna skiljer sig åt i form och inte bara i färg: tom, streckad kant, halvfylld och fylld med svar */
+.kc.ar-ova { border: 2px dashed var(--rosa-djup); background: var(--rosa-ljus); }
+.kc.ar-vag { border-color: var(--teal-djup); background: linear-gradient(to top, var(--teal) 50%, var(--surface) 50%); }
+.kc.ar-sitter { border-color: var(--teal-djup); background: var(--teal); color: #100E28; font-weight: 500; }
+.forklaring { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.forklaring li { display: flex; align-items: center; gap: 8px; } .forklaring .kc, .fokuslista .kc { flex: none; width: 24px; height: 24px; }
+#direkt { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 32px; }
+#direkt a:nth-child(n) .mynt { background: var(--teal); } #direkt a:nth-child(2) .mynt { background: var(--gul); } #direkt a:nth-child(3) .mynt { background: var(--rosa); }
+#direkt .mynt svg { stroke-linecap: round; stroke-linejoin: round; }
+#teman { grid-template-columns: repeat(3, minmax(0, 1fr)); } #teman .tema__bild { height: 170px; }
+.val a small { color: inherit; font-size: .82rem; font-weight: 300; }
+
+/* ---------- Träningen ---------- */
+.testnamn { margin: 0 !important; font-weight: 500; }
+.blad { display: grid; place-items: center; align-content: center; gap: 20px; box-sizing: border-box; height: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.uttrycket { display: flex; align-items: center; gap: .25em; font-size: var(--em, 56px); font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svarsruta { display: inline-grid; place-items: center; min-width: 2em; height: 1.35em; padding: 0 .15em; border: 3px solid var(--mark); border-radius: 12px; background: var(--surface2); }
+.svarsruta.ar-ratt { border-color: var(--correct-line); background: var(--correct-soft); color: var(--correct); }
+.hoppa { animation: hoppa .4s var(--studs); } @keyframes hoppa { from { transform: scale(.85); } }
+.uttrycket .pt-brak { font-size: .8em; }
+.ar-klar .plan { align-items: start; } .ar-klar .blad { height: auto; max-height: 100%; overflow-y: auto; }
+.resultat { width: 100%; padding: 8px; } .resultat > * + h3 { margin-top: 20px; } .resultat .karta { max-width: 360px; margin: 16px auto; } .resultat .forklaring { justify-content: center; }
+.chips, .fokuslista { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips > span { padding: 6px 14px; border-radius: 999px; background: var(--surface2); font-variant-numeric: tabular-nums; }
+.fokuslista { display: grid; margin-bottom: 14px; } .fokuslista li { display: flex; align-items: center; gap: 12px; } .fokuslista b { min-width: 6.5em; font-variant-numeric: tabular-nums; }
+.ar-klar .fot { flex-wrap: wrap; align-content: start; } .ar-klar .fot .pt-knapp { flex: 1 1 140px; } .ar-klar .knappar { display: none; }
+
+/* ---------- Rutan ---------- */
+.stort { display: block; font-size: 1.5em; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.tabell { display: grid; grid-template-columns: repeat(var(--n), var(--s, 40px)); grid-auto-rows: var(--s, 40px); font-size: calc(var(--s, 40px) * .38); font-variant-numeric: tabular-nums; }
+.pt .tabell :is(.tc, .th) { display: grid; place-items: center; box-sizing: border-box; width: auto; min-width: 0; margin: 1.5px; padding: 0; border: 1.5px solid var(--border); border-radius: calc(var(--s, 40px) * .14); background: var(--surface); color: var(--text); font: inherit; text-align: center; }
+.pt .tabell .th { border-color: transparent; background: none; font-weight: 500; color: var(--muted); }
+.pt .tabell .th.ar-pa { background: var(--accent); color: var(--on-accent); }
+.tabell button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pt .tabell :focus-visible { outline: 3px solid var(--accent); outline-offset: 0; border-radius: calc(var(--s, 40px) * .14); z-index: 1; }
+.pt .tabell .tc { transition: background-color .25s, opacity .4s, transform .4s; }
+.pt .tabell .tc:is(.ar-a, .ar-b, .ar-monster) { border-color: #100E28; color: #100E28; }
+.pt .tabell .tc:is(.ar-a, .ar-monster) { background: var(--del-a); } .pt .tabell .tc.ar-b { background: var(--del-b); }
+.pt .tabell .tc.ar-diagonal:not(.ar-a, .ar-b, .ar-monster, .ar-borta, .ar-ratt, .ar-fel) { border-style: dashed; border-color: var(--kant); }
+.pt .tabell .tc.ar-bort { border: 1.5px dashed var(--muted); color: var(--muted); background: repeating-linear-gradient(135deg, transparent 0 5px, var(--border) 5px 6.5px); }
+.pt .tabell .tc.ar-svag { color: var(--muted); opacity: .45; }
+.pt .tabell .tc.ar-vald { border: 3px solid #100E28; font-weight: 600; } :root[data-theme="dark"] .pt .tabell .tc.ar-vald { border-color: #fff; }
+.pt .tabell .tc.ar-spegel { border: 3px solid var(--rosa-djup); background: var(--rosa-ljus); color: #100E28; font-weight: 600; }
+.pt .tabell.ar-krymp .tc.ar-nyss { background: var(--del-b); color: #100E28; opacity: .55; transform: scale(.72); }
+.pt .tabell .tc.ar-borta { opacity: .18; border-color: transparent; } .pt .tabell.ar-krymp .tc.ar-borta { transform: scale(.5); }
+.pt .tabell .tc.ar-skugga:not(.ar-ratt, .ar-fel) { background: var(--surface2); }
+.pt .tabell .tc.ar-ratt { border: 1.5px solid var(--correct-line); background: var(--correct-soft); color: var(--correct); font-weight: 500; }
+.pt .tabell .tc.ar-fel { border: 2.5px dashed var(--wrong-line); background: var(--wrong-soft); color: var(--wrong); font-weight: 500; }
+@media (hover: hover) { .pt .tabell button.tc:hover { border-color: var(--text); } }
+.rutknappar .pillrad { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; } .rutknappar .pt-pill { min-height: 44px; padding: 6px 13px; }
+.rutknappar { align-content: start; }
+/* Storleken: i panelen på liggande skärm, i menyn på stående */
+#storlekar { margin-top: 10px; } @media (min-aspect-ratio: 5/4) { #storlekar { display: none; } } @media (max-aspect-ratio: 5/4) { .ar-storlekar { display: none !important; } }
+
+/* ---------- Dialogen och arken ---------- */
+.kodrad { display: block; margin-top: 20px; } .pt .kodrad .falt { max-width: 160px; text-transform: uppercase; } .kodfel { min-height: 1.6em; margin: 6px 0 0 !important; color: var(--wrong); }
+.mult-nat { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); grid-template-rows: repeat(var(--r), minmax(0, 1fr)); grid-auto-flow: column; column-gap: 7mm; height: 100%; max-height: calc(var(--r) * 21mm); }
+.mult-nat > div { display: flex; align-items: center; gap: 2mm; min-width: 0; font-size: 13pt; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mult-nat small { flex: none; width: 5.5mm; color: #4A4757; font-size: 8.5pt; } .mult-nat .pt-brak { font-size: 11.5pt; line-height: 1.05; }
+.svarsrad { display: inline-block; width: 11mm; height: 6mm; border-bottom: .3mm solid #100E28; vertical-align: baseline; }
+.mult-vik { display: grid; grid-template-columns: 1fr 1fr; height: calc(100% - 9mm); } .mult-vik > * { column-gap: 3mm; } .mult-vik > :last-child { padding-left: 6mm; border-left: .4mm dashed #4A4757; } .mult-vik > :first-child { padding-right: 3mm; } .mult-vik .mult-nat > div { font-size: 12pt; }
+.pt .mult-vik-text { max-width: none; margin: 0 0 3mm; font-size: 10pt; } .mult-ruta + .mult-vik-text { margin-top: 4mm; }
+.mult-ruta { display: grid; grid-template-columns: repeat(var(--n), 1fr); border: .4mm solid #100E28; font-variant-numeric: tabular-nums; } .mult-ruta > span { display: grid; place-items: center; aspect-ratio: 1; border: .15mm solid #8A869A; font-size: calc(150pt / var(--n)); }
+.mult-ruta .th { background: #ECEBEF; font-weight: 500; } .mult-ruta .ar-skugga { background: #E3E1E9; }
+
+@media (max-width: 900px) { .minruta { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; } #direkt { grid-template-columns: repeat(2, minmax(0, 1fr)); } #teman { grid-template-columns: minmax(0, 1fr); } .karta { max-width: 430px; } }
+@media (max-aspect-ratio: 5/4) { .rutknappar .pt-pill { padding: 4px 11px; font-size: .85rem; } .rutknappar, .rutknappar + .fot { max-width: 620px; } #rutvy .plan { place-items: center; } }
+@media (prefers-reduced-motion: reduce) { .pt .tabell .tc { transition: none; } .hoppa { animation: none; } }
