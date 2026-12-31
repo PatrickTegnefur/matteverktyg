@@ -99,7 +99,7 @@
   function svara(v) {
     const s = nu();
     if (s.ok ? s.ok(v) : v === s.v) {
-      if (s.val === 'N') egna.N = v; else if (s.val) egna.delare[s.nr] = v;
+      if (s.val === 'delare') egna.delare[s.nr] = v; else if (s.val) egna[s.val] = v;      // N eller k
       if (s.val) L = Rakna.losning(u, egna);       // resten av lösningen bygger på det eleven valde
       return vidare(s.efter ? s.efter(v) : '');
     }
