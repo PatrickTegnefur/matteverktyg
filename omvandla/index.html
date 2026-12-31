@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bråk, decimaltal och procent</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=8">
+  <link rel="stylesheet" href="../uppstallningar/uppstallningar.css?v=6">
+  <link rel="stylesheet" href="../uppstallningar/startvy.css?v=2">
+  <link rel="stylesheet" href="../uppstallningar/fokus.css?v=3">
+  <link rel="stylesheet" href="../uppstallningar/utskrift.css?v=5">
+  <link rel="stylesheet" href="../uppstallningar/tema.css?v=1">
+  <link rel="stylesheet" href="../gemensamt/traning.css?v=1">
+  <link rel="stylesheet" href="omvandla.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="#">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Startsida</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Bråk, decimaltal och procent</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <div id="start" hidden>
+    <div class="topp"><div class="topp__in">
+      <h2>Vad vill du öva på?</h2>
+      <p>Några minuter åt gången räcker långt.</p>
+      <button class="topp__papper" id="topp-papper" type="button" aria-label="Visa ett nytt knep"><span class="papper knepblad" aria-hidden="true"></span></button>
+    </div></div>
+    <main class="pt-main">
+      <div class="genvagar">
+        <a id="fortsatt" href="#trana"></a>
+        <a class="skrivut" href="#utskrift"><span><b>Skriv ut</b>Uppgifter eller en tabell att fylla i.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <section class="minruta in" style="--i:1" aria-labelledby="minrubrik">
+        <div class="karta" id="karta"></div>
+        <div class="minruta__text">
+          <h3 id="minrubrik">Dina omvandlingar</h3>
+          <div class="pt-pillar" role="group" aria-label="Vilket par vill du öva på?" id="startform"><button class="pt-pill" type="button" data-form="bp">Bråk och procent</button><button class="pt-pill" type="button" data-form="bd">Bråk och decimaltal</button><button class="pt-pill" type="button" data-form="dp">Decimaltal och procent</button></div>
+          <p id="minsagt"></p>
+          <ul class="forklaring" id="forklaring"></ul>
+          <div class="pt-knapprad"><a class="pt-knapp" href="#trana" id="minova"></a><a class="pt-knapp pt-knapp--sekundar" href="#karta" id="minkarta"></a></div>
+        </div>
+      </section>
+      <h3>Öva en sorts bråk</h3>
+      <div class="teman" id="teman"></div>
+    </main>
+  </div>
+
+  <!-- Träningen: ett fokusläge som fyller fönstret (../uppstallningar/fokus.css) -->
+  <main class="fokus" id="ovning" hidden>
+    <div class="fokusrad">
+      <a class="rundknapp" data-avsluta href="#" title="Avsluta" aria-label="Avsluta och gå till startsidan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <select class="falt" id="formval" aria-label="Vad vill du öva på?">
+        <option value="bp">Bråk och procent</option><option value="bd">Bråk och decimaltal</option><option value="dp">Decimaltal och procent</option><option value="b">Blandat</option>
+      </select>
+      <p class="testnamn" id="testnamn" hidden></p>
+      <details class="meny">
+        <summary class="rundknapp" title="Inställningar"><span class="pt-dold">Inställningar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
+        <div class="meny__ruta"><div class="skarmval">
+          <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+          <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+          <button class="pt-pill" type="button" data-helskarm>Helskärm</button>
+          <button class="pt-pill" type="button" data-hur>Så fungerar det</button>
+        </div></div>
+      </details>
+    </div>
+    <div class="platta" id="platta">
+      <div class="platta__topp"><h2 id="passnamn"></h2><p class="prickar" id="raknare"></p></div>
+      <p class="sager" role="status"><span id="sagt"></span></p>
+    </div>
+    <div class="plan" id="plan"><div class="blad" id="blad"></div></div>
+    <div class="knappar">
+      <div class="siffror" id="siffror" role="group" aria-label="Siffror">
+        <button type="button" data-siffra="1">1</button><button type="button" data-siffra="2">2</button><button type="button" data-siffra="3">3</button><button type="button" data-siffra="4">4</button><button type="button" data-siffra="5">5</button>
+        <button type="button" data-siffra="6">6</button><button type="button" data-siffra="7">7</button><button type="button" data-siffra="8">8</button><button type="button" data-siffra="9">9</button><button type="button" data-siffra="0">0</button>
+      </div>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="sudda">Sudda</button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="extra">,</button>
+      <button class="pt-knapp" type="button" id="svara">Svara</button>
+    </div>
+    <div class="fot" id="fot"></div>
+  </main>
+
+  <!-- Utskrift: inställningar till vänster och arken till höger. Bara arken skrivs ut (../uppstallningar/utskrift.css). -->
+  <main class="pt-main utskrift" id="utskrift" hidden>
+    <section class="pt-kort val-ut">
+      <a class="tillbaka" href="#"><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>Startsidan</a>
+      <h2>Skriv ut</h2>
+      <div class="pt-knapprad">
+        <button class="pt-knapp" type="button" id="ut-skriv">Skriv ut</button>
+        <button class="pt-knapp pt-knapp--sekundar" type="button" id="ut-nya">Nya tal</button>
+      </div>
+      <p class="pt-muted" id="ut-sidor" role="status"></p>
+      <div id="ut-val"></div>
+    </section>
+    <div class="arken" id="arken"></div>
+  </main>
+
+  <dialog class="pt-kort info" id="info" aria-labelledby="inforubrik">
+    <h2 id="inforubrik">Så fungerar det</h2>
+    <p>Ett pass har tolv uppgifter. Högst tre tal är sådana du behöver lära dig, och de kommer tillbaka flera gånger. Resten kan du redan eller behöver repetera.</p>
+    <p>Svarar du fel får du se ett knep, och samma tal kommer igen lite senare i passet.</p>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">När sitter ett tal?</div>
+      <p>När du har svarat rätt, utan hjälp och utan att behöva räkna länge, på två olika dagar. I kartläggningen räcker det med en gång.</p>
+      <p>Tal som sitter kommer tillbaka efter 3, 7 och 21 dagar.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Tredjedelar</div>
+      <p><span class="pt-brak"><span>1</span><span>3</span></span> går inte att skriva exakt som decimaltal eller procent. Avrunda till hela procent, 33 %, eller finare.</p>
+    </div>
+    <p class="pt-muted">Det du gör sparas bara i den här webbläsaren.</p>
+    <form method="dialog" class="pt-knapprad"><button class="pt-knapp">Stäng</button><button class="pt-knapp pt-knapp--diskret" type="button" id="nollstall">Töm mina omvandlingar</button></form>
+  </dialog>
+
+  <dialog class="pt-kort info" id="tal" aria-labelledby="talrubrik">
+    <h2 id="talrubrik"></h2>
+    <div id="talbild"></div>
+    <p id="talknep"></p>
+    <form method="dialog" class="pt-knapprad"><button class="pt-knapp">Stäng</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="talfore">Förra</button><button class="pt-knapp pt-knapp--sekundar" type="button" id="talnasta">Nästa</button></form>
+  </dialog>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/demo.js?v=2"></script>
+<script src="../uppstallningar/plan.js?v=1"></script>
+<script src="../gemensamt/traning.js?v=1"></script>
+<script src="../gemensamt/traningspass.js?v=1"></script>
+<script src="../gemensamt/traningssida.js?v=1"></script>
+<script src="tal.js?v=1"></script>
+<script src="bild.js?v=1"></script>
+<script src="minne.js?v=1"></script>
+<script src="startvy.js?v=1"></script>
+<script src="trana.js?v=1"></script>
+<script src="utskrift.js?v=1"></script>
+<script src="sida.js?v=1"></script>
+</body>
+</html>

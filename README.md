@@ -32,6 +32,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `multiplikation/` | Multiplikationstabellen: korta pass med de tal eleven behöver, knep med rektanglar, rutan att utforska och fylla i, fyrtio uppgifter med kod och utskrift |
+| `omvandla/` | Bråk, decimaltal och procent: korta pass med 21 vanliga omvandlingar, stavar och hundraruta som knep, utskrift |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `brakrakning/` | Räkna med bråk: de fyra räknesätten med bråk, ett steg i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -301,7 +302,23 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 
 ## Multiplikationstabellen
 
-- `multiplikation/tal.js` har knepen, nivåerna och urvalet till passen och vet inget om sidan. `TRAPPA` är ordningen som nya tal kommer i.
+- `multiplikation/tal.js` har knepen och Fyrtio uppgifter och vet inget om sidan. `TRAPPA` är ordningen som nya tal kommer i.
 - 7 · 8 och 8 · 7 är samma par, så det finns 45 par att lära. Gånger och baklänges (saknad faktor och division) sparas var för sig.
-- `trana.js` sköter passen, `rutan.js` rutans tre lägen, `bild.js` rektanglarna och kartan. Framstegen sparas bara i webbläsaren (`pm-multiplikation`).
+- `trana.js` beskriver uppgifterna för passet, `rutan.js` rutans tre lägen, `bild.js` rektanglarna och kartan. Framstegen sparas bara i webbläsaren (`pm-multiplikation`).
 - Stilfiler lånas från `uppstallningar/` och `rakneregler/`. Höj `?v=` även i `multiplikation/index.html` när de ändras.
+
+## Bråk, decimaltal och procent
+
+- `omvandla/tal.js` har talen, rättningen och knepen och vet inget om sidan. Ett nytt tal läggs i `FAMILJER` och får ett knep i `KNEP`.
+- Tre par övas och sparas var för sig, åt båda hållen: bråk och procent, bråk och decimaltal, decimaltal och procent. Tredjedelarna är inte med i det sista paret.
+- Ett bråk som är rätt men inte förkortat är inte ett fel. Eleven får en knuff och skriver om det. Tredjedelar godkänns avrundade till hela procent eller finare.
+- `bild.js` ritar staven, hundrarutan och kartan. Framstegen sparas bara i webbläsaren (`pm-omvandla`).
+
+## Träning av nya områden
+
+Multiplikationstabellen och Bråk, decimaltal och procent delar motor. Ett nytt område behöver egna `tal.js`, `bild.js`, `trana.js`, `startvy.js` och `sida.js`, och lånar resten:
+
+- `gemensamt/traning.js`: när ett tal sitter, vilka tal som kommer i dagens pass och minnet i webbläsaren. Går att köra i node.
+- `gemensamt/traningspass.js`: passet, kartläggningen och prov med kod på skärmen. Överst i filen står vad området ska skicka med.
+- `gemensamt/traningssida.js`: meny, dialoger och helskärm. `gemensamt/traning.css`: utseendet på kartan, bladet och arken.
+- En ändring här påverkar alla områden. Höj `?v=` i varje `index.html` som använder filen.

@@ -1,6 +1,6 @@
 /* Multiplikationstabellen: talen, knepen och urvalet. Vet inget om sidan.
    Ett par är två faktorer med den minsta först, till exempel "7-8". 7 · 8 och 8 · 7 är samma par, så eleven behöver bara kunna 45 par (2 till 10). */
-const Tal = (() => {
+const Tal = (Motor => {
   const par = (a, b) => a < b ? `${a}-${b}` : `${b}-${a}`, delar = p => p.split('-').map(Number);
   /* Ordningen som nya par kommer i: de som är lättast att bygga på först. Ändra den här om eleverna fastnar på något annat. */
   const TRAPPA = [2, 10, 5, 4, 3, 9, 6, 8, 7];
@@ -39,38 +39,8 @@ const Tal = (() => {
     return bygg(n, m, forst, { typ: 'plus', x: 10, y: n - 10, namn: 'Tio gånger och resten' }, g);
   }
 
-  /* ---------- Nivåerna ----------
-     0 inte provad, 1 öva, 2 på väg, 3 till 5 sitter. Ett par som sitter kommer tillbaka efter 3, 7 och 21 dagar.
-     Det krävs rätt utan hjälp på två olika dagar för att ett par ska sitta. I kartläggningen räcker en gång.
-     post = { n: nivå, d: dagen det senast övades } */
-  const VANTA = [0, 0, 1, 3, 7, 21], SNABBT = 6000, SITTER = 3;
-  const idag = () => { const d = new Date(); return Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5); };
-  function nyNiva(post, { ratt, ms, hjalp, karta }, dag = idag()) {
-    const n = post?.n || 0, d = post?.d;
-    if (!ratt) return { n: 1, d: dag };
-    if (hjalp) return { n: Math.max(1, Math.min(n, 2)), d: dag };
-    if (ms > SNABBT) return { n: n < SITTER ? 2 : karta ? 2 : n, d: dag };      // rätt men uträknat: på väg
-    if (karta) return { n: Math.max(SITTER, n), d: dag };
-    if (n < 2) return { n: 2, d: dag };
-    return dag - d >= VANTA[n] ? { n: Math.min(5, n + 1), d: dag } : { n, d };      // samma dag igen ändrar inget, så att återkomsten inte skjuts upp
-  }
-  const dags = (post, dag = idag()) => post && dag - post.d >= VANTA[post.n];
-
-  /* ---------- Ett pass ----------
-     Tolv uppgifter: högst tre par att lära, som återkommer med mellanrum, och däremellan par som eleven kan eller som ska repeteras. */
-  const MONSTER = [0, 'k', 1, 0, 'k', 2, 1, 'k', 0, 2, 'k', 1];
-  const blanda = (l, slump = Math.random) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(slump() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
-  function pass(fakta, pool = ALLA, dag = idag()) {
-    const n = p => fakta[p]?.n || 0, med = f => pool.filter(f);
-    const svaga = blanda(med(p => n(p) === 1)), nya = med(p => !n(p)), vag = blanda(med(p => n(p) === 2)).sort((a, b) => dags(fakta[b], dag) - dags(fakta[a], dag));
-    // En elev som inte har kartlagt sig får högst två helt nya åt gången, annars blir allt nytt på en gång
-    const fokus = [...svaga, ...nya, ...vag].slice(0, 3);
-    const sitter = blanda(med(p => n(p) >= SITTER)), dagsen = sitter.filter(p => dags(fakta[p], dag)), vila = sitter.filter(p => !dags(fakta[p], dag));
-    // Räcker inte de valda talen till fylls passet på med lätta tal
-    const kanda = [...new Set([...dagsen, ...vag, ...vila, ...(pool.length < ALLA.length ? blanda(pool) : []), ...blanda(ALLA.slice(0, 6)), ...ALLA.slice(6)])].filter(p => !fokus.includes(p));
-    let i = 0, ko = MONSTER.map(x => x === 'k' ? kanda[i++] : fokus[x] || kanda[i++]);
-    return { ko, fokus };
-  }
+  /* Nivåerna och passen är gemensamma med de andra träningsverktygen */
+  const { nyNiva, dags, idag, blanda, SITTER, SNABBT } = Motor, pass = (fakta, pool = ALLA, dag = idag()) => Motor.pass(fakta, ALLA, pool, dag);
 
   /* ---------- Fyrtio uppgifter med kod ----------
      Samma kod ger samma uppgifter hos alla. E = 2 till 6, B = 2 till 10, S = 3 till 9. */
@@ -86,5 +56,5 @@ const Tal = (() => {
   }
   const ANS = { 1: 'Ettan', 2: 'Tvåan', 3: 'Trean', 4: 'Fyran', 5: 'Femman', 6: 'Sexan', 7: 'Sjuan', 8: 'Åttan', 9: 'Nian', 10: 'Tian' };
   return { ANS, par, delar, ALLA, TRAPPA, KNEP, knep, nyNiva, dags, idag, pass, blanda, fyrtio, nyKod, SITTER, SNABBT };
-})();
+})(typeof module !== 'undefined' ? require('../gemensamt/traning.js') : Traning);
 if (typeof module !== 'undefined') module.exports = Tal;

@@ -16,12 +16,11 @@ const Bild = (() => {
     const grans = k.typ === 'inget' ? 0 : delar[1][0] * S;
     if (grans) ut.push(`<path class="grans" d="${k.forst ? `M0 ${grans}H${kol * S}` : `M${grans} 0V${rader * S}`}"/>`);
     const v = kol * S + (k.forst ? 78 : delar.length > 1 && delar[1][1] === 1 ? 34 : 4), h = rader * S + (k.forst ? 4 : 30);
-    return `<svg class="rektangel" viewBox="-2 -2 ${v} ${h}" style="--b:${v};--h:${h}" role="img" aria-label="${a} rader med ${b} rutor. ${k.namn}.">${ut.join('')}</svg>`;
+    return `<svg class="rektangel knepbild" viewBox="-2 -2 ${v} ${h}" style="--b:${v};--h:${h}" role="img" aria-label="${a} rader med ${b} rutor. ${k.namn}.">${ut.join('')}</svg>`;
   }
 
   /* Kartan: talen 2 till 10. Ett par som sitter visar sitt svar. */
-  const NIVA = ['ny', 'ova', 'vag', 'sitter'], NAMN = { sitter: 'Sitter', vag: 'På väg', ova: 'Öva', ny: 'Inte provad' };
-  const niva = post => NIVA[Math.min(3, post?.n || 0)];
+  const niva = Traning.niva, summa = fakta => Traning.summa(fakta, Tal.ALLA), forklaring = fakta => Traning.forklaring(fakta, Tal.ALLA);
   function karta(fakta) {
     let ut = '<span class="kh">·</span>';
     for (let c = 2; c <= 10; c++) ut += `<span class="kh">${c}</span>`;
@@ -29,7 +28,5 @@ const Bild = (() => {
     const s = summa(fakta);
     return `<div class="kartan" role="img" aria-label="${s.sitter} av 45 sitter, ${s.vag} är på väg, ${s.ova} att öva och ${s.ny} inte provade">${ut}</div>`;
   }
-  function summa(fakta) { const s = { sitter: 0, vag: 0, ova: 0, ny: 0 }; Tal.ALLA.forEach(p => s[niva(fakta[p])]++); return s; }
-  const forklaring = fakta => { const s = summa(fakta); return Object.keys(NAMN).map(k => `<li><span class="kc ar-${k}" aria-hidden="true"></span>${NAMN[k]} <b>${s[k]}</b></li>`).join(''); };
-  return { brak, rektangel, karta, summa, forklaring, NAMN, niva };
+  return { brak, rektangel, karta, summa, forklaring };
 })();

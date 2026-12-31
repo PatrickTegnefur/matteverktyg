@@ -21,14 +21,14 @@ const Utskrift = (() => {
   const rad = (q, nr, f) => `<div><small>${nr}</small><span>${text(q, f)}</span></div>`;
   function ark(rubrik, namn, inne) { return `<section class="ark"><header><h2>${rubrik}</h2>${namn ? '<p>Namn<span></span></p>' : ''}</header><div class="ark__in">${inne}</div><footer><img src="https://patricktegnefur.github.io/brand/logos/pt-logo.svg" width="32" height="32" alt="Patrick Tegnefur"></footer></section>`; }
   function uppgifter() {
-    const l = fro.slice(0, ut.antal), titel = 'Multiplikationstabellen', nat = (d, fran, f, k) => `<div class="mult-nat" style="--k:${k};--r:${Math.ceil(d.length / k)}">${d.map((q, i) => rad(q, fran + i + 1, f)).join('')}</div>`;
+    const l = fro.slice(0, ut.antal), titel = 'Multiplikationstabellen', nat = (d, fran, f, k) => `<div class="trana-nat" style="--k:${k};--r:${Math.ceil(d.length / k)}">${d.map((q, i) => rad(q, fran + i + 1, f)).join('')}</div>`;
     if (ut.facit !== 'vik') return ark(titel, true, nat(l, 0, false, 4)) + (ut.facit === 'sida' ? ark('Facit', false, nat(l, 0, true, 4)) : '');
-    let h = ''; for (let i = 0; i < l.length; i += 40) { const d = l.slice(i, i + 40); h += ark(titel, true, `<p class="mult-vik-text">Vik längs den streckade linjen. Vik ut och kontrollera när du är klar.</p><div class="mult-vik">${nat(d, i, false, 2)}${nat(d, i, true, 2)}</div>`); }
+    let h = ''; for (let i = 0; i < l.length; i += 40) { const d = l.slice(i, i + 40); h += ark(titel, true, `<p class="trana-vik-text">Vik längs den streckade linjen. Vik ut och kontrollera när du är klar.</p><div class="trana-vik">${nat(d, i, false, 2)}${nat(d, i, true, 2)}</div>`); }
     return h;
   }
   function rutan() {
     const N = ut.storlek, visas = new Set(ut.ruta === 'delvis' ? fro.flatMap(q => [`${q.a}-${q.b}`]).slice(0, Math.round(N * N * .2)) : []);
-    const t = f => { let h = '<span class="th">·</span>'; for (let c = 1; c <= N; c++) h += `<span class="th">${c}</span>`; for (let r = 1; r <= N; r++) { h += `<span class="th">${r}</span>`; for (let c = 1; c <= N; c++) h += `<span class="${ut.ruta === 'halva' && r > c ? 'ar-skugga' : ''}">${f || visas.has(`${r}-${c}`) ? r * c : ''}</span>`; } return `<div class="mult-ruta" style="--n:${N + 1}">${h}</div>${ut.ruta === 'halva' && !f ? '<p class="mult-vik-text">Fyll i den vita halvan. Den grå är en spegelbild.</p>' : ''}`; };
+    const t = f => { let h = '<span class="th">·</span>'; for (let c = 1; c <= N; c++) h += `<span class="th">${c}</span>`; for (let r = 1; r <= N; r++) { h += `<span class="th">${r}</span>`; for (let c = 1; c <= N; c++) h += `<span class="${ut.ruta === 'halva' && r > c ? 'ar-skugga' : ''}">${f || visas.has(`${r}-${c}`) ? r * c : ''}</span>`; } return `<div class="mult-ruta" style="--n:${N + 1}">${h}</div>${ut.ruta === 'halva' && !f ? '<p class="trana-vik-text">Fyll i den vita halvan. Den grå är en spegelbild.</p>' : ''}`; };
     return ark('Multiplikationsrutan', true, t(false)) + (ut.facit !== 'ingen' ? ark('Facit', false, t(true)) : '');
   }
   function knappar() {

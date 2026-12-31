@@ -1,0 +1,43 @@
+/* Gemensamt för träningsverktygen (multiplikation/, omvandla/): elevens karta på startsidan, bladet i passet och arken med uppgifter.
+   Läggs efter stilfilerna från uppstallningar/. */
+.pt a.pt-knapp:not(.pt-knapp--sekundar, .pt-knapp--diskret) { color: var(--on-accent); }
+@media (max-width: 480px) { .pt-banner { flex-wrap: nowrap; } .pt .pt-banner__titel { min-width: 0; font-size: min(1rem, 3.5vw); } }
+.topp__papper .knepblad { display: grid; gap: 8px; justify-items: center; min-width: 0; width: 250px; height: 250px; align-content: start; padding: 16px 12px; background-image: none; }
+.genvagar { margin-bottom: 24px; }
+.minruta { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 32px; align-items: center; margin-bottom: 32px; padding: 24px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-kort); }
+.minruta p { margin: 16px 0; }
+.kc { position: relative; border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface); }
+/* Nivåerna skiljer sig åt i form och inte bara i färg: tom, streckad kant, halvfylld och fylld med svar */
+.kc.ar-ova { border: 2px dashed var(--rosa-djup); background: var(--rosa-ljus); }
+.kc.ar-vag { border-color: var(--teal-djup); background: linear-gradient(to top, var(--teal) 50%, var(--surface) 50%); }
+.kc.ar-sitter { border-color: var(--teal-djup); background: var(--teal); color: #100E28; font-weight: 500; }
+.forklaring { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; }
+.forklaring li { display: flex; align-items: center; gap: 8px; } .forklaring .kc, .fokuslista .kc { flex: none; width: 24px; height: 24px; }
+#teman { grid-template-columns: repeat(3, minmax(0, 1fr)); } #teman .tema__bild { height: 170px; }
+.val a small { color: inherit; font-size: .82rem; font-weight: 300; }
+
+/* ---------- Träningen ---------- */
+.testnamn { margin: 0 !important; font-weight: 500; }
+.blad { display: grid; place-items: center; align-content: center; gap: 20px; box-sizing: border-box; height: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.uttrycket { display: flex; align-items: center; gap: .25em; font-size: var(--em, 56px); font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svarsruta { display: inline-grid; place-items: center; min-width: 2em; height: 1.35em; padding: 0 .15em; border: 3px solid var(--mark); border-radius: 12px; background: var(--surface2); }
+.svarsruta.ar-ratt { border-color: var(--correct-line); background: var(--correct-soft); color: var(--correct); }
+.hoppa { animation: hoppa .4s var(--studs); } @keyframes hoppa { from { transform: scale(.85); } }
+.uttrycket .pt-brak { font-size: .8em; }
+.ar-klar .plan { align-items: start; } .ar-klar .blad { height: auto; max-height: 100%; overflow-y: auto; }
+.resultat { width: 100%; padding: 8px; } .resultat > * + h3 { margin-top: 20px; } .resultat .karta { max-width: 360px; margin: 16px auto; } .resultat .forklaring { justify-content: center; }
+.chips, .fokuslista { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips > span { padding: 6px 14px; border-radius: 999px; background: var(--surface2); font-variant-numeric: tabular-nums; }
+.fokuslista { display: grid; margin-bottom: 14px; } .fokuslista li { display: flex; align-items: center; gap: 12px; } .fokuslista b { min-width: 6.5em; font-variant-numeric: tabular-nums; }
+.ar-klar .fot { flex-wrap: wrap; align-content: start; } .ar-klar .fot .pt-knapp { flex: 1 1 140px; } .ar-klar .knappar { display: none; }
+
+/* ---------- Arken: uppgifter på rad, och facit att vika ---------- */
+.trana-nat { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); grid-template-rows: repeat(var(--r), minmax(0, 1fr)); grid-auto-flow: column; column-gap: 7mm; height: 100%; max-height: calc(var(--r) * 21mm); }
+.trana-nat > div { display: flex; align-items: center; gap: 2mm; min-width: 0; font-size: 13pt; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trana-nat small { flex: none; width: 5.5mm; color: #4A4757; font-size: 8.5pt; } .trana-nat .pt-brak { font-size: 11.5pt; line-height: 1.05; }
+.svarsrad { display: inline-block; width: 11mm; height: 6mm; border-bottom: .3mm solid #100E28; vertical-align: baseline; }
+.trana-vik { display: grid; grid-template-columns: 1fr 1fr; height: calc(100% - 9mm); } .trana-vik > * { column-gap: 3mm; } .trana-vik > :last-child { padding-left: 6mm; border-left: .4mm dashed #4A4757; } .trana-vik > :first-child { padding-right: 3mm; } .trana-vik .trana-nat > div { font-size: 12pt; }
+.pt .trana-vik-text { max-width: none; margin: 0 0 3mm; font-size: 10pt; }
+
+@media (max-width: 900px) { .minruta { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 16px; } #teman { grid-template-columns: minmax(0, 1fr); } .karta { max-width: 430px; } }
+@media (prefers-reduced-motion: reduce) { .hoppa { animation: none; } }
