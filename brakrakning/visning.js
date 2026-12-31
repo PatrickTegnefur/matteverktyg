@@ -52,6 +52,13 @@ const Visning = (() => {
         const W = 200, h = 96, k = W / n2, r = h / n1, delad = efter('z'), p = Array.from({ length: n2 - 1 }, (_, i) => `M${(2 + (i + 1) * k).toFixed(1)} 2v${h}`).join(''), q = Array.from({ length: n1 - 1 }, (_, i) => `M2 ${(2 + (i + 1) * r).toFixed(1)}h${W}`).join('');
         return SVG(h + 4, 'En hel som först delas åt ena hållet och sedan åt det andra', `<rect class="papp" x="2" y="2" width="${W}" height="${h}"/><rect class="ar-a" x="2" y="2" width="${(t2 * k).toFixed(1)}" height="${h}"/>${delad ? `<rect class="ar-b" x="2" y="2" width="${(t2 * k).toFixed(1)}" height="${(t1 * r).toFixed(1)}"/><path class="tunn" d="${q}"/>` : ''}<path class="tunn" d="${p}"/><rect class="ram" x="2" y="2" width="${W}" height="${h}"/>`);
       }
+      case 'delning': case 'innehall': {
+        /* Överst alla saker, underst grupperna. I delning finns alla grupper från början, i innehåll vet man bara hur en grupp ser ut. */
+        const del = u.metod === 'delning', antal = del ? t2 : t1 / t2, var1 = t1 / antal, w = (320 - 6 * (antal - 1)) / antal, d = Math.min(14, (w - 6) / var1), klart = efter('z'), valt = !u.valj || efter('s');      // bilden avslöjar inte vilken sort det är
+        const prick = (x, y, k) => `<circle class="${k}" cx="${x.toFixed(1)}" cy="${y}" r="${(d * .4).toFixed(1)}"/>`;
+        return SVG(58, del ? `${t1} ${u.sak.s} och ${t2} ${u.sak.gg}` : `${t1} ${u.sak.s}, ${t2} åt gången`, `<g${klart ? ' class="ar-dold"' : ''}>${Array.from({ length: t1 }, (_, q) => prick(2 + d * (q + .5), 10, !del && valt && q < t2 ? 'ar-b' : 'ar-a')).join('')}</g>`
+          + Array.from({ length: antal }, (_, g) => { const x0 = 2 + g * (w + 6); return `<g${del && valt || klart ? '' : ' class="ar-dold"'}><rect class="papp" x="${x0.toFixed(1)}" y="24" width="${w.toFixed(1)}" height="${H}" rx="6"/><rect class="ram" x="${x0.toFixed(1)}" y="24" width="${w.toFixed(1)}" height="${H}" rx="6"/>${klart ? Array.from({ length: var1 }, (_, q) => prick(x0 + w / 2 + d * (q - (var1 - 1) / 2), 24 + H / 2, 'ar-' + (del ? 'a' : 'b'))).join('') : ''}</g>`; }).join(''));
+      }
       case 'ryms': return SVG(34, `${t1} hela delade i ${Rakna.delar(n2)}`, hela(2, t1, efter('e') ? n2 : 1, q => efter('z') ? vaxla(1)(q) : efter('e') && q < n2 && vaxla(1)(q)));
       case 'grupper': return SVG(42, `${t1} hela delade i ${Rakna.delar(n2)}`, hela(2, t1, efter('e') ? n2 : 1, q => efter('z') && vaxla(t2)(q), { grupp: efter('z') ? t2 : 0 }));
       case 'enhet': return SVG(42, 'Bråket delat i lika stora högar', hela(2, 1, n1, q => q < t1 && (efter('z') ? vaxla(t1 / t2)(q) : 'ar-a')));

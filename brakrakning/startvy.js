@@ -2,7 +2,7 @@
    brakrakning.js anropar Startvy.rita(val) när startsidan visas och Startvy.stanna() när den lämnas. */
 const Startvy = (() => {
   const $ = id => document.getElementById(id), MAL = 5;
-  const DIREKT = ['add3', 'sub3', 'mul3', 'div1', 'div6', 'blandat'];
+  const DIREKT = ['add3', 'sub3', 'mul3', 'tank3', 'div6', 'blandat'];
   const TECKEN = { Addition: '+', Subtraktion: '−', Multiplikation: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>', Division: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="6.5" rx="1.5"/><path d="M4 12h16"/><rect x="8.5" y="15.5" width="7" height="6.5" rx="1.5"/></svg>', Blandat: '?' };
   const PIL = '<svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 

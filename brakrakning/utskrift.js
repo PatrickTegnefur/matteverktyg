@@ -38,9 +38,11 @@ const Utskrift = (() => {
   function papper(u, sort) {
     if (sort === 'facit') return `<div class="brakpapper ar-liten">${losning(u).html}</div>`;
     if (sort === 'tomt' || sort === 'blank') return `<div class="brakpapper">${rad(fraga(u), LIK)}</div><div class="${sort === 'tomt' ? 'rutat' : 'skrivplats'}" style="--hojd:${ut.plats}mm"></div>`;
-    return `<div class="brakpapper" style="--ruta:${ut.ruta}mm">${sort === 'rutor' ? rutor(u) : mellan(u)}</div>`;
+    // Raderna i Delning eller innehåll skulle avslöja svaret, så där finns bara plats för svaret
+    return `<div class="brakpapper" style="--ruta:${ut.ruta}mm">${sort === 'rutor' && !u.valj ? rutor(u) : mellan(u)}</div>`;
   }
-  const uppgift = (x, sort) => `<div class="uppg ar-${sort}"><p class="uppg__nr"><b>${x.nr}</b></p>${papper(x.u, sort)}</div>`;
+  const text = (u, sort) => sort === 'facit' ? (u.valj ? `<p class="uppg__text ar-sort">${['Delningsdivision', 'Innehållsdivision'][Rakna.losning(u).steg[0].v]}</p>` : '') : [Rakna.historia(u), u.valj ? 'Ringa in: delningsdivision / innehållsdivision' : ''].filter(Boolean).map(t => `<p class="uppg__text">${t}</p>`).join('');
+  const uppgift = (x, sort) => `<div class="uppg ar-${sort}"><p class="uppg__nr"><b>${x.nr}</b></p><div>${text(x.u, sort)}${papper(x.u, sort)}</div></div>`;
   // Texten tar bara med stegen som behöver förklaras. Resten syns i uträkningen bredvid.
   function exempel(u) {
     const { L, html } = losning(u);

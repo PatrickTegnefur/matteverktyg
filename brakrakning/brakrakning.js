@@ -22,7 +22,8 @@
   const mellan = () => u.sort === 'as' ? !lika() || u.omskriv : u.metod === 'invertera';
   const falt = () => u.n === 1 ? ['h'] : [...(mellan() ? ['t1', 'n1', 't2', 'n2'] : []), 'h', 't', 'n'];
   /* I Visa mig går det att byta väg i division: från taluppfattning till den generella vägen, eller till varför den fungerar */
-  const vag = () => val.lage === 'visa' && val.alt && u.sort === 'div' ? { alt: true, varfor: u.metod === 'invertera' } : {};
+  const harVag = () => u.sort === 'div' && !u.sak;      // med hela tal är den generella vägen onödig
+  const vag = () => val.lage === 'visa' && val.alt && harVag() ? { alt: true, varfor: u.metod === 'invertera' } : {};
 
   /* Texterna kommer från rakna.js och innehåller stående bråk. Eleven kan bara skriva siffror. */
   const snyggt = t => t.replace(/ ([·−+=]) /g, '\u00a0$1\u00a0');
@@ -38,7 +39,7 @@
     egna = { delare: [] }; L = Rakna.losning(u, vag()); gjort = forsok = tips = 0; klar = false; skrivet = ''; rutor = {}; fela = []; vald = falt()[0];
     if (vald === 'h' && u.n > 1) vald = 't';
     if (val.lage === 'visa') felfri = false;      // den som har sett lösningen får ingen prick för den
-    rita(); sag(val.lage === 'steg' ? nu().fraga : LAGEN[val.lage]);
+    rita(); sag(val.lage === 'steg' ? nu().fraga : Rakna.historia(u) || LAGEN[val.lage]);
   }
 
   /* ---------- Rita ---------- */
@@ -68,7 +69,7 @@
     $('ledtrad').hidden = val.lage === 'visa'; $('ledtrad').disabled = klar;
     $('ny').className = 'pt-knapp' + (klar ? '' : ' pt-knapp--sekundar'); $('ny').textContent = klar ? 'Nästa uppgift' : 'Ny uppgift';
     $('sjalv').hidden = !(klar && val.lage === 'visa');
-    $('vag').hidden = val.lage !== 'visa' || u.sort !== 'div';
+    $('vag').hidden = val.lage !== 'visa' || !harVag();
     $('vag').textContent = u.metod === 'invertera' ? (val.alt ? 'Bara beräkningen' : 'Visa varför') : val.alt ? 'Tänk med delar' : 'Generella vägen';
     storlek();      // sist, när knapparna under papperet har fått sin höjd
   }
@@ -92,7 +93,7 @@
   /* ---------- Visa mig ---------- */
   function visaNasta(hopp) {
     gjort = Math.max(0, gjort + hopp); klar = gjort === L.steg.length; rita();
-    sag(gjort ? L.steg[gjort - 1].visa + (klar ? ` Svaret är ${Rakna.svar(u)}.${vag().alt && u.metod !== 'invertera' ? ' Den här vägen fungerar alltid, men här räcker det att tänka med delar.' : ''}` : '') : LAGEN.visa, klar ? 'ratt' : '');
+    sag(gjort ? L.steg[gjort - 1].visa + (klar ? ` Svaret är ${Rakna.svar(u)}.${vag().alt && u.metod !== 'invertera' ? ' Den här vägen fungerar alltid, men här räcker det att tänka med delar.' : ''}` : '') : Rakna.historia(u) || LAGEN.visa, klar ? 'ratt' : '');
   }
 
   /* ---------- Steg för steg ---------- */
