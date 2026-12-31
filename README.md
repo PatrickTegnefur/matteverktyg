@@ -330,7 +330,7 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - Varje mapp har bara `tal.js` (uppgifter, knep och felförklaringar, vet inget om sidan), `bild.js` och `index.html`. Startsidan, kartan, utskriften och adresserna är gemensamma i `gemensamt/traningsomrade.js`.
 - `kvadrater/tal.js`: ett id är basen, `m-1` till `m-3` är rötter som inte går jämnt ut.
 - `delbarhet/tal.js`: tal skapas nya varje gång, och minst ett av de felaktiga valen lockar (43 slutar på 3).
-- `delbarhet/trad.js`: primtalsträdet, `#trad` eller `#trad-24`. Alla uppdelningar i två faktorer godkänns, och trädet är klart när alla grenar slutar i primtal. Ligger som en egen vy (`vyer`) i `traningsomrade.js`. Inget sparas.
+- `delbarhet/trad.js`: primtalsträdet, `#trad` eller `#trad-24`. Alla uppdelningar i två faktorer godkänns, och trädet är klart när alla grenar slutar i primtal. Ligger som en egen vy (`vyer`) i `traningsomrade.js`. Inget sparas. Rörelsen räknas ut i `flytta`: talen växer ut ur talet ovanför och primtalen fylls nedifrån. Med minskad rörelse i datorns inställningar ritas trädet färdigt direkt.
 - `enheter/tal.js`: ett nytt par är en rad i `PAR` och en plats i `FAMILJER`. Mätetalet är nytt varje gång.
 - Begreppen övas i pluggAD. Länken på startsidan går till listan med samma innehåll, så listornas id får inte ändras där.
 - Framstegen sparas bara i webbläsaren (`pm-kvadrater`, `pm-delbarhet`, `pm-enheter`).
