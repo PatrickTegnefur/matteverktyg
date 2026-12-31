@@ -1,0 +1,43 @@
+/* Bråk, decimaltal och procent. Startsidan, fokusläget och arken lånas från Uppställningar, träningens blad från ../gemensamt/traning.css.
+   Här finns staven, hundrarutan, kartan med kort och tabellen att skriva ut. Turkos = delen, gul = den andra delen i knepet. */
+.stav { display: block; overflow: visible; max-width: 100%; }
+:is(.stav, .figur) rect { stroke: #100E28; stroke-width: 1.5; }
+:is(.stav, .figur) .ar-a { fill: #A9DEDB; } :is(.stav, .figur) .ar-b { fill: #FDD785; } :is(.stav, .figur) .ar-tom { fill: #fff; }
+.stav.ar-hundra rect { stroke-width: 1; stroke: #6B6780; }
+.stav :is(.ram, .grans) { fill: none; stroke: #100E28; stroke-width: 3; } .stav .grans { stroke-width: 2.5; }
+.stav :is(.klammer, .streck) { fill: none; stroke: var(--text); stroke-width: 2; }
+.stav text { fill: var(--text); font: 500 17px var(--font-body); }
+
+/* ---------- Startsidan ---------- */
+.knepblad .stav { width: 218px; } .knepblad .stav text { font-size: 24px; } .knepblad b { order: -1; }
+#start .minruta { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); }
+.omvkarta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.pt .omvkarta p { margin: 0 0 6px; color: var(--muted); font-size: .85rem; }
+.omvkarta > div > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.omvkarta .kc { display: grid; grid-template-rows: 44px 24px; place-items: center; min-width: 0; padding: 0; color: var(--text); font: 500 .95rem var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+.omvkarta .kc > :last-child { font-size: .8rem; white-space: nowrap; letter-spacing: -.02em; }
+.omvkarta .kc.ar-vag { background: linear-gradient(to top, var(--teal) 34%, var(--surface) 34%); } .omvkarta .kc:is(.ar-sitter, .ar-ova) { color: #100E28; }
+.omvkarta .kc:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) { .omvkarta .kc:hover { border-color: var(--text); } }
+
+/* ---------- Träningen ---------- */
+.pt #formval { flex: 1; width: auto; max-width: 300px; padding-block: 4px; font-weight: 500; }
+.knappar:has(#extra) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #extra { white-space: nowrap; } #extra[aria-label="Decimaltecken"] { font-size: 1.8rem; line-height: 1; }
+.uttrycket .pt-brak:has(.svarsruta) { gap: 0; } .uttrycket .pt-brak:has(.svarsruta) > :first-child { padding-bottom: 7px; } .uttrycket .pt-brak:has(.svarsruta) > :last-child { padding-top: 7px; }
+.svarsruta[data-ruta] { cursor: pointer; } .pt-brak .svarsruta { min-width: 1.9em; border-color: var(--kant); } .pt-brak .svarsruta.ar-aktiv { border-color: var(--mark); } .pt-brak .svarsruta.ar-ratt { border-color: var(--correct-line); }
+.platta .sager .pt-brak { font-size: .82em; }
+.pt .resultat .karta { max-width: 500px; }
+
+/* ---------- Ett tal i bild ---------- */
+.pt #talrubrik { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; font-size: clamp(1.4rem, 6vw, 2rem); } #talbild .knepbild { width: 100%; margin: 8px auto; } #talbild .ar-hundra { max-width: 270px; }
+#talknep { line-height: 2.1; } #tal { width: min(560px, calc(100vw - 24px)); }
+
+/* ---------- Uppgifterna och tabellen att skriva ut ---------- */
+/* Rutorna visar att svaret ska vara ett bråk och inte ett decimaltal */
+.tomplats { display: block; box-sizing: border-box; width: 9mm; height: 6mm; margin: .5mm 0; border: .25mm solid #8A869A; border-radius: 1mm; }
+.pt .omvtabell { width: 100%; border-collapse: collapse; table-layout: fixed; background: none; font-size: 13pt; font-variant-numeric: tabular-nums; }
+.pt .omvtabell :is(th, td) { height: 10.6mm; box-sizing: border-box; padding: 0; border: .3mm solid #100E28; background: none; color: #100E28; text-align: center; vertical-align: middle; } .pt .omvtabell th { height: 8mm; background: #ECEBEF; font-weight: 500; }
+.omvtabell .pt-brak { font-size: 10.5pt; line-height: 1; } .omvtabell .pt-brak > * { border-width: .3mm !important; padding-block: .3mm; }
+
+@media (max-width: 900px) { #start .minruta { grid-template-columns: minmax(0, 1fr); } .karta { max-width: 560px; } }
+@media (max-width: 480px) { .omvkarta { gap: 12px 14px; } .omvkarta .kc { font-size: .85rem; } .omvkarta .kc > :last-child { font-size: .66rem; } }

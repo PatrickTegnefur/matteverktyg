@@ -43,6 +43,5 @@ const Startvy = (() => {
   }
   $('topp-papper').onclick = papper;
   $('startform').onclick = e => { const k = e.target.closest('[data-form]'); if (k) { val.form = k.dataset.form; spara(); rita(); } };
-  addEventListener('scroll', () => document.querySelector('.pt-banner').classList.toggle('skrollad', scrollY > 8), { passive: true });
   return { rita };
 })();
