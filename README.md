@@ -148,7 +148,7 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Multiplikation: ett antal bråk (heltal · bråk), andel av en helhet, andel av en andel, och förkorta först med strukna tal.
 - Division bygger på taluppfattning så långt det går. Metoden följer talen: `ryms` (5 hela delat med stambråk), `grupper`, `enhet` (4 femtedelar i 2 högar), `forlang` och sist `invertera`, som alltid fungerar. I Visa mig går det att byta till den generella vägen för samma tal, eller se varför den fungerar.
 - På egen hand får eleven hoppa över mellanledet. Ett rätt men oförkortat svar är inget fel, eleven får förkorta och rätta igen.
-- `utskrift.js` gör arbetsblad i A4: rutor för alla led, bara mellanled och svar, eller uppgiften med rutat papper. Den gemensamma nämnaren är aldrig ifylld på bladet, så eleven kan välja en annan än den minsta. Facit och löst exempel kommer ur `rakna.js`.
+- `utskrift.js` gör arbetsblad i A4: rutor för alla led, bara mellanled och svar, uppgiften med rutat papper, eller bara uppgiften och tomt skrivutrymme. Den gemensamma nämnaren är aldrig ifylld på bladet, så eleven kan välja en annan än den minsta. Facit och löst exempel kommer ur `rakna.js`.
 - Adresser: `#utskrift` är arbetsbladen, `#add3` öppnar ett steg, `#add3-egen` väljer även läge. Sparas i webbläsaren (`pm-brakrakning`), utan elevuppgifter.
 
 ## Räkneregler

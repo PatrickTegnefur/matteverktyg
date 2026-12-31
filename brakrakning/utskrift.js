@@ -6,7 +6,7 @@ const Utskrift = (() => {
   let val, spara, ut, tal = {};      // tal[steg] = uppgifterna, så att de är kvar när man ändrar stödet
 
   /* ---------- En uppgift ----------
-     rutor: alla led finns som tomma rutor. mellan: bara mellanledet och svaret. tomt: uppgiften och rutat papper.
+     rutor: alla led finns som tomma rutor. mellan: bara mellanledet och svaret. tomt: uppgiften och rutat papper. blank: uppgiften och tomt skrivutrymme.
      Den gemensamma nämnaren är aldrig ifylld, så eleven kan välja en annan än den minsta. */
   const R = '<span class="tal ar-tom"></span>', LIK = '<span class="tk lik">=</span>', LUFT = '<span class="tk lik"></span>';
   const bb = (t, n) => `<span class="bb"><span>${t}</span><span>${n}</span></span>`, siffra = v => `<span class="tal">${v}</span>`, hel = v => `<span class="hel">${v}</span>`;
@@ -37,7 +37,7 @@ const Utskrift = (() => {
   const losning = u => { const L = Rakna.losning(u); return { L, html: Visning.rader(L, L.steg.length) }; };
   function papper(u, sort) {
     if (sort === 'facit') return `<div class="brakpapper ar-liten">${losning(u).html}</div>`;
-    if (sort === 'tomt') return `<div class="brakpapper">${rad(fraga(u), LIK)}</div><div class="rutat"></div>`;
+    if (sort === 'tomt' || sort === 'blank') return `<div class="brakpapper">${rad(fraga(u), LIK)}</div><div class="${sort === 'tomt' ? 'rutat' : 'skrivplats'}" style="--hojd:${ut.plats}mm"></div>`;
     return `<div class="brakpapper" style="--ruta:${ut.ruta}mm">${sort === 'rutor' ? rutor(u) : mellan(u)}</div>`;
   }
   const uppgift = (x, sort) => `<div class="uppg ar-${sort}"><p class="uppg__nr"><b>${x.nr}</b></p>${papper(x.u, sort)}</div>`;
@@ -106,7 +106,7 @@ const Utskrift = (() => {
     let grupp = '';
     $('utstegen').innerHTML = STEGEN.map(s => `${s.grupp !== grupp ? `${grupp ? '</div>' : ''}<p class="utgrupp">${grupp = s.grupp}</p><div class="pt-pillar">` : ''}<button class="pt-pill" type="button" data-steg="${s.id}" aria-pressed="${ut.steg.includes(s.id)}">${s.namn}</button>`).join('') + '</div>';
     document.querySelectorAll('[data-ut] [data-v]').forEach(k => k.setAttribute('aria-pressed', String(ut[k.parentElement.dataset.ut]) === k.dataset.v));
-    $('ut-exempel').checked = ut.exempel; $('ut-facit').checked = ut.facit; $('ut-rutval').hidden = ut.stod === 'tomt';
+    $('ut-exempel').checked = ut.exempel; $('ut-facit').checked = ut.facit; $('ut-rutval').hidden = ['tomt', 'blank'].includes(ut.stod); $('ut-platsval').hidden = !$('ut-rutval').hidden;
   }
   function andra() { val.utskrift = ut; spara(); knappar(); rita(); }
 
@@ -125,7 +125,7 @@ const Utskrift = (() => {
   let senast;
   async function visa(v, s) {
     val = v; spara = s;
-    ut = { antal: 6, stod: 'rutor', ruta: 10, exempel: true, facit: true, ...val.utskrift };
+    ut = { antal: 6, stod: 'rutor', ruta: 10, plats: 50, exempel: true, facit: true, ...val.utskrift };
     ut.steg = (ut.steg || []).filter(id => STEGEN.some(x => x.id === id));
     // Den som kommer från en övning får det steget förvalt
     if (!ut.steg.length || val.senast !== senast && STEGEN.some(x => x.id === val.senast)) ut.steg = [STEGEN.some(x => x.id === val.senast) ? val.senast : 'add1'];

@@ -79,8 +79,9 @@
 .ark .brakpapper.ar-exempel { gap: 1.5mm; font-size: 13pt; } .ark .ar-exempel .not { font-size: 9.5pt; }
 .ark .uppg { display: grid; grid-template-columns: 5mm auto; align-items: start; }
 .pt .ark .uppg__nr { margin: 0; min-height: 0; padding-top: .5mm; }
-.ark .uppg.ar-tomt { grid-template-columns: 5mm 80mm; } .ark .ar-tomt .rutat { grid-column: 2; }
-.rutat { height: 50.25mm; margin-top: 2mm; border: solid #A9A6B5; border-width: 0 .25mm .25mm 0; background: linear-gradient(#C9C7D2 .25mm, transparent .25mm), linear-gradient(90deg, #C9C7D2 .25mm, transparent .25mm); background-size: 5mm 5mm; }
+.ark .uppg:is(.ar-tomt, .ar-blank) { grid-template-columns: 5mm 80mm; } .ark .rutat, .skrivplats { grid-column: 2; }
+.skrivplats { height: var(--hojd); }
+.rutat { height: calc(var(--hojd) + .25mm); margin-top: 2mm; border: solid #A9A6B5; border-width: 0 .25mm .25mm 0; background: linear-gradient(#C9C7D2 .25mm, transparent .25mm), linear-gradient(90deg, #C9C7D2 .25mm, transparent .25mm); background-size: 5mm 5mm; }
 .ark .matt { display: grid; justify-items: start; }
 .ark .staplar { width: 74mm; margin: 4mm 0 0 2mm; }
 .exempel .pt-brak { font-size: .85em; line-height: 1.1; } .exempel .pt-brak > * { padding-inline: 1mm; }
