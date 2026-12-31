@@ -22,6 +22,11 @@ const Rakna = (() => {
     return { sort, metod, a, b, s: sort === 'div' ? '/' : '·', A, C, N: m, t: z / g, n: m / g, g, fraga, omskriv: metod !== 'helhet' && (sort === 'mul' || metod === 'invertera') && !!(a[0] || b[0]) };
   };
   const gang = (a, b, metod, val) => produkt('mul', a, b, metod, val), dela = (a, b, metod, val) => produkt('div', a, b, metod, val);
+  /* Delningsdivision (antalet grupper är känt) och innehållsdivision (storleken på gruppen är känd), med hela tal och en liten berättelse.
+     sak: { s: 'kulor', g: 'påse', gg: 'påsar', p: 'i', v: 'läggas' }. valj: true ger först frågan om vilken sorts division det är. */
+  const KULOR = { s: 'kulor', g: 'påse', gg: 'påsar', p: 'i', v: 'läggas' };
+  const historia = u => { const q = u.sak, [t] = u.a, [c] = u.b; return !q ? '' : u.metod === 'delning' ? `${t} ${q.s} fördelas lika ${q.p} ${c} ${q.gg}. Hur många ${q.s} blir det ${q.p} varje ${q.g}?` : `${t} ${q.s} ska ${q.v} ${q.p} ${q.gg}, ${c} ${q.p} varje ${q.g}. Hur många ${q.gg} blir det?`; };
+  const situation = (t, c, metod, sak = KULOR) => ({ ...dela([t, 0, 1], [c, 0, 1], metod), sak });
   const blandad = (t, n) => n === 1 ? [t, 0, 1] : [Math.floor(t / n), t % n, n];
   const svar = u => u.n === 1 ? String(u.t) : T(u.t > u.n ? blandad(u.t, u.n) : [0, u.t, u.n]);
 
@@ -106,7 +111,30 @@ const Rakna = (() => {
       }
       const metod = val.alt ? 'invertera' : u.metod;
       rader.push({ bitar: [stor(0, [term(a, 'a')], [term(b, 'b')])] });
-      return { ryms, grupper, enhet, forlang, invertera }[metod]();
+      const vagar = { delning: hela, innehall: hela, ryms, grupper, enhet, forlang, invertera };
+      if (!u.valj || val.alt) return vagar[metod]();
+      /* Först frågan om vilken sorts division det är. Allt efter uppgiften flyttas ett steg framåt. */
+      const L = vagar[metod](), skjut = q => Array.isArray(q) ? q.map(skjut) : !q || typeof q !== 'object' ? q : Object.fromEntries(Object.entries(q).map(([k, v]) => [k, ['fran', 'lik', 'stryk'].includes(k) || k === 'i' && v >= 0 ? v + 1 : skjut(v)]));
+      const inne = ['innehall', 'ryms', 'grupper'].includes(metod), X = T(a), Y = T(b);
+      const varfor = u.sak ? inne ? `Du vet hur många som ska vara ${u.sak.p} varje ${u.sak.g}, och söker antalet ${u.sak.gg}.` : `Du vet antalet ${u.sak.gg}, och söker hur många det blir ${u.sak.p} varje.` : inne ? `Hur många ${Y} går det på ${X}?` : `${X} delas i ${Y} lika stora delar. Hur stor blir varje del?`;
+      L.steg.unshift({ id: 's', v: +inne, svarsval: ['Delningsdivision', 'Innehållsdivision'], ser: inne && b[1] ? ['bt', 'bn'] : ['bh'], fraga: u.sak ? `${historia(u)} Vilken sorts division är det?` : `Vilken sorts division hjälper dig med ${uttryck(u)}?`,
+        tips: u.sak ? 'Vet du antalet grupper är det delningsdivision. Vet du hur många som ska vara i varje är det innehållsdivision.' : `Pröva att säga båda: ”dela ${X} i ${Y} lika stora delar” och ”hur många ${Y} går det på ${X}?”`, visa: `${inne ? 'Innehållsdivision' : 'Delningsdivision'}: ${varfor}`,
+        fel: () => u.sak ? `Titta på vad ${b[0]} är. ${varfor}` : inne ? `Det går inte att dela i ${Y} delar. Fråga i stället hur många ${Y} det går på ${X}.` : `${Y} är mer än ${X}, så det går inte en enda hel gång. Dela ${X} i ${Y} lika stora delar i stället.` });
+      return { ...L, rader: [L.rader[0], ...skjut(L.rader.slice(1))] };
+    }
+
+    /* Hela tal med enheter: enheterna visar vad svaret betyder. Kontrollen är en multiplikation, antalet grupper · antalet i varje. */
+    function hela() {
+      const [t] = a, [c] = b, q = t / c, k = u.sak || KULOR, del = u.metod === 'delning', iVarje = `${k.p} varje ${k.g}`;
+      steg.push({ id: 'z', v: q, ser: ['ut', 'uc'], fraga: historia({ ...u, sak: k }), tips: del ? `Lägg ut en ${k.p} varje ${k.g}, om och om igen, tills de är slut.` : `Ta ${c} ${k.s} åt gången. Hur många gånger går det?`,
+        visa: del ? `Delningsdivision: ${t} ${k.s} fördelas lika ${k.p} ${c} ${k.gg}. Det blir ${q} ${iVarje}.` : `Innehållsdivision: ta ${c} ${k.s} åt gången. Det går ${q} gånger, så det blir ${q} ${k.gg}.`, fel: v => v === t - c ? `Du ska dela med ${c}, inte ta bort ${c}.` : v === t * c ? `Du ska dela med ${c}, inte multiplicera.` : `${c} · ${v} är ${c * v}, inte ${t}.` });
+      rader.push({ lik: 0, bitar: [stor(0, [ord(0, k.s, fast(t, 'ut'))], [ord(0, del ? k.gg : k.s, fast(c, 'uc'))]), tecken(0, '='), ord(0, del ? iVarje : k.gg, ruta('z'))] });
+      if (!u.valj) {
+        const x = { ...blank(q, 'uq'), hop: true }, y = fast(c, 'ux');
+        steg.push({ id: 'k', v: t, ser: ['ux', 'uq'], fraga: `Kontrollera: ${del ? c : q} ${k.gg} med ${del ? q : c} ${k.s} ${k.p} varje. Hur många ${k.s} är det?`, tips: `Räkna ${del ? c : q} · ${del ? q : c}.`, visa: `Kontroll: ${del ? c : q} ${k.gg} med ${del ? q : c} ${k.p} varje är ${del ? c : q} · ${del ? q : c} = ${t} ${k.s}.`, fel: () => `Räkna ${del ? c : q} · ${del ? q : c}. Det ska bli lika många ${k.s} som från början.` });
+        rader.push({ bitar: [{ typ: 'tal', fran: 1, t: del ? [y, '·', x] : [x, '·', y] }, tecken(1, '='), ord(1, k.s, ruta('k'))] });
+      }
+      return klar({ z: q });
     }
 
     /* 3/4 av 20: först en fjärdedel, sedan tre. Delens värde har samma färg på båda raderna. */
@@ -297,6 +325,7 @@ const Rakna = (() => {
       if (ar(u.n, u.t)) return nej('Du har inverterat fel bråk. Det är bråket i divisionens nämnare som ska vändas.', f);
       if (ar(t1 * t2, n1 * n2)) return nej(u.metod === 'invertera' ? 'Du har multiplicerat utan att invertera. Vänd på bråket i divisionens nämnare först.' : 'Du har multiplicerat i stället för att dela.', f);
       if (n2 === 1 && s.t !== null && n === n1 / t2) return nej('Bara täljaren delas. Nämnaren säger hur stora delarna är.', ['n']);
+      if (n2 === 1 && u.sak) return nej(`${t2} · ${t} är ${t2 * t}, inte ${t1}.`, f);
       return nej({ ryms: `Tänk så här: hur många ${S(1, n2)} går det på 1 hel?`, grupper: `Räkna i ${delar(n2)}. Hur många är ${u.a[0]} hela?`, enhet: `Tänk på ${delar(n1)} som en sak du delar upp: ${t1} ${delar(n1)} i ${t2} högar.`, forlang: `Förläng ${S(t1, n1)} så att täljaren går att dela med ${t2}.`, invertera: 'Det stämmer inte. Skriv multiplikationen med det inverterade bråket, så ser du var det blir fel.' }[u.metod], f);
     }
     if (u.metod === 'helhet') return nej(ar(u.b[0] / n1, 1) ? `Det är ${S(1, n1)} av ${u.b[0]}. Du ska ha ${S(t1, n1)}.` : `Börja med ${S(1, n1)} av ${u.b[0]}.`, f);
@@ -305,6 +334,6 @@ const Rakna = (() => {
     if (ar(t1 * n2 + t2 * n1, n1 * n2) || !s.h && s.t === t1 + t2 && s.n === n1 + n2) return nej('Du har adderat. Det här är en multiplikation.', f);
     return nej('Räkna täljare gånger täljare och nämnare gånger nämnare.', f);
   }
-  return { uppgift, gang, dela, delar, uttryck, losning, ratta, svar, S, T, sgd, mgn, TK };
+  return { uppgift, gang, dela, situation, historia, delar, uttryck, losning, ratta, svar, S, T, sgd, mgn, TK };
 })();
 if (typeof module !== 'undefined') module.exports = Rakna;

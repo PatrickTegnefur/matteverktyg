@@ -55,6 +55,8 @@
 .staplar .klam { fill: none; stroke: var(--text); stroke-width: 1.5; }
 .staplar text { fill: var(--text); font: 500 13px var(--font-body); text-anchor: middle; }
 .staplar .ar-a ~ text { fill: var(--text); }
+.staplar .ar-dold { visibility: hidden; }
+.staplar circle { stroke: var(--text); stroke-width: 1; }
 .staplar .fin { fill: none; stroke: var(--text); stroke-width: .75; stroke-dasharray: 3 2; }
 
 /* Texten med frågan kan innehålla stående bråk */
@@ -79,7 +81,9 @@
 .ark .brakpapper.ar-exempel { gap: 1.5mm; font-size: 13pt; } .ark .ar-exempel .not { font-size: 9.5pt; }
 .ark .uppg { display: grid; grid-template-columns: 5mm auto; align-items: start; }
 .pt .ark .uppg__nr { margin: 0; min-height: 0; padding-top: .5mm; }
-.ark .uppg:is(.ar-tomt, .ar-blank) { grid-template-columns: 5mm 80mm; } .ark .rutat, .skrivplats { grid-column: 2; }
+.ark .uppg:is(.ar-tomt, .ar-blank) { grid-template-columns: 5mm 80mm; }
+.pt .ark .uppg__text { box-sizing: border-box; width: 0; min-width: max(100%, 62mm); margin: 0 0 1.5mm; padding-top: .5mm; font-size: 10.5pt; line-height: 1.35; }
+.pt .ark .uppg__text.ar-sort { min-width: 100%; white-space: nowrap; font-size: 9pt; }
 .skrivplats { height: var(--hojd); }
 .rutat { height: calc(var(--hojd) + .25mm); margin-top: 2mm; border: solid #A9A6B5; border-width: 0 .25mm .25mm 0; background: linear-gradient(#C9C7D2 .25mm, transparent .25mm), linear-gradient(90deg, #C9C7D2 .25mm, transparent .25mm); background-size: 5mm 5mm; }
 .ark .matt { display: grid; justify-items: start; }
