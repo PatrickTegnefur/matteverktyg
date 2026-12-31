@@ -1,0 +1,42 @@
+/* Huvudräkning. Startsidan, fokusläget och arken lånas från Uppställningar, träningens blad från ../gemensamt/traning.css.
+   Här finns bilderna och kartan med kort. Turkos = första delen eller hoppet, gul = det som läggs till. */
+.huvudbild { display: block; overflow: visible; max-width: 100%; }
+.huvudbild :is(rect, circle) { stroke: #100E28; stroke-width: 1.5; }
+.huvudbild .ar-a { fill: #66C7C2; } .huvudbild .ar-b { fill: #FDD785; } .huvudbild .ar-tom { fill: #fff; } .huvudbild .ar-bort { fill: #fff; stroke-dasharray: 3 3; }
+.huvudbild .kryss { stroke: #100E28; stroke-width: 3; }
+.huvudbild text { fill: var(--text); font: 500 19px var(--font-body); text-anchor: middle; } .huvudbild text[text-anchor="start"] { text-anchor: start; } .huvudbild text[text-anchor="end"] { text-anchor: end; }
+.huvudbild .ar-i { fill: #100E28; font-size: 21px; }
+.huvudbild .mitt { stroke: #100E28; stroke-width: 2.5; stroke-dasharray: 8 6; }
+.huvudbild .axel { stroke: var(--text); stroke-width: 2; }
+.huvudbild .hopp { fill: none; stroke: var(--teal-djup); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; } .huvudbild .hopp.ar-andra { stroke: var(--rosa-djup); }
+[data-theme="dark"] .huvudbild .hopp { stroke: var(--teal); } [data-theme="dark"] .huvudbild .hopp.ar-andra { stroke: var(--rosa); }
+.huvudbild .punkt { fill: var(--text); stroke: none; }
+
+/* ---------- Startsidan ---------- */
+.knepblad .huvudbild { width: 222px; } .knepblad .huvudbild text { font-size: 28px; } .topp__papper .knepblad { gap: 18px; padding-top: 22px; }
+.tema__bild .figur rect { fill: #fff; stroke: #100E28; stroke-width: 2; } .figur path { fill: none; stroke: #100E28; stroke-width: 2.5; stroke-linecap: round; }
+.figur text { fill: #100E28; font: 500 16px var(--font-body); text-anchor: middle; } .figur .ar-stor { font-size: 28px; }
+#start .minruta { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
+.huvudkarta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; } .huvudkarta > div:nth-child(-n + 5) { grid-column: 1 / -1; }
+.pt .huvudkarta p { margin: 0 0 6px; color: var(--muted); font-size: .85rem; }
+.huvudkarta > div > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 5px; }
+.huvudkarta > div:nth-child(n + 4) > div { grid-template-columns: repeat(6, minmax(0, 1fr)); } .huvudkarta > div:nth-child(n + 6) > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#start .minruta { align-items: start; }
+.huvudkarta .kc { display: grid; grid-template-rows: 28px 22px; place-items: center; min-width: 0; padding: 0; color: var(--text); font: 500 .9rem var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.02em; cursor: pointer; }
+.huvudkarta .kc .pt-brak { font-size: .72rem; line-height: 1; } .huvudkarta .kc .pt-brak > * { padding-block: 1px; }
+.huvudkarta .kc > :last-child { font-size: .82rem; }
+.huvudkarta .kc.ar-vag { background: linear-gradient(to top, var(--teal) 34%, var(--surface) 34%); } .huvudkarta .kc:is(.ar-sitter, .ar-ova) { color: #100E28; }
+.huvudkarta .kc:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) { .huvudkarta .kc:hover { border-color: var(--text); } }
+
+/* ---------- Träningen ---------- */
+.pt #formval { flex: 1; width: auto; max-width: 300px; padding-block: 4px; font-weight: 500; }
+.uttrycket .ord { font-size: .52em; }
+.pt .resultat .karta { max-width: 540px; }
+
+/* ---------- Ett knep i lugn och ro ---------- */
+.pt #talrubrik { font-size: clamp(1.4rem, 6vw, 2rem); } #talbild { display: grid; place-items: center; min-height: 170px; } #talbild .knepbild { width: 100%; max-width: 420px; margin: 8px auto; }
+#talknep { min-height: 4.8em; } #tal { width: min(560px, calc(100vw - 24px)); }
+
+@media (max-width: 900px) { #start .minruta { grid-template-columns: minmax(0, 1fr); } .karta { max-width: 560px; } }
+@media (max-width: 480px) { .huvudkarta > div:nth-child(-n + 5) > div { grid-template-columns: repeat(5, minmax(0, 1fr)); } .huvudkarta > div:nth-child(n + 6) { grid-column: 1 / -1; } .huvudkarta .kc { font-size: .85rem; } }
