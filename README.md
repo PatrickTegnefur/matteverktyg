@@ -32,6 +32,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `multiplikation/` | Multiplikationstabellen: korta pass med de tal eleven behöver, knep med rektanglar, rutan att utforska och fylla i, fyrtio uppgifter med kod och utskrift |
+| `huvudrakning/` | Huvudräkning: korta pass i addition och subtraktion, från tiokamrater till tvåsiffriga tal, tiorutor och tallinje som knep, utskrift |
 | `omvandla/` | Bråk, decimaltal och procent: korta pass med 21 vanliga omvandlingar, stavar och hundraruta som knep, utskrift |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `brakrakning/` | Räkna med bråk: de fyra räknesätten med bråk, ett steg i taget, med mindre och mindre hjälp |
@@ -314,9 +315,16 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - Ett bråk som är rätt men inte förkortat är inte ett fel. Eleven får en knuff och skriver om det. Tredjedelar godkänns avrundade till hela procent eller finare.
 - `bild.js` ritar staven, hundrarutan och kartan. Framstegen sparas bara i webbläsaren (`pm-omvandla`).
 
+## Huvudräkning
+
+- `huvudrakning/tal.js` har talen, knepen och felförklaringarna och vet inget om sidan. `FAMILJER` är ordningen som nya tal kommer i, och tiden som räknas som direkt.
+- Upp till tjugo är det bestämda par som ska sitta (`o-7-8`). Över tjugo är det en sorts uppgift (`t-8` är ett tal + 8 över ett tiotal), med nya tal varje gång.
+- Addition och subtraktion sparas var för sig. Räkna uppåt (82 − 78) finns bara som subtraktion.
+- `knep` ger både texten och bilden. Hoppen på tallinjen är inte skalenliga. Framstegen sparas bara i webbläsaren (`pm-huvudrakning`).
+
 ## Träning av nya områden
 
-Multiplikationstabellen och Bråk, decimaltal och procent delar motor. Ett nytt område behöver egna `tal.js`, `bild.js`, `trana.js`, `startvy.js` och `sida.js`, och lånar resten:
+Multiplikationstabellen, Huvudräkning och Bråk, decimaltal och procent delar motor. Ett nytt område behöver egna `tal.js`, `bild.js`, `trana.js`, `startvy.js` och `sida.js`, och lånar resten:
 
 - `gemensamt/traning.js`: när ett tal sitter, vilka tal som kommer i dagens pass och minnet i webbläsaren. Går att köra i node.
 - `gemensamt/traningspass.js`: passet, kartläggningen och prov med kod på skärmen. Överst i filen står vad området ska skicka med.
