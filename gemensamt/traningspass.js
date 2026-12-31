@@ -7,6 +7,7 @@
    o.formnamn         { form: 'Namn' }
    o.uppgift(x, form) gör en uppgift av ett tal ur kön: { p: talet, f: formen som det sparas under, v: rätt svar, ... }
                       falt: 2 ger två rutor (täljare och nämnare), komma: true tillåter decimaltal, max: antal tecken, snabbt: millisekunder
+                      val: ['Ja', 'Nej'] ger knappar att välja på i stället för siffror. Då är v och svaret en av texterna (får vara HTML)
    o.uttryck(u, r)    uppgiften som HTML. r är en lista med en text för varje svarsruta
    o.facit(u)         uttrycket med rätt svar, o.visa(p, form) ett tal med svar till resultatet
    o.fraga(u), o.ledtrad(u), o.fel(u, svar), o.bild(u, fel)      texterna i plattan och knepets bild
@@ -15,9 +16,10 @@
    o.prov             får vara utelämnad: { namn, felnamn, form, adress, lista(kod) } */
 function Traningspass(o) {
   const $ = id => document.getElementById(id), { val, spara } = o.minne, MAX = 20, extra = $('extra');
-  let typ, form, ko, i, u, skrivet, ruta, fel, hjalp, start, borjade, svar, fokus, kod, pool, vantar, klar, klocka;
+  let typ, form, ko, i, u, skrivet, ruta, fel, hjalp, start, borjade, svar, fokus, kod, pool, vantar, klar, klocka, provade = [];
   const sag = (t, s = '') => { $('platta').className = 'platta' + (s && ' ar-' + s); $('sagt').innerHTML = t.replace(/ ([·−+=≈]) /g, '\u00a0$1\u00a0'); };
-  const facit = q => o.facit(q), prova = o.prova || ((q, s) => ({ ratt: +s[0] === q.v }));
+  const facit = q => o.facit(q), prova = o.prova || ((q, s) => ({ ratt: q.val ? s[0] === q.v : +s[0] === q.v })), enForm = o.minne.former.length < 2;
+  const valen = document.createElement('div'); valen.className = 'valen'; valen.hidden = true; valen.setAttribute('role', 'group'); valen.setAttribute('aria-label', 'Välj svar'); $('siffror').after(valen);
 
   function borja(t, val2) {
     typ = t; form = t === 'prov' ? o.prov.form : t === 'karta' && val.form === 'b' ? o.minne.former[0] : val.form; svar = []; i = -1; klar = false; borjade = 0; kod = null; fokus = [];
@@ -29,8 +31,8 @@ function Traningspass(o) {
       const alla = o.alla(form), lista = pool.lista?.filter(p => alla.includes(p));      // ett tal kan saknas i en av formerna
       ({ ko, fokus } = Traning.pass(o.minne.fakta(form), alla, lista?.length ? lista : alla));
     }
-    $('formval').hidden = t !== 'pass'; $('testnamn').hidden = t === 'pass';
-    $('testnamn').textContent = t === 'karta' ? o.formnamn[form] : `Kod ${kod}`;
+    $('formval').hidden = t !== 'pass' || enForm; $('testnamn').hidden = t === 'pass' && !enForm;
+    $('testnamn').textContent = t === 'karta' || t === 'pass' ? o.formnamn[form] : `Kod ${kod}`;
     $('passnamn').textContent = t === 'karta' ? 'Vad kan du redan?' : t === 'prov' ? o.prov.namn : pool.namn;
     if ($('formval').matches('select')) $('formval').value = form;
     else $('formval').querySelectorAll('[data-form]').forEach(k => k.setAttribute('aria-pressed', k.dataset.form === form));
@@ -39,7 +41,7 @@ function Traningspass(o) {
   }
   function nasta() {
     if (++i >= ko.length) return slut();
-    u = o.uppgift(ko[i], form); tomma(); fel = 0; hjalp = false; vantar = false; start = performance.now();
+    u = o.uppgift(ko[i], form); tomma(); fel = 0; hjalp = false; vantar = false; provade = []; start = performance.now();
     rita(); sag(i || typ === 'pass' ? o.fraga(u) : 'Svara direkt om du kan. Tryck på Vet inte om du måste räkna länge.');
   }
   const tomma = () => { skrivet = Array(u.falt || 1).fill(''); ruta = 0; };
@@ -49,8 +51,9 @@ function Traningspass(o) {
   function rita() {
     $('blad').innerHTML = `<div class="uttrycket">${o.uttryck(u, rutor())}</div>${hjalp || fel ? o.bild(u, fel) : ''}`;
     $('raknare').innerHTML = `<span>${i + 1} av ${ko.length}</span>`;
-    $('siffror').hidden = $('sudda').hidden = $('svara').hidden = false;
-    if (extra) { extra.hidden = false; extraknapp(); }
+    $('siffror').hidden = $('sudda').hidden = $('svara').hidden = !!u.val; valen.hidden = !u.val;
+    if (extra) { extra.hidden = !!u.val; extraknapp(); }
+    if (u.val) valen.innerHTML = u.val.map((t, j) => `<button type="button" data-j="${j}"${vantar || provade.includes(t) ? ' disabled' : ''}${vantar && t === u.v ? ' class="ar-ratt"' : ''}>${t}</button>`).join('');
     $('fot').innerHTML = `<button class="pt-knapp pt-knapp--diskret" type="button" id="hjalp">${typ === 'pass' ? 'Ledtråd' : 'Vet inte'}</button>`;
     $('hjalp').disabled = vantar || typ === 'pass' && (hjalp || fel > 0); $('hjalp').onclick = typ === 'pass' ? ledtrad : () => ratta(null);
     storlek();
@@ -91,22 +94,25 @@ function Traningspass(o) {
     }
     // Fel: talet kommer igen efter några andra uppgifter
     if (!fel++) [3, 7].forEach(n => { if (ko.length < MAX && !ko.slice(i + 1, i + n + 2).includes(u.p)) ko.splice(Math.min(ko.length, i + n + 1), 0, u.p); });
+    if (u.val) provade.push(v[0]);
     tomma(); rita(); skaka();
-    sag(fel > 1 ? `${facit(u)}. Skriv svaret, så går vi vidare.` : o.fel(u, v), 'fel');
+    sag(fel > 1 ? `${facit(u)}. ${u.val ? 'Välj det' : 'Skriv svaret'}, så går vi vidare.` : o.fel(u, v), 'fel');
   }
   function ledtrad() { if (vantar) return; hjalp = true; rita(); sag(o.ledtrad(u)); }
   const skaka = () => { const e = $('blad').firstElementChild; e.classList.remove('skaka'); void e.offsetWidth; e.classList.add('skaka'); };
+  function valj(j) { if (klar || vantar || !u.val || !u.val[j] || provade.includes(u.val[j])) return; skrivet = [u.val[j]]; ratta([...skrivet]); }
   function siffra(t) {
     if (klar || vantar) return;
+    if (u.val) return valj(t - 1);      // 1 till 4 på tangentbordet väljer svar
     let s = skrivet[ruta];
     if (t === ',') { if (!u.komma || s.includes(',')) return; s = (s || '0') + ','; }
     else if (s.length < (u.max || 3)) s = (s === '0' ? '' : s) + t;
     skrivet[ruta] = s; ritaRutor();
   }
-  function sudda() { if (klar || vantar) return; if (!skrivet[ruta] && ruta) ruta--; else skrivet[ruta] = skrivet[ruta].slice(0, -1); ritaRutor(); }
+  function sudda() { if (klar || vantar || u.val) return; if (!skrivet[ruta] && ruta) ruta--; else skrivet[ruta] = skrivet[ruta].slice(0, -1); ritaRutor(); }
   function byt(j = ruta ? 0 : 1) { if (klar || vantar || !(u.falt > 1)) return; ruta = j; ritaRutor(); }
   function skicka() {
-    if (klar || vantar) return;
+    if (klar || vantar || u.val) return;
     const tom = skrivet.findIndex(s => !s);
     if (tom >= 0) { if (skrivet.some(Boolean)) byt(tom); return; }
     ratta([...skrivet]);
@@ -119,7 +125,7 @@ function Traningspass(o) {
   function slut() {
     klar = true; $('ovning').classList.add('ar-klar');
     const ratt = svar.filter(x => x.ratt).length, missade = unika(svar.filter(x => !x.ratt)), fakta = o.minne.fakta(form), alla = o.alla(form);
-    $('raknare').innerHTML = ''; $('siffror').hidden = $('sudda').hidden = $('svara').hidden = true; if (extra) extra.hidden = true;
+    $('raknare').innerHTML = ''; $('siffror').hidden = $('sudda').hidden = $('svara').hidden = valen.hidden = true; if (extra) extra.hidden = true;
     const oval = [...new Set(missade.map(x => x.u.p))], kartan = `<div class="karta">${o.karta(fakta, form)}</div>`; let html = '', knappar = '';
     if (typ === 'karta') {
       const s = Traning.summa(fakta, alla); sag(s.sitter === alla.length ? 'Alla sitter!' : `${s.sitter} av ${alla.length} sitter. Nu vet du vad du ska öva på.`, 'ratt');
@@ -151,6 +157,7 @@ function Traningspass(o) {
 
   /* ---------- Knappar ---------- */
   $('siffror').onclick = e => { const k = e.target.closest('button'); if (k) siffra(k.dataset.siffra); };
+  valen.onclick = e => { const k = e.target.closest('button'); if (k) valj(+k.dataset.j); };
   $('sudda').onclick = sudda; $('svara').onclick = skicka;
   if (extra) extra.onclick = () => u.falt > 1 ? byt() : siffra(',');
   $('blad').addEventListener('click', e => { const r = e.target.closest('[data-ruta]'); if (r) byt(+r.dataset.ruta); });
@@ -163,7 +170,7 @@ function Traningspass(o) {
     if (/^[,.]$/.test(e.key)) return siffra(',');
     if (u.falt > 1 && !document.activeElement.matches('select') && (e.key === '/' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); return byt(e.key === 'ArrowUp' ? 0 : 1); }
     if (e.key === 'Backspace') { e.preventDefault(); sudda(); }
-    if (e.key === 'Enter' && !document.activeElement.closest('.fot, .fokusrad, #sudda, #extra')) { e.preventDefault(); skicka(); }
+    if (e.key === 'Enter' && !document.activeElement.closest('.fot, .fokusrad, .valen, #sudda, #extra')) { e.preventDefault(); skicka(); }
   });
   return { borja, stanna: () => clearTimeout(klocka) };
 }
