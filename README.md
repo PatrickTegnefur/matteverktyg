@@ -32,6 +32,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
+| `brakrakning/` | Räkna med bråk: de fyra räknesätten med bråk, ett steg i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
 | `brakbrickor/` | Bråkbrickor: bygg, jämför och addera bråk, på tavlan eller för eleven |
 | `tiobas/` | Tiobasmaterial: bygg hela tal och decimaltal med block, växla tio mot en och dela en i tio |
@@ -138,6 +139,17 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Lösningarna är dolda från början: ett stängt kort visar bara namn, idé och knappen Börja. Visa alla lösningar öppnar alla, och nya tal stänger dem igen.
 - Välj metod först: eleven väljer metod innan någon lösning syns, räknar och jämför sedan. `&valj` sist i länken till eleverna startar läget. Valet sparas inte.
 - Bara favoriter och inställningar sparas, i webbläsaren (`pm-flerasatt`).
+
+## Räkna med bråk
+
+- `rakna.js` räknar ut raderna och stegen i en uppgift och vet inget om sidan. `steg.js` är trappan, `visning.js` ritar raderna och staplarna, `brakrakning.js` är sidan. Fokusläget, knapparna och startsidans utseende lånas från Uppställningar.
+- Eleven väljer själv gemensam nämnare och vad svaret förkortas med. Alla tal som fungerar godkänns, och resten av lösningen räknas om efter valet.
+- Hela tal och blandad form skrivs om till bråkform först. Då är metoden densamma i alla uppgifter.
+- Multiplikation: ett antal bråk (heltal · bråk), andel av en helhet, andel av en andel, och förkorta först med strukna tal.
+- Division bygger på taluppfattning så långt det går. Metoden följer talen: `ryms` (5 hela delat med stambråk), `grupper`, `enhet` (4 femtedelar i 2 högar), `forlang` och sist `invertera`, som alltid fungerar. I Visa mig går det att byta till den generella vägen för samma tal, eller se varför den fungerar.
+- På egen hand får eleven hoppa över mellanledet. Ett rätt men oförkortat svar är inget fel, eleven får förkorta och rätta igen.
+- `utskrift.js` gör arbetsblad i A4: rutor för alla led, bara mellanled och svar, uppgiften med rutat papper, eller bara uppgiften och tomt skrivutrymme. Den gemensamma nämnaren är aldrig ifylld på bladet, så eleven kan välja en annan än den minsta. Facit och löst exempel kommer ur `rakna.js`.
+- Adresser: `#utskrift` är arbetsbladen, `#add3` öppnar ett steg, `#add3-egen` väljer även läge. Sparas i webbläsaren (`pm-brakrakning`), utan elevuppgifter.
 
 ## Räkneregler
 

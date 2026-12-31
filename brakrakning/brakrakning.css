@@ -1,0 +1,96 @@
+/* Räkna med bråk. Sidans upplägg, knapparna och startsidan kommer från Uppställningar. Här finns papperet med bråken och staplarna.
+   Allt på papperet mäts i em. Storleken räknas ut i brakrakning.js. */
+.fokus .brakpapper { --ruta: 1.6em; display: grid; gap: .6em; width: max-content; padding: .7em 1em .7em .5em; background-position: 0 0; line-height: 1.2; }
+.fokus .plan { place-items: safe center; overflow: auto; }
+.rakningen { display: grid; gap: .4em; justify-items: start; }
+.brad { display: flex; align-items: center; }
+.not { margin-left: 1.4em; font-size: .72em; font-weight: 300; white-space: nowrap; }
+.not .tal { font-weight: 500; }
+.tk { flex: none; width: 1.5em; text-align: center; }
+.lik { width: 1.3em; }
+/* Bråket: strecket ritas av nämnarens överkant, så att det alltid är lika brett som det bredaste talet */
+.bb { display: inline-grid; justify-items: stretch; text-align: center; }
+.bb > span { display: flex; align-items: center; justify-content: center; padding: .08em .25em; }
+.bb > span + span { border-top: .09em solid currentColor; }
+.gg { margin: 0 .22em; font-style: normal; }
+.hel { margin-right: .15em; }
+.brakpapper .tal { box-sizing: border-box; display: inline-block; min-width: 1.15em; padding: 0 .14em; border: .06em solid transparent; border-radius: .25em; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-align: center; }
+.brakpapper .tal.ar-skriven { color: var(--bla-djup); }
+:root[data-theme="dark"] .brakpapper .tal.ar-skriven { color: var(--bla); }
+.brakpapper .tal.ar-ser { border-color: var(--gul-djup); background: color-mix(in srgb, var(--gul) 38%, transparent); }
+:root[data-theme="dark"] .brakpapper .tal.ar-ser { border-color: var(--gul); background: color-mix(in srgb, var(--gul) 18%, transparent); }
+.brakpapper .tal.ar-senast { background: var(--bla-ljus); color: #100E28 !important; }
+.brakpapper .tal.ar-tom { min-width: 1.7em; border-color: var(--kant); background: var(--surface2); }
+.brakpapper .tal.ar-valfri { border-style: dashed; background: var(--surface); }
+.brakpapper .tal.ar-nu { border: .11em solid var(--mark); }
+.brakpapper .tal.ar-fel { border-color: var(--wrong-line); background: var(--wrong-soft); color: var(--wrong); }
+.brakpapper .tal.ar-ratt { border-color: var(--correct-line); background: var(--correct-soft); color: var(--correct); opacity: 1; }
+.brakpapper button.tal { min-width: 2.1em; padding-block: .12em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.brakpapper .ar-dold { visibility: hidden; }
+
+/* Division som ett stort bråk: huvudstrecket är längst och tjockast */
+.stor { display: inline-grid; justify-items: stretch; }
+.stor > span { display: flex; align-items: center; justify-content: center; padding: .12em .35em; font-size: .9em; }
+.stor > span + span { border-top: .15em solid currentColor; }
+.stor > span > .hel { margin: 0; }
+.ord { margin: 0 .3em; font-size: .85em; font-weight: 300; white-space: nowrap; } .ord .tal { font-weight: 500; }
+/* Delens värde har samma färg på båda raderna */
+.brakpapper .tal.ar-hop, :root[data-theme="dark"] .brakpapper .tal.ar-hop { color: var(--lila-djup); }
+:root[data-theme="dark"] .brakpapper .tal.ar-hop { color: color-mix(in srgb, var(--lila) 70%, #fff); }
+/* Förkorta först: talen stryks parvis, och det nya talet står ovanför som en minnessiffra */
+.medny { display: inline-grid; justify-items: center; } .brakpapper .medny > .tal:first-child { font-size: .68em; }
+.brakpapper .ar-struket { background: linear-gradient(to top right, transparent calc(50% - .05em), currentColor calc(50% - .05em), currentColor calc(50% + .05em), transparent calc(50% + .05em)); }
+.brakpapper .ar-par1 .ar-struket { background: linear-gradient(to bottom right, transparent calc(50% - .05em), currentColor calc(50% - .05em), currentColor calc(50% + .05em), transparent calc(50% + .05em)); }
+.brakpapper .ar-par0 .tal:not(.ar-nu, .ar-senast) { color: var(--teal-djup); } .brakpapper .ar-par1 .tal:not(.ar-nu, .ar-senast) { color: var(--lila-djup); }
+:root[data-theme="dark"] .brakpapper .ar-par0 .tal:not(.ar-nu, .ar-senast) { color: var(--teal); } :root[data-theme="dark"] .brakpapper .ar-par1 .tal:not(.ar-nu, .ar-senast) { color: color-mix(in srgb, var(--lila) 70%, #fff); }
+.not.ar-och { margin-left: .5em; }
+
+.staplar { display: block; width: 14.5em; margin-left: .6em; overflow: visible; }
+.staplar[data-trangt] { display: none; }
+.staplar .papp { fill: var(--surface); }
+.ar-a { fill: var(--teal); } .ar-b { fill: var(--lila); }
+.staplar .ar-bort { fill: color-mix(in srgb, var(--lila) 22%, var(--surface)); stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.staplar .grov, .staplar .ram { fill: none; stroke: var(--text); stroke-width: 1.75; }
+.staplar .tunn { fill: none; stroke: var(--text); stroke-width: 1.25; }
+.staplar .klam { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.staplar text { fill: var(--text); font: 500 13px var(--font-body); text-anchor: middle; }
+.staplar .ar-a ~ text { fill: var(--text); }
+.staplar .fin { fill: none; stroke: var(--text); stroke-width: .75; stroke-dasharray: 3 2; }
+
+/* Texten med frågan kan innehålla stående bråk */
+.sager > #sagt { line-height: 1.5; }
+.sager .pt-brak { font-size: .85em; line-height: 1.1; }
+.sager .pt-brak > :first-child { padding: 0 4px 1px; } .sager .pt-brak > :last-child { padding: 1px 4px 0; }
+
+.topp__papper .brakpapper { --ruta: 1.6em; display: block; min-width: 0; padding: 14px 22px 40px 10px; background-position: 0 0; font-size: 1.15rem; line-height: 1.2; }
+.topp__papper .not { display: none; }
+@media (prefers-reduced-motion: no-preference) { .brakpapper .tal { transition: background .2s, border-color .2s; } }
+
+/* Utskrift. Arken och panelen kommer från utskrift.css i Uppställningar. En tom ruta är --ruta stor, och de tryckta siffrorna följer den. */
+.ark .brakpapper { --ruta: 10mm; display: grid; gap: calc(var(--ruta) * .22); justify-items: start; width: max-content; font-size: calc(var(--ruta) * .56); font-weight: 500; line-height: 1.2; }
+.ark .brakpapper .tal, .ark .brakpapper .tal.ar-skriven { color: #100E28; }
+.ark .brakpapper .tal.ar-tom { width: var(--ruta); min-width: 0; height: var(--ruta); margin: .5mm 0; border: .25mm solid #6B6779; border-radius: 1mm; background: #fff; }
+.ark .bb > span { padding: 0 .15em; }
+.ark .bb > span + span { border-top: .4mm solid #100E28; }
+.ark .not { margin-left: 4mm; font-size: 10pt; } .ark .not:has(.ar-tom) { display: inline-flex; align-items: center; gap: 2mm; line-height: 1.25; }
+.ark .brakpapper .tk { width: 1.2em; }
+.ark .brad > .lik:first-child { width: 1.1em; }
+.ark .brakpapper.ar-liten { gap: 1mm; font-size: 10.5pt; } .ark .ar-liten .not { margin-left: 2mm; font-size: 8pt; }
+.ark .brakpapper.ar-exempel { gap: 1.5mm; font-size: 13pt; } .ark .ar-exempel .not { font-size: 9.5pt; }
+.ark .uppg { display: grid; grid-template-columns: 5mm auto; align-items: start; }
+.pt .ark .uppg__nr { margin: 0; min-height: 0; padding-top: .5mm; }
+.ark .uppg:is(.ar-tomt, .ar-blank) { grid-template-columns: 5mm 80mm; } .ark .rutat, .skrivplats { grid-column: 2; }
+.skrivplats { height: var(--hojd); }
+.rutat { height: calc(var(--hojd) + .25mm); margin-top: 2mm; border: solid #A9A6B5; border-width: 0 .25mm .25mm 0; background: linear-gradient(#C9C7D2 .25mm, transparent .25mm), linear-gradient(90deg, #C9C7D2 .25mm, transparent .25mm); background-size: 5mm 5mm; }
+.ark .matt { display: grid; justify-items: start; }
+.ark .staplar { width: 74mm; margin: 4mm 0 0 2mm; }
+.exempel .pt-brak { font-size: .85em; line-height: 1.1; } .exempel .pt-brak > * { padding-inline: 1mm; }
+.ark .uppgrad { grid-template-columns: repeat(var(--n), minmax(max-content, 1fr)); justify-content: start; }
+#utskrift { scroll-margin-top: 100px; }
+/* Huvudstrecket och bråkstrecken står i höjd med likhetstecknet, även när täljaren och nämnaren är olika höga */
+.stor, .brad:has(.medny) .bb { grid-template-rows: 1fr 1fr; }
+.brad:has(.medny) .bb > :first-child { align-items: end; } .brad:has(.medny) .bb > :last-child { align-items: start; }
+.stor > :first-child { align-self: end; } .stor > :last-child { align-self: start; }
+.brad:has(> .stor > :first-child .bb):not(:has(> .stor > :last-child .bb)) { margin-bottom: -1em; }
+.brad:has(> .stor > :last-child .bb):not(:has(> .stor > :first-child .bb)) { margin-top: -1em; }
+.ark .hel, .ark .ord { display: inline-flex; align-items: center; gap: .25em; } .ark .hel .gg, .ark .bb .gg { margin: 0; } .ark .bb > span { gap: .2em; }
