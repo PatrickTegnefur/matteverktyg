@@ -28,31 +28,70 @@ const Primtalstrad = (() => {
 
     /* ---------- Trädet ---------- */
     function bild() {
-      const niva = (t, v = '') => t.barn ? 1 + Math.max(...t.barn.map((b, i) => niva(b, v + i))) : +(v === vald), DX = 66, DY = niva(trad) > 4 ? 59 : 80, R = 26;      // höga träd ritas tätare
-      let blad = 0, djup = 0, grenar = '', noder = '';
+      const niva = (t, v = '') => t.barn ? 1 + Math.max(...t.barn.map((b, i) => niva(b, v + i))) : +(v === vald);
+      const DX = 66, DY = niva(trad) > 4 ? 59 : 80; let blad = 0, djup = 0, grenar = '', noder = ''; mal = [];      // höga träd ritas tätare
+      const lagg = (k, x, y, n, klass, data, text, namn) => {
+        const p = klass.includes('ar-prim'); mal.push({ k, n, x, y: y * DY + 32, rx: klass.includes('ar-tom') ? 10 : R, prim: p }); djup = Math.max(djup, y);
+        noder += `<g class="nod ${klass}" data-k="${k}" ${data} role="button" tabindex="0" aria-label="${namn}"><rect x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}"/>${p ? '<path class="fyllning"/>' : ''}<text y="7">${text}</text></g>`; return x;
+      };
       const rita = (t, v, y) => {
-        const oppen = v === vald, barn = t.barn || (oppen ? [0, 1] : null); djup = Math.max(djup, y); let x;
+        const oppen = v === vald, barn = t.barn || (oppen ? [0, 1] : null); let x;
         if (barn) {
-          const xs = barn.map((b, i) => t.barn ? rita(b, v + i, y + 1) : tom(i, y + 1)); x = (xs[0] + xs[1]) / 2;
-          grenar += xs.map(a => `<path class="gren${t.barn ? '' : ' ar-ny'}" d="M${x} ${y * DY + 32}L${a} ${(y + 1) * DY + 32}"/>`).join('');
+          const xs = barn.map((b, i) => t.barn ? rita(b, v + i, y + 1) : tom(i, v + i, y + 1)); x = (xs[0] + xs[1]) / 2;
+          grenar += [0, 1].map(i => `<path class="gren${t.barn ? '' : ' ar-ny'}" data-fran="${v}" data-till="${v + i}"/>`).join('');
         } else x = DX * blad++ + 32;
-        const p = primtal(t.n), text = p ? `${t.n}, primtal` : t.barn ? `${t.n}, delat i ${prod(t.barn.map(b => b.n))}. Dela på ett annat sätt` : `Dela upp ${t.n}`;
-        noder += `<g class="nod ${p ? 'ar-prim' : t.barn ? 'ar-delad' : 'ar-kvar'}${oppen ? ' ar-vald' : ''}" data-v="${v}" role="button" tabindex="0" aria-label="${text}"><circle cx="${x}" cy="${y * DY + 32}" r="${R}"/><text x="${x}" y="${y * DY + 39}">${t.n}</text></g>`;
-        return x;
+        const p = primtal(t.n), namn = p ? `${t.n}, primtal` : t.barn ? `${t.n}, delat i ${prod(t.barn.map(b => b.n))}. Dela på ett annat sätt` : `Dela upp ${t.n}`;
+        return lagg(v, x, y, t.n, `${p ? 'ar-prim' : t.barn ? 'ar-delad' : 'ar-kvar'}${oppen ? ' ar-vald' : ''}`, `data-v="${v}"`, t.n, namn);
       };
-      const tom = (i, y) => {
-        djup = Math.max(djup, y); const x = DX * blad++ + 32;
-        noder += `<g class="nod ar-tom${plats === i ? ' ar-aktiv' : ''}" data-falt="${i}" role="button" tabindex="0" aria-label="${i ? 'Andra' : 'Första'} faktorn: ${falt[i] || 'tom'}"><rect x="${x - R}" y="${y * DY + 32 - R}" width="${2 * R}" height="${2 * R}" rx="10"/><text x="${x}" y="${y * DY + 39}">${falt[i] || '?'}</text></g>`;
-        return x;
-      };
+      const tom = (i, k, y) => lagg(k, DX * blad++ + 32, y, 0, `ar-tom${plats === i ? ' ar-aktiv' : ''}`, `data-falt="${i}"`, falt[i] || '?', `${i ? 'Andra' : 'Första'} faktorn: ${falt[i] || 'tom'}`);
       rita(trad, '', 0); const b = DX * blad - 2, h = djup * DY + 64;
       return `<svg class="tradet" viewBox="0 0 ${b} ${h}" style="max-width:${Math.round(b * 1.7)}px" role="group" aria-label="Primtalsträd för ${N}">${grenar}${noder}</svg>`;
     }
+
+    /* ---------- Rörelsen: nya tal växer ut ur talet ovanför och drar med sig grenen, rutan blir en cirkel och primtalen fylls nedifrån.
+       lage minns var varje tal är just nu, så att trädet kan ritas om mitt i en rörelse. Nyckeln är vägen från roten, som i nod(). ---------- */
+    const R = 26, VAX = 450, FYLL = 650, STUDS = 320, stilla = matchMedia('(prefers-reduced-motion: reduce)');
+    let mal = [], lage = new Map(), bildruta = 0;
+    const svg = () => q('.tradet'), del = (t, t0, d) => Math.min(1, Math.max(0, (t - t0) / d)), studs = p => 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2;
+    /* En cirkel fylld till andelen p, med en våg som lägger sig */
+    function fyllning(p, t) {
+      const r = R - 1;      // kanten ligger utanpå
+      if (p <= 0) return ''; if (p >= 1) return `M${-r} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+      const y = r - 2 * r * p, b = Math.sqrt(r * r - y * y), v = Math.sin(t / 70) * b * .3 * (1 - p);
+      return `M${-b} ${y}Q${-b / 2} ${y - v} 0 ${y}T${b} ${y}A${r} ${r} 0 ${y < 0 ? 1 : 0} 1 ${-b} ${y}z`;
+    }
+    function flytta(fore, klar) {
+      const nu = performance.now(), nytt = new Map(), m = svg().getScreenCTM();
+      const om = l => fore && m ? { x: (l.nx * fore.a + fore.e - m.e) / m.a, y: (l.ny * fore.d + fore.f - m.f) / m.d, s: l.ns * fore.a / m.a } : { x: l.nx, y: l.ny, s: l.ns };
+      const samma = fore && m && ['a', 'e', 'f'].every(i => Math.abs(fore[i] - m[i]) < .01);
+      for (const n of [...mal].sort((a, b) => a.k.length - b.k.length)) {
+        const g = lage.get(n.k), upp = lage.get(n.k.slice(0, -1)); let l;
+        if (g && samma && g.x === n.x && g.y === n.y && g.rx === n.rx) l = { ...g, ...n };
+        else { const f = g ? om(g) : n.k && upp ? om(upp) : { x: n.x, y: n.y, s: 0 }; l = { ...n, fx: f.x, fy: f.y, fs: g || !n.k ? f.s : f.s * .3, frx: g ? g.nrx : R, t0: nu }; }
+        l.fyll = !n.prim ? undefined : g?.fyll !== undefined && g.n === n.n ? g.fyll : nu + VAX * .6 + (n.k.endsWith('1') ? 150 : 0); l.studs = g?.studs; nytt.set(n.k, l);
+      }
+      // När trädet är klart studsar primtalen i tur och ordning
+      if (klar) { const p = [...nytt.values()].filter(l => l.prim).sort((a, b) => a.x - b.x), slut = Math.max(...p.map(l => l.fyll)) + FYLL; if (slut > nu) p.forEach((l, i) => { l.studs = slut + i * 90; }); }
+      lage = nytt; cancelAnimationFrame(bildruta);
+      const S = svg(), noder = [...S.querySelectorAll('.nod')].map(e => [lage.get(e.dataset.k), e, e.querySelector('rect'), e.querySelector('.fyllning')]), grenar = [...S.querySelectorAll('.gren')].map(e => [e, lage.get(e.dataset.fran), lage.get(e.dataset.till)]);
+      const steg = t => {
+        let kvar = false;
+        for (const [l, e, ruta, f] of noder) {
+          const p = del(t, l.t0, VAX), s = studs(p), h = del(t, l.studs ?? -1e9, STUDS); if (p < 1 || (l.studs && h < 1)) kvar = true;
+          l.nx = l.fx + (l.x - l.fx) * s; l.ny = l.fy + (l.y - l.fy) * s; l.ns = l.fs + (1 - l.fs) * s; l.nrx = Math.min(R, l.frx + (l.rx - l.frx) * p);
+          e.setAttribute('transform', `translate(${l.nx} ${l.ny}) scale(${Math.max(0, l.ns) * (1 + .16 * Math.sin(Math.PI * h))})`); ruta.setAttribute('rx', l.nrx);
+          if (f) { const fp = del(t, l.fyll, FYLL); if (fp < 1) kvar = true; f.setAttribute('d', fyllning(fp * fp * (3 - 2 * fp), t)); }
+        }
+        for (const [e, a, b] of grenar) e.setAttribute('d', `M${a.nx} ${a.ny}L${b.nx} ${b.ny}`);
+        if (kvar) bildruta = requestAnimationFrame(steg);
+      };
+      steg(stilla.matches ? Infinity : nu);
+    }
     function rita() {
       const f = plan.contains(document.activeElement) && document.activeElement.closest('[data-v], [data-falt]'), klar = !valjer && vald === undefined;
-      const fokus = f && (f.dataset.falt ? `[data-falt="${plats}"]` : `[data-v="${f.dataset.v}"]`);
+      let fore; const fokus = f && (f.dataset.falt ? `[data-falt="${plats}"]` : `[data-v="${f.dataset.v}"]`);
       q('.trad-valj').hidden = !valjer; q('.trad-plats').hidden = valjer; rot.classList.toggle('ar-fardig', klar);
-      if (valjer) q('.trad-eget').textContent = skrivet || '?'; else q('.trad-plats').innerHTML = bild();
+      if (valjer) q('.trad-eget').textContent = skrivet || '?'; else { fore = svg()?.getScreenCTM(); q('.trad-plats').innerHTML = bild(); }
       siffror.hidden = klar || visaPar; q('[data-sudda]').hidden = q('[data-svara]').hidden = klar || visaPar; valen.hidden = !visaPar;
       q('[data-svara]').textContent = valjer ? 'Börja' : 'Svara';
       q('[data-par]').hidden = q('[data-angra]').hidden = valjer || klar; q('[data-om]').hidden = !klar || par(N).length < 2; q('[data-nytt]').hidden = !klar;
@@ -61,12 +100,13 @@ const Primtalstrad = (() => {
       q('.trad-satt').hidden = !klar;
       if (klar) q('.trad-satt').innerHTML = Object.keys(hittade.get(N)).map(s => `<button class="pt-pill" type="button" data-satt="${s}" aria-pressed="${s === start(trad)}">${s}</button>`).join('');
       q('.platta h2').textContent = valjer ? 'Välj ett tal' : klar ? 'Klart!' : `Dela upp ${nod(vald).n}`;
+      if (!valjer) flytta(fore, klar);
       if (fokus) (plan.querySelector(fokus) || plan.querySelector('.nod'))?.focus({ preventScroll: true });
     }
 
     /* ---------- Det som händer ---------- */
     const FRAGA = () => { const n = nod(vald).n; return `Vilka två faktorer kan ${n} delas upp i?${par(n).length > 1 ? ' Det finns flera sätt.' : ''}`; };
-    function borja(n) { N = n; trad = { n }; historia = []; valjer = false; valj(''); sag(FRAGA()); rita(); }
+    function borja(n) { N = n; trad = { n }; historia = []; lage = new Map(); valjer = false; valj(''); sag(FRAGA()); rita(); }
     function valjTal() { valjer = true; skrivet = ''; sag('Välj ett av talen eller skriv ett eget.'); rita(); }
     function dela(a, b) {
       const n = nod(vald).n; historia.push(JSON.stringify(trad)); nod(vald).barn = [{ n: a }, { n: b }]; valj(nasta());
