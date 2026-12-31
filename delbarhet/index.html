@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="../uppstallningar/tema.css?v=1">
   <link rel="stylesheet" href="../gemensamt/traning.css?v=2">
   <link rel="stylesheet" href="../gemensamt/traningsomrade.css?v=1">
+  <link rel="stylesheet" href="trad.css?v=1">
 </head>
 <body class="pt">
   <header class="pt-banner">
@@ -44,6 +45,7 @@
     <main class="pt-main">
       <div class="genvagar">
         <a id="fortsatt" href="#trana"></a>
+        <a class="tradlank" href="#trad"><span><b>Bygg primtalsträd</b>Dela upp ett tal på ditt eget sätt.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <a class="skrivut" href="#utskrift"><span><b>Skriv ut</b>Uppgifter med facit.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
       <section class="minruta in" style="--i:1" aria-labelledby="minrubrik">
@@ -92,6 +94,46 @@
       <button class="pt-knapp" type="button" id="svara">Svara</button>
     </div>
     <div class="fot" id="fot"></div>
+  </main>
+
+  <!-- Primtalsträdet (trad.js), samma fokusläge som träningen -->
+  <main class="fokus" id="tradvy" hidden>
+    <div class="fokusrad">
+      <a class="rundknapp" data-avsluta href="#" title="Avsluta" aria-label="Avsluta och gå till startsidan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <p class="testnamn">Primtalsträd</p>
+      <details class="meny">
+        <summary class="rundknapp" title="Inställningar"><span class="pt-dold">Inställningar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
+        <div class="meny__ruta"><div class="skarmval">
+          <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+          <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+          <button class="pt-pill" type="button" data-helskarm>Helskärm</button>
+        </div></div>
+      </details>
+    </div>
+    <div class="platta">
+      <div class="platta__topp"><h2></h2></div>
+      <p class="sager" role="status"><span></span></p>
+    </div>
+    <div class="plan">
+      <div class="trad-valj"><span class="trad-eget"></span><div class="trad-forslag"></div></div>
+      <div class="trad-plats"></div>
+    </div>
+    <div class="knappar">
+      <div class="siffror" role="group" aria-label="Siffror">
+        <button type="button" data-siffra="1">1</button><button type="button" data-siffra="2">2</button><button type="button" data-siffra="3">3</button><button type="button" data-siffra="4">4</button><button type="button" data-siffra="5">5</button>
+        <button type="button" data-siffra="6">6</button><button type="button" data-siffra="7">7</button><button type="button" data-siffra="8">8</button><button type="button" data-siffra="9">9</button><button type="button" data-siffra="0">0</button>
+      </div>
+      <div class="valen" role="group" aria-label="Välj faktorer"></div>
+      <div class="trad-satt" role="group" aria-label="Sätt du har börjat på"></div>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" data-sudda>Sudda</button>
+      <button class="pt-knapp" type="button" data-svara>Svara</button>
+    </div>
+    <div class="fot">
+      <button class="pt-knapp pt-knapp--sekundar" type="button" data-angra>Ångra</button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" data-par>Visa förslag</button>
+      <button class="pt-knapp" type="button" data-om>Ett annat sätt</button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" data-nytt>Nytt tal</button>
+    </div>
   </main>
 
   <!-- Utskrift: inställningar till vänster och arken till höger. Bara arken skrivs ut (../uppstallningar/utskrift.css). -->
@@ -146,9 +188,10 @@
 <script src="../gemensamt/traningsomrade.js?v=1"></script>
 <script src="tal.js?v=1"></script>
 <script src="bild.js?v=1"></script>
+<script src="trad.js?v=1"></script>
 <script>
 Traningsomrade({
-  nyckel: 'pm-delbarhet', titel: 'Delbarhet och primtal', kolumner: 2,
+  nyckel: 'pm-delbarhet', titel: 'Delbarhet och primtal', kolumner: 2, vyer: { trad: Primtalstrad.vy(document.getElementById('tradvy')) },
   grupper: [['Delbarhet', ['regler'], ['d-3', 'a']], ['Primtal', ['primtal', 'fallor', 'faktorer'], ['q-12', 'a']], ['Två tal samtidigt', ['delare', 'multipel'], ['g-8-12', 'a']]],
   visa: [['f-51', 'a'], ['q-12', 'a'], ['g-8-12', 'a'], ['m-4-6', 'a']]
 });

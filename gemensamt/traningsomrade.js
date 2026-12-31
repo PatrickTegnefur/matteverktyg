@@ -11,7 +11,8 @@
      fraga(u), knep(u) → { text, bild }, fel(u, svar), prova(u, svar)
      kort(id, form)      [text, svar] på kortet i kartan
    Bild.rita(bild)       gör om knepets bild till svg
-   o: { nyckel, titel, grupper: [[namn, [familjer], [id, form]]], visa: [[id, form]], kolumner på papper, smal: en kolumn på det vikta arket } */
+   o: { nyckel, titel, grupper: [[namn, [familjer], [id, form]]], visa: [[id, form]], kolumner på papper, smal: en kolumn på det vikta arket,
+        vyer: { namn: { visa(extra), dolj() } } för egna sidor i området, till exempel #trad-24 } */
 function Traningsomrade(o) {
   const $ = id => document.getElementById(id), T = Traning, { FAMILJER, FORMER, finns, exempel } = Amne, former = Object.keys(FORMER), EN = former.length < 2;
   const ALLA = FAMILJER.flatMap(f => f[2]), alla = form => ALLA.filter(id => form === 'b' || finns(id, form));
@@ -134,10 +135,11 @@ function Traningsomrade(o) {
   /* ---------- Adresserna: #trana, #trana-familj, #karta och #utskrift ---------- */
   $('formval').innerHTML = [...Object.entries(FORMER), ...(EN ? [] : [['b', 'Blandat']])].map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
   function visaVy() {
-    const [, vy, extra] = location.hash.match(/^#([a-z]+)(?:-([a-z]+))?$/) || [], ova = vy === 'trana' || vy === 'karta', skriv = vy === 'utskrift';
-    document.documentElement.dataset.vy = skriv ? 'utskrift' : ova ? 'ova' : 'start';
-    $('start').hidden = ova || skriv; $('ovning').hidden = !ova; $('utskrift').hidden = !skriv;
+    const [, vy, extra] = location.hash.match(/^#([a-z]+)(?:-([a-z0-9]+))?$/) || [], ova = vy === 'trana' || vy === 'karta', skriv = vy === 'utskrift', egna = o.vyer || {}, egen = Object.hasOwn(egna, vy) && egna[vy];
+    document.documentElement.dataset.vy = skriv ? 'utskrift' : ova || egen ? 'ova' : 'start';
+    Object.values(egna).forEach(v => v.dolj()); $('start').hidden = ova || skriv || !!egen; $('ovning').hidden = !ova; $('utskrift').hidden = !skriv;
     document.querySelectorAll('.meny').forEach(m => { m.open = false; }); trana.stanna(); $('tal').close(); scrollTo(0, 0);
+    if (egen) return egen.visa(extra);
     if (skriv) { giltigt(); nya(); return rita(); }
     if (vy === 'karta') return trana.borja('karta');
     if (ova) {

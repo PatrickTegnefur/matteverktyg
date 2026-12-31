@@ -1,0 +1,23 @@
+/* Primtalsträdet (trad.js). Turkos ring = primtal, gul = ska delas vidare, vit = redan delat, streckad ruta = faktorn du skriver. */
+.pt .tradlank { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 20px; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); font: 300 .95rem/1.4 var(--font-body); text-decoration: none; box-shadow: var(--shadow-kort); transition: transform .3s var(--studs); }
+.tradlank > span { flex: 1; } .tradlank b { display: block; font: 700 1.1rem/1.3 var(--font-head); } .tradlank:active { transform: scale(.97); } @media (hover: hover) { .tradlank:hover { transform: translateY(-3px); } }
+@media (min-width: 900px) { .genvagar > a { flex-basis: 250px; } }
+#tradvy[hidden], #tradvy [hidden] { display: none; }
+#tradvy .plan { padding: 8px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+.trad-plats { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; }
+.tradet { display: block; width: 100%; height: 100%; min-height: 0; }
+.tradet .gren { stroke: var(--text); stroke-width: 2.5; } .tradet .gren.ar-ny { stroke-dasharray: 5 5; }
+.nod { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.nod :is(circle, rect) { stroke: #100E28; stroke-width: 2; } [data-theme="dark"] .nod :is(circle, rect) { stroke: var(--surface); }
+.nod text { fill: #100E28; font: 500 21px var(--font-body); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.ar-prim circle { fill: #66C7C2; } .ar-kvar circle { fill: #FDD785; } .ar-delad circle { fill: #fff; }
+.nod.ar-vald circle { stroke: var(--mark); stroke-width: 4; }
+.nod.ar-tom rect { fill: var(--surface2); stroke: var(--muted); stroke-dasharray: 5 4; } .nod.ar-tom text { fill: var(--text); } .nod.ar-aktiv rect { stroke: var(--mark); stroke-width: 3.5; stroke-dasharray: none; }
+.nod:focus-visible :is(circle, rect) { stroke: var(--accent); stroke-width: 6; }
+.trad-valj { display: grid; justify-items: center; gap: 16px; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; }
+.trad-eget { display: grid; place-items: center; min-width: 3.2em; height: 1.4em; border: 3px solid var(--mark); border-radius: 12px; background: var(--surface2); font-size: 2.4rem; font-weight: 500; line-height: 1; }
+.trad-forslag { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; width: 100%; } .pt .trad-forslag a { justify-content: center; min-height: 44px; padding-inline: 4px; color: var(--text); text-decoration: none; }
+.trad-satt { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-content: end; gap: 8px; max-height: 150px; overflow-y: auto; } .trad-satt .pt-pill { min-height: 44px; }
+#tradvy .valen { max-height: 190px; overflow-y: auto; }
+#tradvy .fot .pt-knapp:disabled { opacity: .45; }
+@media (max-height: 500px) { .trad-eget { font-size: 1.6rem; } .trad-valj { gap: 8px; } }

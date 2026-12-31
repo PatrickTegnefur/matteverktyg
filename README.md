@@ -34,7 +34,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `multiplikation/` | Multiplikationstabellen: korta pass med de tal eleven behöver, knep med rektanglar, rutan att utforska och fylla i, fyrtio uppgifter med kod och utskrift |
 | `huvudrakning/` | Huvudräkning: korta pass i addition och subtraktion, från tiokamrater till tvåsiffriga tal, tiorutor och tallinje som knep, utskrift |
 | `kvadrater/` | Kvadrater och rötter: korta pass från 1² till 15², hela tiotal, decimaltal och mellan vilka heltal en rot ligger, utskrift |
-| `delbarhet/` | Delbarhet och primtal: regler, primtal, primtalsfaktorer, största gemensamma delare och minsta gemensamma multipel, utskrift |
+| `delbarhet/` | Delbarhet och primtal: regler, primtal, primtalsfaktorer, största gemensamma delare och minsta gemensamma multipel, interaktivt primtalsträd, utskrift |
 | `enheter/` | Enheter: längd, massa, volym, tid, fart, area och kubik åt båda hållen, med dubbel tallinje, utskrift |
 | `omvandla/` | Bråk, decimaltal och procent: korta pass med 21 vanliga omvandlingar, stavar och hundraruta som knep, utskrift |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
@@ -330,6 +330,7 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - Varje mapp har bara `tal.js` (uppgifter, knep och felförklaringar, vet inget om sidan), `bild.js` och `index.html`. Startsidan, kartan, utskriften och adresserna är gemensamma i `gemensamt/traningsomrade.js`.
 - `kvadrater/tal.js`: ett id är basen, `m-1` till `m-3` är rötter som inte går jämnt ut.
 - `delbarhet/tal.js`: tal skapas nya varje gång, och minst ett av de felaktiga valen lockar (43 slutar på 3).
+- `delbarhet/trad.js`: primtalsträdet, `#trad` eller `#trad-24`. Alla uppdelningar i två faktorer godkänns, och trädet är klart när alla grenar slutar i primtal. Ligger som en egen vy (`vyer`) i `traningsomrade.js`. Inget sparas.
 - `enheter/tal.js`: ett nytt par är en rad i `PAR` och en plats i `FAMILJER`. Mätetalet är nytt varje gång.
 - Begreppen övas i pluggAD. Länken på startsidan går till listan med samma innehåll, så listornas id får inte ändras där.
 - Framstegen sparas bara i webbläsaren (`pm-kvadrater`, `pm-delbarhet`, `pm-enheter`).
