@@ -31,6 +31,7 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `tag/` | Tågledaren: räkna med sträcka, tid och fart så att tågen möts på mötesplatsen |
 | `spel/` | Spelhallen: alla spel som bilder på en tv-skärm. Nytt spel: en rad i `spelhall.js` och en bild i `bilder.js` |
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
+| `multiplikation/` | Multiplikationstabellen: korta pass med de tal eleven behöver, knep med rektanglar, rutan att utforska och fylla i, fyrtio uppgifter med kod och utskrift |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `brakrakning/` | Räkna med bråk: de fyra räknesätten med bråk, ett steg i taget, med mindre och mindre hjälp |
 | `braktavla/` | Bråktavlan: markera bråk och se vilka som är lika stora |
@@ -297,3 +298,10 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - `utskrift.js` gör brädspelet till fyra liggande A4: spelplan, 24 kort, facit samt regler och pjäser. Det följer vald värld och nivå, och korten slumpas varje gång.
 - Namnen är frivilliga och finns bara i minnet tills sidan stängs. Bara den valda världen sparas i webbläsaren (`pm-loppet-varld`).
 - Idén att gå lika många steg som ett uttryck är värt finns i NCM:s Algebrakapplöpning. Regler, spelplan och uttryck här är egna.
+
+## Multiplikationstabellen
+
+- `multiplikation/tal.js` har knepen, nivåerna och urvalet till passen och vet inget om sidan. `TRAPPA` är ordningen som nya tal kommer i.
+- 7 · 8 och 8 · 7 är samma par, så det finns 45 par att lära. Gånger och baklänges (saknad faktor och division) sparas var för sig.
+- `trana.js` sköter passen, `rutan.js` rutans tre lägen, `bild.js` rektanglarna och kartan. Framstegen sparas bara i webbläsaren (`pm-multiplikation`).
+- Stilfiler lånas från `uppstallningar/` och `rakneregler/`. Höj `?v=` även i `multiplikation/index.html` när de ändras.
