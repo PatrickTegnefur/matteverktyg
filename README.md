@@ -33,6 +33,9 @@ Fristående verktyg för matematiklärare i årskurs 7 till 9.
 | `flera-satt/` | Flera sätt att räkna: jämför metoder för samma uppgift, med heltal, decimaltal, negativa tal och bråk |
 | `multiplikation/` | Multiplikationstabellen: korta pass med de tal eleven behöver, knep med rektanglar, rutan att utforska och fylla i, fyrtio uppgifter med kod och utskrift |
 | `huvudrakning/` | Huvudräkning: korta pass i addition och subtraktion, från tiokamrater till tvåsiffriga tal, tiorutor och tallinje som knep, utskrift |
+| `kvadrater/` | Kvadrater och rötter: korta pass från 1² till 15², hela tiotal, decimaltal och mellan vilka heltal en rot ligger, utskrift |
+| `delbarhet/` | Delbarhet och primtal: regler, primtal, primtalsfaktorer, största gemensamma delare och minsta gemensamma multipel, utskrift |
+| `enheter/` | Enheter: längd, massa, volym, tid, fart, area och kubik åt båda hållen, med dubbel tallinje, utskrift |
 | `omvandla/` | Bråk, decimaltal och procent: korta pass med 21 vanliga omvandlingar, stavar och hundraruta som knep, utskrift |
 | `uppstallningar/` | Uppställningar: de fyra räknesätten, en siffra i taget, med mindre och mindre hjälp |
 | `brakrakning/` | Räkna med bråk: de fyra räknesätten med bråk, ett steg i taget, med mindre och mindre hjälp |
@@ -322,7 +325,19 @@ Repot är öppet för alla. Lägg aldrig in elevnamn här. Verktygen sparar bara
 - Addition och subtraktion sparas var för sig. Räkna uppåt (82 − 78) finns bara som subtraktion.
 - `knep` ger både texten och bilden. Hoppen på tallinjen är inte skalenliga. Framstegen sparas bara i webbläsaren (`pm-huvudrakning`).
 
+## Kvadrater, delbarhet och enheter
+
+- Varje mapp har bara `tal.js` (uppgifter, knep och felförklaringar, vet inget om sidan), `bild.js` och `index.html`. Startsidan, kartan, utskriften och adresserna är gemensamma i `gemensamt/traningsomrade.js`.
+- `kvadrater/tal.js`: ett id är basen, `m-1` till `m-3` är rötter som inte går jämnt ut.
+- `delbarhet/tal.js`: tal skapas nya varje gång, och minst ett av de felaktiga valen lockar (43 slutar på 3).
+- `enheter/tal.js`: ett nytt par är en rad i `PAR` och en plats i `FAMILJER`. Mätetalet är nytt varje gång.
+- Begreppen övas i pluggAD. Länken på startsidan går till listan med samma innehåll, så listornas id får inte ändras där.
+- Framstegen sparas bara i webbläsaren (`pm-kvadrater`, `pm-delbarhet`, `pm-enheter`).
+
 ## Träning av nya områden
+
+**Kortaste vägen:** kopiera `enheter/` och byt ut `tal.js` och `bild.js`. Vad de ska innehålla står överst i `gemensamt/traningsomrade.js`. Med `val` i en uppgift svarar eleven på knappar i stället för med siffror.
+
 
 Multiplikationstabellen, Huvudräkning och Bråk, decimaltal och procent delar motor. Ett nytt område behöver egna `tal.js`, `bild.js`, `trana.js`, `startvy.js` och `sida.js`, och lånar resten:
 

@@ -1,0 +1,54 @@
+/* Utseendet på områdena som använder traningsomrade.js: kvadrater/, delbarhet/ och enheter/. Läggs efter traning.css.
+   Turkos = första delen, gul = det som läggs till, rosa = det uppgiften handlar om. */
+.omradesbild { display: block; overflow: visible; max-width: 100%; }
+.omradesbild :is(rect, circle) { stroke: #100E28; stroke-width: 1.5; }
+.omradesbild .ar-a { fill: #66C7C2; } .omradesbild .ar-b { fill: #FDD785; } .omradesbild .ar-c { fill: #F7B6CF; } .omradesbild .ar-tom { fill: #fff; }
+.omradesbild .ar-nat rect { stroke: #6B6780; stroke-width: 1; }
+.omradesbild text { fill: var(--text); font: 500 19px var(--font-body); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.omradesbild .ar-i { fill: #100E28; } .omradesbild .ar-v { text-anchor: start; } .omradesbild .ar-h { text-anchor: end; } .omradesbild .ar-svag { fill: var(--muted); }
+.omradesbild :is(.ram, .grans) { fill: none; stroke: #100E28; stroke-width: 3; }
+.omradesbild :is(.axel, .streck, .gren) { fill: none; stroke: var(--text); stroke-width: 2; }
+.omradesbild .pil { fill: none; stroke: var(--rosa-djup); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; } [data-theme="dark"] .omradesbild .pil { stroke: var(--rosa); }
+.omradesbild .ar-ring { fill: none; stroke: var(--rosa-djup); stroke-width: 3; } [data-theme="dark"] .omradesbild .ar-ring { stroke: var(--rosa); }
+.rot { display: inline-flex; align-items: stretch; line-height: 1; } .rot > svg { flex: none; width: .55em; height: auto; } .rot > span { padding: .1em .08em 0; border-top: .075em solid; }
+.pt sup { font-size: .6em; line-height: 0; vertical-align: .55em; }
+
+/* ---------- Startsidan ---------- */
+.en-form #startform { display: none; }
+.topp__papper .knepblad { gap: 16px; padding-top: 20px; } .topp__papper .knepblad b { display: block; text-align: center; } .knepblad .rot { vertical-align: middle; }
+.knepblad .omradesbild { width: 214px; height: auto; max-height: 150px; } :is(.knepblad, .tema__blad) .omradesbild text { font-size: 24px; }
+.tema__blad { --text: #100E28; --muted: #4A4757; position: absolute; inset: 20px 22%; display: grid; place-items: center; padding: 10px; border: 2px solid #100E28; border-radius: 10px; background: #fff; transition: transform .35s var(--studs); }
+.tema__bild .tema__blad svg { position: static; width: 100%; height: 100%; min-height: 0; } .tema__blad .omradesbild .pil { stroke: #C7185A; } .tema__blad .omradesbild .ar-ring { stroke: #C7185A; }
+@media (hover: hover) { .tema__bild:hover .tema__blad { transform: translateY(-5px); } }
+#start .minruta { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: start; }
+.omradeskarta { display: grid; gap: 14px; }
+.pt .omradeskarta p { margin: 0 0 6px; color: var(--muted); font-size: .85rem; }
+.omradeskarta > div > div { display: grid; grid-template-columns: repeat(var(--kol, 6), minmax(0, 1fr)); gap: 5px; }
+.omradeskarta .kc { display: grid; grid-template-rows: 30px 22px; place-items: center; min-width: 0; padding: 0 2px; color: var(--text); font: 500 .92rem var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.02em; cursor: pointer; }
+.omradeskarta .kc > :nth-child(2) { font-size: .82rem; }
+.omradeskarta .kc.ar-vag { background: linear-gradient(to top, var(--teal) 34%, var(--surface) 34%); } .omradeskarta .kc:is(.ar-sitter, .ar-ova) { color: #100E28; }
+.omradeskarta .kc:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) { .omradeskarta .kc:hover { border-color: var(--text); } }
+.pt .begreppen { margin: 24px 0 32px; } .pt .begreppen a { color: var(--text); font-weight: 500; }
+
+[data-familj="tabellen"], [data-familj="elva"] { --kol: 5; --kolm: 5; } [data-familj="regler"], [data-familj="multipel"] { --kol: 7; } :is([data-familj="faktorer"], [data-familj="langd"], [data-familj="massa"], [data-familj="volym"], [data-familj="tid"], [data-familj="area"], [data-familj="kubik"]) { --kol: 5; --kolm: 3; }
+
+/* ---------- Träningen ---------- */
+.pt #formval { flex: 1; width: auto; max-width: 300px; padding-block: 4px; font-weight: 500; }
+.knappar:has(#extra:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); } #extra { font-size: 1.8rem; line-height: 1; }
+.pt .resultat .karta { max-width: 540px; }
+/* En fråga i ord ovanför talen */
+.uttrycket:has(.over) { flex-wrap: wrap; justify-content: center; row-gap: .3em; max-width: 100%; white-space: normal; } .uttrycket .over { flex: 0 0 100%; font-size: .44em; text-align: center; }
+.uttrycket:has(.enhet) { font-size: calc(var(--em, 56px) * .8); } .uttrycket .enhet { font-size: .85em; } .uttrycket .svaret { display: inline-flex; align-items: center; } .uttrycket .svarsruta { white-space: nowrap; }
+.chips .over, .fokuslista .over, .pt #talrubrik .over { font-weight: 300; } .chips .over::after, .fokuslista .over::after, .pt #talrubrik .over::after, .knepblad .over::after { content: ' '; }
+.fokuslista b { max-width: 60%; }
+
+/* ---------- Ett knep i lugn och ro ---------- */
+.pt #talrubrik { font-size: clamp(1.3rem, 5.5vw, 1.8rem); } #talbild { display: grid; place-items: center; min-height: 190px; } #talbild .omradesbild { width: auto; max-width: min(100%, 420px); height: auto; max-height: 260px; margin: 8px auto; }
+#talknep { min-height: 4.8em; } #tal { width: min(560px, calc(100vw - 24px)); }
+
+/* ---------- Papper ---------- */
+.trana-nat .papfraga { display: block; color: #4A4757; font-size: 10pt; font-style: normal; } .trana-nat .paptal { display: flex; flex-wrap: wrap; gap: 0 5mm; } .trana-nat > div:has(.paptal) > span { min-width: 0; font-size: 12pt; white-space: normal; } .paptal > * { white-space: nowrap; } .trana-nat .paptal b { padding: 0 2mm; margin: 0 -2mm; border: .5mm solid #100E28; border-radius: 4mm; }
+
+@media (max-width: 900px) { #start .minruta { grid-template-columns: minmax(0, 1fr); } .karta { max-width: 560px; } }
+@media (max-width: 480px) { .omradeskarta > div > div { grid-template-columns: repeat(var(--kolm, 4), minmax(0, 1fr)); } .omradeskarta .kc { font-size: .85rem; } }
