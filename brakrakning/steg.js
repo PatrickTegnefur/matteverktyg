@@ -12,6 +12,10 @@ const STEG = (() => {
   const lika = u => u.A[1] === u.C[1], passar = u => !lika(u) && (u.N === u.A[1] || u.N === u.C[1]), olika = u => !lika(u) && !passar(u) && u.N <= 40;
   const enkel = u => u.g === 1 && u.t < u.n, medelstor = u => u.N <= 24;
   const kvar = { fraga: true };
+  /* Multiplikation och division: talen dras tills villkoret stämmer och svaret inte är exakt 1 */
+  const gor = (sort, metod, dra, villkor, val) => () => { let u, a, b; do { [a, b] = dra(); u = (sort === 'mul' ? R.gang : R.dela)(a, b, metod, val); } while (u.t === u.n || !villkor(u)); return u; };
+  const h = (x, y) => [s(x, y), 0, 1], egen = u => u.n > 1, olikaTal = (...t) => new Set(t).size === t.length;      // olika tal, så att man ser vilket som är vilket
+  const kors = u => R.sgd(u.A[0], u.C[1]) > 1 || R.sgd(u.C[0], u.A[1]) > 1;
   const alla = [
     { id: 'add1', grupp: 'Addition', namn: 'Samma nämnare', nytt: 'Räkna täljarna, behåll nämnaren', ny: tills(samma, 1, enkel) },
     { id: 'add2', grupp: 'Addition', namn: 'Förläng det ena bråket', nytt: 'Den ena nämnaren passar båda', ny: tills(tva, 1, u => passar(u) && enkel(u)) },
@@ -24,9 +28,21 @@ const STEG = (() => {
     { id: 'sub3', grupp: 'Subtraktion', namn: 'Förläng båda bråken', nytt: 'Hitta en gemensam nämnare', ny: tills(tva, -1, u => olika(u) && enkel(u)) },
     { id: 'sub4', grupp: 'Subtraktion', namn: 'Förkorta svaret', nytt: 'Går svaret att skriva enklare?', ny: () => tills(() => [brak(2, 12), brak(2, 12)], -1, (vill => u => !lika(u) && u.N <= 30 && u.g > 1 === vill)(Math.random() < .75), kvar)() },
     { id: 'sub5', grupp: 'Subtraktion', namn: 'Helt tal minus bråk', nytt: 'Skriv det hela talet som ett bråk', ny: tills(() => [[s(1, 4), 0, 1], brak()], -1, () => true) },
-    { id: 'sub6', grupp: 'Subtraktion', namn: 'Blandad form', nytt: 'Skriv om till bråkform först', ny: tills(() => Math.random() < .6 ? [bl(), bl()] : [bl(), brak(2, 6)], -1, u => !lika(u) && medelstor(u) && u.g === 1) }
+    { id: 'sub6', grupp: 'Subtraktion', namn: 'Blandad form', nytt: 'Skriv om till bråkform först', ny: tills(() => Math.random() < .6 ? [bl(), bl()] : [bl(), brak(2, 6)], -1, u => !lika(u) && medelstor(u) && u.g === 1) },
+    { id: 'mul1', grupp: 'Multiplikation', namn: 'Heltal gånger bråk', nytt: 'Ett visst antal bråk', ny: gor('mul', 'antal', () => [h(2, 6), brak(3, 12)], u => egen(u) && u.g === 1 && u.t < u.n && u.a[0] !== u.b[1]) },
+    { id: 'mul2', grupp: 'Multiplikation', namn: 'Andel av en helhet', nytt: 'Börja med en del, ta sedan flera', ny: gor('mul', 'helhet', () => { const a = brak(3, 10); return [a, [a[2] * s(2, 12), 0, 1]]; }, u => u.b[0] <= 60 && u.a[1] > 1 && olikaTal(u.a[1], u.a[2], u.b[0], u.b[0] / u.a[2], u.t)) },
+    { id: 'mul3', grupp: 'Multiplikation', namn: 'Bråk gånger bråk', nytt: 'En andel av en andel', ny: gor('mul', 'rakt', () => [brak(2, 8), brak(2, 8)], u => u.g === 1 && u.a.join() !== u.b.join()) },
+    { id: 'mul4', grupp: 'Multiplikation', namn: 'Förkorta svaret', nytt: 'Går svaret att skriva enklare?', ny: () => gor('mul', 'rakt', () => [brak(2, 9), brak(2, 9)], (vill => u => u.N <= 48 && u.g > 1 === vill)(Math.random() < .75), kvar)() },
+    { id: 'mul5', grupp: 'Multiplikation', namn: 'Förkorta först', nytt: 'Mindre tal att multiplicera', ny: gor('mul', 'forst', () => [brak(3, 15), brak(3, 15)], u => egen(u) && kors(u) && u.N >= 40 && u.a.join() !== u.b.join()) },
+    { id: 'mul6', grupp: 'Multiplikation', namn: 'Blandad form', nytt: 'Skriv om till bråkform först', ny: gor('mul', 'rakt', () => Math.random() < .5 ? [bl(5), brak(2, 6)] : [brak(2, 6), bl(5)], u => egen(u) && u.N <= 30 && u.g <= 6) },
+    { id: 'div1', grupp: 'Division', namn: 'Hur många ryms?', nytt: 'Heltal delat med stambråk', ny: gor('div', 'ryms', () => [h(2, 8), [0, 1, s(2, 10)]], u => u.t <= 40 && u.a[0] !== u.b[2]) },
+    { id: 'div2', grupp: 'Division', namn: 'Räkna i samma delar', nytt: 'Heltal delat med bråk, i grupper', ny: gor('div', 'grupper', () => [h(2, 8), brak(3, 8)], u => u.n === 1 && u.b[1] > 1 && u.a[0] * u.b[2] <= 36) },
+    { id: 'div3', grupp: 'Division', namn: 'Dela täljaren', nytt: 'Bråk delat med heltal, som går jämnt', ny: gor('div', 'enhet', () => [brak(3, 12), h(2, 5)], u => u.a[1] % u.b[0] === 0 && u.g === u.b[0]) },
+    { id: 'div4', grupp: 'Division', namn: 'Förläng först', nytt: 'När täljaren inte går att dela', ny: gor('div', 'forlang', () => [brak(2, 9), h(2, 6)], u => u.g === 1 && u.a[1] > 1 && u.N <= 40) },
+    { id: 'div5', grupp: 'Division', namn: 'Invertera och multiplicera', nytt: 'Vägen som alltid fungerar', ny: gor('div', 'invertera', () => [brak(2, 9), h(2, 9)], u => u.g === 1 && u.N <= 60) },
+    { id: 'div6', grupp: 'Division', namn: 'Bråk delat med bråk', nytt: 'Samma väg med två bråk', ny: gor('div', 'invertera', () => [Math.random() < .25 ? h(2, 5) : brak(2, 9), brak(2, 9)], u => egen(u) && u.N <= 40 && u.b[1] > 1 && u.t / u.n < 10 && u.A[1] !== u.C[1]) }
   ];
   // Blandat tar en uppgift från vilket steg som helst
-  return [...alla, { id: 'blandat', grupp: 'Blandat', namn: 'Plus och minus', nytt: 'Du vet inte vad som kommer', ny: () => alla[s(0, alla.length - 1)].ny() }];
+  return [...alla, { id: 'blandat', grupp: 'Blandat', namn: 'Alla räknesätt', nytt: 'Du vet inte vad som kommer', ny: () => alla[s(0, alla.length - 1)].ny() }];
 })();
 if (typeof module !== 'undefined') module.exports = STEG;

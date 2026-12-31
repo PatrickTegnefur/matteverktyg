@@ -28,12 +28,33 @@
 .brakpapper button.tal { min-width: 2.1em; padding-block: .12em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .brakpapper .ar-dold { visibility: hidden; }
 
+/* Division som ett stort bråk: huvudstrecket är längst och tjockast */
+.stor { display: inline-grid; justify-items: stretch; }
+.stor > span { display: flex; align-items: center; justify-content: center; padding: .12em .35em; font-size: .9em; }
+.stor > span + span { border-top: .15em solid currentColor; }
+.stor > span > .hel { margin: 0; }
+.ord { margin: 0 .3em; font-size: .85em; font-weight: 300; white-space: nowrap; } .ord .tal { font-weight: 500; }
+/* Delens värde har samma färg på båda raderna */
+.brakpapper .tal.ar-hop, :root[data-theme="dark"] .brakpapper .tal.ar-hop { color: var(--lila-djup); }
+:root[data-theme="dark"] .brakpapper .tal.ar-hop { color: color-mix(in srgb, var(--lila) 70%, #fff); }
+/* Förkorta först: talen stryks parvis, och det nya talet står ovanför som en minnessiffra */
+.medny { display: inline-grid; justify-items: center; } .brakpapper .medny > .tal:first-child { font-size: .68em; }
+.brakpapper .ar-struket { background: linear-gradient(to top right, transparent calc(50% - .05em), currentColor calc(50% - .05em), currentColor calc(50% + .05em), transparent calc(50% + .05em)); }
+.brakpapper .ar-par1 .ar-struket { background: linear-gradient(to bottom right, transparent calc(50% - .05em), currentColor calc(50% - .05em), currentColor calc(50% + .05em), transparent calc(50% + .05em)); }
+.brakpapper .ar-par0 .tal:not(.ar-nu, .ar-senast) { color: var(--teal-djup); } .brakpapper .ar-par1 .tal:not(.ar-nu, .ar-senast) { color: var(--lila-djup); }
+:root[data-theme="dark"] .brakpapper .ar-par0 .tal:not(.ar-nu, .ar-senast) { color: var(--teal); } :root[data-theme="dark"] .brakpapper .ar-par1 .tal:not(.ar-nu, .ar-senast) { color: color-mix(in srgb, var(--lila) 70%, #fff); }
+.not.ar-och { margin-left: .5em; }
+
 .staplar { display: block; width: 14.5em; margin-left: .6em; overflow: visible; }
 .staplar[data-trangt] { display: none; }
 .staplar .papp { fill: var(--surface); }
 .ar-a { fill: var(--teal); } .ar-b { fill: var(--lila); }
 .staplar .ar-bort { fill: color-mix(in srgb, var(--lila) 22%, var(--surface)); stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .staplar .grov, .staplar .ram { fill: none; stroke: var(--text); stroke-width: 1.75; }
+.staplar .tunn { fill: none; stroke: var(--text); stroke-width: 1.25; }
+.staplar .klam { fill: none; stroke: var(--text); stroke-width: 1.5; }
+.staplar text { fill: var(--text); font: 500 13px var(--font-body); text-anchor: middle; }
+.staplar .ar-a ~ text { fill: var(--text); }
 .staplar .fin { fill: none; stroke: var(--text); stroke-width: .75; stroke-dasharray: 3 2; }
 
 /* Texten med frågan kan innehålla stående bråk */
@@ -41,9 +62,6 @@
 .sager .pt-brak { font-size: .85em; line-height: 1.1; }
 .sager .pt-brak > :first-child { padding: 0 4px 1px; } .sager .pt-brak > :last-child { padding: 1px 4px 0; }
 
-/* Rubriken är längre än i Uppställningar */
-.pt .topp h2 { font-size: min(clamp(1.7rem, 1.1rem + 2.8vw, 3.2rem), (100vw - 32px) / 13.4); }
-@media (min-width: 761px) and (max-width: 1000px) { .pt .topp h2 { font-size: 2.1rem; } }
 .topp__papper .brakpapper { --ruta: 1.6em; display: block; min-width: 0; padding: 14px 22px 40px 10px; background-position: 0 0; font-size: 1.15rem; line-height: 1.2; }
 .topp__papper .not { display: none; }
 @media (prefers-reduced-motion: no-preference) { .brakpapper .tal { transition: background .2s, border-color .2s; } }
@@ -68,3 +86,10 @@
 .exempel .pt-brak { font-size: .85em; line-height: 1.1; } .exempel .pt-brak > * { padding-inline: 1mm; }
 .ark .uppgrad { grid-template-columns: repeat(var(--n), minmax(max-content, 1fr)); justify-content: start; }
 #utskrift { scroll-margin-top: 100px; }
+/* Huvudstrecket och bråkstrecken står i höjd med likhetstecknet, även när täljaren och nämnaren är olika höga */
+.stor, .brad:has(.medny) .bb { grid-template-rows: 1fr 1fr; }
+.brad:has(.medny) .bb > :first-child { align-items: end; } .brad:has(.medny) .bb > :last-child { align-items: start; }
+.stor > :first-child { align-self: end; } .stor > :last-child { align-self: start; }
+.brad:has(> .stor > :first-child .bb):not(:has(> .stor > :last-child .bb)) { margin-bottom: -1em; }
+.brad:has(> .stor > :last-child .bb):not(:has(> .stor > :first-child .bb)) { margin-top: -1em; }
+.ark .hel, .ark .ord { display: inline-flex; align-items: center; gap: .25em; } .ark .hel .gg, .ark .bb .gg { margin: 0; } .ark .bb > span { gap: .2em; }

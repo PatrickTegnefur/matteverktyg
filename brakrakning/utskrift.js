@@ -10,11 +10,15 @@ const Utskrift = (() => {
      Den gemensamma nämnaren är aldrig ifylld, så eleven kan välja en annan än den minsta. */
   const R = '<span class="tal ar-tom"></span>', LIK = '<span class="tk lik">=</span>', LUFT = '<span class="tk lik"></span>';
   const bb = (t, n) => `<span class="bb"><span>${t}</span><span>${n}</span></span>`, siffra = v => `<span class="tal">${v}</span>`, hel = v => `<span class="hel">${v}</span>`;
+  // I invertera och multiplicera skriver man svaret direkt, utan att först skriva ut täljare gånger täljare
+  const utanLed = r => { const i = r.bitar.findIndex(b => b.typ === 'brak' && b.t[0].id === 'pt'); return i > 0 ? { ...r, bitar: r.bitar.filter((_, j) => j !== i && j !== i - 1) } : r; };
+  const generella = (u, L) => L.rader.map(utanLed).map(Visning.ritare(99, { tomma: true }).rad).join('') + (u.fraga && u.g === 1 ? rad(LIK, bb(R, R), not('Går det att<br>förkorta? Med')) : '');
   const term = ([h, t, n]) => t ? (h ? hel(siffra(h)) : '') + bb(siffra(t), siffra(n)) : hel(siffra(h));
   const tecken = u => `<span class="tk">${Rakna.TK[u.s]}</span>`, rad = (...bitar) => `<div class="brad">${bitar.join('')}</div>`, not = text => `<span class="not"><span>${text}</span>${R}</span>`;
-  const fraga = u => term(u.a) + tecken(u) + term(u.b);
+  const fraga = u => Visning.uppgiften(u);
 
   function rutor(u) {
+    if (u.sort !== 'as') return generella(u, Rakna.losning(u));
     const lika = u.A[1] === u.C[1], namnare = lika ? '' : not('Gemensam<br>nämnare'), tk = tecken(u), ut = [rad(LUFT, fraga(u), u.omskriv ? '' : namnare)];
     if (u.omskriv) ut.push(rad(LIK, u.a[0] ? bb(R, R) : term(u.a), tk, u.b[0] ? bb(R, R) : term(u.b), namnare));
     if (!lika) {
@@ -26,7 +30,10 @@ const Utskrift = (() => {
     if (u.t > u.n) ut.push(rad(LIK, hel(R), bb(R, R)));
     return ut.join('');
   }
-  const mellan = u => rad(fraga(u), LIK, u.A[1] === u.C[1] ? '' : bb(R, R) + tecken(u) + bb(R, R) + LIK, u.t > u.n ? hel(R) : '', bb(R, R));
+  const mellan = u => {
+    const led = u.metod === 'invertera' ? '<span class="tk">·</span>' : u.sort === 'as' && u.A[1] !== u.C[1] ? tecken(u) : '';
+    return rad(fraga(u), LIK, led && bb(R, R) + led + bb(R, R) + LIK, u.t > u.n || u.n === 1 ? hel(R) : '', u.n > 1 ? bb(R, R) : '');
+  };
   const losning = u => { const L = Rakna.losning(u); return { L, html: Visning.rader(L, L.steg.length) }; };
   function papper(u, sort) {
     if (sort === 'facit') return `<div class="brakpapper ar-liten">${losning(u).html}</div>`;
@@ -37,7 +44,7 @@ const Utskrift = (() => {
   // Texten tar bara med stegen som behöver förklaras. Resten syns i uträkningen bredvid.
   function exempel(u) {
     const { L, html } = losning(u);
-    return `<div class="exempel"><div><div class="brakpapper ar-exempel">${html}</div>${val.bild && Visning.staplar(u, L, 99) || ''}</div><div><p class="exempel__rubrik">Så här går det till</p><ol>${L.steg.filter(s => /^[oNxyzdhr]/.test(s.id)).map(s => `<li>${s.visa}</li>`).join('')}</ol></div></div>`;
+    return `<div class="exempel"><div><div class="brakpapper ar-exempel">${html}</div>${val.bild && Visning.bild(u, L, 99) || ''}</div><div><p class="exempel__rubrik">Så här går det till</p><ol>${L.steg.filter(s => !s.kort).map(s => `<li>${s.visa}</li>`).join('')}</ol></div></div>`;
   }
 
   /* ---------- Arken ----------
@@ -75,7 +82,7 @@ const Utskrift = (() => {
       while (t.length < 13) {      // den första är exemplet, och det visar alltid det som är nytt i steget
         const u = s.ny();
         if (!t.length && u.fraga && u.g === 1) continue;
-        if (forsok++ > 200 || !t.some(x => x.a.join() === u.a.join() && x.b.join() === u.b.join())) t.push(u);
+        if (forsok++ > 200 || !t.some(x => Rakna.uttryck(x) === Rakna.uttryck(u))) t.push(u);
       }
     });
     let nr = 0; const blad = [], facit = [];

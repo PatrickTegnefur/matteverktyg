@@ -2,18 +2,20 @@
    brakrakning.js anropar Startvy.rita(val) när startsidan visas och Startvy.stanna() när den lämnas. */
 const Startvy = (() => {
   const $ = id => document.getElementById(id), MAL = 5;
-  const DIREKT = ['add3', 'sub3', 'add5', 'sub4', 'sub5', 'blandat'];
-  const TECKEN = { Addition: '+', Subtraktion: '−', Blandat: '?' };
+  const DIREKT = ['add3', 'sub3', 'mul3', 'div1', 'div6', 'blandat'];
+  const TECKEN = { Addition: '+', Subtraktion: '−', Multiplikation: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>', Division: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="6.5" rx="1.5"/><path d="M4 12h16"/><rect x="8.5" y="15.5" width="7" height="6.5" rx="1.5"/></svg>', Blandat: '?' };
   const PIL = '<svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 
   /* Bilderna på korten: staplar på ett vitt papper. Klassen r rör sig när man pekar på kortet. */
   const stapel = (x, y, delar, b, fyllt, k) => `<rect x="${x}" y="${y}" width="${fyllt * b}" height="30" class="${k}"/><path class="l" d="M${x} ${y}h${delar * b}v30h${-delar * b}z${Array.from({ length: delar - 1 }, (_, i) => `M${x + (i + 1) * b} ${y}v30`).join('')}"/>`;
   const BILD = {
     Addition: stapel(82, 34, 3, 52, 1, 'ar-a') + stapel(82, 78, 2, 78, 1, 'ar-b') + `<g class="r" style="--till:translateY(-6px)">${stapel(82, 124, 6, 26, 5, 'ar-b')}<rect x="82" y="124" width="52" height="30" class="ar-a"/><path class="l" d="M82 124h52v30H82zM108 124v30"/></g>`,
-    Subtraktion: stapel(82, 34, 4, 39, 3, 'ar-a') + stapel(82, 78, 2, 78, 1, 'ar-b') + `<g class="r" style="--till:translateY(-6px)">${stapel(82, 124, 4, 39, 1, 'ar-a')}</g>`
+    Subtraktion: stapel(82, 34, 4, 39, 3, 'ar-a') + stapel(82, 78, 2, 78, 1, 'ar-b') + `<g class="r" style="--till:translateY(-6px)">${stapel(82, 124, 4, 39, 1, 'ar-a')}</g>`,
+    Multiplikation: `<rect x="86" y="34" width="111" height="120" class="ar-a"/><g class="r" style="--till:translateY(6px)"><rect x="86" y="34" width="111" height="60" class="ar-b"/></g><path class="l" d="M86 34h148v120H86zM123 34v120M160 34v120M197 34v120M86 94h148"/>`,
+    Division: [0, 1, 2].map(i => `<g${i === 2 ? ' class="r" style="--till:translateY(-6px)"' : ''}>${[0, 1, 2, 3].map(j => `<rect x="${82 + j * 39}" y="${34 + i * 44}" width="39" height="30" class="ar-${j % 2 ? 'b' : 'a'}"/>`).join('')}${stapel(82, 34 + i * 44, 4, 39, 0, 'ar-a')}</g>`).join('')
   };
   const falt = i => {
-    const f = [['teal', 'gul', 'rosa'], ['gul', 'rosa']][i], b = 320 / f.length, s = i % 2 ? -26 : 26;
+    const f = [['teal', 'gul', 'rosa'], ['gul', 'rosa'], ['rosa', 'gul', 'teal'], ['teal', 'gul']][i], b = 320 / f.length, s = i % 2 ? -26 : 26;
     return `<svg viewBox="0 0 320 170" preserveAspectRatio="none" aria-hidden="true">${f.map((n, j) => `<path fill="var(--${n})" d="M${j ? j * b + s : 0} 0H320V170H${j ? j * b - s : 0}z"/>`).join('')}</svg>`;
   };
   function kort(grupp, i, val) {
@@ -25,12 +27,12 @@ const Startvy = (() => {
   }
 
   /* Papperet i toppdelen räknar en uppgift, ett tal i taget, och stannar sedan */
-  const PROV = [[[0, 2, 3], [0, 1, 4], 1], [[0, 4, 5], [0, 1, 2], -1], [[0, 1, 6], [0, 3, 5], 1]];
+  const PROV = [Rakna.uppgift([0, 2, 3], [0, 1, 4], 1), Rakna.dela([0, 2, 3], [0, 5, 7], 'invertera'), Rakna.uppgift([0, 4, 5], [0, 1, 2], -1), Rakna.gang([0, 2, 9], [0, 3, 8], 'forst')];
   const lugnt = matchMedia('(prefers-reduced-motion: reduce)');
   let prov = 0, klocka;
   function spela() {
     clearInterval(klocka);
-    const L = Rakna.losning(Rakna.uppgift(...PROV[prov++ % PROV.length])), p = $('topp-papper').firstElementChild, slut = L.steg.length; let n = 0;
+    const L = Rakna.losning(PROV[prov++ % PROV.length]), p = $('topp-papper').firstElementChild, slut = L.steg.length; let n = 0;
     const rita = () => { p.innerHTML = Visning.rader(L, n, { ser: n && n < slut ? L.steg[n - 1].ser : [] }); };
     if (lugnt.matches) { n = slut; return rita(); }
     rita(); klocka = setInterval(() => { n++; rita(); if (n === slut) clearInterval(klocka); }, 1000);

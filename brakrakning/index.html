@@ -36,14 +36,14 @@
 
   <div id="start" hidden>
     <div class="topp"><div class="topp__in">
-      <h2>Plus och minus med bråk</h2>
+      <h2>Vad vill du räkna?</h2>
       <p>Ett steg i taget, med så mycket hjälp du vill ha.</p>
       <button class="topp__papper" id="topp-papper" type="button" aria-label="Visa en ny uträkning"><span class="papper brakpapper" aria-hidden="true"></span></button>
     </div></div>
     <main class="pt-main">
       <div class="genvagar">
         <a id="fortsatt" hidden></a>
-        <a class="skrivut" href="../flera-satt/#bra-add"><span><b>Flera sätt att räkna</b>Jämför metoder för samma bråk.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <a class="skrivut" href="../flera-satt/#brak-add"><span><b>Flera sätt att räkna</b>Jämför metoder för samma bråk.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <a class="skrivut" href="../brakbrickor/"><span><b>Bråkbrickor</b>Bygg och jämför bråk med brickor.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
         <a class="skrivut" href="#utskrift"><span><b>Skriv ut uppgifter</b>Öva på papper, med eller utan stöd.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
       </div>
@@ -103,6 +103,7 @@
     </div>
     <div class="fot">
       <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="vag" hidden></button>
       <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
       <button class="pt-knapp pt-knapp--diskret" type="button" id="nastasteg">Nästa steg</button>
     </div>
@@ -147,7 +148,7 @@
     <p>Börja med <strong>Visa mig</strong> om du är osäker. Gå sedan till <strong>Steg för steg</strong> och till sist <strong>På egen hand</strong>.</p>
     <p>Fem felfria uppgifter gör steget klart. Uppgifter du har fått visade eller tagit ledtråd på räknas inte.</p>
     <div class="pt-ruta pt-ruta--definition">
-      <div class="pt-ruta__rubrik">Samma nämnare först</div>
+      <div class="pt-ruta__rubrik">Samma nämnare i addition och subtraktion</div>
       <p>Nämnaren säger hur stora delarna är. Delarna måste vara lika stora innan du kan räkna ihop dem.</p>
       <p>Du väljer själv nämnare. Alla tal som båda nämnarna går jämnt upp i fungerar, men ett litet tal ger enklare räkning.</p>
     </div>
@@ -156,12 +157,21 @@
       <p>Multiplicera täljaren och nämnaren med samma tal. Bråket är lika mycket värt, men delarna blir mindre och fler.</p>
     </div>
     <div class="pt-ruta pt-ruta--definition">
-      <div class="pt-ruta__rubrik">Räkna täljarna</div>
+      <div class="pt-ruta__rubrik">Addition och subtraktion</div>
       <p>Lägg ihop eller subtrahera täljarna. Nämnaren ändras inte.</p>
     </div>
     <div class="pt-ruta pt-ruta--definition">
       <div class="pt-ruta__rubrik">Förkorta</div>
       <p>Dela täljaren och nämnaren med samma tal, tills det inte går längre.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Multiplikation</div>
+      <p>Täljare gånger täljare och nämnare gånger nämnare. Du behöver ingen gemensam nämnare.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Division</div>
+      <p>Titta på talen först. Ofta räcker det att tänka: hur många <span class="pt-brak"><span>1</span><span>4</span></span> går det på 5 hela, eller 4 femtedelar i 2 högar?</p>
+      <p>Invertera och multiplicera fungerar alltid. Skriv heltal med nämnaren 1, lyft ned täljaren och multiplicera med det inverterade bråket.</p>
     </div>
     <form method="dialog"><button class="pt-knapp">Stäng</button></form>
   </dialog>

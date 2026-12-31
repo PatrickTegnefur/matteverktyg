@@ -1,13 +1,13 @@
 /* Räkna med bråk: ritar sidan och sparar framsteg. Räknandet finns i rakna.js, trappan i steg.js och bilderna i visning.js.
    Startsidan ritas av startvy.js.
-   Sparas i webbläsaren (pm-brakrakning): valt och senaste steg, läge, bild på eller av och antal felfria per steg, och valen för utskrift. Inga elevuppgifter. */
+   Sparas i webbläsaren (pm-brakrakning): valt och senaste steg, läge, bild på eller av, väg i division och antal felfria per steg, och valen för utskrift. Inga elevuppgifter. */
 (() => {
   const $ = id => document.getElementById(id);
   const MAL = 5, NYCKEL = 'pm-brakrakning';
-  const LAGEN = { visa: 'Tryck på Nästa och se hur det går till.', egen: 'Räkna själv och rätta när du är klar. Mellanledet hjälper dig, men du får hoppa över det.' };
+  const LAGEN = { visa: 'Tryck på Nästa och se hur det går till.', get egen() { return 'Räkna själv och rätta när du är klar.' + (mellan() ? ' Mellanledet hjälper dig, men du får hoppa över det.' : ''); } };
 
   /* ---------- Sparade val ---------- */
-  let val = { steg: 0, lage: 'steg', bild: true, felfria: {} };
+  let val = { steg: 0, lage: 'steg', bild: true, alt: false, felfria: {} };
   try { val = { ...val, ...JSON.parse(Demo.minne.getItem(NYCKEL)) }; } catch (e) { /* första gången */ }
   const spara = () => { try { Demo.minne.setItem(NYCKEL, JSON.stringify(val)); } catch (e) { /* privat fönster */ } };
   if (!STEG[val.steg]) val.steg = 0;
@@ -18,21 +18,25 @@
      skrivet = det som står i rutan i Steg för steg. rutor, vald, fela = På egen hand. */
   let u, L, egna, gjort, felfri, forsok, tips, klar, skrivet, rutor, vald, fela;
   const nu = () => L.steg[gjort], lika = () => u.A[1] === u.C[1];
-  const falt = () => [...(lika() && !u.omskriv ? [] : ['t1', 'n1', 't2', 'n2']), 'h', 't', 'n'];
+  // Mellanledet på egen hand: bråken med samma nämnare, eller multiplikationen med det inverterade bråket
+  const mellan = () => u.sort === 'as' ? !lika() || u.omskriv : u.metod === 'invertera';
+  const falt = () => u.n === 1 ? ['h'] : [...(mellan() ? ['t1', 'n1', 't2', 'n2'] : []), 'h', 't', 'n'];
+  /* I Visa mig går det att byta väg i division: från taluppfattning till den generella vägen, eller till varför den fungerar */
+  const vag = () => val.lage === 'visa' && val.alt && u.sort === 'div' ? { alt: true, varfor: u.metod === 'invertera' } : {};
 
   /* Texterna kommer från rakna.js och innehåller stående bråk. Eleven kan bara skriva siffror. */
   const snyggt = t => t.replace(/ ([·−+=]) /g, '\u00a0$1\u00a0');
   function sag(text, sort = '') { $('sager').className = 'sager' + (sort && ' ar-' + sort); $('platta').className = 'platta' + (sort && ' ar-' + sort); $('sagt').innerHTML = snyggt(text); }
 
   function nyUppgift() {
-    const forra = u && [u.a, u.b, u.s].join();
-    do u = STEG[val.steg].ny(); while ([u.a, u.b, u.s].join() === forra);
+    const forra = u && Rakna.uttryck(u);
+    do u = STEG[val.steg].ny(); while (Rakna.uttryck(u) === forra);
     felfri = true; borja();
   }
   /* Börjar om med samma tal, till exempel när eleven byter läge */
   function borja() {
-    egna = { delare: [] }; L = Rakna.losning(u); gjort = forsok = tips = 0; klar = false; skrivet = ''; rutor = {}; fela = []; vald = falt()[0];
-    if (vald === 'h') vald = 't';
+    egna = { delare: [] }; L = Rakna.losning(u, vag()); gjort = forsok = tips = 0; klar = false; skrivet = ''; rutor = {}; fela = []; vald = falt()[0];
+    if (vald === 'h' && u.n > 1) vald = 't';
     if (val.lage === 'visa') felfri = false;      // den som har sett lösningen får ingen prick för den
     rita(); sag(val.lage === 'steg' ? nu().fraga : LAGEN[val.lage]);
   }
@@ -40,17 +44,17 @@
   /* ---------- Rita ---------- */
   const NAMN = { t1: 'Första täljaren', n1: 'Första nämnaren', t2: 'Andra täljaren', n2: 'Andra nämnaren', h: 'Hela i svaret', t: 'Täljaren i svaret', n: 'Nämnaren i svaret' };
   function egenRader() {
-    const r = k => `<button type="button" class="tal ar-tom${k === 'h' ? ' ar-valfri' : ''}${k === vald && !klar ? ' ar-nu' : ''}${fela.includes(k) ? ' ar-fel' : ''}${klar && rutor[k] ? ' ar-ratt' : ''}" data-ruta="${k}"${klar ? ' disabled' : ''} aria-label="${NAMN[k]}${rutor[k] ? `, ${rutor[k]}` : ', tom'}">${rutor[k] || '&nbsp;'}</button>`;
+    const r = k => `<button type="button" class="tal ar-tom${k === 'h' && u.n > 1 ? ' ar-valfri' : ''}${k === vald && !klar ? ' ar-nu' : ''}${fela.includes(k) ? ' ar-fel' : ''}${klar && rutor[k] ? ' ar-ratt' : ''}" data-ruta="${k}"${klar ? ' disabled' : ''} aria-label="${NAMN[k]}${rutor[k] ? `, ${rutor[k]}` : ', tom'}">${rutor[k] || '&nbsp;'}</button>`;
     const b = (t, n) => `<span class="bb"><span>${r(t)}</span><span>${r(n)}</span></span>`, lik = '<span class="tk lik">=</span>';
-    return Visning.rader({ rader: L.rader.slice(0, 1).map(x => ({ bitar: x.bitar.slice(0, 3) })) }, 0)
-      + (falt().includes('t1') ? `<div class="brad ar-mellan">${lik}${b('t1', 'n1')}<span class="tk">${Rakna.TK[u.s]}</span>${b('t2', 'n2')}</div>` : '')
-      + `<div class="brad">${lik}<span class="hel">${r('h')}</span>${b('t', 'n')}</div>`;
+    return `<div class="brad"><span class="tk lik"></span>${Visning.uppgiften(u)}</div>`
+      + (mellan() ? `<div class="brad ar-mellan">${lik}${b('t1', 'n1')}<span class="tk">${u.sort === 'div' ? '·' : Rakna.TK[u.s]}</span>${b('t2', 'n2')}</div>` : '')
+      + `<div class="brad">${lik}<span class="hel">${r('h')}</span>${u.n > 1 ? b('t', 'n') : ''}</div>`;
   }
   function rita() {
     const egen = val.lage === 'egen', steg = val.lage === 'steg', s = !klar && !egen && nu(), hade = $('papper').contains(document.activeElement);
     const ser = steg && s ? s.ser : val.lage === 'visa' && gjort && !klar ? L.steg[gjort - 1].ser : [];
     // På egen hand kommer bilden fram med ledtråden och när uppgiften är klar
-    const bild = val.bild && (!egen || tips || klar) && Visning.staplar(u, L, egen ? (klar ? 99 : 0) : gjort);
+    const bild = val.bild && (!egen || tips || klar) && Visning.bild(u, L, egen ? (klar ? 99 : u.sort === 'as' ? 0 : tips >> 1) : gjort, vag().alt);
     $('papper').innerHTML = `<div class="rakningen">${egen ? egenRader() : Visning.rader(L, gjort, { nu: steg && s && !s.svarsval ? skrivet : null, ser, senast: val.lage === 'visa' ? gjort - 1 : -1 })}</div>${bild || ''}`;
     if (hade && egen && !klar) $('papper').querySelector(`[data-ruta="${vald}"]`).focus({ preventScroll: true });
 
@@ -64,6 +68,8 @@
     $('ledtrad').hidden = val.lage === 'visa'; $('ledtrad').disabled = klar;
     $('ny').className = 'pt-knapp' + (klar ? '' : ' pt-knapp--sekundar'); $('ny').textContent = klar ? 'Nästa uppgift' : 'Ny uppgift';
     $('sjalv').hidden = !(klar && val.lage === 'visa');
+    $('vag').hidden = val.lage !== 'visa' || u.sort !== 'div';
+    $('vag').textContent = u.metod === 'invertera' ? (val.alt ? 'Bara beräkningen' : 'Visa varför') : val.alt ? 'Tänk med delar' : 'Generella vägen';
     storlek();      // sist, när knapparna under papperet har fått sin höjd
   }
 
@@ -75,8 +81,10 @@
     const mat = () => { b = p.offsetWidth; em = Math.max(12, Math.min(40, MATT * Math.min((Plan.ledig(yta) - 6) / b, (yta.clientHeight - 6) / p.offsetHeight))); };
     bild?.removeAttribute('data-trangt'); mat();
     if (bild && em < 13.5) { bild.setAttribute('data-trangt', ''); mat(); }      // på en liten skärm är siffrorna viktigare än bilden
-    p.style.fontSize = Math.floor(em * 4) / 4 + 'px'; Plan.satt(yta, b * em / MATT + 6);
-    p.querySelector('.ar-nu')?.scrollIntoView({ block: 'nearest' });      // på mycket små skärmar går papperet att rulla
+    p.style.fontSize = Math.floor(em * 4) / 4 + 'px';
+    // Strecken avrundas till hela pixlar, så ett högt papper kan bli lite för stort. Då krymps det en gång till.
+    const over = p.offsetHeight / (yta.clientHeight - 2); if (over > 1 && em > 12) { em = Math.max(12, em / over - .25); p.style.fontSize = Math.floor(em * 4) / 4 + 'px'; } Plan.satt(yta, b * em / MATT + 6);
+    (p.querySelector('.ar-nu') || val.lage === 'visa' && [...p.querySelectorAll('.brad:not(.ar-dold)')].at(-1) || null)?.scrollIntoView({ block: 'nearest' });      // på mycket små skärmar går papperet att rulla
   }
   const vakt = new ResizeObserver(() => { if (u && !$('ovning').hidden) storlek(); }); vakt.observe($('ovning')); vakt.observe($('plan'));
   document.fonts?.ready.then(() => { if (u && !$('ovning').hidden) storlek(); });
@@ -84,7 +92,7 @@
   /* ---------- Visa mig ---------- */
   function visaNasta(hopp) {
     gjort = Math.max(0, gjort + hopp); klar = gjort === L.steg.length; rita();
-    sag(gjort ? L.steg[gjort - 1].visa + (klar ? ` Svaret är ${Rakna.svar(u)}.` : '') : LAGEN.visa, klar ? 'ratt' : '');
+    sag(gjort ? L.steg[gjort - 1].visa + (klar ? ` Svaret är ${Rakna.svar(u)}.${vag().alt && u.metod !== 'invertera' ? ' Den här vägen fungerar alltid, men här räcker det att tänka med delar.' : ''}` : '') : LAGEN.visa, klar ? 'ratt' : '');
   }
 
   /* ---------- Steg för steg ---------- */
@@ -146,9 +154,10 @@
   function hjalp() {
     felfri = false;
     if (val.lage === 'steg') return sag(tips++ ? nu().visa : nu().tips);
+    if (u.sort !== 'as') { const s = L.steg[Math.min(L.steg.length - 1, tips >> 1)], n = tips++; rita(); return sag(n % 2 ? s.visa : `${s.fraga} ${s.tips}`); }
     // På egen hand: frågan till det första som inte är klart, och nästa gång hur man gör
-    const tal = k => +rutor[k] || 0, mellan = [['t1', 'n1', u.A], ['t2', 'n2', u.C]];
-    const forlangt = tal('n1') && tal('n1') === tal('n2') && mellan.every(([t, n, X]) => tal(t) * X[1] === X[0] * tal(n));
+    const tal = k => +rutor[k] || 0, par = [['t1', 'n1', u.A], ['t2', 'n2', u.C]];
+    const forlangt = tal('n1') && tal('n1') === tal('n2') && par.every(([t, n, X]) => tal(t) * X[1] === X[0] * tal(n));
     if (forlangt) { egna.N = tal('n1'); }
     const M = Rakna.losning(u, egna), finns = id => M.steg.find(s => s.id === id);
     const s = lika() && !u.omskriv || forlangt ? finns('z') : tips < 2 && (finns('o1') || finns('o2')) || finns('N') || finns('z');
@@ -173,7 +182,7 @@
   function visaSteg() {
     const s = STEG[val.steg];
     $('stegnamn').textContent = s.namn;
-    $('andrasatt').href = `../flera-satt/#bra-${s.grupp === 'Subtraktion' ? 'sub' : 'add'}`;
+    $('andrasatt').href = `../flera-satt/#brak-${{ Subtraktion: 'sub', Multiplikation: 'mul', Division: 'div' }[s.grupp] || 'add'}`;
     trappan(); prickar(); lagen(); nyUppgift();
   }
 
@@ -198,6 +207,7 @@
   $('svara').onclick = skicka;
   $('nasta').onclick = () => visaNasta(1);
   $('bak').onclick = () => visaNasta(-1);
+  $('vag').onclick = () => { val.alt = !val.alt; spara(); borja(); };
   $('ratta').onclick = ratta;
   $('ledtrad').onclick = hjalp;
   $('ny').onclick = nyUppgift;

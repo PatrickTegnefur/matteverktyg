@@ -9,7 +9,7 @@ const GRUPPER = [
     { namn: 'Exit-ticket', ikon: 'exit', lank: 'uppgifter/#exit', kort: 'Tre frågor som visar vad eleverna fick med sig' },
     { namn: 'Arbetsblad', ikon: 'blad', lank: 'arbetsblad/', kort: 'Träna ett eller flera mål, eller blandat inför prov' },
     { namn: 'Uppställningar', kortnamn: 'Uppställ\u00ADningar', ikon: 'uppstallning', lank: 'uppstallningar/', kort: 'De fyra räknesätten, en siffra i taget' },
-    { namn: 'Räkna med bråk', ikon: 'brakrakning', lank: 'brakrakning/', kort: 'Plus och minus med bråk, ett steg i taget' },
+    { namn: 'Räkna med bråk', ikon: 'brakrakning', lank: 'brakrakning/', kort: 'De fyra räknesätten med bråk, ett steg i taget' },
     { namn: 'Flera sätt att räkna', kortnamn: 'Flera sätt', ikon: 'flerasatt', lank: 'flera-satt/', kort: 'Jämför metoder, från heltal till bråk' },
     { namn: 'Räkneregler', ikon: 'regler', lank: 'rakneregler/', kort: 'Välj vad som ska räknas först, även med x' },
     { namn: 'Balansmetoden', kortnamn: 'Balans\u00ADmetoden', ikon: 'vag', lank: 'balansmetoden/', kort: 'Lös ekvationer, samma sak i båda led' },
