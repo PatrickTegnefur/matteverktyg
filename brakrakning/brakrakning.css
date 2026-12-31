@@ -47,3 +47,24 @@
 .topp__papper .brakpapper { --ruta: 1.6em; display: block; min-width: 0; padding: 14px 22px 40px 10px; background-position: 0 0; font-size: 1.15rem; line-height: 1.2; }
 .topp__papper .not { display: none; }
 @media (prefers-reduced-motion: no-preference) { .brakpapper .tal { transition: background .2s, border-color .2s; } }
+
+/* Utskrift. Arken och panelen kommer från utskrift.css i Uppställningar. En tom ruta är --ruta stor, och de tryckta siffrorna följer den. */
+.ark .brakpapper { --ruta: 10mm; display: grid; gap: calc(var(--ruta) * .22); justify-items: start; width: max-content; font-size: calc(var(--ruta) * .56); font-weight: 500; line-height: 1.2; }
+.ark .brakpapper .tal, .ark .brakpapper .tal.ar-skriven { color: #100E28; }
+.ark .brakpapper .tal.ar-tom { width: var(--ruta); min-width: 0; height: var(--ruta); margin: .5mm 0; border: .25mm solid #6B6779; border-radius: 1mm; background: #fff; }
+.ark .bb > span { padding: 0 .15em; }
+.ark .bb > span + span { border-top: .4mm solid #100E28; }
+.ark .not { margin-left: 4mm; font-size: 10pt; } .ark .not:has(.ar-tom) { display: inline-flex; align-items: center; gap: 2mm; line-height: 1.25; }
+.ark .brakpapper .tk { width: 1.2em; }
+.ark .brad > .lik:first-child { width: 1.1em; }
+.ark .brakpapper.ar-liten { gap: 1mm; font-size: 10.5pt; } .ark .ar-liten .not { margin-left: 2mm; font-size: 8pt; }
+.ark .brakpapper.ar-exempel { gap: 1.5mm; font-size: 13pt; } .ark .ar-exempel .not { font-size: 9.5pt; }
+.ark .uppg { display: grid; grid-template-columns: 5mm auto; align-items: start; }
+.pt .ark .uppg__nr { margin: 0; min-height: 0; padding-top: .5mm; }
+.ark .uppg.ar-tomt { grid-template-columns: 5mm 80mm; } .ark .ar-tomt .rutat { grid-column: 2; }
+.rutat { height: 50.25mm; margin-top: 2mm; border: solid #A9A6B5; border-width: 0 .25mm .25mm 0; background: linear-gradient(#C9C7D2 .25mm, transparent .25mm), linear-gradient(90deg, #C9C7D2 .25mm, transparent .25mm); background-size: 5mm 5mm; }
+.ark .matt { display: grid; justify-items: start; }
+.ark .staplar { width: 74mm; margin: 4mm 0 0 2mm; }
+.exempel .pt-brak { font-size: .85em; line-height: 1.1; } .exempel .pt-brak > * { padding-inline: 1mm; }
+.ark .uppgrad { grid-template-columns: repeat(var(--n), minmax(max-content, 1fr)); justify-content: start; }
+#utskrift { scroll-margin-top: 100px; }

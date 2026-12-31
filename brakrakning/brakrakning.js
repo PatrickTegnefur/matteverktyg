@@ -1,6 +1,6 @@
 /* Räkna med bråk: ritar sidan och sparar framsteg. Räknandet finns i rakna.js, trappan i steg.js och bilderna i visning.js.
    Startsidan ritas av startvy.js.
-   Sparas i webbläsaren (pm-brakrakning): valt och senaste steg, läge, bild på eller av och antal felfria per steg. Inga elevuppgifter. */
+   Sparas i webbläsaren (pm-brakrakning): valt och senaste steg, läge, bild på eller av och antal felfria per steg, och valen för utskrift. Inga elevuppgifter. */
 (() => {
   const $ = id => document.getElementById(id);
   const MAL = 5, NYCKEL = 'pm-brakrakning';
@@ -218,11 +218,13 @@
   $('avsluta').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); };
 
   /* ---------- Startsidan eller övningen ----------
-     Adressen bestämmer: utan # visas startsidan, #add3 öppnar ett steg och #add3-egen väljer även läge. */
+     Adressen bestämmer: utan # visas startsidan, #add3 öppnar ett steg och #add3-egen väljer även läge. #utskrift är arbetsbladen. */
   function visaVy() {
     const [, id, lage] = location.hash.match(/^#([a-z]+\d*)(?:-(visa|steg|egen))?$/) || [], i = STEG.findIndex(s => s.id === id);
-    document.documentElement.dataset.vy = i < 0 ? 'start' : 'ova';
-    $('start').hidden = i >= 0; $('ovning').hidden = i < 0; scrollTo(0, 0);
+    const skriv = id === 'utskrift';
+    document.documentElement.dataset.vy = skriv ? 'utskrift' : i < 0 ? 'start' : 'ova';
+    $('start').hidden = i >= 0 || skriv; $('ovning').hidden = i < 0; $('utskrift').hidden = !skriv; scrollTo(0, 0);
+    if (skriv) { Startvy.stanna(); document.title = 'Skriv ut uppgifter – Räkna med bråk'; return Utskrift.visa(val, spara); }
     if (i < 0) { document.title = 'Räkna med bråk'; return Startvy.rita(val); }
     Startvy.stanna(); $('meny').open = false;
     val.steg = i; val.senast = id; if (lage) val.lage = lage;

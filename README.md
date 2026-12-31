@@ -146,7 +146,8 @@ Hemskärmen (appikoner, sökning och docka) är gemensam för alla samlingssidor
 - Eleven väljer själv gemensam nämnare och vad svaret förkortas med. Alla tal som fungerar godkänns, och resten av lösningen räknas om efter valet.
 - Hela tal och blandad form skrivs om till bråkform först. Då är metoden densamma i alla uppgifter.
 - På egen hand får eleven hoppa över mellanledet. Ett rätt men oförkortat svar är inget fel, eleven får förkorta och rätta igen.
-- Adresser: `#add3` öppnar ett steg, `#add3-egen` väljer även läge. Sparas i webbläsaren (`pm-brakrakning`), utan elevuppgifter.
+- `utskrift.js` gör arbetsblad i A4: rutor för alla led, bara mellanled och svar, eller uppgiften med rutat papper. Den gemensamma nämnaren är aldrig ifylld på bladet, så eleven kan välja en annan än den minsta. Facit och löst exempel kommer ur `rakna.js`.
+- Adresser: `#utskrift` är arbetsbladen, `#add3` öppnar ett steg, `#add3-egen` väljer även läge. Sparas i webbläsaren (`pm-brakrakning`), utan elevuppgifter.
 
 ## Räkneregler
 
