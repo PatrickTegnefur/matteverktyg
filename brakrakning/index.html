@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sv" data-profil="ad" data-stil="platt">
+<head>
+  <meta charset="UTF-8">
+  <!-- Spärr: webbläsaren stoppar alla försök att skicka uppgifter från sidan. Ta aldrig bort den. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; style-src 'self' 'unsafe-inline' https://patricktegnefur.github.io; img-src 'self' https://patricktegnefur.github.io; font-src 'self' https://patricktegnefur.github.io; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <!-- Läser valt tema och textstorlek innan sidan ritas, så att den inte blinkar -->
+  <script>try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('pt-tema')||'light';d.dataset.storlek=s.getItem('pt-storlek')||'normal'}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Räkna med bråk</title>
+  <link rel="icon" href="https://patricktegnefur.github.io/brand/pt_logo.ico">
+  <link rel="apple-touch-icon" href="https://patricktegnefur.github.io/brand/logos/pt-ikon-180.png">
+  <link rel="stylesheet" href="https://patricktegnefur.github.io/brand/pt.css">
+  <link rel="stylesheet" href="../gemensamt/matteverktyg.css?v=1">
+  <script src="https://patricktegnefur.github.io/brand/pt.js" defer></script>
+  <link rel="stylesheet" href="../rakneregler/rakneregler.css?v=8">
+  <link rel="stylesheet" href="../uppstallningar/uppstallningar.css?v=6">
+  <link rel="stylesheet" href="../uppstallningar/startvy.css?v=2">
+  <link rel="stylesheet" href="../uppstallningar/fokus.css?v=3">
+  <link rel="stylesheet" href="../uppstallningar/tema.css?v=1">
+  <link rel="stylesheet" href="brakrakning.css?v=1">
+</head>
+<body class="pt">
+  <header class="pt-banner">
+    <a class="pt-banner__logo" href="#">
+      <span class="pt-logga" aria-hidden="true"></span><span class="pt-dold">Startsida</span>
+    </a>
+    <span class="pt-banner__avdelare" aria-hidden="true"></span>
+    <h1 class="pt-banner__titel">Räkna med bråk</h1>
+    <div class="pt-banner__knappar">
+      <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+      <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+    </div>
+  </header>
+
+  <div id="start" hidden>
+    <div class="topp"><div class="topp__in">
+      <h2>Plus och minus med bråk</h2>
+      <p>Ett steg i taget, med så mycket hjälp du vill ha.</p>
+      <button class="topp__papper" id="topp-papper" type="button" aria-label="Visa en ny uträkning"><span class="papper brakpapper" aria-hidden="true"></span></button>
+    </div></div>
+    <main class="pt-main">
+      <div class="genvagar">
+        <a id="fortsatt" hidden></a>
+        <a class="skrivut" href="../flera-satt/#bra-add"><span><b>Flera sätt att räkna</b>Jämför metoder för samma bråk.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        <a class="skrivut" href="../brakbrickor/"><span><b>Bråkbrickor</b>Bygg och jämför bråk med brickor.</span><svg class="pil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
+      <h3>Öva direkt</h3>
+      <div class="direkt" id="direkt"></div>
+      <h3>Välj räknesätt</h3>
+      <div class="teman" id="teman"></div>
+    </main>
+  </div>
+
+  <!-- Övningen: ett fokusläge som fyller fönstret, utan banner och sidfot (../uppstallningar/fokus.css).
+       Uppifrån: raden, plattan med frågan, papperet, knapparna. På liggande skärm ligger papperet till höger och allt annat i en spalt till vänster. -->
+  <main class="fokus" id="ovning" hidden>
+    <div class="fokusrad">
+      <a class="rundknapp" id="avsluta" href="#" title="Avsluta" aria-label="Avsluta och gå till alla räknesätt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+      <div class="lagen" role="group" aria-label="Hur mycket hjälp vill du ha?">
+        <button type="button" data-lage="visa">Visa mig</button>
+        <button type="button" data-lage="steg">Steg för steg</button>
+        <button type="button" data-lage="egen">På egen hand</button>
+      </div>
+      <details class="meny" id="meny">
+        <summary class="rundknapp" title="Byt steg och inställningar"><span class="pt-dold">Byt steg och inställningar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></summary>
+        <div class="meny__ruta">
+          <div class="skarmval">
+            <button class="pt-ikonknapp" type="button" data-pt-storlek></button>
+            <button class="pt-ikonknapp" type="button" data-pt-tema></button>
+            <button class="pt-pill" type="button" id="helskarm" hidden>Helskärm</button>
+            <a class="pt-pill" id="andrasatt" href="../flera-satt/">Andra metoder</a>
+            <button class="pt-pill" type="button" id="bild" aria-pressed="true">Visa bild</button>
+            <button class="pt-pill" type="button" id="hur">Så fungerar det</button>
+          </div>
+          <div id="stegen"></div>
+        </div>
+      </details>
+    </div>
+    <div class="platta" id="platta">
+      <div class="platta__topp">
+        <h2 id="stegnamn"></h2>
+        <p class="prickar" id="prickar"></p>
+      </div>
+      <p class="sager" id="sager" role="status"><span id="sagt"></span></p>
+    </div>
+    <div class="plan" id="plan"><div class="papper brakpapper" id="papper"></div></div>
+    <div class="knappar">
+      <div class="valen" id="valen"></div>
+      <div class="siffror" id="siffror" role="group" aria-label="Siffror">
+        <button type="button" data-siffra="1">1</button><button type="button" data-siffra="2">2</button><button type="button" data-siffra="3">3</button><button type="button" data-siffra="4">4</button><button type="button" data-siffra="5">5</button>
+        <button type="button" data-siffra="6">6</button><button type="button" data-siffra="7">7</button><button type="button" data-siffra="8">8</button><button type="button" data-siffra="9">9</button><button type="button" data-siffra="0">0</button>
+      </div>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="sudda">Sudda</button>
+      <button class="pt-knapp" type="button" id="svara">Svara</button>
+      <button class="pt-knapp" type="button" id="ratta">Rätta</button>
+      <button class="pt-knapp pt-knapp--sekundar" type="button" id="bak">Bakåt</button>
+      <button class="pt-knapp" type="button" id="nasta">Nästa</button>
+      <button class="pt-knapp" type="button" id="sjalv">Prova själv</button>
+    </div>
+    <div class="fot">
+      <button class="pt-knapp" type="button" id="ny">Ny uppgift</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="ledtrad">Ledtråd</button>
+      <button class="pt-knapp pt-knapp--diskret" type="button" id="nastasteg">Nästa steg</button>
+    </div>
+  </main>
+
+  <dialog class="pt-kort info" id="info" aria-labelledby="inforubrik">
+    <h2 id="inforubrik">Så fungerar det</h2>
+    <p>Börja med <strong>Visa mig</strong> om du är osäker. Gå sedan till <strong>Steg för steg</strong> och till sist <strong>På egen hand</strong>.</p>
+    <p>Fem felfria uppgifter gör steget klart. Uppgifter du har fått visade eller tagit ledtråd på räknas inte.</p>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Samma nämnare först</div>
+      <p>Nämnaren säger hur stora delarna är. Delarna måste vara lika stora innan du kan räkna ihop dem.</p>
+      <p>Du väljer själv nämnare. Alla tal som båda nämnarna går jämnt upp i fungerar, men ett litet tal ger enklare räkning.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Förlänga</div>
+      <p>Multiplicera täljaren och nämnaren med samma tal. Bråket är lika mycket värt, men delarna blir mindre och fler.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Räkna täljarna</div>
+      <p>Lägg ihop eller subtrahera täljarna. Nämnaren ändras inte.</p>
+    </div>
+    <div class="pt-ruta pt-ruta--definition">
+      <div class="pt-ruta__rubrik">Förkorta</div>
+      <p>Dela täljaren och nämnaren med samma tal, tills det inte går längre.</p>
+    </div>
+    <form method="dialog"><button class="pt-knapp">Stäng</button></form>
+  </dialog>
+
+  <footer class="pt-sidfot">
+    <span>© Patrick Tegnefur</span>
+    <img class="pt-sidfot__skola bara-ljust" src="https://patricktegnefur.github.io/brand/logos/ad-logo-svart-solid.png" alt="Alfred Dalinskolan">
+    <img class="pt-sidfot__skola bara-morkt" src="https://patricktegnefur.github.io/brand/logos/ad-logo-neg.png" alt="Alfred Dalinskolan">
+  </footer>
+<script src="../gemensamt/demo.js?v=2"></script>
+<script src="../gemensamt/brak.js?v=1"></script>
+<script src="../uppstallningar/plan.js?v=1"></script>
+<script src="rakna.js?v=1"></script>
+<script src="steg.js?v=1"></script>
+<script src="visning.js?v=1"></script>
+<script src="startvy.js?v=1"></script>
+<script src="brakrakning.js?v=1"></script>
+</body>
+</html>

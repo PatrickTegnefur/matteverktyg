@@ -1,0 +1,49 @@
+/* Räkna med bråk. Sidans upplägg, knapparna och startsidan kommer från Uppställningar. Här finns papperet med bråken och staplarna.
+   Allt på papperet mäts i em. Storleken räknas ut i brakrakning.js. */
+.fokus .brakpapper { --ruta: 1.6em; display: grid; gap: .6em; width: max-content; padding: .7em 1em .7em .5em; background-position: 0 0; line-height: 1.2; }
+.fokus .plan { place-items: safe center; overflow: auto; }
+.rakningen { display: grid; gap: .4em; justify-items: start; }
+.brad { display: flex; align-items: center; }
+.not { margin-left: 1.4em; font-size: .72em; font-weight: 300; white-space: nowrap; }
+.not .tal { font-weight: 500; }
+.tk { flex: none; width: 1.5em; text-align: center; }
+.lik { width: 1.3em; }
+/* Bråket: strecket ritas av nämnarens överkant, så att det alltid är lika brett som det bredaste talet */
+.bb { display: inline-grid; justify-items: stretch; text-align: center; }
+.bb > span { display: flex; align-items: center; justify-content: center; padding: .08em .25em; }
+.bb > span + span { border-top: .09em solid currentColor; }
+.gg { margin: 0 .22em; font-style: normal; }
+.hel { margin-right: .15em; }
+.brakpapper .tal { box-sizing: border-box; display: inline-block; min-width: 1.15em; padding: 0 .14em; border: .06em solid transparent; border-radius: .25em; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-align: center; }
+.brakpapper .tal.ar-skriven { color: var(--bla-djup); }
+:root[data-theme="dark"] .brakpapper .tal.ar-skriven { color: var(--bla); }
+.brakpapper .tal.ar-ser { border-color: var(--gul-djup); background: color-mix(in srgb, var(--gul) 38%, transparent); }
+:root[data-theme="dark"] .brakpapper .tal.ar-ser { border-color: var(--gul); background: color-mix(in srgb, var(--gul) 18%, transparent); }
+.brakpapper .tal.ar-senast { background: var(--bla-ljus); color: #100E28 !important; }
+.brakpapper .tal.ar-tom { min-width: 1.7em; border-color: var(--kant); background: var(--surface2); }
+.brakpapper .tal.ar-valfri { border-style: dashed; background: var(--surface); }
+.brakpapper .tal.ar-nu { border: .11em solid var(--mark); }
+.brakpapper .tal.ar-fel { border-color: var(--wrong-line); background: var(--wrong-soft); color: var(--wrong); }
+.brakpapper .tal.ar-ratt { border-color: var(--correct-line); background: var(--correct-soft); color: var(--correct); opacity: 1; }
+.brakpapper button.tal { min-width: 2.1em; padding-block: .12em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.brakpapper .ar-dold { visibility: hidden; }
+
+.staplar { display: block; width: 14.5em; margin-left: .6em; overflow: visible; }
+.staplar[data-trangt] { display: none; }
+.staplar .papp { fill: var(--surface); }
+.ar-a { fill: var(--teal); } .ar-b { fill: var(--lila); }
+.staplar .ar-bort { fill: color-mix(in srgb, var(--lila) 22%, var(--surface)); stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.staplar .grov, .staplar .ram { fill: none; stroke: var(--text); stroke-width: 1.75; }
+.staplar .fin { fill: none; stroke: var(--text); stroke-width: .75; stroke-dasharray: 3 2; }
+
+/* Texten med frågan kan innehålla stående bråk */
+.sager > #sagt { line-height: 1.5; }
+.sager .pt-brak { font-size: .85em; line-height: 1.1; }
+.sager .pt-brak > :first-child { padding: 0 4px 1px; } .sager .pt-brak > :last-child { padding: 1px 4px 0; }
+
+/* Rubriken är längre än i Uppställningar */
+.pt .topp h2 { font-size: min(clamp(1.7rem, 1.1rem + 2.8vw, 3.2rem), (100vw - 32px) / 13.4); }
+@media (min-width: 761px) and (max-width: 1000px) { .pt .topp h2 { font-size: 2.1rem; } }
+.topp__papper .brakpapper { --ruta: 1.6em; display: block; min-width: 0; padding: 14px 22px 40px 10px; background-position: 0 0; font-size: 1.15rem; line-height: 1.2; }
+.topp__papper .not { display: none; }
+@media (prefers-reduced-motion: no-preference) { .brakpapper .tal { transition: background .2s, border-color .2s; } }
